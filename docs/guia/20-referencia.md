@@ -1474,7 +1474,7 @@ rect tabua 190,15 90,40 r=4 c=#a0522d
 
 | Opção | O que faz | Valores | Padrão | Anima? |
 |---|---|---|---|---|
-| `blur=` | desfoca a camada | de 0 a 500, em pixels | 0 | `key` e `at` |
+| `blur=` | desfoca a camada; com `clip=` ou `cut=`, o desfoque fica dentro do recorte | de 0 a 500, em pixels | 0 | `key` e `at` |
 | `glow=cor,raio,força` | um brilho da cor em volta das formas | cor: uma cor `#hex`; raio: em pixels (0 ou menos, sem brilho); força: de 0.1 a 5 (fora disso, corta, com um aviso) | raio 12, força 1 | `key` e `at` (o raio) |
 | `shadow=cor,dx,dy,desfoque` | uma sombra da cor, deslocada | cor: uma cor `#hex`; dx (para a direita), dy (para baixo) e desfoque: qualquer número, em pixels | dx 4, dy 6, desfoque 8 | não |
 | `tint=cor,quanto` | tinge as formas com a cor | cor: uma cor `#hex`; quanto: de 0 a 1, e 1 é a cor chapada (fora disso, corta, com um aviso) | quanto 0.5 | `key` e `at` (o quanto) |
@@ -1909,7 +1909,7 @@ use flor 260,135 folha=#2e7d32 alto=80
 | Opção | O que faz | Valores | Padrão | Anima? |
 |---|---|---|---|---|
 | o nome | o nome do componente, que o `use` chama | um nome sem acento, que não se repete em outro `def` | obrigatório | não |
-| um parâmetro `nome=padrão` | um valor que cada `use` pode trocar. Um número vale nas contas `{…}` e como espessura (`ink=tam`); outro valor vale como cor (`c=cor`) | um número, uma cor ou um gradiente (um `pattern` não vale) | o valor escrito no `def` | não |
+| um parâmetro `nome=padrão` | um valor que cada `use` pode trocar. Um número vale nas contas `{…}` e como espessura (`ink=tam`); outro valor vale como cor (`c=cor`) | um número (ou um nome da `palette` que guarda número, como `line`), uma cor ou um gradiente (um `pattern` não vale) | o valor escrito no `def` | não |
 | `end` | fecha o `def` | — | obrigatório | não |
 
 **O que vale dentro de um `def`:**

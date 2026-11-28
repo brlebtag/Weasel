@@ -734,7 +734,22 @@
     }
     readLets(true);
 
+    // os nomes da palette que guardam número (line=3, linha={w}), lidos antes da palette de verdade: o padrão de
+    // um parâmetro do def que é um deles (def moldura w=line) vale como número nas {contas} de dentro
     scope = globals;
+    const palNums = new Map([['line', 8], ['inner', 5], ['edge', 3]]);
+    for (const ln of L) {
+      const sp = splitLine(ln.text);
+      if (!sp.words.length || sp.words[0].text !== 'palette') continue;
+      for (const w of sp.words.slice(1)) {
+        const eq = w.text.indexOf('=');
+        if (eq <= 0) continue;
+        const k = w.text.slice(0, eq), v = w.text.slice(eq + 1);
+        const n = !isNaN(num(v)) ? num(v) : palNums.has(v) ? palNums.get(v) : NaN;
+        if (!isNaN(n)) palNums.set(k, n); else palNums.delete(k);
+      }
+    }
+
     const stmts = [];
     const opened = [];
     L.forEach((ln, i) => {
@@ -750,7 +765,7 @@
       if (s && s.cmd === 'def') {
         opened.push('def');
         scope = new Map(globals);
-        for (const a of s.attrs.values()) { const n = num(a.text); if (!isNaN(n)) scope.set(a.key, n); }
+        for (const a of s.attrs.values()) { const n = num(a.text), t = unq(a.text); if (!isNaN(n)) scope.set(a.key, n); else if (palNums.has(t)) scope.set(a.key, palNums.get(t)); }
       } else if (s && s.cmd === 'group') opened.push('group');
       else if (s && s.cmd === 'end' && opened.pop() !== 'group') scope = globals;
     });
@@ -1949,10 +1964,17 @@
     const looseMsg = (t) => (HEX.test(t.text) ? `valor solto "${t.text}": parece cor, então não virou comentário (cor é c=${t.text}; comentário é "# " com espaço depois)` : `valor solto "${t.text}" (atributos usam nome=valor)`);
 
     // Parâmetro de componente (no def ou no use): número vira variável e espessura; o resto, cor.
-    function applyParam(st, a, ctx, parent) {
+    function applyParam(st, a, ctx, parent, def) {
       if (!IDENT.test(a.key)) { bad(st, a, `nome de parâmetro inválido "${a.key}"`); return; }
       const n = num(a.text);
       if (!isNaN(n)) { ctx.vars.set(a.key, n); ctx.over.set(a.key, n); return; }
+      // um nome da palette que guarda número (line=3) vale como número: use moldura w=line. Só num parâmetro de cor
+      // (o padrão no def é uma cor) ele continua errado (até a 1.82.0, era erro sempre)
+      const p = pal(unq(a.text), parent);
+      if (typeof p === 'number') {
+        const d = def && def.st.attrs.get(a.key);
+        if (!d || d === a || !isNaN(num(d.text)) || typeof pal(unq(d.text), ROOT) === 'number') { ctx.vars.set(a.key, p); ctx.over.set(a.key, p); return; }
+      }
       const c = color(st, a, parent);
       if (c !== null || noColor(unq(a.text), parent)) ctx.over.set(a.key, c);
     }
@@ -2027,7 +2049,7 @@
         // a cópia transparente vira um grupo: as formas dela são pintadas juntas e aplicadas de uma vez (scene.js)
         if (op < 1) ctx.grp = { op, up: ctx.grp };
       }
-      for (const a of def.st.attrs.values()) applyParam(def.st, a, ctx, parent);
+      for (const a of def.st.attrs.values()) applyParam(def.st, a, ctx, parent, def);
       scope = parent.vars;
       for (const a of A.values()) {
         if (ATTRS.use.includes(a.key)) continue;
@@ -2042,7 +2064,7 @@
           if (typeof pv === 'string' && isNum) bad(st, a, `"${k}" não é parâmetro do componente "${def.name}" (${has()}): aqui ele trocaria a cor ${k} da palette, e um número não é cor`, 'warn');
           else if (pv === undefined && parent.vars && parent.vars.has(k) && !isNum) bad(st, a, `"${k}" não é parâmetro do componente "${def.name}" (${has()}): aqui ele trocaria a variável ${k} do let, e "${a.text}" não é número`, 'warn');
         }
-        applyParam(st, a, ctx, parent);
+        applyParam(st, a, ctx, parent, def);
       }
       const prev = m.byLine.get(st.line);
       if (!dry && (!(prev && prev.real) || parent.preview)) {
@@ -2096,7 +2118,7 @@
     // Componentes são conferidos uma vez mesmo sem nenhum use (erros aparecem no def).
     for (const def of defs.values()) {
       const ctx = { xf: null, over: new Map(), vars: new Map(globals), bone: null, cloth: null, opacity: 1, inst: -1 };
-      for (const a of def.st.attrs.values()) applyParam(def.st, a, ctx, ROOT);
+      for (const a of def.st.attrs.values()) applyParam(def.st, a, ctx, ROOT, def);
       instantiate(def, DRY_LAYER, ctx, 0, true);
     }
 
@@ -3508,14 +3530,14 @@
       const ctx = { xf: null, over: new Map(), vars: new Map(globals), bone: null, cloth: null, opacity: 1, inst: ++instCount, zu: 0, boardXf: null, preview: true };
       const kindOf = (t) => {
         const v = unq(t), p = m.palette.get(v);
-        if (!isNaN(num(v))) return 'num';
+        if (!isNaN(num(v)) || typeof p === 'number') return 'num';
         if (m.gradients.has(v) || (p && p.kind === 'grad')) return 'grad';
         if (m.patterns.has(v) || (p && p.kind === 'pat')) return 'pattern';
         return 'color';
       };
       for (const a of def.st.attrs.values()) {
         const has = Object.prototype.hasOwnProperty.call(params, a.key), text = has ? String(params[a.key]) : a.text;
-        applyParam(def.st, has ? Object.assign({}, a, { text }) : a, ctx, ROOT);
+        applyParam(def.st, has ? Object.assign({}, a, { text }) : a, ctx, ROOT, def);
         const kind = kindOf(a.text), c = ctx.over.get(a.key);
         pv.params.push({ key: a.key, def: a.text, text, kind, changed: has && text !== a.text, value: kind === 'num' ? ctx.vars.get(a.key) : typeof c === 'string' || c === null ? c : undefined });
       }

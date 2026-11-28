@@ -1,0 +1,5 @@
+rect caixa @0.000 +0.838
+rect caixa2 @0.838 +0.838
+ellipse m @1.676 +0.534
+ellipse m2 @2.211 +0.624
+total 2.835

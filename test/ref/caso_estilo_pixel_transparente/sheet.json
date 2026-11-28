@@ -1,0 +1,67 @@
+{
+  "frames": {
+    "pose_00": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 47,
+        "h": 30
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 47,
+        "h": 30
+      },
+      "sourceSize": {
+        "w": 47,
+        "h": 30
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 83
+    }
+  },
+  "animations": {
+    "pose": [
+      "pose_00"
+    ]
+  },
+  "meta": {
+    "app": "Weasel",
+    "version": "1.1",
+    "image": "caso_estilo_pixel_transparente.png",
+    "format": "RGBA8888",
+    "size": {
+      "w": 51,
+      "h": 34
+    },
+    "scale": "0.3",
+    "frameSize": {
+      "w": 47,
+      "h": 30
+    },
+    "padding": 2,
+    "frameTags": [
+      {
+        "name": "pose",
+        "from": 0,
+        "to": 0,
+        "direction": "forward",
+        "fps": 12,
+        "loop": false
+      }
+    ],
+    "events": [],
+    "sourceRect": {
+      "x": 0,
+      "y": 0,
+      "w": 156,
+      "h": 100
+    }
+  }
+}

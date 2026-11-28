@@ -1,0 +1,14 @@
+# teste: um parâmetro de número do def aceita um nome da palette que guarda número (use moldura w=grosso),
+# também como padrão do def e nas contas {…}; um parâmetro de cor continua pedindo uma cor
+# (até a 1.82.0, era erro: "linha" na palette é número, não cor)
+canvas 240 120 bg=#f4efe6
+palette ink=#2b2a33 linha=2 grosso=6 ouro=#c9a75a
+
+def moldura l=60 a=40 w=linha cor=ouro
+rect r 0,0 {l},{a} c=none ink=w inkc=cor
+rect miolo {w*2},{w*2} {l-w*4},{a-w*4} c=cor opacity=0.4
+end
+
+use moldura 20,20
+use moldura 100,20 w=grosso
+use moldura 20,74 l=200 a=30 w=linha cor=ink

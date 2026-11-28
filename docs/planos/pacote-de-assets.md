@@ -1,6 +1,6 @@
 # Pacote de assets: o Claude fazendo interface, ícones e peças no Weasel
 
-**Situação:** proposta de 28/11/2026. **Etapa 1 feita no mesmo dia**, sem versão (nenhum código do Weasel mudou): a skill, o `CLAUDE.md` e o teste com o pacote vitoriano. Veja [como ficou](#como-ficou-a-etapa-1-28112026). O teste sugere outra ordem para as etapas seguintes, e ela espera você ([Para decidir](#para-decidir)).
+**Situação:** proposta de 28/11/2026. **Etapa 1 feita no mesmo dia**, sem versão (nenhum código do Weasel mudou): a skill, o `CLAUDE.md` e o teste com o pacote vitoriano. Veja [como ficou](#como-ficou-a-etapa-1-28112026). Com o teste, a ordem das etapas mudou (decidido no mesmo dia), e **os consertos saíram na 1.82.1**, também no mesmo dia: veja [como ficou](#como-ficou-a-1821-28112026). A etapa 2 (as texturas) espera o seu "pode fazer".
 
 **Origem:** um vídeo do YouTube sobre fazer arte de jogo por código com um agente, sem IA de imagem (a transcrição que você mandou, `https___www.youtube.com_watch.srt`). O autor mostra a ferramenta dele, o *Noct Asset Forge*. A transcrição não foi copiada para o repositório: o resumo abaixo basta. Os tempos entre parênteses são do vídeo.
 
@@ -261,10 +261,13 @@ variant disabled borda=cinza fundo=cinza_escuro
 Cada etapa só começa com o seu "pode fazer".
 
 - **Etapa 1, a skill e o teste (sem código no Weasel): feita em 28/11/2026,** veja [como ficou](#como-ficou-a-etapa-1-28112026). O pedido era este: o `.gitignore`, a skill e o `CLAUDE.md` (item 1). Depois, o teste: com o Weasel de hoje e a skill, o Claude faz um pacote pequeno (3 botões, 2 painéis, um modal de diálogo, 6 ícones, 2 divisórias e 2 slots), em vetor e em `art pixel`. O resultado é um mapa, como o das [três vistas](tres-vistas.md#o-protótipo-etapa-0): o que saiu bom, o que precisou de mais rodadas, quantas linhas tem cada peça e o que o Claude escreveu à mão que uma função faria. Os originais ficam ao lado deste plano, em `pacote-de-assets/`. O mapa pode mudar a ordem das outras etapas.
-- **Etapa 2, os itens pequenos:** `--set` e `--vary` (item 2), `rough=` (item 3) e `palette strict` (item 4).
-- **Etapa 3, o fluxo:** o `weasel build`, com a linha `export`, a `expr` fora do filme e a folha do pacote (item 5), e o `npm run web -- --dir` com a galeria (item 6).
-- **Etapa 4, as texturas** (item 7).
+- **1.82.1, os consertos** que o teste da etapa 1 achou: o `blur=` que vaza do `clip=`, o `use` que recusa um número da `palette` num parâmetro e o `art pixel` que deixa opaco o que é semitransparente (e ver se a faixa da vinheta some junto).
+- **Etapa 2, as texturas** (item 7).
+- **Etapa 3, o fluxo:** o `weasel build`, com a linha `export`, a `expr` fora do filme, a folha do pacote e a versão em pixel art (um `--art`, ou `art=` no `export`), e o `--bg` para olhar uma peça num fundo (item 5); e o `npm run web -- --dir` com a galeria (item 6).
+- **Etapa 4, os itens pequenos da linguagem:** `palette strict` (item 4), `--set` e `--vary` (item 2), `rough=` (item 3), os cantos do `rect` (`corner=notch` ou `chamfer`), o `join=` do contorno e pular cópias no `repeat`.
 - **Etapa 5, a interface no Godot** (item 8), conferida no Godot 4.7.2.
+
+A ordem mudou depois do teste da etapa 1 (decidido em 28/11/2026): antes, os itens pequenos vinham na etapa 2 e as texturas na 4.
 
 Cada etapa leva o guia (um capítulo novo ou seções nos que existem), a referência, a ajuda da linha de comando, o README e um caso em `test/casos/`.
 
@@ -347,6 +350,18 @@ O que o agente achou que faltava na skill entrou nela:
   - **Etapa 5, a interface no Godot** (item 8), como antes.
 - **O `--dir`** não fez falta ao agente, que olha os PNGs. Ele serve para você acompanhar o trabalho, e continua na etapa 3.
 
+## Como ficou a 1.82.1 (28/11/2026)
+
+Os três consertos que o teste da etapa 1 achou. Nenhuma imagem dos testes de antes mudou, nem no modo estrito (pixel a pixel).
+
+- **O `blur=` fica dentro do `clip=` e do `cut=`** (`js/scene.js`, na camada com efeito). O desfoque espalha a camada para fora do molde, então o recorte vale de novo depois dele. O SVG já fazia assim, porque lá o `clip-path` e o `filter` ficam no mesmo grupo; agora o PNG faz igual. Nenhum exemplo nem caso usava os dois juntos.
+- **Um parâmetro de número aceita um nome da `palette` que guarda número** (`js/lang.js`): `use moldura w=grosso`, e também como padrão do `def` (`def moldura w=linha`) e nas contas (`{w*2}`). Para isso, a leitura das linhas passou a conhecer os nomes numéricos da `palette` antes de ler a `palette` de verdade. Num parâmetro de cor, um número continua dando erro. A prévia do `def` no editor mostra esse parâmetro como número.
+- **O `art pixel` mantém a transparência** (`js/art.js`). Cada bloco fica com a maior opacidade entre os pontos da cor que ganhou. Numa forma opaca, há sempre um ponto inteiro (255), então nada muda; num vidro `#…b0`, todos os pontos têm 176, e o bloco também. Um ponto com menos da metade da opacidade continua contando como vazio (o `glow=` some como antes). No pacote vitoriano, o painel de vidro em pixel art deixa ver as listras de trás.
+- **A faixa da vinheta (defeito 4) não é o mesmo caso.** Ela fica numa área opaca. O `dither=bayer` só pontilha onde a cor de um bloco difere da do vizinho em mais de 2 níveis, e um degradê escuro e suave, como a vinheta do modal, nunca passa disso: ele vira degraus duros. Mudar essa regra mudaria o pontilhado de todo desenho que já existe, então ficou para decidir (pergunta 14).
+- **Testes:** três casos novos (`test/casos/desfoque_recorte.weasel`, `parametro_palette.weasel` e `estilo_pixel_transparente.weasel`). O `npm test` passa inteiro (1358 conferidos, 479 exemplos do guia) com os dois casos que dependem do fim de linha em LF. Nesta máquina, o Git para Windows tira os arquivos com CRLF, e o `_trocar` e o `_velocidade` falham sem isso (ver a pergunta 15).
+- **No editor** (servido pelo `npm run web`), o desenho abre sem erro, o caso dos parâmetros não tem erro e o vidro em pixel art sai com alfa 128.
+- **O guia:** os parâmetros no capítulo 6 e na referência; o desfoque com recorte no capítulo 11 e na referência; a pixel art com transparência no capítulo 13. Também o README e a ajuda F1. A skill perdeu os três contornos que ensinava (o `let` por trás da grossura, o vidro opaco e o `blur=` que vazava).
+
 ## Para decidir
 
 1. **Feito na etapa 1, como recomendado:** a skill em `.claude/skills/weasel/`, no git.
@@ -359,6 +374,8 @@ O que o agente achou que faltava na skill entrou nela:
 8. **O `palette strict` confere também as espessuras** (`ink=`, `w=`) **ou só as cores?** Recomendo só as cores primeiro: uma espessura solta é comum e nem sempre é erro.
 9. **Os tipos de textura:** quais entram primeiro? Recomendo `noise` e `stain` (o "ruído e manchas" do vídeo); `speck` e `wood` depois.
 10. **A interface no Godot:** `StyleBoxTexture` e `Theme` (recomendo), ou só cenas com `NinePatchRect`?
-11. **A nova ordem**, em [o que muda no plano](#o-que-muda-no-plano): consertos, texturas, fluxo, itens pequenos, Godot? Recomendo.
-12. **Os consertos numa 1.82.1**, antes da etapa 2? Recomendo: o defeito 1 atrapalha qualquer textura, e o 3 tira o vidro de todo pacote em pixel art.
-13. **Os itens novos** (`--art`, `--bg`, os cantos do `rect`, o `join=` e pular cópias no `repeat`): entram neste plano ou num plano próprio? Recomendo que entrem neste, porque vieram do mesmo teste.
+11. **Decidido em 28/11/2026:** a nova ordem (consertos, texturas, fluxo, itens pequenos, Godot), já em [Etapas](#etapas).
+12. **Decidido em 28/11/2026:** os consertos numa 1.82.1, antes da etapa 2.
+13. **Decidido em 28/11/2026, com a nova ordem:** os itens novos (`--art`, `--bg`, os cantos do `rect`, o `join=` e pular cópias no `repeat`) entram neste plano, nas etapas 3 e 4.
+14. **A faixa do degradê escuro na pixel art:** deixar como está, ou dar ao `dither=` um jeito de pontilhar também os degradês suaves (por exemplo, `dither=bayer all`, que pontilha tudo o que não é uma cor exata da paleta)? Recomendo a opção nova, sem mudar o `dither=bayer` de hoje, junto da etapa 2 (as texturas, que também são tons suaves).
+15. **O fim de linha nesta máquina:** um `.gitattributes` com `* text=auto eol=lf` no repositório (vale em qualquer máquina, e os arquivos de hoje não mudam), ou só `git config --global core.autocrlf false` aqui? Recomendo o `.gitattributes`, numa versão própria, para o `npm test` passar sem truque.

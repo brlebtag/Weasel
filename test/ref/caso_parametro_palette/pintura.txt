@@ -1,0 +1,7 @@
+rect r @0.000 +0.643
+rect miolo @0.643 +0.589
+rect r @1.232 +0.643
+rect miolo @1.875 +0.464
+rect r @2.338 +0.975
+rect miolo @3.313 +0.940
+total 4.254

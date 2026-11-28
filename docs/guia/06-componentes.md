@@ -108,6 +108,7 @@ text t4 375,130 "cor=ceu borda=0" size=14 align=center
 ![Quatro botões redondos: azul com borda fina, azul com borda grossa, vermelho, e um com degradê do azul claro ao escuro e sem borda](img/05_parametros.png)
 
 - `borda=10` engrossa o contorno; `borda=0` tira o contorno.
+- Um parâmetro de número também aceita um nome da `palette` que guarda número: `use botao 165,64 borda=line`, ou `def botao borda=line` como padrão. Ele vale como número, até nas contas `{borda*2}`. Assim todas as grossuras do desenho vêm da `palette`.
 - `cor=ceu` pinta o botão com o gradiente `ceu`. Com `box`, ele se ajusta ao tamanho do aro ([capítulo 3](03-cores.md#um-gradiente-para-cada-forma-box)).
 
 Um nome que o componente não tem não muda nada, e o Weasel avisa, com a lista dos nomes que valem. Com `use arvore 60,186 alot=90` (em vez de `alto`):

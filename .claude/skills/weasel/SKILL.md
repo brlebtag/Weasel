@@ -83,7 +83,7 @@ Um pacote é um conjunto de peças que precisam parecer do mesmo jogo: botões, 
 ```
 
 1. **`estilo.md`.** Transforme o pedido e as imagens de referência em regras: a paleta (cada cor com um nome e para que serve), a linha (as grossuras, cantos vivos ou redondos, pontas), a luz (de onde vem; com brilho ou sem), as formas (angulosas, arredondadas, que ornamentos valem), o que **não** fazer, e a lista das peças, com o tamanho de cada uma. Das referências, descreva em palavras o que pegar de cada uma; não copie nenhuma. **Se o pacote vai ter pixel art,** escolha o `size=` aqui e desenhe na grade desde a primeira peça (veja as armadilhas): depois, sem mexer nas peças, não dá para consertar.
-2. **`tema.weasel`.** Só `palette`, `gradient`, `pattern`, `let` e `def`: nenhuma `layer` nem forma solta (elas apareceriam em todas as peças) e nenhum `canvas` (cada peça tem o seu tamanho). As peças que se repetem viram `def` com parâmetros (`def moldura l=96 a=48 cor=ouro`). Uma grossura que vai para um parâmetro de `def` precisa de um `let` por trás: `let wlinha=2` e `palette linha={wlinha}`; a forma solta usa `ink=linha`, o `use` usa `w={wlinha}` (com `w=linha`, o `use` dá erro).
+2. **`tema.weasel`.** Só `palette`, `gradient`, `pattern`, `let` e `def`: nenhuma `layer` nem forma solta (elas apareceriam em todas as peças) e nenhum `canvas` (cada peça tem o seu tamanho). As peças que se repetem viram `def` com parâmetros (`def moldura l=96 a=48 cor=ouro`). Um parâmetro de grossura aceita um nome da `palette`: `def moldura w=linha` e `use moldura 0,0 w=grosso` (vale também nas contas, `{w*2}`).
 3. **Três amostras** de tipos diferentes (um botão, um painel, um ícone). Renderize, monte uma folha (abaixo) e confira pelos critérios. Se o problema é de todas, mude o tema, não as peças.
 4. **O resto do pacote**, uma peça por arquivo. A cada grupo, uma folha nova.
 5. **Exportar** tudo e olhar a folha final.
@@ -171,8 +171,8 @@ Quando o pedido é "me dá opções", "brainstorm" ou o estilo ainda não está 
   - o detalhe fino de **outra cor** some (linha fina, brilho, degradê suave, o ruído de 1 px);
   - a **tinta engorda** e engole os vãos menores que um bloco; um vão torto some mesmo maior;
   - para sair limpo, **desenhe na grade**, que começa em `0,0`. Com `size=2`: um contorno de 2 px centrado numa coordenada ímpar cobre um bloco inteiro; um de 1 px fica centrado em `x,5`; os vãos têm pelo menos um bloco, com bordas retas.
-- **A pixel art deixa opaco o que é semitransparente** (um painel de vidro perde a transparência), apaga o `glow=`, endurece um degradê escuro numa faixa e solta pontinhos na ponta de um `taper=`. Isso é do Weasel de hoje; avise o usuário quando o pacote depende disso.
-- **O `blur=` da camada vaza para fora do `clip=`** (o Weasel recorta e depois desfoca). Para manchas borradas dentro de um painel, recorte por uma forma `hidden` alguns pixels menor que o painel.
+- **Na pixel art, uma cor com transparência continua transparente** (um vidro `#…b0`), mas o que tem menos da metade da opacidade conta como vazio: o `glow=` e um brilho fraco somem. Um degradê escuro e suave vira degraus duros (o `dither=bayer` só pontilha onde a cor muda de um bloco para o outro), e a ponta de um `taper=` solta pontinhos. Avise o usuário quando o pacote depende disso.
+- **O `blur=` numa camada com `clip=` ou `cut=`** fica dentro do recorte: manchas borradas recortadas pelo painel não saem dele.
 - **O contorno (`ink=`) tem sempre os cantos de fora redondos**, mesmo com `!`. Para cantos vivos, desenhe o contorno como forma cheia: a forma de fora com `cut=` da de dentro.
 - **Para um `variant` ligar um efeito** (o brilho do `hover`), ponha a cor do efeito na `palette` (`glow=halo,5`), transparente no normal (`halo=#00000000`) e visível na variante.
 - **O `small` do `art pixel`** vale só para a sprite sheet e o Godot. O PNG sai do tamanho do `canvas`, com cada bloco feito de vários pixels.

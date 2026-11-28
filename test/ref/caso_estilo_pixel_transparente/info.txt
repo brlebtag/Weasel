@@ -1,0 +1,7 @@
+canvas   160 × 100, fundo transparente
+art      pixel size=4
+camadas  2
+  fundo            1 item(ns)
+  frente           2 item(ns)
+formas   3
+animações nenhuma

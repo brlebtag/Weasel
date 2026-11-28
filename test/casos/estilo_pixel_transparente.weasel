@@ -1,0 +1,11 @@
+# teste: art pixel mantém a transparência das cores com transparência (#rrggbbaa) sem fundo: o vidro deixa
+# ver o que fica atrás (até a 1.82.0, todo bloco saía opaco); o opaco e o contorno continuam opacos
+canvas 160 100 bg=none
+palette ink=#1d1b26 line=4 vidro=#9fd3ff80 fumaca=#ffffffb0 tijolo=#c4512b
+art pixel size=4
+
+layer fundo
+rect parede 8,8 60,84 c=tijolo ink=line
+layer frente
+rect janela 40,20 80,60 c=vidro ink=line
+ellipse nuvem 124,50 28,22 c=fumaca

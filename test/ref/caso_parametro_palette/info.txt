@@ -1,0 +1,6 @@
+canvas   240 × 120, fundo #f4efe6
+componentes moldura (3×)
+camadas  1
+  base             6 item(ns)
+formas   6
+animações nenhuma

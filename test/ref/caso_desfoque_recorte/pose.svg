@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="120" height="60" viewBox="0 0 240 120">
+<defs><g id="L1"><g><path d="M20 20C50 20 80 20 110 20C110 46.67 110 73.33 110 100C80 100 50 100 20 100C20 73.33 20 46.67 20 20Z" fill="#9aa3b5"/><path d="M130 20C160 20 190 20 220 20C220 46.67 220 73.33 220 100C190 100 160 100 130 100C130 73.33 130 46.67 130 20Z" fill="#9aa3b5"/></g></g>
+<clipPath id="c2"><path d="M20 20C50 20 80 20 110 20C110 46.67 110 73.33 110 100C80 100 50 100 20 100C20 73.33 20 46.67 20 20Z"/></clipPath>
+<g id="L3"><g clip-path="url(#c2)"><path d="M47 60C47 72.15 37.15 82 25 82C12.85 82 3 72.15 3 60C3 47.85 12.85 38 25 38C37.15 38 47 47.85 47 60Z" fill="#1d1b26"/></g></g>
+<filter id="f5" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="3" result="r4"/></filter>
+<mask id="m6" maskUnits="userSpaceOnUse" x="-100000" y="-100000" width="200000" height="200000"><rect x="-100000" y="-100000" width="200000" height="200000" fill="#fff"/><path d="M155 45C168.33 45 181.67 45 195 45C195 55 195 65 195 75C181.67 75 168.33 75 155 75C155 65 155 55 155 45Z" fill="#000"/></mask>
+<g id="L7"><g mask="url(#m6)"><path d="M205 60C205 76.57 191.57 90 175 90C158.43 90 145 76.57 145 60C145 43.43 158.43 30 175 30C191.57 30 205 43.43 205 60Z" fill="#1d1b26"/></g></g>
+<filter id="f9" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="3" result="r8"/></filter></defs>
+<rect x="0" y="0" width="240" height="120" fill="#f4efe6"/>
+<g data-layer="caixas"><use href="#L1" xlink:href="#L1"/></g>
+<g data-layer="mancha" filter="url(#f5)"><use href="#L3" xlink:href="#L3"/></g>
+<g data-layer="mancha2" filter="url(#f9)"><use href="#L7" xlink:href="#L7"/></g>
+</svg>

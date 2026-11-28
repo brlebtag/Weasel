@@ -162,12 +162,12 @@
     const isInk = (k, r, gg, b) => (O ? inkSet.has(O === P ? k : nearest(O, r, gg, b)) : dist(inkRGB, r, gg, b) < 1300);
     const { gw, gh, sx, sy, Wd } = g, cells = gw * gh;
     const K = P ? P.rgb.length : 4096;
-    const cnt = new Int32Array(K), sr = new Float64Array(K), sg = new Float64Array(K), sb = new Float64Array(K);
+    const cnt = new Int32Array(K), sr = new Float64Array(K), sg = new Float64Array(K), sb = new Float64Array(K), sa = new Uint8Array(K);
     const used = [];
     const out = new Uint8ClampedArray(cells * 4), inside = new Uint8Array(cells);
-    // por bloco: 0 vazio, 1 contorno, 2 cor; a cor que ganhou e a média dos pontos dela
-    const kind = new Uint8Array(cells), win = new Int32Array(cells), mean = new Float32Array(cells * 3);
-    const put = (o, c) => { out[o] = c[0]; out[o + 1] = c[1]; out[o + 2] = c[2]; out[o + 3] = 255; };
+    // por bloco: 0 vazio, 1 contorno, 2 cor; a cor que ganhou, a média dos pontos dela e a opacidade dela
+    const kind = new Uint8Array(cells), win = new Int32Array(cells), mean = new Float32Array(cells * 3), alp = new Uint8Array(cells);
+    const put = (o, c, a) => { out[o] = c[0]; out[o + 1] = c[1]; out[o + 2] = c[2]; out[o + 3] = a === undefined ? 255 : a; };
     for (let by = 0; by < gh; by++) {
       for (let bx = 0; bx < gw; bx++) {
         let tN = 0, inkN = 0, inN = 0;
@@ -186,6 +186,7 @@
             if (!cnt[k]) used.push(k);
             cnt[k]++;
             sr[k] += r; sg[k] += gg; sb[k] += b;
+            if (img[i + 3] > sa[k]) sa[k] = img[i + 3];
           }
         }
         let best = -1, bn = 0;
@@ -195,9 +196,13 @@
           kind[c] = 2;
           win[c] = best;
           mean[c * 3] = sr[best] / bn; mean[c * 3 + 1] = sg[best] / bn; mean[c * 3 + 2] = sb[best] / bn;
+          // a opacidade do bloco é a maior entre os pontos da cor que ganhou: numa forma opaca há sempre um ponto
+          // inteiro (255), e a borda suavizada não conta; num vidro (#rrggbbb0), todos os pontos têm a dele.
+          // Até a 1.82.0, todo bloco saía opaco
+          alp[c] = sa[best] >= 250 ? 255 : sa[best];
           inside[c] = mask ? (inN * 2 > total ? 1 : 0) : 1;
         } else inside[c] = mask ? (inN * 2 > total ? 1 : 0) : 0;
-        for (const k of used) { cnt[k] = 0; sr[k] = sg[k] = sb[k] = 0; }
+        for (const k of used) { cnt[k] = 0; sr[k] = sg[k] = sb[k] = 0; sa[k] = 0; }
       }
     }
     // a cor de cada bloco. Pontilhado (dither=bayer): a média fica entre a cor do bloco e a segunda mais
@@ -218,10 +223,10 @@
         const c = by * gw + bx, o = c * 4;
         if (kind[c] === 1) { put(o, inkOut); continue; }
         if (kind[c] !== 2) continue;
-        const mr = mean[c * 3], mg = mean[c * 3 + 1], mb = mean[c * 3 + 2], best = win[c];
-        if (!P) { put(o, [mr, mg, mb]); continue; }
+        const mr = mean[c * 3], mg = mean[c * 3 + 1], mb = mean[c * 3 + 2], best = win[c], a = alp[c];
+        if (!P) { put(o, [mr, mg, mb], a); continue; }
         const c1 = P.rgb[best];
-        if (!art.dither || !smooth(c, bx, by)) { put(o, c1); continue; }
+        if (!art.dither || !smooth(c, bx, by)) { put(o, c1, a); continue; }
         const j2 = closest(P, lab(mr, mg, mb), best), c2 = j2 >= 0 ? P.rgb[j2] : null;
         let pick = c1;
         if (c2) {
@@ -230,7 +235,7 @@
           const gx = g.gx0 + bx, gy = g.gy0 + by;
           if (t > BAYER4[(((gy % 4) + 4) % 4) * 4 + (((gx % 4) + 4) % 4)]) pick = c2;
         }
-        put(o, pick);
+        put(o, pick, a);
       }
     }
     // contorno de 1 pixel em volta da silhueta, feito depois de pixelar (a espessura é sempre a mesma)

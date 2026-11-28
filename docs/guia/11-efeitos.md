@@ -45,7 +45,7 @@ text t5 460,160 "hue=150" size=14 align=center c=#d8dcef
 
 Repare:
 
-- `blur=4` desfoca a camada: 4 é o raio do desfoque, em pixels, de 0 a 500. Serve para neblina e para um fundo fora de foco.
+- `blur=4` desfoca a camada: 4 é o raio do desfoque, em pixels, de 0 a 500. Serve para neblina e para um fundo fora de foco. Numa camada com `clip=` ou `cut=` ([capítulo 4](04-camadas.md#recortar-por-dentro-clip)), o desfoque fica dentro do recorte: manchas borradas não saem da forma que recorta.
 - `glow=` põe um brilho em volta de tudo o que está na camada. `shadow=` põe uma sombra deslocada. Os números dos dois estão na próxima seção.
 - `hue=150` gira as cores no círculo das cores, em graus: o amarelo vira azul-claro. Com 180, cada cor vira a do lado oposto.
 - Uma camada pode ter vários efeitos juntos: a última tem `hue=` e `saturate=`.

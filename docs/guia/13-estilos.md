@@ -229,6 +229,7 @@ ellipse brilho 76,60 11,6 rot=-35 c=#e6fadf
 - O `corpo` não tem `ink=`. O `outline` contorna a figura toda por fora, com 1 bloco de espessura, na cor da `ink` (ou a mais parecida dela, com `palette=`).
 - O contorno fica nos blocos vazios em volta: a figura cresce 1 bloco de cada lado. Ótimo para personagens de jogo, que precisam se destacar do cenário.
 - Com fundo transparente, um bloco fica vazio quando tem mais vazio do que cor.
+- Uma cor com transparência (`#9fd3ff80`, um vidro) continua transparente no bloco, na mesma medida: o que fica atrás aparece. Um ponto com menos da metade da opacidade (um brilho fraco, `#ffffff40`) conta como vazio. Com um fundo (`bg=`), a cor já se mistura com ele antes de virar bloco.
 
 ### Pixel art pequeno de verdade: `small`
 

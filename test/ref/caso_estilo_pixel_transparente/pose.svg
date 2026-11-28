@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="80" height="50" viewBox="0 0 160 100">
+<defs><g id="L1"><g><path d="M8 8C28 8 48 8 68 8C68 36 68 64 68 92C48 92 28 92 8 92C8 64 8 36 8 8Z" fill="#c4512b"/><path d="M8 8C28 8 48 8 68 8C68 36 68 64 68 92C48 92 28 92 8 92C8 64 8 36 8 8Z" fill="none" stroke="#1d1b26" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></g></g>
+<g id="L2"><g><path d="M40 20C66.67 20 93.33 20 120 20C120 40 120 60 120 80C93.33 80 66.67 80 40 80C40 60 40 40 40 20Z" fill="#9fd3ff" fill-opacity="0.5"/><path d="M40 20C66.67 20 93.33 20 120 20C120 40 120 60 120 80C93.33 80 66.67 80 40 80C40 60 40 40 40 20Z" fill="none" stroke="#1d1b26" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M152 50C152 62.15 139.46 72 124 72C108.54 72 96 62.15 96 50C96 37.85 108.54 28 124 28C139.46 28 152 37.85 152 50Z" fill="#ffffff" fill-opacity="0.69"/></g></g></defs>
+<rect x="0" y="0" width="160" height="100" fill="#ffffff"/>
+<g data-layer="fundo"><use href="#L1" xlink:href="#L1"/></g>
+<g data-layer="frente"><use href="#L2" xlink:href="#L2"/></g>
+</svg>

@@ -1,0 +1,4 @@
+rect parede @0.000 +0.771
+rect janela @0.771 +0.761
+ellipse nuvem @1.532 +0.571
+total 2.103

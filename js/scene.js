@@ -2832,6 +2832,14 @@
     ctx.shadowOffsetX = ctx.shadowOffsetY = 0;
     if (filt && canFilter()) ctx.filter = filt;
     ctx.globalAlpha = alpha;
+    // o desfoque espalha a camada para fora do molde: o clip= e o cut= valem de novo depois dele, como no SVG (até a
+    // 1.82.0, a mancha borrada de uma camada com clip= saía da forma que recorta)
+    if (fx.blur > 0 && !body && (layer.clip || layer.cut)) {
+      setMat(ctx, m);
+      if (layer.clip) clipInto(ctx, model, pose, layer.clip);
+      if (layer.cut) clipAway(ctx, model, pose, layer.cut);
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+    }
     ctx.drawImage(img, T.x, T.y);
     ctx.restore();
   }

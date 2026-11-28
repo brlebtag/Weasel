@@ -1,0 +1,17 @@
+# teste: o blur= de uma camada com clip= ou cut= fica dentro do recorte, como no SVG
+# (até a 1.82.0, a mancha borrada saía da forma que recorta e entrava no furo)
+canvas 240 120 bg=#f4efe6
+palette ink=#2b2a33 cinza=#9aa3b5 tinta=#1d1b26
+
+layer caixas
+rect caixa 20,20 90,80 c=cinza
+rect caixa2 130,20 90,80 c=cinza
+rect furo 155,45 40,30 hidden
+
+# a mancha borrada só aparece dentro da caixa da esquerda
+layer mancha clip=caixa blur=6
+ellipse m 25,60 22 c=tinta
+
+# em volta do furo a mancha borra; dentro dele, nada
+layer mancha2 cut=furo blur=6
+ellipse m2 175,60 30 c=tinta

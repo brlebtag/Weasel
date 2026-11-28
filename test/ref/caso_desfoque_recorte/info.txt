@@ -1,0 +1,7 @@
+canvas   240 × 120, fundo #f4efe6
+camadas  3
+  caixas           3 item(ns)
+  mancha           1 item(ns)  clip=caixa efeitos: blur
+  mancha2          1 item(ns)  cut=furo efeitos: blur
+formas   5 (1 ocultas)
+animações nenhuma
