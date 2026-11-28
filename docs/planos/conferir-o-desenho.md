@@ -1,6 +1,6 @@
 # Conferir o desenho: o que ajuda o Claude
 
-**Situação:** proposta de 28/11/2026. Veio da pergunta "existe algo mais que poderia ser adicionado para ajudá-lo?", feita depois do [pacote de assets](pacote-de-assets.md). Nada foi feito ainda. O item 6 já foi investigado (veja abaixo), e cada etapa espera o seu "pode fazer".
+**Situação:** proposta de 28/11/2026. Veio da pergunta "existe algo mais que poderia ser adicionado para ajudá-lo?", feita depois do [pacote de assets](pacote-de-assets.md). **A etapa 0 (os GIFs do guia) saiu na 1.86.2**, no mesmo dia: veja [como ficou](#como-ficou-a-etapa-0-1862-28112026). As etapas 1 a 5 esperam, cada uma, o seu "pode fazer".
 
 ## O problema
 
@@ -98,7 +98,7 @@ weasel build vitoriano --godot-check
 - **Como:** essas contas desenham o arquivo (ou cada quadro), e isso é lento demais para o editor fazer a cada tecla. Elas ficariam no `--check` e no `--info`, como avisos normais (arquivo, linha, coluna e o que fazer).
 - **Primeiro um protótipo, com medidas:** a forma escondida é a parte incerta. Uma forma meio transparente por cima não esconde, e uma forma com `glow` aparece fora dela. O protótipo mede quantos avisos sairiam nos exemplos e nos casos de teste, quantos seriam falsos e quanto tempo leva.
 
-### 6. Os GIFs do guia (investigado em 28/11/2026)
+### 6. Os GIFs do guia (investigado em 28/11/2026, feito na 1.86.2)
 
 Na etapa 5 do pacote de assets, o `npm run docs` regravou 86 GIFs do guia com bytes diferentes, e a troca foi descartada. A dúvida era se o GIF saía sempre igual, como manda o `CLAUDE.md`.
 
@@ -118,7 +118,7 @@ Na etapa 5 do pacote de assets, o `npm run docs` regravou 86 GIFs do guia com by
 
 | Etapa | O quê | Versão |
 |---|---|---|
-| 0 | Os GIFs do guia gerados de novo (item 6) | 1.86.2 |
+| 0 | Os GIFs do guia gerados de novo (item 6): **feita** | 1.86.2 |
 | 1 | `--at` (item 1) | 1.87.0 |
 | 2 | `--grid` (item 2) | 1.88.0 |
 | 3 | `--diff` (item 3) | 1.89.0 |
@@ -141,6 +141,18 @@ Por que essa ordem:
 - **O `--info` em JSON:** o Claude lê bem o texto do `--info`, e nenhum script precisa dele agora.
 - **Ver a animação:** o `--contact` já mostra os quadros numerados, e o Claude lê a folha melhor que um GIF.
 
+## Como ficou a etapa 0 (1.86.2, 28/11/2026)
+
+O `npm run docs` gerou de novo as 405 imagens do guia. Mudaram 86 GIFs e 1 PNG; o resto saiu igual, byte a byte. Nenhum texto do guia mudou.
+
+- **Os 86 GIFs ficaram 39% menores:** de 8,4 MB para 5,1 MB. Todos os 105 GIFs do guia passaram de 12,0 MB para 8,7 MB.
+- **84 deles têm os mesmos quadros**, ponto por ponto, e as mesmas pausas. Foi conferido com o leitor de GIF feito para o teste.
+- **Em 2, as 256 cores do GIF mudaram um pouco.** Um GIF guarda no máximo 256 cores, e o jeito novo escolhe as cores só da parte que muda. Por isso, ele escolhe um pouco diferente. Para saber qual ficou melhor, os dois foram medidos contra os quadros em PNG, que guardam todas as cores:
+  - `07_camadas.gif` (as estrelas com efeitos, capítulo 11): o novo fica **mais perto** do desenho, com uma diferença média de 0,173 contra 0,225 do antigo, e de 38 contra 54 no pior ponto;
+  - `10_aparece.gif` (capítulo 18): 1 ponto mudou, em 4 (de 255), e os dois ficam igualmente perto do desenho.
+- **O PNG `10_ator_jeitos.png`** (capítulo 18) tinha sido gerado em 01/11/2026. Hoje, 53 pontos saem diferentes, em no máximo 5 (de 255), na última figura. Não se vê a diferença, e a imagem agora mostra o que o Weasel desenha hoje.
+- **Sai sempre igual:** o capítulo 7 e o capítulo 18 (34 imagens) foram gerados duas vezes e saíram iguais, byte a byte. Depois desta versão, o `npm run docs` só muda as imagens que mudaram de verdade.
+
 ## Para decidir
 
 1. **As coordenadas do `--at` e do `--grid`:** as do arquivo (recomendado), ou as da imagem com o `-s`?
@@ -151,4 +163,4 @@ Por que essa ordem:
 6. **Onde os avisos do item 5 aparecem:** no `--check` e no `--info` (recomendado), ou também no editor, num botão do painel de problemas?
 7. **O contraste mínimo do texto:** 3 para 1 (recomendado; é o da WCAG para texto grande e para botões), ou 4,5 para 1?
 8. **O nome da conferência no Godot:** `--godot-check` (recomendado, no jeito do `--check`), ou outro?
-9. **Os GIFs do guia:** gerar todos de novo na etapa 0 (recomendado), ou deixar como estão?
+9. **Decidido em 28/11/2026, como recomendado:** os GIFs do guia gerados de novo, na etapa 0 (1.86.2).
