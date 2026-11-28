@@ -228,6 +228,101 @@
     return contactGrid(rows, { cols: o.cols || 12, feet });
   }
 
+  // A folha de conferência de uma peça de interface (godot ui=, linha de comando --contact): uma linha por estado (a
+  // pose parada e as variantes hover, pressed…), cada um em três tamanhos, esticado como o Godot estica (o 9-slice), com
+  // as linhas do slice= tracejadas e, com fontc=, uma palavra na cor do texto daquele estado. As texturas saem como na
+  // exportação (o.scale, e na pixel art small, 1 pixel por bloco); a folha amplia tudo junto para dar para ver.
+  function uiContactCanvas(states, o) {
+    const G = W.godot, m0 = states[0].model, g = m0.godot;
+    const font = '11px ui-monospace, Menlo, Consolas, monospace', bold = 'bold 13px ui-monospace, Menlo, Consolas, monospace';
+    const probe = document.createElement('canvas').getContext('2d');
+    const textW = (t, f) => { probe.font = f; return Math.ceil(probe.measureText(t).width); };
+    const r = G.uiFiles(states, { base: 'x', scale: o.scale || 1 }), meta = r.meta, s = meta.scale;
+    const tex = r.files.filter((f) => f.canvas);
+    const q = (g.slice || [0, 0, 0, 0]).map((v) => v * s), pad = g.pad ? g.pad.map((v) => v * s) : q;
+    const w = meta.w, h = meta.h, sep = g.ui === 'separator', tall = h > w;
+    const sizes = sep ? (tall ? [[w, h], [w, 2 * h], [w, 3 * h]] : [[w, h], [2 * w, h], [3 * w, h]]) : [[w, h], [2 * w, h], [2 * w, 2 * h]];
+    // a ampliação da folha: a maior célula com uns 320 px; na pixel art, um número inteiro
+    const pixel = !!(m0.art && m0.art.style === 'pixel');
+    let z = Math.max(0.25, Math.min(8, 320 / Math.max(...sizes.map(([a, b]) => Math.max(a, b)))));
+    if (pixel) z = Math.max(1, Math.floor(z));
+    const M = 14, gap = 16, LAB = 16, head = 44;
+    const labelW = Math.max(...states.map((x, i) => Math.max(textW(x.state, bold), textW(i ? `variante ${x.state}` : 'a pose parada', font), meta.fonts[x.state] ? textW(`fontc ${meta.fonts[x.state]}`, font) : 0))) + 18;
+    const cellsW = sizes.reduce((a, [sw]) => a + Math.round(sw * z) + gap, -gap), rowH = Math.max(...sizes.map(([, sh]) => Math.round(sh * z))) + LAB;
+    const title = `ui=${g.ui}${g.slice ? ` · slice=${g.slice.join(',')}` : ' · sem slice= (estica tudo)'}${g.stretch !== 'stretch' ? ` · stretch=${g.stretch}` : ''} · ${w}×${h} px${s !== 1 ? ` (escala ${Math.round(s * 1000) / 1000})` : ''}`;
+    const legend = '- - as linhas do slice=: os cantos não esticam, as bordas esticam num sentido e o meio nos dois';
+    const width = Math.max(M * 2 + labelW + cellsW, M * 2 + textW(title, bold), M * 2 + textW(legend, font));
+    const height = M + head + states.length * (rowH + gap) - gap + M;
+    const out = document.createElement('canvas');
+    out.width = width;
+    out.height = height;
+    const ctx = out.getContext('2d');
+    ctx.fillStyle = CONTACT.bg;
+    ctx.fillRect(0, 0, width, height);
+    ctx.textBaseline = 'middle';
+    ctx.font = bold;
+    ctx.fillStyle = CONTACT.ink;
+    ctx.fillText(title, M, M + 8);
+    ctx.font = font;
+    ctx.fillStyle = CONTACT.soft;
+    ctx.fillText(legend, M, M + 26);
+    const bg = typeof m0.canvas.bg === 'string' ? m0.canvas.bg : null;
+    // a textura esticada no tamanho do Godot, e depois ampliada para a folha
+    const cell = document.createElement('canvas'), cx = cell.getContext('2d');
+    states.forEach((x, i) => {
+      const y = M + head + i * (rowH + gap);
+      ctx.font = bold;
+      ctx.fillStyle = CONTACT.ink;
+      ctx.fillText(x.state, M, y + 8);
+      ctx.font = font;
+      ctx.fillStyle = CONTACT.soft;
+      ctx.fillText(i ? `variante ${x.state}` : 'a pose parada', M, y + 24);
+      if (meta.fonts[x.state]) ctx.fillText(`fontc ${meta.fonts[x.state]}`, M, y + 38);
+      let cx0 = M + labelW;
+      for (const [sw, sh] of sizes) {
+        const dw = Math.round(sw * z), dh = Math.round(sh * z);
+        // o fundo: a cor do canvas, ou o xadrez (transparente)
+        if (bg && bg !== 'none' && bg !== 'transparent') { ctx.fillStyle = bg; ctx.fillRect(cx0, y, dw, dh); }
+        else {
+          const k = 8;
+          for (let yy = 0; yy < dh; yy += k) for (let xx = 0; xx < dw; xx += k) { ctx.fillStyle = ((xx + yy) / k) % 2 ? '#6b6f78' : '#7d818a'; ctx.fillRect(cx0 + xx, y + yy, Math.min(k, dw - xx), Math.min(k, dh - yy)); }
+        }
+        cell.width = sw;
+        cell.height = sh;
+        cx.clearRect(0, 0, sw, sh);
+        cx.imageSmoothingEnabled = !pixel;
+        G.drawNine(cx, tex[i].canvas, q, 0, 0, sw, sh, g.stretch);
+        ctx.imageSmoothingEnabled = !pixel;
+        ctx.drawImage(cell, 0, 0, sw, sh, cx0, y, dw, dh);
+        ctx.imageSmoothingEnabled = true;
+        // a palavra na cor do texto, no meio do conteúdo
+        if (meta.fonts[x.state]) {
+          const ch = (sh - pad[1] - pad[3]) * z, fs = Math.max(9, Math.min(16 * z, ch * 0.7));
+          ctx.font = `bold ${Math.round(fs)}px sans-serif`;
+          ctx.fillStyle = meta.fonts[x.state];
+          ctx.textAlign = 'center';
+          ctx.fillText('Texto', cx0 + (pad[0] + (sw - pad[0] - pad[2]) / 2) * z, y + (pad[1] + (sh - pad[1] - pad[3]) / 2) * z);
+          ctx.textAlign = 'left';
+        }
+        // as linhas do slice=
+        ctx.save();
+        ctx.strokeStyle = '#e11d48';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        for (const lx of [q[0], sw - q[2]]) if (lx > 0 && lx < sw) { const px = Math.round(cx0 + lx * z) + 0.5; ctx.moveTo(px, y); ctx.lineTo(px, y + dh); }
+        for (const ly of [q[1], sh - q[3]]) if (ly > 0 && ly < sh) { const py = Math.round(y + ly * z) + 0.5; ctx.moveTo(cx0, py); ctx.lineTo(cx0 + dw, py); }
+        ctx.stroke();
+        ctx.restore();
+        ctx.font = font;
+        ctx.fillStyle = CONTACT.soft;
+        ctx.fillText(`${sw}×${sh}`, cx0, y + dh + 9);
+        cx0 += dw + gap;
+      }
+    });
+    return out;
+  }
+
   // A folha de comparar vistas (linha de comando --compare): as vistas paradas lado a lado, na mesma escala, com uma
   // linha tracejada na altura de cada junta da vista principal. Em cada vista, a bolinha da junta: cheia, a desenhada
   // (side=x,y, back=x,y); vazia, onde ela cairia pelas peças (V.compare); com o quanto ela sai da linha, verde até 4
@@ -798,6 +893,11 @@
   // Uma exportação da janela (folha, Godot, GIF, WebP ou vídeo): cada variante (parse(v) lê o desenho dela), num .zip quando sai
   // mais de um arquivo. all: todas as variantes (o "Só o PNG" não vale).
   async function exportJob(kind, o, parse, variants, all) {
+    // godot ui=: todos os estados de uma vez (a pose parada e as variantes com o nome de um estado)
+    if (kind === 'godot') {
+      const m0 = parse(null);
+      if (m0.godot && m0.godot.ui) return uiJob(m0, o, parse);
+    }
     const files = [];
     let first = null;
     for (const v of variants) {
@@ -813,6 +913,17 @@
     }
     const png = files.find((f) => f.png);
     return { blob, name, png: png && !all ? { blob: png.blob, name: png.name } : null, preview: first.preview, video: !!first.video, info: first.info, count: files.length, names: files.map((f) => f.name) };
+  }
+
+  // A peça de interface (godot ui=) para o Godot: a imagem e o StyleBoxTexture de cada estado, num .zip
+  async function uiJob(m0, o, parse) {
+    const U = W.lang.GODOT_UI[m0.godot.ui], states = [{ state: U.states[0], model: m0 }];
+    for (const st of U.states.slice(1)) if (m0.variants.includes(st)) states.push({ state: st, model: parse(st) });
+    const r = W.godot.uiFiles(states, { base: o.baseName, scale: o.scale });
+    const files = await Promise.all(r.files.map(async (f) => ({ name: f.name, blob: f.canvas ? await toBlob(f.canvas, 'image/png') : new Blob([f.text], { type: 'text/plain' }) })));
+    const blob = W.zip(await Promise.all(files.map(async (f) => ({ name: f.name, data: await bytesOf(f.blob) }))));
+    const g = m0.godot, sl = g.slice ? ` · slice ${g.slice.map((v) => Math.round(v * r.meta.scale * 1000) / 1000).join(',')}` : '';
+    return { blob, name: `${o.baseName}_godot.zip`, png: null, preview: files[0].blob, video: false, info: `${r.meta.w} × ${r.meta.h} px · estilo do Godot (ui=${g.ui}): ${states.map((x) => x.state).join(', ')}${sl}`, count: files.length, names: files.map((f) => f.name) };
   }
 
   // ---------- janela de exportação ----------
@@ -1286,5 +1397,5 @@
     return out;
   }
 
-  W.exporter = { imageCanvas, trajectoryCanvas, contactCanvas, compareCanvas, cmp: { color: cmpColor, num: cmpNum, off: cmpOff, colors: CMP }, filmContactCanvas, contactTime, svgText, gifBytes, webpBytes, videoFrames, frameList, parseSeq, isSeq, sheetCanvas, godotText, image, gif, sheet, contentRect, buildFiles, exportJob, download, setupDialog, BUILD, ALL, SEQ, solidBg, artTarget, artThumb };
+  W.exporter = { imageCanvas, trajectoryCanvas, contactCanvas, uiContactCanvas, compareCanvas, cmp: { color: cmpColor, num: cmpNum, off: cmpOff, colors: CMP }, filmContactCanvas, contactTime, svgText, gifBytes, webpBytes, videoFrames, frameList, parseSeq, isSeq, sheetCanvas, godotText, image, gif, sheet, contentRect, buildFiles, exportJob, download, setupDialog, BUILD, ALL, SEQ, solidBg, artTarget, artThumb };
 })(window.Weasel = window.Weasel || {});

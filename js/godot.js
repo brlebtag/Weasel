@@ -717,5 +717,135 @@ func _weasel_eventos(nomes: Array) -> void:
     return { files, kind: 'scene', sheet: r, mirrored, boxes: boxList(model).length, points: model.points.size };
   }
 
-  W.godot = { spriteFramesText, sceneText, tilesetText, packageFiles, playerAnims, rootOf, boxList, SCRIPT, dirOf, ROOT_TYPES, pascal, methodTrack, eventKeys, changes, speedsProp, phasesProp, transProp };
+  // ---------- interface (godot ui=) ----------
+  // Cada tipo: os tipos do Godot que usam a peça no tema (o primeiro é o base_type das variações), o estilo que vale
+  // quando falta a variante (null = nenhum: o Godot não desenha nada por cima) e o nome da cor do texto de cada estado.
+  const UI = {
+    button: {
+      types: ['Button'],
+      fallback: { hover: 'normal', pressed: 'normal', disabled: 'normal', focus: null, hover_pressed: 'pressed' },
+      font: { normal: 'font_color', hover: 'font_hover_color', pressed: 'font_pressed_color', disabled: 'font_disabled_color', focus: 'font_focus_color', hover_pressed: 'font_hover_pressed_color' },
+      // a cor do texto do focus: o estado de baixo continua o mesmo, então é a do normal
+      fontFallback: { focus: 'normal' },
+    },
+    panel: { types: ['PanelContainer', 'Panel'] },
+    progress: { types: ['ProgressBar'], fallback: { fill: 'background' }, font: { background: 'font_color' } },
+    separator: { types: ['HSeparator'] },
+  };
+  const SIDES = ['left', 'top', 'right', 'bottom'];
+  const STRETCH_MODE = { stretch: 0, tile: 1, fit: 2 };
+  // a divisória: deitada (HSeparator) ou em pé (VSeparator), pelo formato do canvas
+  const uiTypes = (meta) => (meta.ui === 'separator' ? [meta.h > meta.w ? 'VSeparator' : 'HSeparator'] : UI[meta.ui].types);
+  // o estado de onde vem o estilo (ou a cor do texto): o próprio, ou o da lista de substitutos
+  function uiFrom(meta, state, font) {
+    const U = UI[meta.ui], have = font ? meta.fonts : meta.styles;
+    let s = state;
+    for (let i = 0; i < 4 && s && !have[s]; i++) s = (font && U.fontFallback && s in U.fontFallback ? U.fontFallback : U.fallback || {})[s];
+    return s && have[s] ? s : null;
+  }
+  // a escala das margens: a da exportação, e na pixel art small, 1 pixel por bloco
+  const uiScale = (model, scale) => (W.art && W.art.small(model) ? W.art.smallScale(model, scale) : scale);
+  // StyleBoxTexture de um estado. o = { imagePath, scale, w, h } (w e h: o tamanho da imagem, em pixels)
+  function styleBoxText(g, o) {
+    const s = o.scale, q = (g.slice || [0, 0, 0, 0]).map((v) => v * s);
+    let pad = g.pad ? g.pad.map((v) => v * s) : null;
+    // a divisória tem a altura da imagem (no Godot, a altura dela é a soma das margens do conteúdo)
+    if (!pad && g.ui === 'separator') pad = o.h > o.w ? [Math.floor(o.w / 2), -1, o.w - Math.floor(o.w / 2), -1] : [-1, Math.floor(o.h / 2), -1, o.h - Math.floor(o.h / 2)];
+    const out = ['[gd_resource type="StyleBoxTexture" format=3]', '', `[ext_resource type="Texture2D" path=${quote(o.imagePath)} id="1_tex"]`, '', '[resource]'];
+    if (pad) SIDES.forEach((k, i) => { if (pad[i] >= 0) out.push(`content_margin_${k} = ${flo(pad[i])}`); });
+    out.push('texture = ExtResource("1_tex")');
+    SIDES.forEach((k, i) => { if (q[i]) out.push(`texture_margin_${k} = ${flo(q[i])}`); });
+    const mode = STRETCH_MODE[g.stretch] || 0;
+    if (mode) out.push(`axis_stretch_horizontal = ${mode}`, `axis_stretch_vertical = ${mode}`);
+    out.push('');
+    return out.join('\n');
+  }
+  // Os arquivos de uma peça de interface: a imagem e o StyleBoxTexture de cada estado (a pose parada e as variantes
+  // com o nome de um estado). states = [{ state, model }], a pose parada primeiro. o = { base, scale, type } (type: o nome
+  // do arquivo, que dá o nome da variação no tema quando o godot não tem name=).
+  // meta: o que o tema precisa (themeText).
+  function uiFiles(states, o) {
+    const m0 = states[0].model, g = m0.godot, s = uiScale(m0, o.scale || 1), files = [];
+    const w = Math.max(1, Math.round(m0.canvas.w * s)), h = Math.max(1, Math.round(m0.canvas.h * s));
+    const meta = { ui: g.ui, name: g.name || pascal(o.type || o.base), default: g.default, w, h, styles: {}, fonts: {}, slice: g.slice, scale: s };
+    for (const { state, model } of states) {
+      const name = state === states[0].state ? o.base : `${o.base}_${state}`;
+      const canvas = S.renderImage(model, S.makePose(model, null, 0), { scale: s, rect: { x: 0, y: 0, w: model.canvas.w, h: model.canvas.h }, transparent: true, screen: false });
+      files.push({ name: `${name}.png`, canvas, state });
+      files.push({ name: `${name}.tres`, text: styleBoxText(model.godot, { imagePath: `${name}.png`, scale: s, w: canvas.width, h: canvas.height }), state });
+      meta.styles[state] = `${name}.tres`;
+      if (model.godot.fontc) meta.fonts[state] = model.godot.fontc;
+    }
+    return { files, meta };
+  }
+  const colorText = (hex) => {
+    const c = W.geom.parseHex(hex) || [255, 255, 255, 1];
+    return `Color(${[c[0] / 255, c[1] / 255, c[2] / 255, c[3]].map(num).join(', ')})`;
+  };
+  // O Theme de um pacote: pieces = [{ meta, dir, file }] (dir: a pasta dos .tres da peça, a partir do tema; file: o
+  // nome da peça nas mensagens). Em cada tipo, a peça com default (ou a primeira) é o estilo do tipo; todas viram
+  // variações (theme_type_variation) com o nome delas. Devolve { text, notes, types, variations }.
+  function themeText(pieces) {
+    const ext = [], lines = [], notes = [], ids = new Map(), types = [], variations = [];
+    let empty = false;
+    const res = (p) => {
+      if (!ids.has(p)) { ids.set(p, `${ids.size + 1}_style`); ext.push(`[ext_resource type="StyleBoxTexture" path=${quote(p)} id="${ids.get(p)}"]`); }
+      return `ExtResource("${ids.get(p)}")`;
+    };
+    const write = (type, p) => {
+      const { meta } = p, U = UI[meta.ui];
+      for (const st of W.lang.GODOT_UI[meta.ui].states) {
+        const from = uiFrom(meta, st, false);
+        if (from) lines.push(`${type}/styles/${st} = ${res((p.dir ? p.dir + '/' : '') + meta.styles[from])}`);
+        else { empty = true; lines.push(`${type}/styles/${st} = SubResource("StyleBoxEmpty_none")`); }
+      }
+      if (U.font && Object.keys(meta.fonts).length) for (const st of Object.keys(U.font)) { const from = uiFrom(meta, st, true); if (from) lines.push(`${type}/colors/${U.font[st]} = ${colorText(meta.fonts[from])}`); }
+      if (meta.ui === 'separator') lines.push(`${type}/constants/separation = ${Math.round(type === 'VSeparator' ? meta.w : meta.h)}`);
+    };
+    // o estilo de cada tipo: a peça com default, ou a primeira
+    const groups = new Map();
+    for (const p of pieces) { const t = uiTypes(p.meta)[0]; if (!groups.has(t)) groups.set(t, []); groups.get(t).push(p); }
+    for (const [t, list] of groups) {
+      const marked = list.filter((p) => p.meta.default), main = marked[0] || list[0];
+      if (marked.length > 1) notes.push(`${marked.length} peças com default no ${t} (${marked.map((p) => p.file).join(', ')}): vale ${main.file}`);
+      else if (!marked.length && list.length > 1) notes.push(`${list.length} peças no ${t} e nenhuma com default: o ${t} usa ${main.file} (godot … default escolhe outra)`);
+      for (const type of uiTypes(main.meta)) { write(type, main); types.push({ type, file: main.file }); }
+    }
+    // as variações: uma por peça, com o nome dela (name=, ou o do arquivo)
+    const seen = new Map();
+    for (const p of pieces) {
+      const n = p.meta.name, base = uiTypes(p.meta)[0];
+      if (seen.has(n)) { notes.push(`duas peças com o nome ${n} no tema (${seen.get(n)} e ${p.file}): a segunda fica de fora; ponha name= no godot de uma delas`); continue; }
+      seen.set(n, p.file);
+      if (uiTypes(p.meta).includes(n)) continue;
+      lines.push(`${n}/base_type = &${quote(base)}`);
+      write(n, p);
+      variations.push({ name: n, base, file: p.file });
+    }
+    const out = ['[gd_resource type="Theme" format=3]', '', ...ext, ''];
+    if (empty) out.push('[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_none"]', '');
+    out.push('[resource]', ...lines, '');
+    return { text: out.join('\n'), notes, types, variations };
+  }
+  // A textura desenhada como o StyleBoxTexture do Godot: os cantos parados, as bordas esticam (ou repetem) num sentido
+  // e o meio nos dois. q = as margens em pixels da textura; mode = stretch, tile ou fit. Para a folha de conferência.
+  function drawNine(ctx, img, q, x, y, w, h, mode) {
+    const [l, t, r, b] = q, iw = img.width, ih = img.height;
+    const sx = [0, l, iw - r, iw], dx = [x, x + l, x + w - r, x + w], sy = [0, t, ih - b, ih], dy = [y, y + t, y + h - b, y + h];
+    const step = (src, dst) => (mode === 'fit' ? dst / Math.max(1, Math.round(dst / src)) : src);
+    for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) {
+      const sw = sx[i + 1] - sx[i], sh = sy[j + 1] - sy[j], dw = dx[i + 1] - dx[i], dh = dy[j + 1] - dy[j];
+      if (sw <= 0 || sh <= 0 || dw <= 0 || dh <= 0) continue;
+      if (!mode || mode === 'stretch' || (i !== 1 && j !== 1)) { ctx.drawImage(img, sx[i], sy[j], sw, sh, dx[i], dy[j], dw, dh); continue; }
+      const tw = i === 1 ? step(sw, dw) : dw, th = j === 1 ? step(sh, dh) : dh;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(dx[i], dy[j], dw, dh);
+      ctx.clip();
+      for (let yy = dy[j]; yy < dy[j] + dh - 1e-6; yy += th) for (let xx = dx[i]; xx < dx[i] + dw - 1e-6; xx += tw) ctx.drawImage(img, sx[i], sy[j], sw, sh, xx, yy, tw, th);
+      ctx.restore();
+    }
+  }
+
+  W.godot = { spriteFramesText, sceneText, tilesetText, packageFiles, playerAnims, rootOf, boxList, SCRIPT, dirOf, ROOT_TYPES, pascal, methodTrack, eventKeys, changes, speedsProp, phasesProp, transProp, UI, uiFiles, styleBoxText, themeText, uiTypes, uiFrom, uiScale, drawNine };
 })(window.Weasel = window.Weasel || {});

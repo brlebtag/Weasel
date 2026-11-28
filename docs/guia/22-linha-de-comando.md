@@ -144,7 +144,7 @@ O formato sai da **extensão** do `-o`. O `-f` escolhe o formato pelo nome: quan
 | `.webp` | `webp` | um WebP animado (só de desenhos, não de filmes) |
 | — | `build` | a pintura passo a passo: um GIF, ou o formato do `-o` (`.webp` ou um vídeo) |
 | `.zip` ou `.json` | `sheet` | a sprite sheet: um PNG com os quadros e um JSON; com `.zip`, os dois dentro de um zip |
-| `.tres` | `godot` | a sprite sheet e o SpriteFrames do Godot; num arquivo com `tileset`, o TileSet |
+| `.tres` | `godot` | a sprite sheet e o SpriteFrames do Godot; num arquivo com `tileset`, o TileSet; com `godot ui=`, um StyleBoxTexture por estado |
 | `.tscn` | `tscn` | a cena pronta do Godot: a folha, o normal map, o `.tres`, o `.tscn` e o `weasel_anim.gd` |
 | `.mp4` | `mp4` | vídeo H.264, que toca em qualquer lugar |
 | `.mkv` | `mkv` | o mesmo vídeo H.264, em MKV |
@@ -399,10 +399,12 @@ node cli/weasel.js exemplos/blocos.weasel -f godot --normal -o godot/blocos.tres
 
 Num arquivo com `tileset`, o `-f godot` faz o TileSet: a imagem dos blocos e o `.tres`.
 
+Numa peça de interface (`godot ui=`), o `-f godot` (ou `-o botao.tres`) faz uma imagem e um `StyleBoxTexture` para cada estado: `botao.png` e `botao.tres` (a pose parada), `botao_hover.png` e `botao_hover.tres`… E o `--contact` faz a folha de conferência da peça: cada estado em três tamanhos, esticado como no Godot. O passo a passo está no [capítulo 16](16-jogo-avancado.md#a-interface-do-jogo-botões-e-painéis-que-esticam).
+
 | Opção | O que faz | Valores | Padrão |
 |---|---|---|---|
 | `-o arquivo.tscn` (ou `-f tscn`) | a cena pronta, com todos os arquivos acima | — | — |
-| `-f godot` (ou `-o arquivo.tres`) | só a folha e o SpriteFrames (`.tres`); num arquivo com `tileset`, o TileSet | — | — |
+| `-f godot` (ou `-o arquivo.tres`) | só a folha e o SpriteFrames (`.tres`); num arquivo com `tileset`, o TileSet; com `godot ui=`, os estilos da interface | — | — |
 | `--normal` | o normal map também no `-f godot` (e na sprite sheet) | — | desligada; na cena, ligada |
 | `--no-normal` | a cena sem o normal map | — | a cena vem com o normal map |
 | `--no-mirror` | a cena sem o lado espelhado | — | a cena cria o lado que falta: de `walk_right`, o `walk_left` |
@@ -851,6 +853,7 @@ node cli/weasel.js build vitoriano
 - **Um arquivo que outro inclui** (o tema) é uma biblioteca e não sai. Um filme também não. Os dois saem com uma linha `export` (abaixo).
 - **Um erro numa peça não para o build:** a mensagem aparece, com o arquivo, a linha e a coluna, a peça ganha um `✗`, as outras saem, e o código de saída é 1.
 - **A folha** (`assets/_folha.png`): todas as imagens que saíram, por pasta, cada uma com o nome; as maiores que 360 pixels diminuem até caber (o nome diz quanto). É a imagem para conferir o pacote de uma vez.
+- **A interface do Godot:** uma peça com `godot ui=` sai em `.tres` (a imagem e o `StyleBoxTexture` de cada estado), e o build junta todas no **tema** `assets/_tema.tres`, com a linha `✓ tema` no relatório. No Godot, o tema vai no controle de cima da interface ([capítulo 16](16-jogo-avancado.md#o-tema-do-pacote-_tematres)).
 
 Quando uma peça precisa de outra saída, ela diz no próprio arquivo, com linhas `export` ([referência](20-referencia.md#export)). As opções são as da linha de comando, escritas como atributo; o arquivo vai na pasta da peça:
 

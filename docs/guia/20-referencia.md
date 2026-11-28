@@ -2800,10 +2800,11 @@ key 12 braco=0,0,-20
 
 ### `godot`
 
-Diz como sai a cena do Godot (`.tscn`): o tipo do nó raiz, a origem, o nome, a força do relevo e se a cena usa quadros prontos ou esqueleto. Sem esta linha, a cena sai com os padrões da tabela.
+Diz como sai a cena do Godot (`.tscn`): o tipo do nó raiz, a origem, o nome, a força do relevo e se a cena usa quadros prontos ou esqueleto. Sem esta linha, a cena sai com os padrões da tabela. Com `ui=`, o desenho não é um personagem: ele vira o estilo de um controle da interface (um `StyleBoxTexture`), com um estado por variante.
 
 ```
 godot [body=tipo] [root=x,y] [name=Nome] [normal=força] [rig=frames|bones]
+godot ui=tipo [slice=margens] [pad=margens] [fontc=cor] [stretch=stretch|tile|fit] [name=Nome] [default]
 ```
 
 <!-- conferir -->
@@ -2820,9 +2821,15 @@ box pega circle 60,60 40
 |---|---|---|---|---|
 | `body=` | o tipo do nó raiz | `character` (CharacterBody2D), `static` (StaticBody2D), `area` (Area2D), `rigid` (RigidBody2D) ou `node` (Node2D) | `character` | não |
 | `root=x,y` | o ponto do desenho que vira a origem (0,0) da cena | dois números, em pixels | o `root=` do [`unity`](#unity); sem `unity`, o meio da base do recorte (o desenho mais 8 pixels de margem); com `rig=bones`, o meio da base do canvas | não |
-| `name=` | o nome do nó raiz | letras sem acento, números e `_`, sem começar com número | o nome do arquivo exportado, juntando as palavras com maiúscula (`-o moeda_de_ouro.tscn` vira `MoedaDeOuro`) | não |
+| `name=` | o nome do nó raiz; com `ui=`, o nome da variação no tema | letras sem acento, números e `_`, sem começar com número | o nome do arquivo exportado, juntando as palavras com maiúscula (`-o moeda_de_ouro.tscn` vira `MoedaDeOuro`); com `ui=`, o do arquivo `.weasel` | não |
 | `normal=` | a força do relevo do normal map (para a luz do Godot); 0 deixa chapado | de 0 a 10 | 1 | não |
 | `rig=` | `frames`: uma imagem pronta por quadro; `bones`: um esqueleto de verdade (`Bone2D`), ainda experimental | `frames` ou `bones` | `frames` | não |
+| `ui=` | o desenho vira o estilo de um controle da interface: a pose parada é o primeiro estado, e as variantes com o nome de um estado viram aquele estado | `button` (`normal`; variantes `hover`, `pressed`, `disabled`, `focus`, `hover_pressed`), `panel` (`PanelContainer` e `Panel`), `progress` (`background`; variante `fill`) ou `separator` (`HSeparator`, ou `VSeparator` com o `canvas` em pé) | uma cena de personagem | não |
+| `slice=` | com `ui=`: as margens que não esticam (o 9-slice): os cantos ficam do mesmo tamanho, as bordas esticam num sentido e o meio nos dois | 1 número (todos os lados), 2 (os lados; em cima e embaixo) ou 4 (esquerda, cima, direita, baixo), em pixels, de 0 para cima | nenhuma: a imagem inteira estica | não |
+| `pad=` | com `ui=`: o espaço entre a borda e o que fica dentro (o texto do botão, os filhos do painel) | como no `slice=` | o do `slice=` | não |
+| `fontc=` | com `ui=button` ou `ui=progress`: a cor do texto; cada variante tem a sua (pela `palette` dela) | uma cor (`#hex` ou nome da `palette`) | a do tema do Godot | não |
+| `stretch=` | com `ui=`: como as bordas e o meio crescem | `stretch` (esticam), `tile` (repetem) ou `fit` (repetem sem cortar no fim) | `stretch` | não |
+| `default` | com `ui=`: no tema do `weasel build`, esta é a peça do tipo (o estilo de todo `Button`, de todo painel…) | palavra solta | a primeira peça do tipo, pela ordem das pastas e dos arquivos | não |
 
 O `.tscn` sai com a folha (`.png`), o normal map (`_normal.png`), o `.tres` (SpriteFrames) e o ajudante `weasel_anim.gd`, que toca as animações. O ajudante começa virado para baixo. Quando falta a animação de uma direção (num personagem só de lado, com `_left` e `_right`), ele toca a do lado para onde o personagem vai; andando reto para cima ou para baixo, ou parado, fica virado para o lado de antes.
 
@@ -2833,8 +2840,24 @@ O `.tscn` sai com a folha (`.png`), o normal map (`_normal.png`), o `.tres` (Spr
 - O `.tscn` leva sempre todas as animações (o `-a` não vale), sai sempre com fundo transparente e sempre recortado.
 - Com duas linhas `godot`, vale a de baixo (o Weasel avisa).
 - `rig=bones` num desenho com `yaw=`, `pitch=`, `z=` ou `iso` dá aviso: o esqueleto do Godot não gira em 3D, e essas partes ficam paradas.
+- Com `ui=`, o `-f godot` (ou `-o nome.tres`) faz uma imagem e um `StyleBoxTexture` por estado, de uma vez (`botao.tres`, `botao_hover.tres`…); o `--variant` não vale, e `.tscn` é erro. O tema (`_tema.tres`) sai do [`weasel build`](22-linha-de-comando.md#um-pacote-de-peças-weasel-build).
+- O Godot desenha o `focus` **por cima** do estado de baixo: a variante `focus` deve desenhar só o anel em volta, com o resto transparente (`#00000000`). Sem ela, o botão escolhido não ganha nada por cima.
+- Uma variante que não é um estado do tipo fica de fora do Godot (aviso). Um `ui=progress` sem a variante `fill` dá aviso: a parte cheia sairia igual ao fundo.
+- `slice=` cujas margens somam a largura (ou a altura) do `canvas` dá aviso: não sobra meio para esticar. Na divisória, só conta o comprimento. Com `art pixel size=N`, uma margem que não é múltiplo de N dá aviso.
+- Com `ui=`, `body=`, `root=`, `rig=` e `normal=` dão aviso; `slice=`, `pad=`, `fontc=`, `stretch=` e `default` sem `ui=` também.
 
-**Para aprender:** [O nó do Godot: `godot`](15-jogo-personagem.md#o-nó-do-godot-godot) e [Exportando para o Godot](15-jogo-personagem.md#do-weasel-para-o-godot).
+<!-- conferir -->
+```weasel
+canvas 96 40 bg=none
+palette ouro=#c9a75a fundo=#5a3a22 texto=#f0e6d0
+variant hover ouro=#ffd27a texto=#ffffff
+variant pressed fundo=#3a2414
+# um botão da interface: as variantes viram os estados, e os 12 pixels de cada lado não esticam
+godot ui=button slice=12 pad=14,8 fontc=texto
+rect corpo 2,2 92,36 r=10 corner=notch c=fundo inkc=ouro ink=3
+```
+
+**Para aprender:** [O nó do Godot: `godot`](15-jogo-personagem.md#o-nó-do-godot-godot), [Exportando para o Godot](15-jogo-personagem.md#do-weasel-para-o-godot) e [A interface do jogo](16-jogo-avancado.md#a-interface-do-jogo-botões-e-painéis-que-esticam).
 
 ### `views`
 

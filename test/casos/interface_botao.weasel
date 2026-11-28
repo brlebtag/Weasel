@@ -1,0 +1,12 @@
+# godot ui=button: as quatro margens do slice=, o pad=, a cor do texto em cada estado e uma variante que não é estado
+canvas 120 48 bg=#2b2f38
+palette borda=#8fb3d9 fundo=#22384f texto=#e6eef7 anel=#00000000
+variant hover borda=#c4dcf5 fundo=#2d4a68
+variant pressed fundo=#172636 texto=#b9c8d8
+variant disabled borda=#5d6670 fundo=#30353b texto=#7b838c
+variant focus borda=#00000000 fundo=#00000000 anel=#ffd27a
+variant noite fundo=#0c141d
+godot ui=button slice=16,10,16,14 pad=18,6 fontc=texto name=Azul
+rect corpo 3,3 114,40 r=8 corner=chamfer c=fundo inkc=borda ink=3
+line risco c=borda w=2 : 12,36 108,36
+rect anel 1,1 118,44 r=9 corner=chamfer c=none inkc=anel ink=2

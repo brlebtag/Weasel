@@ -1,0 +1,7 @@
+rect barra @0.000 +0.541
+rect gomo000 @0.541 +0.182
+rect gomo001 @0.723 +0.182
+rect gomo002 @0.904 +0.182
+rect gomo003 @1.086 +0.182
+rect gomo004 @1.268 +0.182
+total 1.450

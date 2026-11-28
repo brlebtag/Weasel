@@ -1,0 +1,8 @@
+# a janela de diálogo: a variação Janela, com o meio repetido
+canvas 120 120 bg=none
+include "../tema.weasel"
+godot ui=panel slice=24 name=Janela stretch=tile
+rect fundo 4,4 112,112 r=8 corner=chamfer c=fundo inkc=ouro ink=4
+repeat i 0..3
+ellipse ponto{i} {30+i*20},60 3 c=brilho
+end

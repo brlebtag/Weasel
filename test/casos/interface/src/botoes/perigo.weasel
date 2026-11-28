@@ -1,0 +1,7 @@
+# um botão vermelho: a variação Perigo, em escala 2
+canvas 96 40 bg=none
+include "../tema.weasel"
+variant hover sangue=#d04848
+godot ui=button slice=12 fontc=texto
+export "perigo@2x.tres" scale=2
+rect corpo 2,2 92,36 r=10 c=sangue inkc=ouro ink=3

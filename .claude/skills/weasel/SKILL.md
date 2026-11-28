@@ -79,7 +79,7 @@ Um pacote é um conjunto de peças que precisam parecer do mesmo jogo: botões, 
   estilo.md                     as regras do estilo e a lista das peças
   src/tema.weasel               palette, gradient, pattern e os def de todo o pacote (nenhum desenho)
   src/<grupo>/<peca>.weasel     uma peça por arquivo, com include do tema
-  assets/<grupo>/<peca>.png     o que o weasel build grava (e assets/_folha.png, a folha)
+  assets/<grupo>/<peca>.png     o que o weasel build grava (e assets/_folha.png, a folha; com godot ui=, .tres e assets/_tema.tres)
 ```
 
 1. **`estilo.md`.** Transforme o pedido e as imagens de referência em regras: a paleta (cada cor com um nome e para que serve), a linha (as grossuras, cantos vivos ou redondos, pontas), a luz (de onde vem; com brilho ou sem), as formas (angulosas, arredondadas, que ornamentos valem), o que **não** fazer, e a lista das peças, com o tamanho de cada uma. Das referências, descreva em palavras o que pegar de cada uma; não copie nenhuma. **Se o pacote vai ter pixel art,** escolha o `size=` aqui e desenhe na grade desde a primeira peça (veja as armadilhas): depois, sem mexer nas peças, não dá para consertar.
@@ -99,6 +99,8 @@ rect corpo 4,4 152,48 r=6 c=fundo ink=line
 layer textos guide
 text t 80,36 "CAÇAR" size=18 align=center c=ink
 variant hover ouro=#f0d48a
+# para a interface do Godot: o estilo do Button, com os 10 px de cada lado sem esticar
+godot ui=button slice=10 fontc=ink
 ```
 
 **Exportar o pacote:** `weasel build`, da raiz do repositório.
@@ -117,6 +119,7 @@ node cli/weasel.js build caminho/do/pacote --art "pixel size=2 dither=bayer" -o 
   export "cruz@4x.png" scale=4
   export "cruz_fundo.jpg" bg=#3a3f4b
   ```
+- **A interface do Godot:** com `godot ui=button|panel|progress|separator slice=margens` na peça, o build a exporta em `.tres` (a imagem e o `StyleBoxTexture` de cada estado; as variantes `hover`, `pressed`, `disabled`, `focus` viram os estados, e `fill` é a parte cheia da barra) e junta todas no tema `assets/_tema.tres`. `default` escolhe a peça do tipo; as outras viram variações com o nome do arquivo. `fontc=` é a cor do texto (um nome da `palette`, que as variantes trocam). **Confira o esticar** com `node cli/weasel.js peca.weasel --contact -o conferencia.png` e leia a imagem: cada estado em três tamanhos, com as linhas do `slice=`. Um ícone não precisa de `ui=`.
 - **A versão em pixel art** é o mesmo pacote com `--art`, numa pasta ao lado; nada de arquivos novos. Vale o que as armadilhas dizem da pixel art: desenhe na grade desde o começo.
 - **Para o usuário acompanhar:** `npm run web -- --dir caminho/do/pacote` abre o editor nos arquivos da pasta (ele grava e recarrega sozinho) e a galeria em `/galeria`, que se atualiza a cada build. Sugira isso quando ele quiser ver o trabalho enquanto você faz.
 
@@ -149,7 +152,9 @@ Quando o pedido é "me dá opções", "brainstorm" ou o estilo ainda não está 
   - para sair limpo, **desenhe na grade**, que começa em `0,0`. Com `size=2`: um contorno de 2 px centrado numa coordenada ímpar cobre um bloco inteiro; um de 1 px fica centrado em `x,5`; os vãos têm pelo menos um bloco, com bordas retas.
 - **Na pixel art, uma cor com transparência continua transparente** (um vidro `#…b0`), mas o que tem menos da metade da opacidade conta como vazio: o `glow=` e um brilho fraco somem. Um degradê escuro e suave (uma vinheta) ou uma textura fraca vira degraus duros com o `dither=bayer`, que só pontilha onde a cor muda de um bloco para o outro: use `dither=full`. A ponta de um `taper=` solta pontinhos. Avise o usuário quando o pacote depende disso.
 - **O `blur=` numa camada com `clip=` ou `cut=`** fica dentro do recorte: manchas borradas recortadas pelo painel não saem dele.
-- **O contorno (`ink=`) tem sempre os cantos de fora redondos**, mesmo com `!`. Para cantos vivos, desenhe o contorno como forma cheia: a forma de fora com `cut=` da de dentro.
+- **O contorno (`ink=`) tem os cantos de fora redondos**, mesmo com `!`. Para cantos vivos, use `join=miter` (ou `bevel`, cortado); com `weight=`, o canto continua redondo.
+- **No `slice=` da interface, o que passa da linha estica.** Ornamentos, cantos mordidos e faixas de brilho ficam inteiros dentro das margens; senão, no botão grande eles esticam e entortam. A folha do `--contact` mostra isso.
+- **O `focus` é desenhado por cima** do estado de baixo, no Godot: a variante `focus` desenha só um anel, e apaga o resto com cores `#00000000` (veja o capítulo 16 do guia).
 - **Para um `variant` ligar um efeito** (o brilho do `hover`), ponha a cor do efeito na `palette` (`glow=halo,5`), transparente no normal (`halo=#00000000`) e visível na variante.
 - **O `small` do `art pixel`** vale só para a sprite sheet e o Godot. O PNG sai do tamanho do `canvas`, com cada bloco feito de vários pixels.
 - **O SVG sai sem o `art`.**
@@ -175,6 +180,7 @@ Quando o pedido é "me dá opções", "brainstorm" ou o estilo ainda não está 
 | `finish` (bloom, vinheta, granulado, posterizar) | `docs/guia/12-acabamento.md` |
 | `art pixel`, `art toon` e os 26 estilos | `docs/guia/13-estilos.md` |
 | personagem de jogo, Godot, três vistas | `docs/guia/15-jogo-personagem.md`, `16-jogo-avancado.md` e `17-jogo-tres-vistas.md` |
+| a interface do Godot (`godot ui=`, `slice=`, o tema) | `docs/guia/16-jogo-avancado.md`, seção "A interface do jogo" |
 | a linha de comando | `docs/guia/22-linha-de-comando.md` |
 | uma mensagem de erro | `docs/guia/25-problemas.md` |
 | arquivos completos | `exemplos/*.weasel` |

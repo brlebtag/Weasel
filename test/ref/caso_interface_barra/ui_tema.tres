@@ -1,0 +1,13 @@
+[gd_resource type="Theme" format=3]
+
+[ext_resource type="StyleBoxTexture" path="caso_interface_barra.tres" id="1_style"]
+[ext_resource type="StyleBoxTexture" path="caso_interface_barra_fill.tres" id="2_style"]
+
+[resource]
+ProgressBar/styles/background = ExtResource("1_style")
+ProgressBar/styles/fill = ExtResource("2_style")
+ProgressBar/colors/font_color = Color(1, 1, 1, 1)
+CasoInterfaceBarra/base_type = &"ProgressBar"
+CasoInterfaceBarra/styles/background = ExtResource("1_style")
+CasoInterfaceBarra/styles/fill = ExtResource("2_style")
+CasoInterfaceBarra/colors/font_color = Color(1, 1, 1, 1)

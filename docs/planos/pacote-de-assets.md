@@ -1,6 +1,6 @@
 # Pacote de assets: o Claude fazendo interface, ícones e peças no Weasel
 
-**Situação:** proposta de 28/11/2026. **Etapa 1 feita no mesmo dia**, sem versão (nenhum código do Weasel mudou): a skill, o `CLAUDE.md` e o teste com o pacote vitoriano. Veja [como ficou](#como-ficou-a-etapa-1-28112026). Com o teste, a ordem das etapas mudou (decidido no mesmo dia), e **os consertos saíram na 1.82.1**, também no mesmo dia: veja [como ficou](#como-ficou-a-1821-28112026). **A etapa 2 (as texturas) saiu na 1.83.0**, no mesmo dia: veja [como ficou](#como-ficou-a-etapa-2-1830-28112026). **A etapa 3 (o fluxo) saiu na 1.84.0**, no mesmo dia: veja [como ficou](#como-ficou-a-etapa-3-1840-28112026). **A etapa 4 (os itens pequenos da linguagem) saiu na 1.85.0**, no mesmo dia: veja [como ficou](#como-ficou-a-etapa-4-1850-28112026). Falta a etapa 5 (a interface no Godot), que espera o seu "pode fazer".
+**Situação:** proposta de 28/11/2026. **Etapa 1 feita no mesmo dia**, sem versão (nenhum código do Weasel mudou): a skill, o `CLAUDE.md` e o teste com o pacote vitoriano. Veja [como ficou](#como-ficou-a-etapa-1-28112026). Com o teste, a ordem das etapas mudou (decidido no mesmo dia), e **os consertos saíram na 1.82.1**, também no mesmo dia: veja [como ficou](#como-ficou-a-1821-28112026). **A etapa 2 (as texturas) saiu na 1.83.0**, no mesmo dia: veja [como ficou](#como-ficou-a-etapa-2-1830-28112026). **A etapa 3 (o fluxo) saiu na 1.84.0**, no mesmo dia: veja [como ficou](#como-ficou-a-etapa-3-1840-28112026). **A etapa 4 (os itens pequenos da linguagem) saiu na 1.85.0**, no mesmo dia: veja [como ficou](#como-ficou-a-etapa-4-1850-28112026). **A etapa 5 (a interface no Godot) saiu na 1.86.0**, no mesmo dia: veja [como ficou](#como-ficou-a-etapa-5-1860-28112026). Com ela, as cinco etapas estão feitas; fica a pergunta 15 (o fim de linha nesta máquina).
 
 **Origem:** um vídeo do YouTube sobre fazer arte de jogo por código com um agente, sem IA de imagem (a transcrição que você mandou, `https___www.youtube.com_watch.srt`). O autor mostra a ferramenta dele, o *Noct Asset Forge*. A transcrição não foi copiada para o repositório: o resumo abaixo basta. Os tempos entre parênteses são do vídeo.
 
@@ -265,7 +265,7 @@ Cada etapa só começa com o seu "pode fazer".
 - **Etapa 2, as texturas** (item 7): **feita na 1.83.0 (28/11/2026)**, com o `dither=full` da pergunta 14; veja [como ficou](#como-ficou-a-etapa-2-1830-28112026).
 - **Etapa 3, o fluxo: feita na 1.84.0 (28/11/2026),** veja [como ficou](#como-ficou-a-etapa-3-1840-28112026). O pedido era este: o `weasel build`, com a linha `export`, a `expr` fora do filme, a folha do pacote e a versão em pixel art (um `--art`, ou `art=` no `export`), e o `--bg` para olhar uma peça num fundo (item 5); e o `npm run web -- --dir` com a galeria (item 6).
 - **Etapa 4, os itens pequenos da linguagem: feita na 1.85.0 (28/11/2026),** veja [como ficou](#como-ficou-a-etapa-4-1850-28112026). O pedido era este: `palette strict` (item 4), `--set` e `--vary` (item 2), `rough=` (item 3), os cantos do `rect` (`corner=notch` ou `chamfer`), o `join=` do contorno e pular cópias no `repeat`.
-- **Etapa 5, a interface no Godot** (item 8), conferida no Godot 4.7.2.
+- **Etapa 5, a interface no Godot: feita na 1.86.0 (28/11/2026),** veja [como ficou](#como-ficou-a-etapa-5-1860-28112026). O pedido era este: o item 8, conferido no Godot 4.7.2.
 
 A ordem mudou depois do teste da etapa 1 (decidido em 28/11/2026): antes, os itens pequenos vinham na etapa 2 e as texturas na 4.
 
@@ -439,6 +439,49 @@ Os itens 2, 3 e 4 e os itens novos que o teste da etapa 1 pediu, mais o `wood` (
 
 ![A folha de opções do --vary: as pontas nas colunas e o sorteio nas linhas](../guia/img/22_opcoes.png)
 
+## Como ficou a etapa 5 (1.86.0, 28/11/2026)
+
+O item 8, com a pergunta 10 respondida pela recomendação: `StyleBoxTexture` e `Theme`.
+
+### A linguagem (`js/lang.js`)
+
+- **`godot ui=tipo`:** o desenho vira o estilo de um controle da interface. Quatro tipos: `button` (`Button`), `panel` (`PanelContainer` e `Panel`), `progress` (`ProgressBar`) e `separator` (`HSeparator`, ou `VSeparator` quando o `canvas` é mais alto que largo). A pose parada é o primeiro estado (`normal`, `panel`, `background`, `separator`), e cada variante com o nome de um estado vira aquele estado: `hover`, `pressed`, `disabled`, `focus` e `hover_pressed` no botão, `fill` na barra. Uma variante que não é estado fica de fora, com aviso; a barra sem `fill` também avisa.
+- **`slice=`** (1, 2 ou 4 números, como no CSS) são as margens que não esticam; **`pad=`**, o espaço até o conteúdo; **`fontc=`**, a cor do texto (no `button` e no `progress`), lida em cada variante; **`stretch=tile|fit`**, repetir em vez de esticar; **`default`**, a peça do tipo no tema; **`name=`**, o nome da variação.
+- Avisos: as margens que não deixam meio para esticar (na divisória, só no comprimento), a margem que não é múltiplo do bloco com `art pixel size=N`, `body=`/`root=`/`rig=`/`normal=` com `ui=`, as palavras novas sem `ui=`, e o `ui=` num arquivo com `tileset` (vale o TileSet).
+
+### A exportação (`js/godot.js`, `cli/weasel.js`)
+
+- **`-o botao.tres`** (ou `-f godot`) numa peça com `ui=`: uma imagem e um `StyleBoxTexture` para **cada estado**, de uma vez (`botao.tres`, `botao_hover.tres`…). A imagem é o `canvas` inteiro, transparente em volta, na escala do `-s`; com `art pixel … small`, 1 pixel por bloco, e as margens divididas junto. O `--variant` não vale e o `.tscn` é erro, com mensagens que dizem o que fazer.
+- Na divisória, o `StyleBoxTexture` leva as margens do conteúdo que dão a altura da imagem (no Godot, a divisória tem a altura da soma delas), e o tema leva o `separation`.
+- **O tema** (`themeText`): o `weasel build` exporta cada peça com `ui=` em `.tres`, sem linha `export`, e grava `assets/_tema.tres`. Em cada tipo, a peça com `default` (ou a primeira, com aviso quando há mais de uma) é o estilo do tipo; todas viram **variações** (`theme_type_variation`) com o nome do arquivo. O estado que falta usa outro (`hover`, `pressed` e `disabled` a pose parada; `hover_pressed` o `pressed`), e a cor do texto também, para o Godot não misturar a cor dele com as do desenho. Sem variante `focus`, o foco é um `StyleBoxEmpty`: o quadro azul do Godot não aparece por cima do desenho. O relatório ganha a linha `✓ tema`.
+- **`--contact`** (`js/export.js`, `uiContactCanvas`): a folha de conferência da peça, cada estado em três tamanhos, esticado como o Godot estica (`drawNine`, também com `tile` e `fit`), com as linhas do `slice=` tracejadas e a palavra `Texto` na cor de cada estado.
+- **O editor:** com Guias, as linhas do `slice=` aparecem tracejadas; o botão Godot da janela Exportar salva o `.zip` com os estados; o autocompletar conhece os tipos e o `stretch=`. O `--info` mostra o tipo, as margens e os estados.
+
+### Conferido no Godot 4.7.2
+
+Um projeto com o pacote de teste (`test/casos/interface/`) e o tema carregado no `Control` de cima: um botão com foco (o anel por cima), um desligado, um de ligar e desligar ligado, um com o mouse por cima (por um evento de mouse), a variação `Perigo` em escala 2 (margem 24), a divisória deitada e a em pé, a barra em 60% com a cor do texto, o painel do inventário e a variação `Janela` com o meio repetido. O script imprimiu o estilo que cada controle achou no tema, e todos eram os esperados.
+
+![No Godot 4.7.2: os botões nos estados, a variação Perigo, as divisórias, a barra em 60% e os dois painéis](pacote-de-assets/etapa5/godot.png)
+
+O primeiro botão de teste tinha uma faixa de brilho que passava da linha do `slice=`: no botão alto, a parte de baixo dela esticou e virou uma faixa grossa. A folha do `--contact` mostrou o mesmo antes do Godot. Isso virou um "Repare" no guia e uma armadilha na skill: os ornamentos e os brilhos ficam inteiros dentro das margens.
+
+### O que mudou em relação ao planejado
+
+- **`ui=icon` saiu:** um ícone não precisa de estilo; a imagem dele já serve no `TextureRect` e no ícone do botão. No lugar, entraram `progress` e `separator`, que o pacote do teste tinha (barras e divisórias).
+- **`texto=` virou `fontc=`,** no jeito do `inkc=` e do `fadec=` (a cor no fim do nome), e lida em cada variante.
+- **`pad=` e `stretch=` são novos:** sem `pad=`, um botão com ornamentos grandes ficava com espaço demais em volta do texto (o Godot usa as margens do corte); e esticar deforma padrões e fileiras de pontinhos.
+- **O tema se chama `_tema.tres`,** e não `tema.tres`: o `_` é o das saídas do próprio build, como a `_folha.png`, e não esbarra numa peça chamada `tema`.
+- **O `focus`:** o Godot o desenha por cima do estado de baixo. A variante `focus` desenha só o anel e apaga o resto com cores `#00000000`; o guia ensina a receita.
+
+### Igual no navegador e na linha de comando
+
+As imagens dos estados saem iguais ao PNG comum em cada um (a mesma média de cor). Entre o navegador e a linha de comando, a média muda menos de 1 ponto, a mesma diferença que o PNG com fundo transparente já tinha; com fundo opaco, as duas batem. Os `.tres` são iguais.
+
+### Testes e guia
+
+- Os casos `interface_botao` (as quatro margens, o `pad=`, os cinco estados e uma variante que não é estado) e `interface_barra` (a barra na pixel art `small`, com `fit`), que conferem os `.tres` e o tema de cada um; e o caso `_interface`: o build do pacote de teste (o relatório, os arquivos e o `_tema.tres`), a folha do `--contact` e as mensagens da linha de comando. O `npm test` passa inteiro (1458 conferidos, 493 exemplos do guia) com os dois casos do fim de linha em LF; os casos de antes saem todos iguais.
+- **O guia:** a seção "A interface do jogo" no capítulo 16 (com a folha de conferência como imagem), a referência do `godot`, os capítulos 22 e 23, o README, a ajuda F1 e a ajuda da linha de comando. A skill ensina o `ui=` no pacote, a conferência pelo `--contact`, o `slice=` que estica o que passa da linha e o `focus` por cima.
+
 ## Para decidir
 
 1. **Feito na etapa 1, como recomendado:** a skill em `.claude/skills/weasel/`, no git.
@@ -450,7 +493,7 @@ Os itens 2, 3 e 4 e os itens novos que o teste da etapa 1 pediu, mais o `wood` (
 7. **Decidido em 28/11/2026, como recomendado:** o `rough=` começa parado, e o `boil=` faz ferver.
 8. **Decidido em 28/11/2026, como recomendado:** o `palette strict` confere só as cores.
 9. **Feito na etapa 2:** `noise` e `stain`, como recomendado, e também o `speck`, porque o pacote do teste usou grão (o `ruido`, 600 pontos por azulejo). O `wood` ficou para depois (pergunta 16).
-10. **A interface no Godot:** `StyleBoxTexture` e `Theme` (recomendo), ou só cenas com `NinePatchRect`?
+10. **Decidido em 28/11/2026, como recomendado:** `StyleBoxTexture` e `Theme`. Os tipos, que estavam "a decidir", ficaram `button`, `panel`, `progress` e `separator` (veja a etapa 5).
 11. **Decidido em 28/11/2026:** a nova ordem (consertos, texturas, fluxo, itens pequenos, Godot), já em [Etapas](#etapas).
 12. **Decidido em 28/11/2026:** os consertos numa 1.82.1, antes da etapa 2.
 13. **Decidido em 28/11/2026, com a nova ordem:** os itens novos (`--art`, `--bg`, os cantos do `rect`, o `join=` e pular cópias no `repeat`) entram neste plano, nas etapas 3 e 4.

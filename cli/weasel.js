@@ -104,6 +104,9 @@ Godot:
       --no-mirror         .tscn sem gerar o lado espelhado (walk_right → walk_left)
       --rig               .tscn com esqueleto de verdade (Bone2D e peças; experimental)
       --no-rig            .tscn por quadros, mesmo com godot rig=bones no arquivo
+  -o botao.tres           com godot ui= no arquivo (a interface): a imagem e o StyleBoxTexture
+                          de cada estado (a pose parada e as variantes hover, pressed…); com
+                          --contact, a folha com cada estado em três tamanhos, esticado
 
 Vídeo de um desenho (precisa do ffmpeg):
   -o furao.mp4 -a walk    a animação em vídeo (.mp4 H.264; .mov, .webm e .mkv também; com -t,
@@ -140,7 +143,9 @@ Pacote de peças (weasel build <pasta>):
                           cada .weasel de pasta/src vira pasta/assets/<o mesmo caminho>.png (pose
                           parada, fundo transparente, uma por variante e por expressão), ou o que
                           as linhas export do arquivo pedem; um arquivo que outro inclui (o tema)
-                          não sai. No fim, a folha pasta/assets/_folha.png e o relatório
+                          não sai. Uma peça com godot ui= sai em .tres, e todas juntas viram o
+                          tema do Godot, pasta/assets/_tema.tres. No fim, a folha
+                          pasta/assets/_folha.png e o relatório
   -o, --out <pasta>       onde gravar (padrão: pasta/assets)
       --art "<estilo>"    o pacote inteiro nesse estilo (a versão em pixel art: --art "pixel
                           size=2" -o pasta/assets/pixel)
@@ -183,7 +188,8 @@ Exemplos:
   weasel goblin.weasel --expr all -t               -> goblin.png, goblin_feliz.png…
   weasel icone.weasel --bg 5a6070 -s 4 -o olhar.png
   weasel botao.weasel --art "pixel size=2" -t -o botao_pixel.png
-  weasel build vitoriano                            -> vitoriano/assets/… e _folha.png
+  weasel botao.weasel -o ui/botao.tres             -> botao.png, botao.tres, botao_hover.png…
+  weasel build vitoriano                            -> vitoriano/assets/…, _folha.png e _tema.tres
   weasel build vitoriano --art "pixel size=2 dither=bayer" -o vitoriano/assets/pixel
   weasel rascunho.png                               -> rascunho.weasel
   weasel foto.jpg -o arte.weasel --colors 24 -s 0.5
@@ -450,7 +456,9 @@ function info(m, scale) {
   if (m.unity) out.push(`unity    ${m.unity.unit} px/unidade, raiz ${m.unity.root.join(',')}`);
   if (m.exprs.size) out.push(`expressões ${[...m.exprs.keys()].join(', ')}`);
   if (m.mouth) out.push(`boca     ${m.mouth.name} (lip sync: ${Object.entries(m.mouth.map).map(([k, v]) => `${k}=${v.shape}${v.t < 1 ? '@' + v.t : ''}`).join(' ')})`);
-  if (m.godot) out.push(`godot    ${m.godot.body}${m.godot.root ? `, raiz ${m.godot.root.join(',')}` : ''}${m.godot.name ? `, nó ${m.godot.name}` : ''}${m.godot.normal !== 1 ? `, normal ${m.godot.normal}` : ''}${m.godot.rig === 'bones' ? ', esqueleto (Bone2D)' : ''}`);
+  const gu = m.godot && m.godot.ui ? W.lang.GODOT_UI[m.godot.ui] : null;
+  if (gu) out.push(`godot    ui=${m.godot.ui}${m.godot.slice ? `, slice ${m.godot.slice.join(',')}` : ', sem slice'}${m.godot.pad ? `, pad ${m.godot.pad.join(',')}` : ''}${m.godot.fontc ? `, fontc ${m.godot.fontc}` : ''}${m.godot.stretch !== 'stretch' ? `, ${m.godot.stretch}` : ''}${m.godot.default ? ', default' : ''}${m.godot.name ? `, tipo ${m.godot.name}` : ''}; estados: ${[gu.states[0], ...gu.states.slice(1).filter((x) => m.variants.includes(x))].join(', ')}`);
+  else if (m.godot) out.push(`godot    ${m.godot.body}${m.godot.root ? `, raiz ${m.godot.root.join(',')}` : ''}${m.godot.name ? `, nó ${m.godot.name}` : ''}${m.godot.normal !== 1 ? `, normal ${m.godot.normal}` : ''}${m.godot.rig === 'bones' ? ', esqueleto (Bone2D)' : ''}`);
   if (m.boxes.size) {
     out.push(`caixas   ${m.boxes.size}`);
     for (const b of m.boxes.values()) out.push(`  ${b.name.padEnd(14)} ${b.kind} ${b.shape}${b.bone ? ` osso ${b.bone}` : ''}${b.only ? ` só em ${b.only.join(',')}` : ''}${b.on ? '' : ' (começa desligada)'}`);
@@ -862,6 +870,32 @@ async function exportModel(model, o, format, base, sfx) {
   }
 }
 
+// godot ui=: a imagem e o StyleBoxTexture (.tres) de cada estado, no Godot 4 (js/godot.js uiFiles). Com --contact, a
+// folha de conferência: cada estado em três tamanhos, esticado como no Godot. uiLog (o build): o que saiu, para o tema.
+let uiLog = null;
+async function uiExport(model, o, format, source, parse) {
+  if (format === 'tscn') usage('com godot ui=, o Godot recebe o estilo da interface: use -o nome.tres (ou -f godot)');
+  if (o.variant && o.variant !== 'all') usage('com godot ui=, todos os estados saem juntos (as variantes hover, pressed…): tire o --variant');
+  const U = W.lang.GODOT_UI[model.godot.ui];
+  const states = [{ state: U.states[0], model }];
+  for (const st of U.states.slice(1)) if (model.variants.includes(st)) states.push({ state: st, model: parse(st) });
+  if (o.contact) {
+    if (format !== 'png' && format !== 'jpg') usage('--contact sai em png ou jpg');
+    if (o.contact !== true) usage('--contact=N (o intervalo) vale para filmes; na interface, a folha mostra cada estado em três tamanhos');
+    const cv = X.uiContactCanvas(states, { scale: o.scale });
+    save(o.out || `${source.base}_conferencia.${format}`, format === 'jpg' ? cv.toBuffer('image/jpeg', o.quality) : cv.toBuffer('image/png'), `${cv.width}×${cv.height}, folha de conferência: ${states.length} estado${states.length === 1 ? '' : 's'} em três tamanhos`, o.quiet);
+    return;
+  }
+  const out = o.out || `${source.base}.tres`;
+  if (!/\.tres$/i.test(out)) usage(`com godot ui=, o -f godot sai em .tres (um StyleBoxTexture por estado, cada um com a sua imagem): use -o ${path.basename(out).replace(/\.[^.]+$/, '')}.tres`);
+  const dir = path.dirname(out), b = path.basename(out).replace(/\.[^.]+$/, '');
+  const r = W.godot.uiFiles(states, { base: b, scale: o.scale, type: source.base });
+  const bufs = await encodeAll(r.files);
+  const sl = model.godot.slice ? `, slice ${r.meta.slice.map((v) => Math.round(v * r.meta.scale * 1000) / 1000).join(',')}` : '';
+  r.files.forEach((f, i) => save(path.join(dir, f.name), bufs[i], f.canvas ? `${f.canvas.width}×${f.canvas.height}, ${f.state}` : `StyleBoxTexture do Godot 4 (${f.state}${sl})`, o.quiet));
+  if (uiLog) uiLog.push({ meta: r.meta, dir: path.resolve(dir) });
+}
+
 // Uma rodada completa: lê, confere e exporta. Devolve o código de saída e os arquivos lidos.
 async function run(o) {
   if (o.input && TRACE_EXT.includes(path.extname(o.input).toLowerCase())) return traceImage(o);
@@ -932,6 +966,11 @@ async function run(o) {
   if (['wav', 'edl', 'fcpxml'].includes(format)) usage(`${format} é para filmes (arquivo com a linha film); para animação de jogo use gif ou sheet`);
   for (const [k, flag] of [['shot', '--shot'], ['from', '--from'], ['to', '--to'], ['time', '--time']]) if (o[k] !== null) usage(`${flag} só vale para filmes`);
 
+  // godot ui=: o estilo de cada estado (a pose parada e as variantes hover, pressed…), ou a folha de conferência
+  if (model.godot && model.godot.ui && (format === 'godot' || format === 'tscn' || o.contact)) {
+    await uiExport(model, o, format, source, parse);
+    return { code: 0, watched };
+  }
   if (o.variant === 'all') {
     if (!model.variants.length) usage('o desenho não tem variantes (variant)');
     await exportModel(model, o, format, source.base, '');
@@ -1141,7 +1180,10 @@ function buildPlan(b, src, out) {
       }
     } else if (m.film) piece.skip = 'filme: só sai com uma linha export';
     else if (included.has(f)) piece.skip = 'outro arquivo inclui este (uma biblioteca, como o tema): só sai com uma linha export';
-    else {
+    else if (m.godot && m.godot.ui) {
+      // a peça de interface (godot ui=): a imagem e o StyleBoxTexture de cada estado, e ela entra no tema
+      piece.jobs.push([f, '-o', path.join(out, relOut + '.tres'), ...art]);
+    } else {
       const a = [f, '-o', path.join(out, relOut + '.png'), '-t', ...art];
       if (m.variants.length) a.push('--variant', 'all');
       if (m.exprs.size) a.push('--expr', 'all');
@@ -1200,6 +1242,15 @@ async function packSheet(images, out, file, bg) {
   save(file, cv.toBuffer('image/png'), `${cv.width}×${cv.height}, folha com ${items.length} imagens`, true);
   return { w: cv.width, h: cv.height, n: items.length };
 }
+// o tema do Godot (_tema.tres): os estilos das peças de interface, com os caminhos a partir da pasta do tema
+function writeTheme(list, file) {
+  if (!list.length) return null;
+  const pieces = list.map((p) => ({ meta: p.meta, file: p.file, dir: path.relative(path.dirname(file), p.dir).split(path.sep).join('/') }));
+  const t = W.godot.themeText(pieces);
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, t.text);
+  return t;
+}
 async function buildMain(argv) {
   const b = buildArgs(argv);
   const root = path.resolve(b.dir), src = path.join(root, 'src');
@@ -1209,7 +1260,7 @@ async function buildMain(argv) {
   const sheetFile = path.join(out, '_folha.png'), shown = (f) => path.relative(process.cwd(), f).split(path.sep).join('/');
   // no relatório, os caminhos a partir da pasta do pacote
   const fromRoot = (f) => path.relative(root, f).split(path.sep).join('/');
-  const made = new Map();
+  const made = new Map(), uis = new Map(), themeFile = path.join(out, '_tema.tres');
   // uma rodada: as peças da lista (todas, ou as que mudaram); devolve quantas falharam
   const round = async (only) => {
     const t0 = Date.now();
@@ -1218,10 +1269,11 @@ async function buildMain(argv) {
     const skipped = [];
     for (const p of pieces) {
       if (only && !only.has(p.file)) continue;
-      if (p.skip) { skipped.push(p); made.delete(p.file); continue; }
-      const files = [];
+      if (p.skip) { skipped.push(p); made.delete(p.file); uis.delete(p.file); continue; }
+      const files = [], ui = [];
       let failed = null;
       saveLog = files;
+      uiLog = ui;
       for (const a of p.jobs) {
         try {
           const o = parseArgs([...a, '--quiet']);
@@ -1233,7 +1285,10 @@ async function buildMain(argv) {
         }
       }
       saveLog = null;
+      uiLog = null;
       made.set(p.file, files);
+      // no tema, a primeira saída .tres da peça
+      if (ui.length) uis.set(p.file, { meta: ui[0].meta, dir: ui[0].dir, file: p.rel.split(path.sep).join('/') }); else uis.delete(p.file);
       nFiles += files.length;
       const name = p.rel.split(path.sep).join('/');
       if (failed) { nFail++; console.log(`${paint('31;1', '✗')} ${name}  ${paint('31', failed)}`); continue; }
@@ -1243,6 +1298,14 @@ async function buildMain(argv) {
     if (!b.quiet) for (const p of skipped) console.log(paint('2', `· ${p.rel.split(path.sep).join('/')}  sem saída: ${p.skip}`));
     let sheet = null;
     if (b.sheet) sheet = await packSheet([...made.values()].flat(), out, sheetFile, b.bg);
+    // o tema do Godot: as peças de interface, na ordem dos arquivos
+    const theme = writeTheme([...uis.entries()].filter(([f]) => pieces.some((p) => p.file === f)).sort((x, y) => x[1].file.localeCompare(y[1].file)).map(([, v]) => v), themeFile);
+    if (theme) {
+      const variations = theme.variations.map((v) => v.name), byFile = [];
+      for (const t of theme.types) { const last = byFile[byFile.length - 1]; if (last && last.file === t.file) last.types.push(t.type); else byFile.push({ file: t.file, types: [t.type] }); }
+      if (!b.quiet) console.log(`${paint('32', '✓')} tema  ${paint('2', `→ ${fromRoot(themeFile)}: ${byFile.map((t) => `${t.types.join(' e ')} (${t.file})`).join(', ')}${variations.length ? `; variações: ${variations.join(', ')}` : ''}`)}`);
+      for (const n of theme.notes) console.log(paint('33', `aviso: tema: ${n}`));
+    }
     const n = nOk + nFail;
     console.log(`${n} peça${n === 1 ? '' : 's'}, ${nFiles} arquivo${nFiles === 1 ? '' : 's'}${nFail ? paint('31;1', `, ${nFail} com erro`) : ''}${skipped.length ? `, ${skipped.length} sem saída` : ''}${sheet ? ` · folha ${fromRoot(sheetFile)} (${sheet.n} imagens)` : ''} · ${((Date.now() - t0) / 1000).toFixed(1)} s`);
     return { nFail, inc };

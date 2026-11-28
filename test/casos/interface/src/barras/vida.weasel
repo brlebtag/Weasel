@@ -1,0 +1,6 @@
+# a barra de vida: o fundo é a pose parada, a parte cheia é a variante fill
+canvas 100 20 bg=none
+include "../tema.weasel"
+variant fill tinta=#c03030
+godot ui=progress slice=8,0 fontc=papel
+rect barra 1,1 98,18 r=8 c=tinta inkc=ouro ink=2

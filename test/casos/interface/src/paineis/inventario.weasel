@@ -1,0 +1,6 @@
+# o painel do inventário: o PanelContainer e o Panel do tema
+canvas 120 120 bg=none
+include "../tema.weasel"
+godot ui=panel slice=20 pad=16 default
+rect fundo 4,4 112,112 r=14 corner=notch c=papel inkc=tinta ink=3
+rect borda 10,10 100,100 r=10 corner=notch c=nada inkc=ouro ink=2

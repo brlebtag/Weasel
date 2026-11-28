@@ -1,0 +1,12 @@
+# o botão principal: o Button do tema (default), com os cinco estados
+canvas 96 40 bg=none
+include "../tema.weasel"
+variant hover ouro=#ffd27a brilho=#9a6a40 texto=#ffffff
+variant pressed fundo=#3a2414 brilho=#4a2e1a texto=#d8c8a8
+variant disabled ouro=#777777 fundo=#444444 brilho=#555555 texto=#999999
+# o focus é desenhado por cima do estado: só o anel, o resto transparente
+variant focus ouro=#00000000 fundo=#00000000 brilho=#00000000 nada=#ffffff
+godot ui=button slice=12 pad=14,8 fontc=texto default
+rect corpo 2,2 92,36 r=10 corner=notch c=fundo inkc=ouro ink=3
+rect luz 8,5 80,6 r=3 c=brilho
+rect anel 1,1 94,38 r=11 corner=notch c=none inkc=nada ink=2

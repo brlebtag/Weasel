@@ -1,0 +1,7 @@
+# a divisória deitada (HSeparator): só estica no comprimento
+canvas 160 12 bg=none
+include "../tema.weasel"
+godot ui=separator slice=24,0
+line meio c=ouro w=2 : 10,6 150,6
+ellipse ponta1 8,6 4 c=ouro
+ellipse ponta2 152,6 4 c=ouro

@@ -1,0 +1,7 @@
+canvas   120 × 48, fundo #2b2f38
+variantes hover, pressed, disabled, focus, noite
+camadas  1
+  base             3 item(ns)
+formas   3
+animações nenhuma
+godot    ui=button, slice 16,10,16,14, pad 18,6,18,6, fontc #e6eef7, tipo Azul; estados: normal, hover, pressed, disabled, focus

@@ -62,7 +62,7 @@
     box: ['bone', 'only'],
     point: ['bone'],
     ref: ['scale', 'rot', 'opacity', 'only', 'frames'],
-    godot: ['body', 'root', 'normal', 'name', 'rig'],
+    godot: ['body', 'root', 'normal', 'name', 'rig', 'ui', 'slice', 'pad', 'fontc', 'stretch'],
     export: ['scale', 'format', 'anim', 'frame', 'variant', 'expr', 'bg', 'art'],
     repeat: ['if'],
     tileset: ['size'],
@@ -82,6 +82,7 @@
     ref: ['lock', 'hidden', 'front'],
     export: ['trim', 'frames'],
     palette: ['strict'],
+    godot: ['default'],
     art: ['outline', 'small', 'color', 'old', 'bw', 'frame'],
   };
   // lock: só o editor lê (o desenho não deixa escolher nem arrastar a linha); a imagem não muda
@@ -118,6 +119,15 @@
   const EMIT_STILL = new Set(['c', 'inkc', 'w', 'ink', 'shape']);
   const BOX_KINDS = ['body', 'hit', 'hurt'], BOX_SHAPES = ['rect', 'circle', 'capsule'];
   const GODOT_BODIES = ['character', 'static', 'area', 'rigid', 'node'];
+  // a interface no Godot (godot ui=): os estilos de cada tipo de Control. O primeiro é a pose parada; os outros
+  // vêm das variantes com o mesmo nome. font: o tipo tem cor de texto (fontc=)
+  const GODOT_UI = {
+    button: { states: ['normal', 'hover', 'pressed', 'disabled', 'focus', 'hover_pressed'], font: true },
+    panel: { states: ['panel'] },
+    progress: { states: ['background', 'fill'], font: true },
+    separator: { states: ['separator'] },
+  };
+  const GODOT_STRETCH = ['stretch', 'tile', 'fit'];
   const FINISHES = ['game', 'flat'];
   // art: estilos de arte (a imagem pronta pintada de outro jeito). ART_LATER = os que ainda vão chegar.
   const ART_STYLES = ['pixel', 'ascii', 'toon', 'engraving', 'woodcut', 'halftone', 'comic', 'manga', 'riso', 'stencil', 'silhouette', 'sketch', 'marker', 'pencil', 'crayon', 'chalk', 'watercolor', 'lines', 'neon', 'cutout', 'clay', 'glass', 'embroidery', 'stitch', 'mosaic', 'knit'];
@@ -2493,7 +2503,7 @@
       else if (st.cmd === 'ref') readRef(st, A);
       else if (st.cmd === 'mouth') readMouth(st, A);
       else if (st.cmd === 'godot') {
-        const g = { body: 'character', root: null, normal: 1, name: null, rig: 'frames', line: st.line };
+        const g = { body: 'character', root: null, normal: 1, name: null, rig: 'frames', line: st.line, ui: null, slice: null, pad: null, fontc: null, stretch: 'stretch', default: false };
         const rec = info(st);
         if (A.has('body')) { const a = A.get('body'); if (GODOT_BODIES.includes(a.text)) g.body = a.text; else bad(st, a, `body= aceita ${GODOT_BODIES.join(', ')}`); }
         if (A.has('root')) {
@@ -2509,7 +2519,11 @@
           const a = A.get('name'), v = unq(a.text);
           if (/^[A-Za-z_]\w*$/.test(v)) g.name = v; else bad(st, a, 'name= precisa ser um nome simples (letras, números e _)');
         }
-        for (const f of st.pos) err(st.line, `valor solto "${f.text}"`, f.from, f.to, 'warn');
+        readGodotUi(st, A, g);
+        for (const f of st.pos) {
+          if (f.text === 'default') { if (g.ui) g.default = true; else err(st.line, 'default vale com ui= (a peça que o tema usa no tipo, entre várias)', f.from, f.to, 'warn'); }
+          else err(st.line, `valor solto "${f.text}"`, f.from, f.to, 'warn');
+        }
         if (m.godot) err(st.line, 'godot repetido (vale o último)', st.cmdTok.from, st.cmdTok.to, 'warn');
         m.godot = g;
       } else if (st.cmd === 'tileset') {
@@ -2526,6 +2540,62 @@
       }
     }
     for (const st of top) if (st.cmd === 'tile') readTile(st, st.attrs);
+    // godot ui=: as variantes que não são estados do tipo ficam de fora do Godot; o tileset ganha do ui=
+    if (m.godot && m.godot.ui) {
+      const g = m.godot, U = GODOT_UI[g.ui], st = top.find((s) => s.cmd === 'godot' && s.line === g.line), at = st ? [st.cmdTok.from, st.cmdTok.to] : [0, 0];
+      const extra = m.variants.filter((v) => !U.states.slice(1).includes(v));
+      if (m.tileset) { err(g.line, 'ui= não vale num arquivo com tileset (sai o TileSet)', at[0], at[1], 'warn'); g.ui = null; }
+      else {
+        if (extra.length) err(g.line, `${extra.length > 1 ? 'as variantes' : 'a variante'} ${extra.join(', ')} não ${extra.length > 1 ? 'são estados' : 'é um estado'} do ui=${g.ui}${U.states.length > 1 ? ` (${U.states.slice(1).join(', ')}; a pose parada é o ${U.states[0]})` : ' (ele só tem a pose parada)'}: fica${extra.length > 1 ? 'm' : ''} de fora do Godot`, at[0], at[1], 'warn');
+        if (g.ui === 'progress' && !m.variants.includes('fill')) err(g.line, 'o ui=progress precisa de uma variante fill (a parte cheia da barra): sem ela, a parte cheia sai igual ao fundo', at[0], at[1], 'warn');
+      }
+    }
+
+    // godot ui=button slice=14 pad= fontc= stretch= default: a peça vira o estilo de um Control do Godot (StyleBoxTexture),
+    // com as margens que não esticam (slice=, como no 9-slice), as do conteúdo (pad=) e a cor do texto (fontc=)
+    function readGodotUi(st, A, g) {
+      const UI_ONLY = ['slice', 'pad', 'fontc', 'stretch'];
+      if (A.has('ui')) {
+        const a = A.get('ui');
+        if (GODOT_UI[a.text]) g.ui = a.text; else bad(st, a, `ui= aceita ${Object.keys(GODOT_UI).join(', ')} (o tipo de Control do Godot)`);
+      }
+      if (!g.ui) {
+        if (!A.has('ui')) for (const k of UI_ONLY) if (A.has(k)) bad(st, A.get(k), `${k}= vale com ui= (godot ui=panel slice=12)`, 'warn');
+        return;
+      }
+      // as quatro margens: 1 número (todas), 2 (os lados, e em cima e embaixo) ou 4 (esquerda, cima, direita, baixo)
+      const margins = (a) => {
+        const v = list(st, a, 1, 4, null);
+        if (!v) return null;
+        if (v.length === 3) { bad(st, a, `${a.key}= aceita 1, 2 ou 4 números (esquerda,cima,direita,baixo)`); return null; }
+        if (v.some((x) => x < 0)) { bad(st, a, `${a.key}= não aceita número negativo`); return null; }
+        return v.length === 1 ? [v[0], v[0], v[0], v[0]] : v.length === 2 ? [v[0], v[1], v[0], v[1]] : v;
+      };
+      if (A.has('slice')) {
+        const a = A.get('slice'), q = margins(a), cw = m.canvas.w, ch = m.canvas.h;
+        if (q) {
+          g.slice = q;
+          // a divisória (ui=separator) só estica no comprimento
+          const sep = g.ui === 'separator', across = sep && cw < ch, along = sep && cw >= ch;
+          if (q[0] + q[2] >= cw && !across) bad(st, a, `as margens dos lados (${q[0]} + ${q[2]}) não deixam meio para esticar na largura do canvas (${cw}): use menos`, 'warn');
+          if (q[1] + q[3] >= ch && !along) bad(st, a, `as margens de cima e de baixo (${q[1]} + ${q[3]}) não deixam meio para esticar na altura do canvas (${ch}): use menos`, 'warn');
+          // pixel art: o corte cai na borda de um bloco
+          const n = m.art && m.art.style === 'pixel' ? m.art.size : 1;
+          if (n > 1 && q.some((x) => Math.abs(x / n - Math.round(x / n)) > 1e-6)) bad(st, a, `com art pixel size=${n}, as margens do slice= precisam ser múltiplos de ${n} (senão o corte passa no meio de um bloco)`, 'warn');
+        }
+      }
+      if (A.has('pad')) g.pad = margins(A.get('pad'));
+      if (A.has('fontc')) {
+        const a = A.get('fontc');
+        if (GODOT_UI[g.ui].font) g.fontc = plainColor(st, a);
+        else bad(st, a, `fontc= vale no ${Object.keys(GODOT_UI).filter((k) => GODOT_UI[k].font).map((k) => 'ui=' + k).join(' e no ')} (o ${g.ui} não tem texto)`, 'warn');
+      }
+      if (A.has('stretch')) {
+        const a = A.get('stretch');
+        if (GODOT_STRETCH.includes(a.text)) g.stretch = a.text; else bad(st, a, 'stretch= aceita stretch (estica, o padrão), tile (repete) ou fit (repete sem cortar no fim)');
+      }
+      for (const k of ['body', 'root', 'rig', 'normal']) if (A.has(k)) bad(st, A.get(k), `${k}= vale para a cena de um personagem; com ui=, sai o estilo da interface`, 'warn');
+    }
 
     // mouth boca A=fechada B=aberta@0.4 C=aberta@0.7 D=aberta … : as bocas do lip sync, por morph da forma
     // (as formas precisam ter o mesmo tipo e o mesmo número de pontos que a boca; @ é o quanto do morph)
@@ -3728,5 +3798,5 @@
     return el.xf ? pts.map((p) => M.apply(el.xf, p[0], p[1])) : pts;
   }
 
-  W.lang = { parse, splitLine, parsePoint, words, evalExpr, topIndex, KEYWORDS, ATTRS, FLAGS, ART_STYLES, ART_OPTS, ART_BOIL, artBoil, RISO_INKS, ART_PALETTES, DRAW_FLAGS, PROPS, BONE_PROPS, LAYER_PROPS, LIGHT_PROPS, ACTOR_PROPS, CAMERA_PROPS, SHAPE_AT_PROPS, TRANSITIONS, BOX_PROPS, GODOT_BODIES, FILM_CMDS, VISEMES, PARTICLE_SHAPES, DRAWABLE, IDENT, HEX, NUM };
+  W.lang = { parse, splitLine, parsePoint, words, evalExpr, topIndex, KEYWORDS, ATTRS, FLAGS, ART_STYLES, ART_OPTS, ART_BOIL, artBoil, RISO_INKS, ART_PALETTES, DRAW_FLAGS, PROPS, BONE_PROPS, LAYER_PROPS, LIGHT_PROPS, ACTOR_PROPS, CAMERA_PROPS, SHAPE_AT_PROPS, TRANSITIONS, BOX_PROPS, GODOT_BODIES, GODOT_UI, GODOT_STRETCH, FILM_CMDS, VISEMES, PARTICLE_SHAPES, DRAWABLE, IDENT, HEX, NUM };
 })(window.Weasel = window.Weasel || {});

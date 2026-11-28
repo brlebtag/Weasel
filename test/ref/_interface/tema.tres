@@ -1,0 +1,80 @@
+[gd_resource type="Theme" format=3]
+
+[ext_resource type="StyleBoxTexture" path="barras/coluna.tres" id="1_style"]
+[ext_resource type="StyleBoxTexture" path="barras/divisoria.tres" id="2_style"]
+[ext_resource type="StyleBoxTexture" path="barras/vida.tres" id="3_style"]
+[ext_resource type="StyleBoxTexture" path="barras/vida_fill.tres" id="4_style"]
+[ext_resource type="StyleBoxTexture" path="botoes/talisma.tres" id="5_style"]
+[ext_resource type="StyleBoxTexture" path="botoes/talisma_hover.tres" id="6_style"]
+[ext_resource type="StyleBoxTexture" path="botoes/talisma_pressed.tres" id="7_style"]
+[ext_resource type="StyleBoxTexture" path="botoes/talisma_disabled.tres" id="8_style"]
+[ext_resource type="StyleBoxTexture" path="botoes/talisma_focus.tres" id="9_style"]
+[ext_resource type="StyleBoxTexture" path="paineis/inventario.tres" id="10_style"]
+[ext_resource type="StyleBoxTexture" path="botoes/perigo@2x.tres" id="11_style"]
+[ext_resource type="StyleBoxTexture" path="botoes/perigo@2x_hover.tres" id="12_style"]
+[ext_resource type="StyleBoxTexture" path="paineis/modal.tres" id="13_style"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_none"]
+
+[resource]
+VSeparator/styles/separator = ExtResource("1_style")
+VSeparator/constants/separation = 12
+HSeparator/styles/separator = ExtResource("2_style")
+HSeparator/constants/separation = 12
+ProgressBar/styles/background = ExtResource("3_style")
+ProgressBar/styles/fill = ExtResource("4_style")
+ProgressBar/colors/font_color = Color(0.9098, 0.8627, 0.7529, 1)
+Button/styles/normal = ExtResource("5_style")
+Button/styles/hover = ExtResource("6_style")
+Button/styles/pressed = ExtResource("7_style")
+Button/styles/disabled = ExtResource("8_style")
+Button/styles/focus = ExtResource("9_style")
+Button/styles/hover_pressed = ExtResource("7_style")
+Button/colors/font_color = Color(0.9412, 0.902, 0.8157, 1)
+Button/colors/font_hover_color = Color(1, 1, 1, 1)
+Button/colors/font_pressed_color = Color(0.8471, 0.7843, 0.6588, 1)
+Button/colors/font_disabled_color = Color(0.6, 0.6, 0.6, 1)
+Button/colors/font_focus_color = Color(0.9412, 0.902, 0.8157, 1)
+Button/colors/font_hover_pressed_color = Color(0.8471, 0.7843, 0.6588, 1)
+PanelContainer/styles/panel = ExtResource("10_style")
+Panel/styles/panel = ExtResource("10_style")
+Coluna/base_type = &"VSeparator"
+Coluna/styles/separator = ExtResource("1_style")
+Coluna/constants/separation = 120
+Divisoria/base_type = &"HSeparator"
+Divisoria/styles/separator = ExtResource("2_style")
+Divisoria/constants/separation = 12
+Vida/base_type = &"ProgressBar"
+Vida/styles/background = ExtResource("3_style")
+Vida/styles/fill = ExtResource("4_style")
+Vida/colors/font_color = Color(0.9098, 0.8627, 0.7529, 1)
+Perigo/base_type = &"Button"
+Perigo/styles/normal = ExtResource("11_style")
+Perigo/styles/hover = ExtResource("12_style")
+Perigo/styles/pressed = ExtResource("11_style")
+Perigo/styles/disabled = ExtResource("11_style")
+Perigo/styles/focus = SubResource("StyleBoxEmpty_none")
+Perigo/styles/hover_pressed = ExtResource("11_style")
+Perigo/colors/font_color = Color(0.9412, 0.902, 0.8157, 1)
+Perigo/colors/font_hover_color = Color(0.9412, 0.902, 0.8157, 1)
+Perigo/colors/font_pressed_color = Color(0.9412, 0.902, 0.8157, 1)
+Perigo/colors/font_disabled_color = Color(0.9412, 0.902, 0.8157, 1)
+Perigo/colors/font_focus_color = Color(0.9412, 0.902, 0.8157, 1)
+Perigo/colors/font_hover_pressed_color = Color(0.9412, 0.902, 0.8157, 1)
+Talisma/base_type = &"Button"
+Talisma/styles/normal = ExtResource("5_style")
+Talisma/styles/hover = ExtResource("6_style")
+Talisma/styles/pressed = ExtResource("7_style")
+Talisma/styles/disabled = ExtResource("8_style")
+Talisma/styles/focus = ExtResource("9_style")
+Talisma/styles/hover_pressed = ExtResource("7_style")
+Talisma/colors/font_color = Color(0.9412, 0.902, 0.8157, 1)
+Talisma/colors/font_hover_color = Color(1, 1, 1, 1)
+Talisma/colors/font_pressed_color = Color(0.8471, 0.7843, 0.6588, 1)
+Talisma/colors/font_disabled_color = Color(0.6, 0.6, 0.6, 1)
+Talisma/colors/font_focus_color = Color(0.9412, 0.902, 0.8157, 1)
+Talisma/colors/font_hover_pressed_color = Color(0.8471, 0.7843, 0.6588, 1)
+Inventario/base_type = &"PanelContainer"
+Inventario/styles/panel = ExtResource("10_style")
+Janela/base_type = &"PanelContainer"
+Janela/styles/panel = ExtResource("13_style")

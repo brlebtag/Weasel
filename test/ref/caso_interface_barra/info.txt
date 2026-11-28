@@ -1,0 +1,8 @@
+canvas   64 × 16, fundo transparente
+art      pixel size=2 small
+variantes fill
+camadas  1
+  base             6 item(ns)
+formas   6
+animações nenhuma
+godot    ui=progress, slice 6,4,6,4, fontc #ffffff, fit; estados: background, fill

@@ -2,7 +2,7 @@
 
 [← Jogo: o personagem no Godot](15-jogo-personagem.md) · [Índice](README.md) · [Próximo: Jogo: três vistas →](17-jogo-tres-vistas.md)
 
-Este capítulo continua o [capítulo 15](15-jogo-personagem.md). Ele mostra os blocos para montar as fases (`tileset`), as transições entre animações, a virada de lado para a frente, o esqueleto de verdade no Godot e a sprite sheet para outros motores de jogo, como a Unity. Cada parte vale sozinha: leia a que o seu jogo precisa. As três vistas, com uma animação só para a frente, o lado e as costas, estão no [capítulo 17](17-jogo-tres-vistas.md).
+Este capítulo continua o [capítulo 15](15-jogo-personagem.md). Ele mostra os blocos para montar as fases (`tileset`), a interface (botões e painéis que esticam, com `ui=`), as transições entre animações, a virada de lado para a frente, o esqueleto de verdade no Godot e a sprite sheet para outros motores de jogo, como a Unity. Cada parte vale sozinha: leia a que o seu jogo precisa. As três vistas, com uma animação só para a frente, o lado e as costas, estão no [capítulo 17](17-jogo-tres-vistas.md).
 
 ## Tileset: blocos para montar fases
 
@@ -166,6 +166,154 @@ As fichas completas estão na referência: [`tileset`](20-referencia.md#tileset)
 - Cada célula vira um bloco só, e dois blocos não podem ter o mesmo nome. Uma célula fora da grade é erro.
 - `oneway` com `collision=` faz um bloco que colide só por cima no formato da forma: uma rampa ou um meio bloco em que dá para pular por baixo. `solid` com `collision=` dá aviso, e vale o `collision=`.
 - Com `-s`, o bloco tem de dar um número inteiro de pixels: `size=32` com `-s 0.3` é erro.
+
+## A interface do jogo: botões e painéis que esticam
+
+```
+godot ui=button|panel|progress|separator [slice=margens] [pad=margens] [fontc=cor] [stretch=stretch|tile|fit] [name=Nome] [default]
+```
+
+A interface de um jogo precisa de mais do que uma imagem. Um painel tem de **esticar** sem deformar os cantos, porque o inventário e a janela de diálogo têm tamanhos diferentes. E um botão tem **estados**: parado, com o mouse por cima, apertado, desligado. Com `godot ui=`, o desenho vira o **estilo** de um controle do Godot, um `StyleBoxTexture`: a imagem e as margens que não esticam.
+
+<!-- gerar: img/16_interface.png --contact -->
+```weasel
+canvas 96 40 bg=none
+palette ouro=#c9a75a fundo=#5a3a22 brilho=#7a5232 texto=#f0e6d0
+variant hover ouro=#ffd27a brilho=#9a6a40 texto=#ffffff
+variant pressed fundo=#3a2414 brilho=#4a2e1a texto=#d8c8a8
+variant disabled ouro=#777777 fundo=#444444 brilho=#555555 texto=#999999
+
+godot ui=button slice=12 pad=14,8 fontc=texto
+
+rect corpo 2,2 92,36 r=10 corner=notch c=fundo inkc=ouro ink=3
+rect luz 8,5 80,6 r=3 c=brilho
+```
+
+![A folha de conferência do botão: os quatro estados, cada um em três tamanhos, com as linhas do corte tracejadas](img/16_interface.png)
+
+A imagem é a **folha de conferência** (`--contact`): cada estado em três tamanhos, esticado como o Godot estica. Repare:
+
+- `ui=button`: o desenho é um botão. A pose parada é o estado normal, e cada `variant` com o nome de um estado (`hover`, `pressed`, `disabled`) vira aquele estado.
+- `slice=12`: as margens que **não esticam**, 12 pixels de cada lado. O desenho é cortado em nove pedaços pelas linhas tracejadas: os quatro cantos ficam do mesmo tamanho, as bordas esticam num sentido só e o meio estica nos dois. É o que os programas de jogo chamam de *9-slice*.
+- `pad=14,8`: o espaço entre a borda e o texto, 14 pixels dos lados e 8 em cima e embaixo. Sem `pad=`, o espaço é o do `slice=`.
+- `fontc=texto`: a cor do texto do botão, um nome da `palette`. Como as variantes trocam o `texto`, cada estado tem a sua cor: branco com o mouse por cima, cinza desligado.
+- A faixa de brilho (`luz`) fica toda dentro da margem de cima: ela estica só para o lado. Se ela passasse da linha tracejada, a parte de baixo dela esticaria junto com o meio, e o botão alto ganharia uma faixa grossa.
+
+**Experimente:** troque `slice=12` por `slice=4`. Os cantos mordidos (`corner=notch`) passam a cair no pedaço que estica, e no botão grande eles ficam esticados e tortos.
+
+As margens aceitam 1 número (todos os lados), 2 (os lados, e em cima e embaixo) ou 4 (esquerda, cima, direita, baixo), como em `slice=16,10,16,14`.
+
+### Exportar
+
+Com `-o` terminado em `.tres` (ou `-f godot`), sai uma imagem e um `StyleBoxTexture` para **cada estado**, de uma vez:
+
+```bash
+node cli/weasel.js botao.weasel -o ui/botao.tres
+```
+
+```
+salvo ui/botao.png  96×40, normal
+salvo ui/botao.tres  StyleBoxTexture do Godot 4 (normal, slice 12,12,12,12)
+salvo ui/botao_hover.png  96×40, hover
+salvo ui/botao_hover.tres  StyleBoxTexture do Godot 4 (hover, slice 12,12,12,12)
+…
+```
+
+O fundo do `canvas` não entra na imagem: a peça sai transparente em volta. Dentro do `.tres` estão a imagem e as margens:
+
+```
+[resource]
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+texture = ExtResource("1_tex")
+texture_margin_left = 12.0
+texture_margin_top = 12.0
+texture_margin_right = 12.0
+texture_margin_bottom = 12.0
+```
+
+Para usar um estilo num botão só: no Godot, escolha o botão e, no Inspetor, arraste o `botao.tres` para **Theme Overrides › Styles › Normal** (e o `botao_hover.tres` para **Hover**…). Para a interface inteira, use o tema do pacote, logo abaixo.
+
+### Os tipos de controle
+
+| `ui=` | No Godot | A pose parada | As variantes |
+|---|---|---|---|
+| `button` | `Button` | `normal` | `hover` (o mouse por cima), `pressed` (apertado), `disabled` (desligado), `focus` (escolhido pelo teclado ou pelo controle), `hover_pressed` (um botão de ligar e desligar, ligado e com o mouse por cima) |
+| `panel` | `PanelContainer` e `Panel` | `panel` | — |
+| `progress` | `ProgressBar` (a barra de vida, de carregar) | `background` (o fundo) | `fill` (a parte cheia) |
+| `separator` | `HSeparator` (deitada) ou `VSeparator` (em pé, quando o `canvas` é mais alto que largo) | `separator` | — |
+
+O estado que não tem variante usa outro: `hover`, `pressed` e `disabled` usam a pose parada; `hover_pressed` usa o `pressed`; a parte cheia da barra sem `fill` sai igual ao fundo (o Weasel avisa). Uma variante que não é um estado do tipo fica de fora do Godot, com aviso.
+
+Um ícone não precisa de `ui=`: a imagem dele já serve no `TextureRect` e no ícone do botão.
+
+### O foco: `focus`
+
+O `focus` é diferente dos outros estados: o Godot o desenha **por cima** do estado de baixo, quando o botão é escolhido pelo teclado ou pelo controle do videogame. Por isso, a variante `focus` deve desenhar só um anel em volta, com o resto transparente. A cor `#00000000` (os dois últimos dígitos são a transparência) apaga o que a variante não quer:
+
+<!-- conferir -->
+```weasel
+canvas 96 40 bg=none
+palette ouro=#c9a75a fundo=#5a3a22 anel=#00000000
+variant focus ouro=#00000000 fundo=#00000000 anel=#ffffff
+godot ui=button slice=12
+rect corpo 2,2 92,36 r=10 c=fundo inkc=ouro ink=3
+rect volta 1,1 94,38 r=11 c=none inkc=anel ink=2
+```
+
+Sem a variante `focus`, o botão escolhido não ganha nada por cima: o quadro azul do Godot não aparece em cima do desenho.
+
+### O tema do pacote: `_tema.tres`
+
+O [`weasel build`](22-linha-de-comando.md#um-pacote-de-peças-weasel-build) exporta cada peça com `ui=` em `.tres`, sem precisar de linha `export`, e junta todas num **tema** do Godot, o `assets/_tema.tres`:
+
+```
+✓ tema  → assets/_tema.tres: Button (botoes/talisma.weasel), PanelContainer e Panel (paineis/inventario.weasel); variações: Talisma, Perigo, Inventario, Janela
+```
+
+No Godot, escolha o controle de cima da interface (o `Control` que tem todos os outros dentro) e, no Inspetor, carregue o `_tema.tres` em **Theme**. Todos os botões de dentro ficam com o estilo do botão do tema, todos os painéis com o do painel, sem configurar um por um.
+
+- **Uma peça por tipo é a do tema:** a que tem a palavra `default` na linha `godot`, ou a primeira (pela ordem das pastas e dos arquivos). Com duas peças do mesmo tipo e nenhuma com `default`, o build avisa qual ficou.
+- **Todas viram variações:** uma *variação* é um estilo com nome, que um controle escolhe. O nome vem do arquivo (`perigo.weasel` vira `Perigo`) ou do `name=`. No Godot, escolha o botão e escreva o nome em **Theme Type Variation** (`Perigo`): ele fica com o estilo daquela peça.
+- As peças continuam num arquivo cada, como no resto do pacote. O tema guarda o caminho de cada `.tres`: deixe a pasta `assets/` inteira dentro do projeto do Godot.
+
+### Conferir se estica: `--contact` e as Guias
+
+```bash
+node cli/weasel.js botao.weasel --contact -o conferencia.png
+```
+
+A folha de conferência mostra cada estado em três tamanhos (o do desenho, o dobro da largura, o dobro dos dois), com as linhas do `slice=` tracejadas e, com `fontc=`, a palavra `Texto` na cor de cada estado. Uma divisória aparece com uma, duas e três vezes o comprimento. É a imagem para ver se o ornamento quebra antes de abrir o Godot.
+
+No editor, com **Exibir › Guias**, as linhas do `slice=` aparecem tracejadas em cima do desenho.
+
+### Repetir em vez de esticar: `stretch=`
+
+Esticar deforma um desenho com detalhes no meio, como uma fileira de pontinhos ou um padrão. `stretch=tile` **repete** as bordas e o meio, como azulejos. `stretch=fit` também repete, mas ajusta o tamanho de cada pedaço para caber um número inteiro deles (sem um pedaço cortado no fim).
+
+<!-- conferir -->
+```weasel
+canvas 120 120 bg=none
+palette fundo=#5a3a22 ouro=#c9a75a brilho=#7a5232
+godot ui=panel slice=24 stretch=tile name=Janela
+rect moldura 4,4 112,112 r=8 corner=chamfer c=fundo inkc=ouro ink=4
+repeat i 0..3
+ellipse ponto{i} {30+i*20},60 3 c=brilho
+end
+```
+
+### Na pixel art
+
+Com `art pixel … small`, a imagem sai com 1 pixel por bloco, e as margens também são divididas pelo tamanho do bloco: `slice=12` com `art pixel size=4 small` vira 3 pixels na imagem. Por isso, as margens devem ser múltiplos do tamanho do bloco; senão, o corte passa no meio de um bloco, e o Weasel avisa.
+
+No Godot, a pixel art pede o filtro sem borrão: **Projeto › Configurações do Projeto › Rendering › Textures › Default Texture Filter = Nearest**.
+
+**Cuidado:**
+- Com `ui=`, o `-f godot` sai sempre em `.tres` e com todos os estados: o `--variant` não vale, e `-o botao.tscn` é erro.
+- O botão do Godot fica do tamanho do texto mais o `pad=`, e não do tamanho do desenho. Para um botão do tamanho do desenho, ponha esse tamanho em **Custom Minimum Size**.
+- `body=`, `root=`, `rig=` e `normal=` são da cena de um personagem: com `ui=`, dão aviso. Num arquivo com `tileset`, o `ui=` não vale (sai o TileSet).
 
 ## Sair de uma animação sem corte: `from=` e `to=`
 
@@ -522,11 +670,14 @@ Repare:
 | `anim` | `frames=`, `fps=`, `every=` | os quadros, o fps e o espaço entre as peças | 1 a 600; 1 a 60; 1 a 600 | 4; o do `from=`; 2 |
 | `anim` | `turn`, `pairs=`, `born=` | a virada e o casamento das partes | palavra; pares `parte->parte` | casamento automático |
 | `godot` | `rig=` | por quadros ou com esqueleto | `frames` ou `bones` | `frames` |
+| `godot` | `ui=` | a peça vira o estilo de um controle da interface | `button`, `panel`, `progress` ou `separator` | uma cena de personagem |
+| `godot` | `slice=`, `pad=` | as margens que não esticam e o espaço até o texto | 1, 2 ou 4 números | nenhuma (estica tudo); as do `slice=` |
+| `godot` | `fontc=`, `stretch=`, `default` | a cor do texto, esticar ou repetir, a peça do tema | uma cor; `stretch`, `tile` ou `fit`; palavra | a cor do Godot; `stretch`; a primeira peça |
 | `unity` | `unit=`, `root=`, `collider=` | os dados da Unity | 1 a 100000; dois números; 2 a 4 números | 100; o meio da base; nenhum |
 
 As fichas completas estão na referência: [`tileset`](20-referencia.md#tileset), [`tile`](20-referencia.md#tile), [`anim`](20-referencia.md#anim), [`godot`](20-referencia.md#godot) e [`unity`](20-referencia.md#unity). As opções das três vistas estão no [capítulo 17](17-jogo-tres-vistas.md#opções-das-três-vistas).
 
-**No editor:** com **Exibir › Guias**, o tileset mostra a grade, o nome de cada bloco e a colisão ([capítulo 23](23-editor.md#jogo)).
+**No editor:** com **Exibir › Guias**, o tileset mostra a grade, o nome de cada bloco e a colisão, e uma peça com `ui=` mostra as linhas do `slice=` ([capítulo 23](23-editor.md#jogo)).
 
 ## Juntando tudo
 
@@ -660,6 +811,7 @@ use flor 448,160
 ## Resumo
 
 - `tileset` faz do `canvas` uma folha de blocos; cada `tile` dá o nome e a colisão (`solid`, `oneway`, `collision=`). `auto` faz os enfeites, e `iso` faz blocos em losango.
+- `godot ui=` faz de um desenho o estilo de um botão, painel, barra ou divisória do Godot: as variantes viram os estados, `slice=` diz o que não estica, e o `weasel build` junta tudo no tema `_tema.tres`.
 - `from=` e `to=` geram as peças de transição entre animações, e `trocar()` as toca no Godot. Com `turn`, a peça é uma virada entre duas vistas.
 - Com as vistas (`layer … view=`), os desenhos de frente, de lado e de costas usam um esqueleto só: cada animação é escrita uma vez, `osso.z=` anda para a frente, e o Weasel gera uma animação por vista, com a ordem que troca sozinha ([capítulo 17](17-jogo-tres-vistas.md)).
 - `rig=bones` exporta os ossos e as peças, para um movimento liso e uma folha menor.

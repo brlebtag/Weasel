@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="64x64" href="docs/icone.png">
 <!-- o tema (Exibir › Tema) antes de pintar, para não piscar; a troca fica em js/ui-theme.js -->
 <script>try{var p=localStorage.getItem('weasel.theme');document.documentElement.dataset.theme=p==='dark'||(p==='system'&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'}catch(e){document.documentElement.dataset.theme='light'}</script>
-<link rel="stylesheet" href="css/style.css?v=1.85.0">
+<link rel="stylesheet" href="css/style.css?v=1.86.0">
 </head>
 <body>
 <header class="top">
@@ -229,6 +229,7 @@
       <tr><td><code>box nome body|hit|hurt rect x,y l,a</code></td><td>Caixa do jogo: <code>body</code> = colisão do corpo, <code>hit</code> = golpe (hitbox), <code>hurt</code> = onde leva dano (hurtbox). Também <code>circle cx,cy raio</code> e <code>capsule cx,cy l,a</code>.</td></tr>
       <tr><td><code>box … bone= only= [off]</code></td><td><code>bone=</code> segue o osso (posição e rotação); <code>only=</code> liga só nessas animações; <code>off</code> começa desligada. <code>key 2 golpe.show=1</code> liga num quadro, <code>key 4 golpe.show=0</code> desliga.</td></tr>
       <tr><td><code>godot body= root=x,y name= normal= rig=</code></td><td>Nó raiz da cena (<code>character</code>, <code>static</code>, <code>area</code>, <code>rigid</code> ou <code>node</code>), o ponto que vira a origem (os pés), o nome do nó e a força do normal map. <code>rig=bones</code> (experimental) exporta com esqueleto de verdade: cada osso vira um <code>Bone2D</code> e cada peça uma imagem presa a ele (movimento liso, mistura de animações). Pernas com IK, tecido e <code>bones=</code> viram malhas que dobram (<code>Polygon2D</code>); o normal map vem junto.</td></tr>
+      <tr><td><code>godot ui=button|panel|progress|separator slice= pad= fontc= stretch= default</code></td><td>A peça vira o estilo de um controle da interface do Godot: a pose parada é o normal, e as variantes <code>hover</code>, <code>pressed</code>, <code>disabled</code>, <code>focus</code> (ou <code>fill</code>, na barra) viram esses estados. <code>slice=</code>: as margens que não esticam (com Guias, aparecem tracejadas); <code>pad=</code>: o espaço até o texto; <code>fontc=</code>: a cor do texto; <code>stretch=tile</code> repete em vez de esticar. O <code>weasel build</code> junta tudo no tema <code>_tema.tres</code>.</td></tr>
       <tr><td><code>tileset size=32 [auto] [iso]</code></td><td>O canvas vira uma folha de blocos. <code>auto</code> cria um bloco para cada célula desenhada sem <code>tile</code>. <code>iso</code> faz blocos em losango (largura × metade, embaixo da célula).</td></tr>
       <tr><td><code>tile nome coluna,linha [solid] [oneway] collision=forma</code></td><td>Um bloco: <code>solid</code> colide no quadrado todo, <code>oneway</code> só por cima, <code>collision=</code> usa o formato de uma forma (rampa). O nome vai como dado do bloco.</td></tr>
       <tr><td><code>point nome x,y bone=</code></td><td>Ponto de encaixe que segue o osso (posição e rotação): de onde sai o tiro, onde a mão segura, onde nasce a poeira. No Godot vira um <code>Marker2D</code> que o AnimationPlayer move; na sprite sheet, vai no JSON de cada quadro.</td></tr>
@@ -429,51 +430,51 @@ at 3s heroi.pos=1400,900 camera.pos=1300,540 ease=out</pre>
   </div>
 </dialog>
 
-<script src="js/geom.js?v=1.85.0"></script>
-<script src="js/lang.js?v=1.85.0"></script>
-<script src="js/views.js?v=1.85.0"></script>
-<script src="js/simplify.js?v=1.85.0"></script>
-<script src="js/trace.js?v=1.85.0"></script>
-<script src="js/pathops.js?v=1.85.0"></script>
-<script src="js/art.js?v=1.85.0"></script>
-<script src="js/scene.js?v=1.85.0"></script>
-<script src="js/film.js?v=1.85.0"></script>
-<script src="js/audio.js?v=1.85.0"></script>
-<script src="js/nle.js?v=1.85.0"></script>
-<script src="js/webm.js?v=1.85.0"></script>
-<script src="js/svg.js?v=1.85.0"></script>
-<script src="js/gif.js?v=1.85.0"></script>
-<script src="js/webp.js?v=1.85.0"></script>
-<script src="js/mp4.js?v=1.85.0"></script>
-<script src="js/zip.js?v=1.85.0"></script>
-<script src="js/normal.js?v=1.85.0"></script>
-<script src="js/export.js?v=1.85.0"></script>
-<script src="js/godot.js?v=1.85.0"></script>
-<script src="js/rig.js?v=1.85.0"></script>
-<script src="js/editor.js?v=1.85.0"></script>
-<script src="js/examples.js?v=1.85.0"></script>
-<script src="js/ui-theme.js?v=1.85.0"></script>
-<script src="js/timeline.js?v=1.85.0"></script>
-<script src="js/keys.js?v=1.85.0"></script>
-<script src="js/app.js?v=1.85.0"></script>
-<script src="js/ui-menu.js?v=1.85.0"></script>
-<script src="js/ui-shell.js?v=1.85.0"></script>
-<script src="js/ui-3d.js?v=1.85.0"></script>
-<script src="js/ui-compare.js?v=1.85.0"></script>
-<script src="js/ui-props.js?v=1.85.0"></script>
-<script src="js/ui-select.js?v=1.85.0"></script>
-<script src="js/ui-draw.js?v=1.85.0"></script>
-<script src="js/ui-pen.js?v=1.85.0"></script>
-<script src="js/ui-pencil.js?v=1.85.0"></script>
-<script src="js/ui-trace.js?v=1.85.0"></script>
-<script src="js/ui-paths.js?v=1.85.0"></script>
-<script src="js/ui-cut.js?v=1.85.0"></script>
-<script src="js/ui-layers.js?v=1.85.0"></script>
-<script src="js/ui-symbols.js?v=1.85.0"></script>
-<script src="js/ui-bones.js?v=1.85.0"></script>
-<script src="js/ui-anim.js?v=1.85.0"></script>
-<script src="js/ui-film.js?v=1.85.0"></script>
-<script src="js/ui-style.js?v=1.85.0"></script>
-<script src="js/ui-keys.js?v=1.85.0"></script>
+<script src="js/geom.js?v=1.86.0"></script>
+<script src="js/lang.js?v=1.86.0"></script>
+<script src="js/views.js?v=1.86.0"></script>
+<script src="js/simplify.js?v=1.86.0"></script>
+<script src="js/trace.js?v=1.86.0"></script>
+<script src="js/pathops.js?v=1.86.0"></script>
+<script src="js/art.js?v=1.86.0"></script>
+<script src="js/scene.js?v=1.86.0"></script>
+<script src="js/film.js?v=1.86.0"></script>
+<script src="js/audio.js?v=1.86.0"></script>
+<script src="js/nle.js?v=1.86.0"></script>
+<script src="js/webm.js?v=1.86.0"></script>
+<script src="js/svg.js?v=1.86.0"></script>
+<script src="js/gif.js?v=1.86.0"></script>
+<script src="js/webp.js?v=1.86.0"></script>
+<script src="js/mp4.js?v=1.86.0"></script>
+<script src="js/zip.js?v=1.86.0"></script>
+<script src="js/normal.js?v=1.86.0"></script>
+<script src="js/export.js?v=1.86.0"></script>
+<script src="js/godot.js?v=1.86.0"></script>
+<script src="js/rig.js?v=1.86.0"></script>
+<script src="js/editor.js?v=1.86.0"></script>
+<script src="js/examples.js?v=1.86.0"></script>
+<script src="js/ui-theme.js?v=1.86.0"></script>
+<script src="js/timeline.js?v=1.86.0"></script>
+<script src="js/keys.js?v=1.86.0"></script>
+<script src="js/app.js?v=1.86.0"></script>
+<script src="js/ui-menu.js?v=1.86.0"></script>
+<script src="js/ui-shell.js?v=1.86.0"></script>
+<script src="js/ui-3d.js?v=1.86.0"></script>
+<script src="js/ui-compare.js?v=1.86.0"></script>
+<script src="js/ui-props.js?v=1.86.0"></script>
+<script src="js/ui-select.js?v=1.86.0"></script>
+<script src="js/ui-draw.js?v=1.86.0"></script>
+<script src="js/ui-pen.js?v=1.86.0"></script>
+<script src="js/ui-pencil.js?v=1.86.0"></script>
+<script src="js/ui-trace.js?v=1.86.0"></script>
+<script src="js/ui-paths.js?v=1.86.0"></script>
+<script src="js/ui-cut.js?v=1.86.0"></script>
+<script src="js/ui-layers.js?v=1.86.0"></script>
+<script src="js/ui-symbols.js?v=1.86.0"></script>
+<script src="js/ui-bones.js?v=1.86.0"></script>
+<script src="js/ui-anim.js?v=1.86.0"></script>
+<script src="js/ui-film.js?v=1.86.0"></script>
+<script src="js/ui-style.js?v=1.86.0"></script>
+<script src="js/ui-keys.js?v=1.86.0"></script>
 </body>
 </html>

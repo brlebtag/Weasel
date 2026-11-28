@@ -191,8 +191,15 @@ async function drawingCases(file, prefix, svg) {
   // a trajetória dos pés (anim feet=), como no --trajectory da linha de comando
   for (const a of model.anims) if (a.feet && a.feet.length) await check(group, `${a.name}_trajetoria.png`, 'png', X.trajectoryCanvas(model, a.name, 0, { scale: 0.5, transparent: false }));
 
-  // pacote do Godot (cena, TileSet, normal map) para quem tem caixas, unity, godot ou tileset
-  if (model.boxes.size || model.unity || model.godot || model.tileset) {
+  // a interface no Godot (godot ui=): o StyleBoxTexture de cada estado e o tema só com a peça (as imagens são as poses)
+  if (model.godot && model.godot.ui) {
+    const U = W.lang.GODOT_UI[model.godot.ui], states = [{ state: U.states[0], model }];
+    for (const s of U.states.slice(1)) if (model.variants.includes(s)) states.push({ state: s, model: load(file, s) });
+    const r = W.godot.uiFiles(states, { base: group, scale: 1 });
+    for (const f of r.files) if (!f.canvas) await check(group, `ui_${f.state}.tres`, 'text', f.text);
+    await check(group, 'ui_tema.tres', 'text', W.godot.themeText([{ meta: r.meta, dir: '', file: group }]).text);
+  } else if (model.boxes.size || model.unity || model.godot || model.tileset) {
+    // pacote do Godot (cena, TileSet, normal map) para quem tem caixas, unity, godot ou tileset
     const pkg = W.godot.packageFiles(model, { base: group, scale: model.tileset ? 1 : 0.3, normal: true, mirror: true });
     for (const f of pkg.files) {
       if (f.name === 'weasel_anim.gd') await check('_godot', 'weasel_anim.gd', 'text', f.text);
@@ -952,6 +959,50 @@ async function packCase() {
   await check('_pacote', 'pacote.txt', 'text', lines.join('\n') + '\n');
 }
 
+// godot ui= (test/casos/interface/: botões, painéis, uma barra e duas divisórias, com um tema incluído): o build com o
+// tema do Godot (_tema.tres), a folha de conferência de um botão (--contact) e as mensagens da linha de comando.
+async function uiCase() {
+  console.log(paint('1', '_interface'));
+  const env = Object.assign({}, process.env, { NO_COLOR: '1' });
+  const pack = path.join(CASES, 'interface'), out = path.join(OUT, '_interface'), lines = [];
+  fs.rmSync(out, { recursive: true, force: true });
+  const say = (r) => (r.stdout + r.stderr).split(/\r?\n/).filter((l) => l && !/^Use "weasel/.test(l)).map((l) => l.split(path.sep).join('/').replace(/^salvo \S+\s+/, 'salvo ').replace(/ · \d+(\.\d+)? (KB|MB)$/, '').replace(/ · \d+(\.\d+)? s$/, ' · (tempo)'));
+  const r = spawnSync(process.execPath, [CLI, 'build', pack, '-o', out, '--no-sheet'], { encoding: 'utf8', env, cwd: ROOT });
+  lines.push(`weasel build: saída ${r.status}`, ...say(r));
+  const list = [];
+  const walk = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else list.push(path.relative(out, p).split(path.sep).join('/')); } };
+  if (fs.existsSync(out)) walk(out);
+  lines.push('arquivos:', ...list.sort().map((f) => '  ' + f), '');
+  if (fs.existsSync(path.join(out, '_tema.tres'))) await check('_interface', 'tema.tres', 'text', fs.readFileSync(path.join(out, '_tema.tres'), 'utf8'));
+  const talisma = path.join(pack, 'src', 'botoes', 'talisma.weasel');
+  const shot = path.join(OUT, '_interface_conferencia.png');
+  const c = spawnSync(process.execPath, [CLI, talisma, '--contact', '-o', shot], { encoding: 'utf8', env });
+  lines.push('--contact:', ...say(c));
+  if (!c.status) {
+    const img = await loadImage(fs.readFileSync(shot));
+    const cv = createCanvas(img.width, img.height);
+    cv.getContext('2d').drawImage(img, 0, 0);
+    await check('_interface', 'conferencia.png', 'png', cv);
+  }
+  const runs = [
+    [talisma, '-f', 'tscn'],
+    [talisma, '-f', 'godot', '-o', path.join(OUT, '_x.png')],
+    [talisma, '-f', 'godot', '--variant', 'hover', '-o', path.join(OUT, '_x.tres')],
+    [talisma, '--contact=2'],
+    [talisma, '--info'],
+    ['-e', 'canvas 96 48;godot ui=botao slice=1,2,3', '--check'],
+    ['-e', 'canvas 96 48;art pixel size=4;variant hover;variant azul;godot ui=panel slice=10,60 pad=-2 fontc=#fff stretch=x body=static default', '--check'],
+    ['-e', 'canvas 96 48;godot slice=10 fontc=#fff default', '--check'],
+    ['-e', 'canvas 100 20;godot ui=progress slice=8', '--check'],
+    ['-e', 'canvas 12 160;godot ui=separator slice=0,24', '--check'],
+  ];
+  for (const a of runs) {
+    const x = spawnSync(process.execPath, [CLI, ...a], { encoding: 'utf8', env });
+    lines.push(`${a.map((v) => path.basename(v)).join(' ')}: saída ${x.status}`, ...say(x).filter((l) => !/^\s+\d* \|/.test(l)));
+  }
+  await check('_interface', 'interface.txt', 'text', lines.join('\n') + '\n');
+}
+
 // --vary e --set (test/casos/opcoes.weasel): a folha de opções (pontas × sorteio) e a das variantes, o --set no
 // --info; e as mensagens da etapa 4 do pacote de assets: palette strict, rough=, corner=, join= e o if= do repeat.
 async function optionsCase() {
@@ -1563,6 +1614,7 @@ async function main() {
   if (!only.length || only.some((o) => '_conferencia'.includes(o))) await contactCase();
   if (!only.length || only.some((o) => '_pacote'.includes(o))) await packCase();
   if (!only.length || only.some((o) => '_opcoes'.includes(o))) await optionsCase();
+  if (!only.length || only.some((o) => '_interface'.includes(o))) await uiCase();
   if (!only.length || only.some((o) => '_simplificar'.includes(o))) await simplifyCase();
   if (!only.length || only.some((o) => '_caminhos'.includes(o))) await pathsCase();
   if (!only.length || only.some((o) => '_avisos'.includes(o))) await warnCase();

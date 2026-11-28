@@ -1,0 +1,7 @@
+# a divisória em pé (VSeparator): o canvas é mais alto que largo
+canvas 12 120 bg=none
+include "../tema.weasel"
+godot ui=separator slice=0,20
+line meio c=ouro w=2 : 6,10 6,110
+rect ponta1 2,2 8,8 rot=45 c=ouro
+rect ponta2 2,110 8,8 rot=45 c=ouro

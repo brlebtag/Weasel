@@ -1,0 +1,81 @@
+weasel build: saída 0
+✓ barras/coluna.weasel  → 2 arquivos: coluna.png, coluna.tres
+✓ barras/divisoria.weasel  → 2 arquivos: divisoria.png, divisoria.tres
+✓ barras/vida.weasel  → 4 arquivos: vida.png, vida.tres, vida_fill.png, vida_fill.tres
+✓ botoes/perigo.weasel  → 4 arquivos: perigo@2x.png, perigo@2x.tres, perigo@2x_hover.png, perigo@2x_hover.tres
+✓ botoes/talisma.weasel  → 10 arquivos: talisma.png, talisma.tres, talisma_hover.png, talisma_hover.tres, talisma_pressed.png, talisma_pressed.tres, talisma_disabled.png, talisma_disabled.tres, talisma_focus.png, talisma_focus.tres
+✓ paineis/inventario.weasel  → 2 arquivos: inventario.png, inventario.tres
+✓ paineis/modal.weasel  → 2 arquivos: modal.png, modal.tres
+· tema.weasel  sem saída: outro arquivo inclui este (uma biblioteca, como o tema): só sai com uma linha export
+✓ tema  → ../../out/_interface/_tema.tres: VSeparator (barras/coluna.weasel), HSeparator (barras/divisoria.weasel), ProgressBar (barras/vida.weasel), Button (botoes/talisma.weasel), PanelContainer e Panel (paineis/inventario.weasel); variações: Coluna, Divisoria, Vida, Perigo, Talisma, Inventario, Janela
+7 peças, 26 arquivos, 1 sem saída · (tempo)
+arquivos:
+  _tema.tres
+  barras/coluna.png
+  barras/coluna.tres
+  barras/divisoria.png
+  barras/divisoria.tres
+  barras/vida.png
+  barras/vida.tres
+  barras/vida_fill.png
+  barras/vida_fill.tres
+  botoes/perigo@2x.png
+  botoes/perigo@2x.tres
+  botoes/perigo@2x_hover.png
+  botoes/perigo@2x_hover.tres
+  botoes/talisma.png
+  botoes/talisma.tres
+  botoes/talisma_disabled.png
+  botoes/talisma_disabled.tres
+  botoes/talisma_focus.png
+  botoes/talisma_focus.tres
+  botoes/talisma_hover.png
+  botoes/talisma_hover.tres
+  botoes/talisma_pressed.png
+  botoes/talisma_pressed.tres
+  paineis/inventario.png
+  paineis/inventario.tres
+  paineis/modal.png
+  paineis/modal.tres
+
+--contact:
+salvo 981×881, folha de conferência: 5 estados em três tamanhos
+talisma.weasel -f tscn: saída 2
+weasel: com godot ui=, o Godot recebe o estilo da interface: use -o nome.tres (ou -f godot)
+talisma.weasel -f godot -o _x.png: saída 2
+weasel: com godot ui=, o -f godot sai em .tres (um StyleBoxTexture por estado, cada um com a sua imagem): use -o _x.tres
+talisma.weasel -f godot --variant hover -o _x.tres: saída 2
+weasel: com godot ui=, todos os estados saem juntos (as variantes hover, pressed…): tire o --variant
+talisma.weasel --contact=2: saída 2
+weasel: --contact=N (o intervalo) vale para filmes; na interface, a folha mostra cada estado em três tamanhos
+talisma.weasel --info: saída 0
+canvas   96 × 40, fundo transparente
+include  ../tema.weasel
+variantes hover, pressed, disabled, focus
+camadas  1
+  base             3 item(ns)
+formas   3
+animações nenhuma
+godot    ui=button, slice 12,12,12,12, pad 14,8,14,8, fontc #f0e6d0, default; estados: normal, hover, pressed, disabled, focus
+-e canvas 96 48;godot ui=botao slice=1,2,3 --check: saída 1
+1 erro(s).
+<-e>:2:7: erro: ui= aceita button, panel, progress, separator (o tipo de Control do Godot)
+-e canvas 96 48;art pixel size=4;variant hover;variant azul;godot ui=panel slice=10,60 pad=-2 fontc=#fff stretch=x body=static default --check: saída 1
+2 erro(s).
+<-e>:5:1: aviso: as variantes hover, azul não são estados do ui=panel (ele só tem a pose parada): ficam de fora do Godot
+<-e>:5:16: aviso: as margens de cima e de baixo (60 + 60) não deixam meio para esticar na altura do canvas (48): use menos
+<-e>:5:16: aviso: com art pixel size=4, as margens do slice= precisam ser múltiplos de 4 (senão o corte passa no meio de um bloco)
+<-e>:5:28: erro: pad= não aceita número negativo
+<-e>:5:35: aviso: fontc= vale no ui=button e no ui=progress (o panel não tem texto)
+<-e>:5:46: erro: stretch= aceita stretch (estica, o padrão), tile (repete) ou fit (repete sem cortar no fim)
+<-e>:5:56: aviso: body= vale para a cena de um personagem; com ui=, sai o estilo da interface
+-e canvas 96 48;godot slice=10 fontc=#fff default --check: saída 0
+sem erros (só avisos).
+<-e>:2:7: aviso: slice= vale com ui= (godot ui=panel slice=12)
+<-e>:2:16: aviso: fontc= vale com ui= (godot ui=panel slice=12)
+<-e>:2:27: aviso: default vale com ui= (a peça que o tema usa no tipo, entre várias)
+-e canvas 100 20;godot ui=progress slice=8 --check: saída 0
+sem erros (só avisos).
+<-e>:2:1: aviso: o ui=progress precisa de uma variante fill (a parte cheia da barra): sem ela, a parte cheia sai igual ao fundo
+-e canvas 12 160;godot ui=separator slice=0,24 --check: saída 0
+sem erros.

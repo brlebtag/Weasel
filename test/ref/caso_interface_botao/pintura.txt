@@ -1,0 +1,4 @@
+rect corpo @0.000 +0.773
+line risco @0.773 +0.445
+rect anel @1.218 +0.791
+total 2.010

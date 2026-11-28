@@ -1,0 +1,10 @@
+# godot ui=progress na pixel art small: as margens divididas pelo tamanho do bloco, e o meio repetido sem cortar (fit)
+canvas 64 16 bg=none
+art pixel size=2 small
+palette moldura=#e0c070 vazio=#2a1a10 cheio=#40a040 texto=#ffffff
+variant fill vazio=#40a040 moldura=#80e080
+godot ui=progress slice=6,4 stretch=fit fontc=texto
+rect barra 1,1 62,14 r=6 c=vazio inkc=moldura ink=2
+repeat i 0..4
+rect gomo{i} {12+i*9},6 4,4 c=moldura opacity=0.4
+end

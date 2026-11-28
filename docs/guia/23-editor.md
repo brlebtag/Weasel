@@ -753,7 +753,8 @@ As dicas dos capítulos [15](15-jogo-personagem.md) e [16](16-jogo-avancado.md).
 
 - os pontos (`point`) aparecem em roxo, com o nome e uma seta para onde o osso aponta;
 - num `tileset`, aparece a grade das células, com o nome de cada bloco no canto de baixo. A colisão (`solid` ou `collision=`) tem um contorno verde, e um traço verde grosso em cima marca o `oneway`;
-- com `unity`, o colisor aparece tracejado, e o `root=` ganha uma cruz.
+- com `unity`, o colisor aparece tracejado, e o `root=` ganha uma cruz;
+- numa peça de interface (`godot ui=` com `slice=`), as linhas do corte aparecem tracejadas em vermelho: o que fica fora delas não estica no Godot.
 
 **Exibir › Trajetória** mostra o caminho dos pés e a velocidade deles (veja o [Player](#player)).
 
@@ -766,7 +767,7 @@ As dicas dos capítulos [15](15-jogo-personagem.md) e [16](16-jogo-avancado.md).
 | **Espelhar direções** | as animações `_right` ganham a `_left` espelhada (e vice-versa) | desligado: `--no-mirror` |
 | **Esqueleto (Bone2D)** | os ossos e as peças, em vez dos quadros ([capítulo 16](16-jogo-avancado.md#esqueleto-de-verdade-rigbones-experimental)); com `godot rig=bones` no arquivo, fica sempre ligado | `--rig` |
 
-Num arquivo com `tileset`, o botão **Godot** salva o TileSet. O botão **Sprite sheet** salva a folha e o JSON para outros motores; **Arranjo**, **Colunas** e **Espaço entre quadros** são o `--layout`, o `--cols` e o `--padding`, e **Recortar ao desenho**, com a **Margem do recorte**, é o `--trim` ([capítulo 16](16-jogo-avancado.md#para-outros-motores-sprite-sheet-e-unity)).
+Num arquivo com `tileset`, o botão **Godot** salva o TileSet. Numa peça de interface (`godot ui=`), ele salva um `.zip` com a imagem e o `StyleBoxTexture` de cada estado (a pose parada e as variantes `hover`, `pressed`…), como o `-o botao.tres` da linha de comando ([capítulo 16](16-jogo-avancado.md#a-interface-do-jogo-botões-e-painéis-que-esticam)); o tema de um pacote inteiro sai do `weasel build`. O botão **Sprite sheet** salva a folha e o JSON para outros motores; **Arranjo**, **Colunas** e **Espaço entre quadros** são o `--layout`, o `--cols` e o `--padding`, e **Recortar ao desenho**, com a **Margem do recorte**, é o `--trim` ([capítulo 16](16-jogo-avancado.md#para-outros-motores-sprite-sheet-e-unity)).
 
 ## Filme
 

@@ -1886,6 +1886,9 @@
         case 'clip': case 'cut': return [...names(els, 'forma'), ...names([...m.layerMap.keys()], 'camada')];
         case 'only': return [...names(m.anims.map((a) => a.name), 'animação'), { label: 'pose', detail: 'pose parada' }];
         case 'body': return names(L.GODOT_BODIES, 'nó raiz do Godot');
+        case 'ui': return cmd === 'godot' ? [{ label: 'button', detail: 'botão: a pose é o normal; variantes hover, pressed, disabled, focus' }, { label: 'panel', detail: 'painel (PanelContainer e Panel)' }, { label: 'progress', detail: 'barra: a pose é o fundo; variante fill' }, { label: 'separator', detail: 'divisória (HSeparator, ou VSeparator se o canvas for em pé)' }] : [];
+        case 'stretch': return cmd === 'godot' ? [{ label: 'stretch', detail: 'estica (padrão)' }, { label: 'tile', detail: 'repete' }, { label: 'fit', detail: 'repete sem cortar no fim' }] : [];
+        case 'fontc': return colorList();
         case 'rig': return [{ label: 'frames', detail: 'quadros prontos (padrão)' }, { label: 'bones', detail: 'esqueleto de verdade: Bone2D e peças' }];
         case 'palette': return cmd === 'art' ? [{ label: 'own', detail: 'as cores do desenho (padrão)' }, { label: 'gameboy', detail: '4 verdes' }, { label: 'nes', detail: 'Nintendo 8 bits' }, { label: 'pico8', detail: '16 cores' }, { label: 'mono', detail: 'preto e branco (1 bit)' }] : [];
         case 'dither': return [{ label: 'bayer', detail: 'pontilhado nos degradês e na luz' }, { label: 'full', detail: 'pontilhado em tudo o que não é uma cor exata da paleta (degradês suaves, texturas)' }, { label: 'none', detail: 'sem pontilhado' }];
@@ -2574,6 +2577,7 @@
     if (refs) drawRefFrames(ctx, m, pose, z);
     if (st.show.guides && m.unity) drawUnity(ctx, m.unity, z);
     if (st.show.guides && m.tileset) drawTileset(ctx, m, z);
+    if (st.show.guides && m.godot && m.godot.ui && m.godot.slice) drawSlice(ctx, m, z);
     if (m.boxes.size) drawBoxes(ctx, m, pose, z);
     if (st.show.guides && m.points.size) drawPoints(ctx, m, pose, z);
     if (st.show.guides && m.lights.size) drawLights(ctx, m, pose, z);
@@ -2799,6 +2803,19 @@
       ctx.stroke();
       ctx.fillText(p.name, s.x + r * 1.4, s.y - r * 1.4);
     }
+    ctx.restore();
+  }
+  // godot ui= slice=: as linhas do 9-slice (no Godot, o que fica fora delas não estica)
+  function drawSlice(ctx, m, z) {
+    const [l, t, r, b] = m.godot.slice, w = m.canvas.w, h = m.canvas.h;
+    ctx.save();
+    ctx.lineWidth = 1 / z;
+    ctx.strokeStyle = 'rgba(225,29,72,.85)';
+    ctx.setLineDash([4 / z, 3 / z]);
+    ctx.beginPath();
+    for (const x of [l, w - r]) if (x > 0 && x < w) { ctx.moveTo(x, 0); ctx.lineTo(x, h); }
+    for (const y of [t, h - b]) if (y > 0 && y < h) { ctx.moveTo(0, y); ctx.lineTo(w, y); }
+    ctx.stroke();
     ctx.restore();
   }
   // tileset: a grade das células, o nome de cada bloco e a colisão dele
