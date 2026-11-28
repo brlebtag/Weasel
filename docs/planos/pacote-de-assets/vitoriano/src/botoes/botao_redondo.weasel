@@ -1,0 +1,32 @@
+# botao_redondo: o botão de ícone (64 x 64, o círculo tem 46 de diâmetro), com hover
+canvas 64 64 bg=none light=-0.6,-0.8
+include "../tema.weasel"
+
+# o centro e o raio do contorno de fora (o contorno de 2 px cai entre 22 e 24 do centro)
+let cx=32 cy=32 r=23
+
+layer fundo
+ellipse disco {cx},{cy} {r} c=ardosia
+layer miolo hidden
+ellipse disco_m {cx},{cy} {r-4} c=ardosia
+
+layer manchas clip=miolo blur=2
+use manchas {cx-r},{cy-r} seed=11
+layer ruido clip=fundo
+use ruido {cx-r},{cy-r} seed=11
+layer sombra clip=fundo
+ellipse vinheta_e {cx},{cy} {r} c=vinheta
+
+# o contorno, o filete e quatro losangos nos pontos cardeais
+layer moldura glow=halo,5
+ellipse aro {cx},{cy} {r} c=none ink=linha inkc=ink
+ellipse filete {cx},{cy} {r-4.5} c=none ink=fino inkc=ink
+use losango {cx},{cy-r} l=7 a=10
+use losango {cx},{cy+r} l=7 a=10
+use losango {cx-r},{cy} l=10 a=7
+use losango {cx+r},{cy} l=10 a=7
+
+layer textos guide
+text t 32,38 "X" size=16 align=center c=ink
+
+variant hover ink=brilho ardosia=ardosia_viva halo=halo_aceso

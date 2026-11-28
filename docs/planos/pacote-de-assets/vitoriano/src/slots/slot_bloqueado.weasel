@@ -1,0 +1,32 @@
+# slot_bloqueado: o mesmo slot, com a tinta gasta (apagado), hachura e um cadeado
+canvas 64 64 bg=none light=-0.6,-0.8
+include "../tema.weasel"
+# neste arquivo a tinta é o branco gasto: a moldura e o cadeado saem em apagado
+# (e continuam sendo a tinta, que ganha o bloco na pixel art)
+palette ink=apagado
+
+let x0=5 y0=5 l=54 a=54
+
+layer fundo
+use recorte {x0},{y0} l={l} a={a} r=6 fill=noite
+layer miolo hidden
+use recorte {x0+4},{y0+4} l={l-8} a={a-8} r=6 fill=noite
+
+layer manchas clip=miolo blur=2
+use manchas {x0},{y0} seed=32
+layer ruido clip=fundo
+use ruido {x0},{y0} seed=32
+layer grade_l clip=miolo opacity=0.5
+rect riscos {x0},{y0} {l},{a} c=grade
+layer sombra clip=fundo
+rect vinheta_r {x0},{y0} {l},{a} c=vinheta
+
+layer moldura
+use moldura {x0},{y0} l={l} a={a} r=6 orn=0
+
+# o cadeado: a alça (traço grosso), o corpo cheio e o buraco da chave vazado
+layer cadeado
+stroke alca w=grosso c=ink : 26,30! 26,24 32,19 38,24 38,30!
+rect corpo_c 22,29 20,16 r=2 c=ink cut=chave,chave_p
+ellipse chave 32,35 2 hidden
+rect chave_p 31,35 2,5 hidden

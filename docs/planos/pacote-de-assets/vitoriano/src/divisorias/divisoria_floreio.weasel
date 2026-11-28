@@ -1,0 +1,6 @@
+# divisoria_floreio: divisória ornamentada (256 x 24), sem contorno
+canvas 256 24 bg=none light=-0.6,-0.8
+include "../tema.weasel"
+
+layer divisoria
+use floreio 128,13 l=240

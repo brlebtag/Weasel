@@ -1,0 +1,29 @@
+# botao_medio: o botão secundário (168 x 56, a moldura tem 150 x 40), fundo de vidro, com hover
+canvas 168 56 bg=none light=-0.6,-0.8
+include "../tema.weasel"
+
+let x0=9 y0=7 l=150 a=40
+
+layer fundo
+use recorte {x0},{y0} l={l} a={a} r=6 fill=vidro
+layer miolo hidden
+use recorte {x0+4},{y0+4} l={l-8} a={a-8} r=6 fill=vidro
+
+# no vidro, a textura também é transparente (opacity= na camada)
+layer manchas clip=miolo blur=2 opacity=0.6
+use manchas {x0},{y0} seed=7
+use manchas {x0+tile},{y0} seed=8
+layer ruido clip=fundo opacity=0.6
+use ruido {x0},{y0} seed=7
+use ruido {x0+tile},{y0} seed=8
+
+# só as contas nos recortes; um losango de cada lado, como marcadores
+layer moldura glow=halo,5
+use moldura {x0},{y0} l={l} a={a} r=6 orn=0
+use losango {x0+15},{y0+a/2} l=7 a=7
+use losango {x0+l-15},{y0+a/2} l=7 a=7
+
+layer textos guide
+text t 84,32 "OPÇÕES" size=13 align=center c=ink
+
+variant hover ink=brilho vidro=vidro_vivo halo=halo_aceso

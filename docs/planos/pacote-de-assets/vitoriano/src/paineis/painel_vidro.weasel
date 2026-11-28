@@ -1,0 +1,25 @@
+# painel_vidro: o painel semitransparente (256 x 128): dica, HUD
+canvas 256 128 bg=none light=-0.6,-0.8
+include "../tema.weasel"
+
+# o filete de 1 px fica em x,5 para cair inteiro num pixel (e num bloco da pixel art)
+let x0=5.5 y0=5.5 l=244 a=116
+
+layer fundo
+use recorte {x0},{y0} l={l} a={a} r=10 fill=vidro
+layer miolo hidden
+use recorte {x0+4},{y0+4} l={l-8} a={a-8} r=10 fill=vidro
+
+layer manchas clip=miolo blur=2 opacity=0.6
+use manchas {x0},{y0} seed=21
+use manchas {x0+tile},{y0} seed=22
+layer ruido clip=fundo opacity=0.6
+use ruido {x0},{y0} seed=21
+use ruido {x0+tile},{y0} seed=22
+
+layer moldura
+use moldura_leve {x0},{y0} l={l} a={a} r=10 ch=16 cv=10 meio=1
+
+layer textos guide
+text t1 24,40 "Água benta" size=14 c=ink
+text t2 24,62 "Fere os mortos-vivos. Três usos." size=11 c=ink

@@ -148,8 +148,9 @@ vite.config.ts.timestamp-*
 # Turbo Repo
 .turbo
 
-# Configuração local do Claude Code
-.claude/
+# Configuração local do Claude Code; as skills do projeto vão no git
+.claude/*
+!.claude/skills/
 
 # testes de regressão: saídas que diferem das referências
 test/out/

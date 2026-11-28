@@ -1,0 +1,31 @@
+# botao_largo: o botão principal (208 x 60, a moldura tem 190 x 46), com hover
+canvas 208 60 bg=none light=-0.6,-0.8
+include "../tema.weasel"
+
+# x0,y0 ímpares e l,a pares: a moldura cai na grade da pixel art
+let x0=9 y0=7 l=190 a=46
+
+layer fundo
+use recorte {x0},{y0} l={l} a={a} r=8 fill=ardosia
+# o miolo recorta as manchas: o blur= sai do clip=, então o recorte fica 4 px para dentro
+layer miolo hidden
+use recorte {x0+4},{y0+4} l={l-8} a={a-8} r=8 fill=ardosia
+
+layer manchas clip=miolo blur=2
+use manchas {x0},{y0} seed=1
+use manchas {x0+tile},{y0} seed=2
+layer ruido clip=fundo
+use ruido {x0},{y0} seed=1
+use ruido {x0+tile},{y0} seed=2
+layer sombra clip=fundo
+rect vinheta_r {x0},{y0} {l},{a} c=vinheta
+
+layer moldura glow=halo,5
+use moldura {x0},{y0} l={l} a={a} r=8 ch=14 cv=0
+use losango {x0},{y0+a/2} l=9 a=14
+use losango {x0+l},{y0+a/2} l=9 a=14
+
+layer textos guide
+text t 104,35 "CAÇAR" size=15 align=center c=ink
+
+variant hover ink=brilho ardosia=ardosia_viva halo=halo_aceso

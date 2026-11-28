@@ -1,0 +1,3 @@
+# a versão em pixel art de dialogo_lateral: a mesma peça, sem mudar nada, com art pixel
+include "../../src/modais/dialogo_lateral.weasel"
+art pixel size=2 dither=bayer

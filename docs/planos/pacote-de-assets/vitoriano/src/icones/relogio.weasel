@@ -1,0 +1,23 @@
+# relogio: ícone 48 x 48. O relógio de bolso: a argola, a coroa, a caixa com o mostrador vazado
+# e, dentro dele, os ponteiros, o pino e as quatro marcas (positivo dentro do negativo)
+canvas 48 48 bg=none light=-0.6,-0.8
+include "../tema.weasel"
+
+# o centro do mostrador (x,5 ímpar: os ponteiros de 2 px caem num bloco da pixel art)
+let cx=25 cy=29
+
+layer icone
+ellipse argola {cx},7 4.5 c=ink cut=argola_f
+ellipse argola_f {cx},7 2.5 hidden
+rect coroa {cx-2},10 4,4 c=ink
+ellipse caixa {cx},{cy} 16 c=ink cut=mostrador
+ellipse mostrador {cx},{cy} 12.5 hidden
+# as marcas das 12, 3, 6 e 9
+rect m12 {cx-1},18 2,3 c=ink
+rect m6 {cx-1},37 2,3 c=ink
+rect m3 34,{cy-1} 3,2 c=ink
+rect m9 13,{cy-1} 3,2 c=ink
+# os ponteiros: o dos minutos nas 12, o das horas nas 4
+stroke minutos w=linha c=ink cap=butt : {cx},{cy} {cx},21
+stroke horas w=linha c=ink cap=butt : {cx},{cy} {cx+6},{cy+4}
+ellipse pino {cx},{cy} 2 c=ink

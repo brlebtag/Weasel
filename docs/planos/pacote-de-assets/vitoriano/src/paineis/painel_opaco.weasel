@@ -1,0 +1,33 @@
+# painel_opaco: o painel de fundo cheio (288 x 208): inventário, ficha
+canvas 288 208 bg=none light=-0.6,-0.8
+include "../tema.weasel"
+
+# x0,y0 ímpares e l,a pares: a moldura cai na grade da pixel art
+let x0=5 y0=7 l=278 a=194
+
+layer fundo
+use recorte {x0},{y0} l={l} a={a} r=12 fill=ardosia
+layer miolo hidden
+use recorte {x0+4},{y0+4} l={l-8} a={a-8} r=12 fill=ardosia
+
+# a textura em ladrilhos de tile x tile (3 x 2 cobrem o painel)
+layer manchas clip=miolo blur=2
+repeat ty 0..1
+  repeat tx 0..2
+    use manchas {x0+tx*tile},{y0+ty*tile} seed={1+tx+ty*3}
+  end
+end
+layer ruido clip=fundo
+repeat ty 0..1
+  repeat tx 0..2
+    use ruido {x0+tx*tile},{y0+ty*tile} seed={1+tx+ty*3}
+  end
+end
+layer sombra clip=fundo
+rect vinheta_r {x0},{y0} {l},{a} c=vinheta
+
+layer moldura
+use moldura {x0},{y0} l={l} a={a} r=12 ch=20 cv=20 meio=1
+
+layer textos guide
+text t 144,42 "INVENTÁRIO" size=16 align=center c=ink

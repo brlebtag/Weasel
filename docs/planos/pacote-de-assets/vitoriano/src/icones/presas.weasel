@@ -1,0 +1,11 @@
+# presas: ícone 48 x 48. A boca do vampiro: os lábios (positivo) em volta da boca bem aberta (negativo),
+# e as duas presas (positivo dentro do negativo), longe dos cantos e do lábio de baixo
+# (vãos de 4 px ou mais: na pixel art a tinta engorda e fecha os vãos menores)
+canvas 48 48 bg=none light=-0.6,-0.8
+include "../tema.weasel"
+
+layer icone
+shape labios c=ink cut=boca : 2,22! 11,11 19,9 24,12 29,9 37,11 46,22! 37,37 24,42 11,37
+shape boca hidden : 8,22! 15,16 24,17 33,16 40,22! 33,33 24,36 15,33
+shape presa_e c=ink : 15,16! 21,17! 18,29!
+shape presa_d mirror=presa_e@24

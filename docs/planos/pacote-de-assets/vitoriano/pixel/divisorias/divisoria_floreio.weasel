@@ -1,0 +1,3 @@
+# a versão em pixel art de divisoria_floreio: a mesma peça, sem mudar nada, com art pixel
+include "../../src/divisorias/divisoria_floreio.weasel"
+art pixel size=2 dither=bayer

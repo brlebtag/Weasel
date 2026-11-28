@@ -1,0 +1,21 @@
+# pistola: ícone 48 x 48. A pistola de pederneira de lado, cano comprido para a direita,
+# o cão em pescoço de ganso, o cabo curvo com a soleira redonda
+# espaço negativo: o vão entre o cano e a madeira, o guarda-mato e o risco da soleira
+canvas 48 48 bg=none light=-0.6,-0.8
+include "../tema.weasel"
+
+layer icone
+# o cano e a boca
+rect cano 18,14 26,4 c=ink
+rect boca 42,12 3,8 c=ink
+# a madeira debaixo do cano, até perto da boca (o vão de 2 px é o espaço negativo)
+rect fuste 20,20 20,4 c=ink
+# a coronha: a culatra e o cabo, que desce curvo para trás até a soleira
+shape coronha c=ink cut=risco : 12,14! 20,14! 20,24! 17,27 12,33 9,40 4,42 2,38 5,30 8,22
+shape risco hidden : 1,36! 10,37! 9,39! 0,38!
+# o cão em pescoço de ganso e a caçoleta
+stroke cao w=grosso c=ink cap=butt : 14,14 11,10 12,6 15,5
+rect cacoleta 17,10 3,4 c=ink
+# o guarda-mato e o gatilho
+stroke guarda w=linha c=ink : 20,24 22,30 28,31 31,24
+stroke gatilho w=linha c=ink : 24,24 23,28

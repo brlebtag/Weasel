@@ -1,0 +1,6 @@
+# divisoria_contas: divisória de contas (256 x 16), sem contorno
+canvas 256 16 bg=none light=-0.6,-0.8
+include "../tema.weasel"
+
+layer divisoria
+use contas 128,9

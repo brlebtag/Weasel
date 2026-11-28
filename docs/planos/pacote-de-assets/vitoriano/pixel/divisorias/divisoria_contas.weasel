@@ -1,0 +1,3 @@
+# a versão em pixel art de divisoria_contas: a mesma peça, sem mudar nada, com art pixel
+include "../../src/divisorias/divisoria_contas.weasel"
+art pixel size=2 dither=bayer

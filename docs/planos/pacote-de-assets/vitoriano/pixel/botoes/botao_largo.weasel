@@ -1,0 +1,3 @@
+# a versão em pixel art de botao_largo: a mesma peça, sem mudar nada, com art pixel
+include "../../src/botoes/botao_largo.weasel"
+art pixel size=2 dither=bayer

@@ -1,0 +1,68 @@
+# folha_pixel: o pacote inteiro em pixel art (art pixel size=2), no tamanho do jogo (exporte com --refs)
+# as imagens (ref) vão com front, por cima das faixas listradas que mostram a transparência do vidro
+canvas 1400 840 bg=#3a3f4b
+palette rot=#c8ccd6 fundo_listra=#5a6070 listra=#8a90a0
+pattern listras hatch c=listra bg=fundo_listra gap=10 w=4 angle=45
+
+layer atras
+# atrás do modal, a "tela do jogo"; atrás do vidro, listras
+rect tela 0,0 440,840 c=#23262e
+rect atras_vidro 450,170 560,150 c=listras
+rect atras_medio 880,52 360,70 c=listras
+
+layer rotulos
+text t0 220,30 "dialogo_lateral (400 x 720)" size=13 align=center c=rot
+text t1 554,135 "botao_largo / hover" size=12 align=center c=rot
+text t2 1060,135 "botao_medio / hover (vidro)" size=12 align=center c=rot
+text t3 1324,135 "botao_redondo / hover" size=12 align=center c=rot
+text t4 594,555 "painel_opaco" size=12 align=center c=rot
+text t5 860,335 "painel_vidro (sobre listras)" size=12 align=center c=rot
+text t6 1180,555 "slot_vazio / slot_bloqueado / slot com ícone" size=12 align=center c=rot
+text t7 1248,635 "divisoria_floreio" size=12 align=center c=rot
+text t8 1248,695 "divisoria_contas" size=12 align=center c=rot
+text t9 680,820 "ícones: 48 px, 32 px e ampliados 2x" size=12 align=center c=rot
+
+# o modal
+ref m "pixel/modais/dialogo_lateral.png" 20,50 opacity=1 front
+
+# os botões
+ref b1 "pixel/botoes/botao_largo.png" 450,52 opacity=1 front
+ref b2 "pixel/botoes/botao_largo_hover.png" 660,52 opacity=1 front
+ref b3 "pixel/botoes/botao_medio.png" 890,60 opacity=1 front
+ref b4 "pixel/botoes/botao_medio_hover.png" 1060,60 opacity=1 front
+ref b5 "pixel/botoes/botao_redondo.png" 1255,56 opacity=1 front
+ref b6 "pixel/botoes/botao_redondo_hover.png" 1325,56 opacity=1 front
+
+# os painéis
+ref p1 "pixel/paineis/painel_opaco.png" 450,330 opacity=1 front
+ref p2 "pixel/paineis/painel_vidro.png" 732,180 opacity=1 front
+
+# os slots, e um slot com a cruz dentro (só para ver o conjunto)
+ref s1 "pixel/slots/slot_vazio.png" 1050,470 opacity=1 front
+ref s2 "pixel/slots/slot_bloqueado.png" 1140,470 opacity=1 front
+ref s3 "pixel/slots/slot_vazio.png" 1230,470 opacity=1 front
+ref s3i "pixel/icones/cruz.png" 1238,478 opacity=1 front
+
+# as divisórias
+ref d1 "pixel/divisorias/divisoria_floreio.png" 1120,600 opacity=1 front
+ref d2 "pixel/divisorias/divisoria_contas.png" 1120,665 opacity=1 front
+
+# os ícones: 48 px, 32 px e 2x
+ref i1 "pixel/icones/cruz.png" 450,590 opacity=1 front
+ref i2 "pixel/icones/estaca.png" 510,590 opacity=1 front
+ref i3 "pixel/icones/pistola.png" 570,590 opacity=1 front
+ref i4 "pixel/icones/lanterna.png" 630,590 opacity=1 front
+ref i5 "pixel/icones/relogio.png" 690,590 opacity=1 front
+ref i6 "pixel/icones/presas.png" 750,590 opacity=1 front
+ref j1 "pixel/icones/cruz.png" 458,650 scale=0.6667 opacity=1 front
+ref j2 "pixel/icones/estaca.png" 518,650 scale=0.6667 opacity=1 front
+ref j3 "pixel/icones/pistola.png" 578,650 scale=0.6667 opacity=1 front
+ref j4 "pixel/icones/lanterna.png" 638,650 scale=0.6667 opacity=1 front
+ref j5 "pixel/icones/relogio.png" 698,650 scale=0.6667 opacity=1 front
+ref j6 "pixel/icones/presas.png" 758,650 scale=0.6667 opacity=1 front
+ref k1 "pixel/icones/cruz.png" 450,700 scale=2 opacity=1 front
+ref k2 "pixel/icones/estaca.png" 555,700 scale=2 opacity=1 front
+ref k3 "pixel/icones/pistola.png" 660,700 scale=2 opacity=1 front
+ref k4 "pixel/icones/lanterna.png" 765,700 scale=2 opacity=1 front
+ref k5 "pixel/icones/relogio.png" 870,700 scale=2 opacity=1 front
+ref k6 "pixel/icones/presas.png" 975,700 scale=2 opacity=1 front

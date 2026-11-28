@@ -1,0 +1,15 @@
+# cruz: ícone 48 x 48. Uma faixa branca por fora, um vão vazio, a cruz cheia dentro e um losango vazado no meio
+canvas 48 48 bg=none light=-0.6,-0.8
+include "../tema.weasel"
+
+# o meio da cruzeta (cx,cy), a meia largura do braço (h), o alargamento das pontas (f: 0, porque a borda torta engole o vão na pixel art), as pontas (T, B, L, R)
+# tudo par: as bordas retas caem na grade da pixel art (size=2)
+let cx=24 cy=16 h=6 f=0 T=4 B=44 L=8 R=40
+# quanto cada cruz entra: o vão (v) e a de dentro (i)
+let v=2 i=4
+
+layer icone
+shape fora c=ink cut=vao : {cx-h-f},{T}! {cx+h+f},{T}! {cx+h},{cy-h}! {R},{cy-h-f}! {R},{cy+h+f}! {cx+h},{cy+h}! {cx+h+f},{B}! {cx-h-f},{B}! {cx-h},{cy+h}! {L},{cy+h+f}! {L},{cy-h-f}! {cx-h},{cy-h}!
+shape vao hidden : {cx-h-f+v},{T+v}! {cx+h+f-v},{T+v}! {cx+h-v},{cy-h+v}! {R-v},{cy-h-f+v}! {R-v},{cy+h+f-v}! {cx+h-v},{cy+h-v}! {cx+h+f-v},{B-v}! {cx-h-f+v},{B-v}! {cx-h+v},{cy+h-v}! {L+v},{cy+h+f-v}! {L+v},{cy-h-f+v}! {cx-h+v},{cy-h+v}!
+shape dentro c=ink cut=furo : {cx-h-f+i},{T+i}! {cx+h+f-i},{T+i}! {cx+h-i},{cy-h+i}! {R-i},{cy-h-f+i}! {R-i},{cy+h+f-i}! {cx+h-i},{cy+h-i}! {cx+h+f-i},{B-i}! {cx-h-f+i},{B-i}! {cx-h+i},{cy+h-i}! {L+i},{cy+h+f-i}! {L+i},{cy-h-f+i}! {cx-h+i},{cy-h+i}!
+shape furo hidden : {cx},{cy-3}! {cx+3},{cy}! {cx},{cy+3}! {cx-3},{cy}!

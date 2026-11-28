@@ -1,0 +1,77 @@
+# dialogo_lateral: o modal de diálogo lateral (400 x 720), no estilo de Disco Elysium:
+# uma coluna alta na direita da tela (1280 x 720), opaca, com a borda ornamentada só do lado de dentro;
+# em cima, o retrato oval com contas em volta e a placa do nome; depois as falas, um floreio e as respostas
+canvas 400 720 bg=none light=-0.6,-0.8
+include "../tema.weasel"
+
+# a borda da esquerda (x ímpar: o contorno de 2 px cai num bloco) e o centro da coluna
+let bx=13 mx=208
+# o retrato: o centro e os raios do oval de fora
+let rx0=208 ry0=128 orx=62 ory=78
+
+layer fundo
+rect corpo {bx},0 {400-bx},720 c=noite
+layer miolo hidden
+rect corpo_m {bx+4},0 {396-bx},720 c=noite
+
+# a textura: 3 x 6 ladrilhos (no fundo mais escuro, as manchas pela metade)
+layer manchas clip=miolo blur=2 opacity=0.45
+repeat ty 0..5
+  repeat tx 0..2
+    use manchas {16+tx*tile},{ty*tile} seed={40+tx+ty*3}
+  end
+end
+layer ruido clip=fundo
+repeat ty 0..5
+  repeat tx 0..2
+    use ruido {16+tx*tile},{ty*tile} seed={40+tx+ty*3}
+  end
+end
+layer sombra clip=fundo
+rect vinheta_r {bx},0 {400-bx},720 c=vinheta
+
+# a borda: o contorno, o filete e três losangos vazados (na altura do retrato, no meio e embaixo)
+layer borda_l
+line contorno w=linha c=ink : {bx},0 {bx},720
+line filete w=fino c=ink : {bx+4.5},0 {bx+4.5},720
+use losango {bx},{ry0} l=10 a=18
+use losango {bx},360 l=10 a=18
+use losango {bx},600 l=10 a=18
+
+# o retrato: o fundo do oval mais escuro (o jogo põe a imagem por cima), o oval duplo e as contas
+# (as contas somem embaixo do losango do topo e atrás da placa: opacity= com uma comparação)
+layer retrato
+ellipse poco {rx0},{ry0} {orx},{ory} c=borda
+ellipse oval {rx0},{ry0} {orx},{ory} c=none ink=linha inkc=ink
+ellipse oval_f {rx0},{ry0} {orx-4.5},{ory-4.5} c=none ink=fino inkc=ink
+repeat k 0..35
+  ellipse conta_r {rx0+(orx+7)*cos(k*10)},{ry0+(ory+7)*sin(k*10)} 1.6 c=ink opacity={(abs(k*10-270)>25)*(abs(k*10-90)>40)}
+end
+# o topo do oval: um losango vazado e dois traços que afinam
+use losango {rx0},{ry0-ory-7} l=16 a=10
+stroke topo_d w=fino c=ink taper=0,1 : {rx0+10},{ry0-ory-7} {rx0+34},{ry0-ory-3}
+stroke topo_e mirror=topo_d@{rx0}
+
+# a placa do nome, por cima da base do oval
+layer placa
+use recorte 109,201 l=198 a=30 r=6 fill=ardosia
+use moldura 109,201 l=198 a=30 r=6 orn=0
+use losango 109,216 l=8 a=12
+use losango 307,216 l=8 a=12
+
+# entre as falas e as respostas, o floreio
+layer divisoria
+use floreio {mx},545 l=320
+
+layer textos guide
+text nome {mx},222 "CONDESSA VESNA" size=13 align=center c=ink
+text f1 40,272 "CONDESSA VESNA — Caçador. Que hora" size=13 c=ink
+text f2 40,292 "estranha para uma visita." size=13 c=ink
+text f3 40,322 "VOCÊ — Estranha é a senhora não ter" size=13 c=ink
+text f4 40,342 "reflexo no espelho do salão." size=13 c=ink
+text f5 40,372 "CONDESSA VESNA — Os espelhos daqui" size=13 c=ink
+text f6 40,392 "são velhos. Como eu." size=13 c=ink
+text r1 40,586 "1. —Onde a senhora estava ontem à noite?" size=13 c=ink
+text r2 40,614 "2. —Mostre-me os dentes." size=13 c=ink
+text r3 40,642 "3. [Fé] Erguer a cruz." size=13 c=ink
+text r4 40,670 "4. —Volto amanhã. [Sair]" size=13 c=ink

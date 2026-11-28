@@ -1,0 +1,3 @@
+# a versão em pixel art de painel_opaco: a mesma peça, sem mudar nada, com art pixel
+include "../../src/paineis/painel_opaco.weasel"
+art pixel size=2 dither=bayer

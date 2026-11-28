@@ -1,0 +1,14 @@
+# lanterna: ícone 48 x 48. A argola, o chapéu, a armação com o vidro vazado,
+# a chama cheia dentro do vidro (positivo dentro do negativo) e a base
+canvas 48 48 bg=none light=-0.6,-0.8
+include "../tema.weasel"
+
+layer icone
+ellipse argola 24,7 4.5 c=ink cut=argola_f
+ellipse argola_f 24,7 2.5 hidden
+shape chapeu c=ink : 17,12! 31,12! 36,18! 12,18!
+rect armacao 12,18 24,18 c=ink cut=vidro
+rect vidro 16,20 16,14 hidden
+shape chama c=ink : 24,22! 27.5,28.5 24,32.5 20.5,28.5
+rect base 10,38 28,4 c=ink
+rect pe 14,42 20,2 c=ink

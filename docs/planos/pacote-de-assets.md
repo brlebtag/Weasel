@@ -1,6 +1,6 @@
 # Pacote de assets: o Claude fazendo interface, ícones e peças no Weasel
 
-**Situação:** proposta de 28/11/2026. Nada foi implementado. Ela espera você ler e responder as perguntas do fim ([Para decidir](#para-decidir)).
+**Situação:** proposta de 28/11/2026. **Etapa 1 feita no mesmo dia**, sem versão (nenhum código do Weasel mudou): a skill, o `CLAUDE.md` e o teste com o pacote vitoriano. Veja [como ficou](#como-ficou-a-etapa-1-28112026). O teste sugere outra ordem para as etapas seguintes, e ela espera você ([Para decidir](#para-decidir)).
 
 **Origem:** um vídeo do YouTube sobre fazer arte de jogo por código com um agente, sem IA de imagem (a transcrição que você mandou, `https___www.youtube.com_watch.srt`). O autor mostra a ferramenta dele, o *Noct Asset Forge*. A transcrição não foi copiada para o repositório: o resumo abaixo basta. Os tempos entre parênteses são do vídeo.
 
@@ -260,7 +260,7 @@ variant disabled borda=cinza fundo=cinza_escuro
 
 Cada etapa só começa com o seu "pode fazer".
 
-- **Etapa 1, a skill e o teste (sem código no Weasel).** O `.gitignore`, a skill e o `CLAUDE.md` (item 1). Depois, o teste: com o Weasel de hoje e a skill, o Claude faz um pacote pequeno (3 botões, 2 painéis, um modal de diálogo, 6 ícones, 2 divisórias e 2 slots), em vetor e em `art pixel`. O resultado é um mapa, como o das [três vistas](tres-vistas.md#o-protótipo-etapa-0): o que saiu bom, o que precisou de mais rodadas, quantas linhas tem cada peça e o que o Claude escreveu à mão que uma função faria. Os originais ficam ao lado deste plano, em `pacote-de-assets/`. O mapa pode mudar a ordem das outras etapas.
+- **Etapa 1, a skill e o teste (sem código no Weasel): feita em 28/11/2026,** veja [como ficou](#como-ficou-a-etapa-1-28112026). O pedido era este: o `.gitignore`, a skill e o `CLAUDE.md` (item 1). Depois, o teste: com o Weasel de hoje e a skill, o Claude faz um pacote pequeno (3 botões, 2 painéis, um modal de diálogo, 6 ícones, 2 divisórias e 2 slots), em vetor e em `art pixel`. O resultado é um mapa, como o das [três vistas](tres-vistas.md#o-protótipo-etapa-0): o que saiu bom, o que precisou de mais rodadas, quantas linhas tem cada peça e o que o Claude escreveu à mão que uma função faria. Os originais ficam ao lado deste plano, em `pacote-de-assets/`. O mapa pode mudar a ordem das outras etapas.
 - **Etapa 2, os itens pequenos:** `--set` e `--vary` (item 2), `rough=` (item 3) e `palette strict` (item 4).
 - **Etapa 3, o fluxo:** o `weasel build`, com a linha `export`, a `expr` fora do filme e a folha do pacote (item 5), e o `npm run web -- --dir` com a galeria (item 6).
 - **Etapa 4, as texturas** (item 7).
@@ -268,11 +268,90 @@ Cada etapa só começa com o seu "pode fazer".
 
 Cada etapa leva o guia (um capítulo novo ou seções nos que existem), a referência, a ajuda da linha de comando, o README e um caso em `test/casos/`.
 
+## Como ficou a etapa 1 (28/11/2026)
+
+Sem versão: nenhum código do Weasel mudou.
+
+### O que entrou
+
+- **O `.gitignore`:** `.claude/*` e `!.claude/skills/`. Só as skills entram no git; o `settings.local.json` e os protótipos continuam fora.
+- **A skill `weasel`** ([`.claude/skills/weasel/SKILL.md`](../../.claude/skills/weasel/SKILL.md)): o ciclo de escrever, renderizar e olhar; a linguagem numa página; o fluxo do pacote, com os laços de exportar e a folha feita com `ref`; os critérios; o modo rascunho; as armadilhas; e onde procurar. Os exemplos dela passam no `--check`.
+- **O [`CLAUDE.md`](../../CLAUDE.md)** na raiz: o que é o Weasel, como o trabalho anda (planos, "pode fazer", protótipo, versão, guia), as regras do código, os testes e a escrita.
+
+### O teste
+
+- **O pacote:** o pedido do vídeo (a interface vitoriana de caçar vampiros), e não um jogo seu, porque o Zombie Escape Room não está nesta máquina. Não havia imagens de referência, só o texto do pedido.
+- **Quem fez:** um agente novo, que só conhecia a skill e o guia (não leu este plano), para medir o que uma sessão nova consegue. Levou uns 26 minutos, 136 passos (ler, escrever, renderizar, olhar) e uns 340 mil tokens.
+- **O que saiu:** as 16 peças (3 botões com `hover`, 2 painéis, o modal de diálogo lateral, 6 ícones, 2 divisórias e 2 slots), em vetor e em pixel art (`art pixel size=2 dither=bayer`), em [`pacote-de-assets/vitoriano/`](pacote-de-assets/vitoriano/). O `exportar.sh` refaz tudo (41 PNGs) em 11 s. O [diário](pacote-de-assets/diario.md) conta cada rodada e dá a nota de cada peça.
+- **O tamanho:** 515 linhas no total. O tema tem 118, e as peças vão de 6 (uma divisória) a 77 (o modal). Por causa da textura, o modal vira umas 11 000 formas, e mesmo assim exporta em 0,6 s.
+
+![A folha do pacote em vetor: o modal de diálogo lateral, os botões, os painéis, os slots, os ícones em três tamanhos e as divisórias, tudo em branco-osso sobre ardósia manchada](pacote-de-assets/vitoriano/assets/folha_vetor.png)
+
+![A mesma folha em pixel art, com size=2](pacote-de-assets/vitoriano/assets/folha_pixel.png)
+
+### O mapa
+
+- **Bom, em vetor:** os 3 botões, o painel opaco, o modal, a cruz, a lanterna, o relógio, as presas, a divisória de contas e os 2 slots. As peças se leem como um conjunto: o mesmo branco, os mesmos cantos mordidos, a mesma textura.
+- **Aceitável:** o painel de vidro (a moldura leve fica fina demais perto das outras), a estaca (5 versões; sozinha parece um lápis, e só se lê cruzada com o malho), a pistola (o cão fica pequeno em 32 px) e a divisória de floreio (desajeitada em 1×).
+- **Na pixel art:** as molduras, a cruz, a lanterna, o relógio, os slots e os botões sobrevivem, porque o agente passou a desenhar na grade de 2 px desde a segunda rodada. Ficam fracos o vidro (fica opaco), as presas (perdem as pontas) e a estaca (vira uma cenoura), e o modal ganha uma faixa preta embaixo.
+
+### O que foi escrito à mão
+
+| À mão | Quanto | Item do plano |
+|---|---|---|
+| a textura de ruído e manchas | 3 `def` no tema (`gota`, `manchas`, `ruido`) e de 10 a 16 linhas de camadas em cada peça com textura: umas 130 linhas copiadas | 7, as texturas: **o maior gasto** |
+| exportar o pacote | o `exportar.sh`, com 24 linhas e um segundo laço para a pixel art | 5, o `weasel build` |
+| a folha para conferir | 68 linhas por folha, cada posição calculada à mão (uma vez os ícones saíram uns em cima dos outros) | 5, a folha do pacote |
+| a versão em pixel art | 16 arquivos de 3 linhas, feitos por um laço | **novo:** um `--art` na linha de comando, ou o `build` fazer as duas versões |
+| olhar uma peça clara | o truque de uma segunda linha `canvas` no `-e` | **novo:** um `--bg` na linha de comando |
+| os cantos mordidos | um `def recorte` de 12 pontos com contas | **novo:** cantos no `rect` (`corner=notch` ou `chamfer`) |
+| contorno com cantos vivos | a cruz feita com três formas e `cut=` | **novo:** a junção do contorno (`join=`) |
+| pular cópias num `repeat` | um `opacity={…}` com comparações | **novo:** um jeito de pular, ou de espalhar cópias ao longo de uma forma |
+| tirar o `#hex` da `variant` | à mão, pelos critérios | 4, o `palette strict` |
+| escolher o ornamento do canto | 3 candidatos numa folha de rascunho | 2, o `--vary` |
+| a linha tremida | não fez falta (o estilo pedido é limpo) | 3, o `rough=`: não foi testado |
+
+### Os defeitos achados
+
+Todos conferidos de novo, com os comandos do [diário](pacote-de-assets/diario.md#6-defeitos-do-weasel):
+
+1. **O `blur=` da camada vaza do `clip=`:** o Weasel recorta e depois desfoca, e a mancha borrada sai da forma que recorta.
+2. **O `use` não aceita um nome da `palette` que guarda número num parâmetro numérico** (`use r w=linha` dá `"linha" na palette é número, não cor`), embora a referência diga que o parâmetro numérico vale como espessura.
+3. **O `art pixel` deixa opaco o que é semitransparente:** um `#ff000080` sai com alfa 255 (sem o estilo, 128).
+4. **O `art pixel` endurece um degradê escuro** (a vinheta do modal) numa faixa preta, mesmo com `dither=bayer`. Pode ser o mesmo caso do 3.
+5. **O contorno não tem junção de canto vivo:** os cantos de fora saem sempre redondos. Não é bem um defeito; falta a opção.
+
+O `--variant all` num arquivo sem variantes sai com o código 2. Isso não é defeito: o README diz que uma opção errada sai com 2. A skill é que dizia "1", e foi corrigida.
+
+### A skill depois do teste
+
+O que o agente achou que faltava na skill entrou nela:
+
+- olhar uma peça clara sobre um fundo escuro;
+- olhar um ícone no tamanho do jogo (`-s 0.6667`);
+- os códigos de saída 1 e 2;
+- escolher o `size=` da pixel art no `estilo.md` e desenhar na grade;
+- o `let` por trás de uma grossura que vai para um `def`;
+- o laço da pixel art;
+- o `front` e os caminhos na folha;
+- as armadilhas novas: a tinta que engorda, a transparência e o brilho que somem na pixel art, o `blur=` com `clip=`, o contorno redondo e o efeito ligado por uma `variant`;
+- e o pacote vitoriano como exemplo.
+
+### O que muda no plano
+
+- **A ordem.** O maior gasto foi a textura (item 7); o segundo foi o fluxo (exportar, a folha e a versão em pixel art, item 5). Os itens 2 e 3 pesaram pouco num estilo limpo. A ordem que sugiro:
+  - **1.82.1, os consertos:** os defeitos 1 a 3 (ver se o 4 some junto com o 3).
+  - **Etapa 2, as texturas** (item 7), já com o `blur=` consertado.
+  - **Etapa 3, o fluxo:** o `weasel build` com a folha do pacote e a versão em pixel art (um `--art`, ou `art=` no `export`), mais o `--bg` (item 5); e o `--dir` com a galeria (item 6).
+  - **Etapa 4, os itens pequenos da linguagem:** `palette strict` (item 4), `--set` e `--vary` (item 2), `rough=` (item 3), e os novos: os cantos do `rect`, o `join=` do contorno e pular cópias no `repeat`.
+  - **Etapa 5, a interface no Godot** (item 8), como antes.
+- **O `--dir`** não fez falta ao agente, que olha os PNGs. Ele serve para você acompanhar o trabalho, e continua na etapa 3.
+
 ## Para decidir
 
-1. **Onde fica a skill:** em `.claude/skills/weasel/`, no git, com o `.gitignore` acima? Recomendo, porque o Claude Code acha a skill sozinho nessa pasta.
-2. **O `CLAUDE.md` na raiz**, com as regras de trabalho? Recomendo, curto, apontando para o [README dos planos](README.md).
-3. **O pacote do teste (etapa 1):** o pedido do vídeo (a interface vitoriana de caçar vampiros, para comparar com o que ele mostra) ou a interface de um jogo seu (o inventário, os slots e os ícones de itens do Zombie Escape Room)? Recomendo um jogo seu, porque as peças ficam para usar.
+1. **Feito na etapa 1, como recomendado:** a skill em `.claude/skills/weasel/`, no git.
+2. **Feito na etapa 1, como recomendado:** o `CLAUDE.md` na raiz.
+3. **O pacote do teste:** o pedido do vídeo, porque o Zombie Escape Room não está nesta máquina. Quando ele voltar, a interface dele pode ser o próximo teste.
 4. **No `build`, um arquivo por peça** (como no vídeo) **ou várias peças num arquivo só**, com regiões (como as pranchetas do Illustrator)? Recomendo um arquivo por peça agora, e as regiões depois, se fizerem falta.
 5. **A linha `export`:** ela entra, ou o `build` só faz o PNG (mais as variantes e as expressões)? Recomendo que entre: o próprio arquivo diz o que sai dele.
 6. **O `--dir` grava no disco, ou só lê?** Recomendo gravar, só do próprio computador.
@@ -280,3 +359,6 @@ Cada etapa leva o guia (um capítulo novo ou seções nos que existem), a refer�
 8. **O `palette strict` confere também as espessuras** (`ink=`, `w=`) **ou só as cores?** Recomendo só as cores primeiro: uma espessura solta é comum e nem sempre é erro.
 9. **Os tipos de textura:** quais entram primeiro? Recomendo `noise` e `stain` (o "ruído e manchas" do vídeo); `speck` e `wood` depois.
 10. **A interface no Godot:** `StyleBoxTexture` e `Theme` (recomendo), ou só cenas com `NinePatchRect`?
+11. **A nova ordem**, em [o que muda no plano](#o-que-muda-no-plano): consertos, texturas, fluxo, itens pequenos, Godot? Recomendo.
+12. **Os consertos numa 1.82.1**, antes da etapa 2? Recomendo: o defeito 1 atrapalha qualquer textura, e o 3 tira o vidro de todo pacote em pixel art.
+13. **Os itens novos** (`--art`, `--bg`, os cantos do `rect`, o `join=` e pular cópias no `repeat`): entram neste plano ou num plano próprio? Recomendo que entrem neste, porque vieram do mesmo teste.

@@ -1,0 +1,21 @@
+# estaca: ícone 48 x 48. A estaca e o malho, cruzados: a estaca por cima, com uma folga vazia
+# em volta (espaço negativo) que a separa do malho; uma amarra na estaca; o malho liso
+# (os aros do malho e a segunda amarra viravam farelo na pixel art)
+canvas 48 48 bg=none light=-0.6,-0.8
+include "../tema.weasel"
+
+# os dois desenhados em pé (a estaca maior que o malho), em volta da origem; o use gira cada um 45 graus para um lado
+def estaca_v
+  shape pau c=ink cut=amarra : -6,-26! -2,-29! 2,-26! 6,-28! 6,4! 0,27! -6,4!
+  rect amarra -7,-17 14,3 hidden
+  # a folga: a mesma estaca, 3 px maior, que fura o malho
+  shape folga hidden : -8,-30! 8,-30! 9,4! 0,32! -9,4!
+end
+def malho_v
+  rect cabeca -9,-22 18,10 r=2 c=ink cut=folga
+  rect cabo -2,-12 4,32 c=ink cut=folga
+end
+
+layer icone
+use malho_v 24,24 rot=-45
+use estaca_v 24,24 rot=45

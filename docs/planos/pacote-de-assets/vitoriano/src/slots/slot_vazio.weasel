@@ -1,0 +1,21 @@
+# slot_vazio: o slot de inventário vazio (64 x 64, a moldura tem 54 x 54)
+canvas 64 64 bg=none light=-0.6,-0.8
+include "../tema.weasel"
+
+let x0=5 y0=5 l=54 a=54
+
+layer fundo
+use recorte {x0},{y0} l={l} a={a} r=6 fill=ardosia
+layer miolo hidden
+use recorte {x0+4},{y0+4} l={l-8} a={a-8} r=6 fill=ardosia
+
+layer manchas clip=miolo blur=2
+use manchas {x0},{y0} seed=31
+layer ruido clip=fundo
+use ruido {x0},{y0} seed=31
+layer sombra clip=fundo
+rect vinheta_r {x0},{y0} {l},{a} c=vinheta
+
+# só as contas nos recortes: o meio fica livre para o item
+layer moldura
+use moldura {x0},{y0} l={l} a={a} r=6 orn=0

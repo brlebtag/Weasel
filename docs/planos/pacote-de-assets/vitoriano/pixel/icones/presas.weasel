@@ -1,0 +1,3 @@
+# a versão em pixel art de presas: a mesma peça, sem mudar nada, com art pixel
+include "../../src/icones/presas.weasel"
+art pixel size=2 dither=bayer

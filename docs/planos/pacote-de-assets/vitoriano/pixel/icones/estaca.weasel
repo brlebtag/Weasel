@@ -1,0 +1,3 @@
+# a versão em pixel art de estaca: a mesma peça, sem mudar nada, com art pixel
+include "../../src/icones/estaca.weasel"
+art pixel size=2 dither=bayer

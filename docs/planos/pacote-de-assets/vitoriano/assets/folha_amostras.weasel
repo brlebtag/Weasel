@@ -1,0 +1,16 @@
+# folha_amostras: as três amostras (botão, painel, ícone), no tamanho do jogo e ampliadas
+canvas 960 560 bg=#3a3f4b
+palette rot=#c8ccd6
+
+ref b1 "botoes/botao_largo.png" 20,20 opacity=1
+ref b2 "botoes/botao_largo_hover.png" 20,90 opacity=1
+ref b3 "botoes/botao_largo.png" 250,20 scale=2 opacity=1
+ref p1 "paineis/painel_opaco.png" 20,200 opacity=1
+ref i1 "icones/cruz.png" 340,200 opacity=1
+ref i2 "icones/cruz.png" 400,208 scale=0.6667 opacity=1
+ref i3 "icones/cruz.png" 340,270 scale=4 opacity=1
+
+text n1 124,170 "botao_largo / hover" size=12 align=center c=rot
+text n2 458,150 "botao_largo x2" size=12 align=center c=rot
+text n3 164,430 "painel_opaco" size=12 align=center c=rot
+text n4 436,480 "cruz 48 / 32 / x4" size=12 align=center c=rot

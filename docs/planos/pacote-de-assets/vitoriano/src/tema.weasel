@@ -1,0 +1,118 @@
+# tema.weasel: o tema do pacote vitoriano (só cores, contas e componentes; nenhum desenho)
+
+# ---- cores: o branco-osso é a tinta (ink), para a pixel art não perder as linhas
+palette ink=#ebe6da brilho=#ffffff apagado=#6f6c67
+palette noite=#0b0d11 ardosia=#1b222c vidro=#121820b0
+palette mancha=#34404f nodoa=#030406 grao=#d8d2c4
+palette borda=#00000080 nada=#00000000 halo=#00000000
+# as cores do hover (a variant copia estes nomes)
+palette ardosia_viva=#27303d vidro_vivo=#1c2430d0 halo_aceso=#ffffff59
+# as grossuras: o let guarda o número (os def precisam dele), a palette dá o nome
+let wlinha=2 wfino=1 wgrosso=3
+palette linha={wlinha} fino={wfino} grosso={wgrosso}
+
+# as bordas de dentro mais escuras
+gradient vinheta radial 0.5,0.5 0.75 box : nada@0.55 borda@1
+
+# o lado do ladrilho da textura
+let tile=128
+
+# ---- a forma recortada: cantos mordidos para dentro (um quarto de círculo de raio r)
+# fill = o preenchimento; w = a grossura do contorno (0 = sem contorno)
+def recorte l=100 a=50 r=8 fill=none cor=ink w=0
+  shape borda_r c=fill ink=w inkc=cor : {r},0! {l-r},0! {l-r*0.707},{r*0.707} {l},{r}! {l},{a-r}! {l-r*0.707},{a-r*0.707} {l-r},{a}! {r},{a}! {r*0.707},{a-r*0.707} 0,{a-r}! 0,{r}! {r*0.707},{r*0.707}
+end
+
+# ---- o losango com o miolo vazado (espaço negativo); o centro na origem
+def losango l=10 a=8 cor=ink
+  shape lz c=cor cut=lz_furo : 0,{-a/2}! {l/2},0! 0,{a/2}! {-l/2},0!
+  shape lz_furo hidden : 0,{-a/4}! {l/4},0! 0,{a/4}! {-l/4},0!
+end
+
+# ---- o canto: para o canto de cima à esquerda; os outros três com flip=
+# a conta no recorte de fora, e um losango com dois traços que afinam no filete de dentro
+def canto r=8 d=4.5 cor=ink ch=12 cv=12 orn=1
+  ellipse conta {r*0.3},{r*0.3} {r*0.18} c=cor
+  shape pedra c=cor opacity={orn} : {d+6},{d+3}! {d+9},{d+6}! {d+6},{d+9}! {d+3},{d+6}!
+  stroke rabo_h w=fino c=cor taper=0,1 opacity={orn*(ch>0)} : {d+10},{d+6} {d+10+ch},{d+6}
+  stroke rabo_v w=fino c=cor taper=0,1 opacity={orn*(cv>0)} : {d+6},{d+10} {d+6},{d+10+cv}
+end
+
+# a grade da pixel art (size=2): ponha a moldura num x,y ímpar, com l e a pares;
+# o contorno de 2 px cobre um bloco, e o filete (d=4.5) fica centrado em x,5, com um bloco vazio entre os dois
+# ---- a moldura dupla: contorno de fora (linha), filete de dentro (fino), os cantos
+# ch, cv = o comprimento dos traços do canto (0 = sem); orn=0 deixa só a conta
+# meio=1 põe um losango vazado no meio de cima e no meio de baixo
+def moldura l=100 a=50 r=8 cor=ink d=4.5 ch=12 cv=12 orn=1 meio=0
+  use recorte 0,0 l={l} a={a} r={r} cor=cor w={wlinha}
+  use recorte {d},{d} l={l-2*d} a={a-2*d} r={r} cor=cor w={wfino}
+  use canto 0,0 r={r} d={d} cor=cor ch={ch} cv={cv} orn={orn}
+  use canto {l},0 flip=x r={r} d={d} cor=cor ch={ch} cv={cv} orn={orn}
+  use canto 0,{a} flip=y r={r} d={d} cor=cor ch={ch} cv={cv} orn={orn}
+  use canto {l},{a} flip=xy r={r} d={d} cor=cor ch={ch} cv={cv} orn={orn}
+  use losango {l/2},0 l=14 a=9 cor=cor opacity={meio}
+  use losango {l/2},{a} l=14 a=9 cor=cor opacity={meio}
+end
+
+# ---- a textura, em ladrilhos de tile x tile; seed muda o sorteio
+# uma mancha irregular de raio 1 (o use dá o tamanho com scale=)
+def gota cor=mancha
+  shape g c=cor : 1,0 0.62,0.7 -0.1,0.95 -0.8,0.55 -0.95,-0.15 -0.5,-0.8 0.25,-0.9 0.85,-0.45
+end
+
+# as manchas: claras (mancha) e escuras (nodoa); vão numa camada com blur= pequeno
+def manchas seed=0
+  repeat i 0..5
+    use gota {rand(i+seed*997)*tile},{rand(i+seed*997+100)*tile} scale={rand(i+seed*997+200,16,40)},{rand(i+seed*997+300,10,26)} rot={rand(i+seed*997+400)*360} opacity={rand(i+seed*997+500,0.15,0.4)} cor=mancha
+  end
+  repeat i 0..3
+    use gota {rand(i+seed*997+600)*tile},{rand(i+seed*997+700)*tile} scale={rand(i+seed*997+800,10,30)},{rand(i+seed*997+900,8,20)} rot={rand(i+seed*997+950)*360} opacity={rand(i+seed*997+980,0.2,0.45)} cor=nodoa
+  end
+end
+
+# o ruído: grãos de 1 px, claros e escuros, bem fracos
+def ruido seed=0
+  repeat i 0..399
+    rect grao_c {floor(rand(i+seed*4001)*tile)},{floor(rand(i+seed*4001+1000)*tile)} 1,1 c=grao opacity={rand(i+seed*4001+2000,0.03,0.13)}
+  end
+  repeat i 0..199
+    rect grao_e {floor(rand(i+seed*4001+3000)*tile)},{floor(rand(i+seed*4001+3300)*tile)} 1,1 c=nodoa opacity={rand(i+seed*4001+3600,0.3,0.6)}
+  end
+end
+
+# ---- a moldura leve (painel de vidro): só o filete de fora (fino) e os cantos
+def moldura_leve l=100 a=50 r=8 cor=ink ch=16 cv=16 meio=0
+  use recorte 0,0 l={l} a={a} r={r} cor=cor w={wfino}
+  use canto 0,0 r={r} cor=cor ch={ch} cv={cv}
+  use canto {l},0 flip=x r={r} cor=cor ch={ch} cv={cv}
+  use canto 0,{a} flip=y r={r} cor=cor ch={ch} cv={cv}
+  use canto {l},{a} flip=xy r={r} cor=cor ch={ch} cv={cv}
+  use losango {l/2},0 l=12 a=8 cor=cor opacity={meio}
+  use losango {l/2},{a} l=12 a=8 cor=cor opacity={meio}
+end
+
+# ---- as divisórias: o centro na origem, a linha do meio em y=0 (ponha num y ímpar)
+# o floreio: losango vazado, duas contas, volutas finas e um traço que afina até a ponta
+def floreio l=240 cor=ink
+  use losango 0,0 l=16 a=10 cor=cor
+  ellipse ct_d 13,0 1.6 c=cor
+  ellipse ct_e mirror=ct_d@0
+  stroke fio_d w=linha c=cor taper=0,1 : 18,0 {l/2},0
+  stroke fio_e mirror=fio_d@0
+  stroke vol_dc w=fino c=cor taper=0,1 : 16,-1.5 22,-5.5 31,-6.5 40,-4.5
+  stroke vol_db mirror=vol_dc@y0
+  stroke vol_ec mirror=vol_dc@0
+  stroke vol_eb w=fino c=cor taper=0,1 : -16,1.5 -22,5.5 -31,6.5 -40,4.5
+end
+
+# as contas: um losango no meio e contas que diminuem para as pontas
+def contas cor=ink passo=12
+  use losango 0,0 l=10 a=8 cor=cor
+  repeat k 1..9
+    ellipse conta_d {6+k*passo},0 {2.4-k*0.16} c=cor
+    ellipse conta_e {-6-k*passo},0 {2.4-k*0.16} c=cor
+  end
+end
+
+# ---- o bloqueado: hachura fina, para o slot bloqueado
+pattern grade hatch c=apagado gap=6 w=1 angle=45

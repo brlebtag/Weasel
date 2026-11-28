@@ -1,0 +1,3 @@
+# a versão em pixel art de slot_bloqueado: a mesma peça, sem mudar nada, com art pixel
+include "../../src/slots/slot_bloqueado.weasel"
+art pixel size=2 dither=bayer
