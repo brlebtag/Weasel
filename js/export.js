@@ -61,6 +61,38 @@
     return S.renderImage(model, posed(model, animName, frame, o), { scale: o.scale, rect, transparent: o.format !== 'jpg' && o.transparent, guides: o.guides, joints: o.joints, refs: o.refs });
   }
 
+  // A diferença entre duas imagens do mesmo tamanho (os pontos RGBA de a e de b, w × h): os pontos que mudaram mais que
+  // tol, em qualquer canal, em vermelho, e o resto clarinho, com o cinza de a. Devolve { changed, worst, box, canvas }:
+  // quantos pontos mudaram, a maior diferença (de 0 a 255, em todos os pontos) e a caixa dos que mudaram, em pixels
+  // ({ x0, y0, x1, y1 }, ou null). A linha de comando (--diff) e os testes (test/regress.js) usam.
+  function diffImages(a, b, w, h, tol) {
+    const out = document.createElement('canvas');
+    out.width = w;
+    out.height = h;
+    const ctx = out.getContext('2d'), img = ctx.createImageData(w, h), d = img.data;
+    let changed = 0, worst = 0, x0 = Infinity, y0 = Infinity, x1 = -1, y1 = -1;
+    for (let i = 0; i < a.length; i += 4) {
+      let m = 0;
+      for (let k = 0; k < 4; k++) m = Math.max(m, Math.abs(a[i + k] - b[i + k]));
+      if (m > tol) {
+        changed++;
+        d[i] = 255; d[i + 1] = 0; d[i + 2] = 0;
+        const p = i / 4, x = p % w, y = (p - x) / w;
+        if (x < x0) x0 = x;
+        if (x > x1) x1 = x;
+        if (y < y0) y0 = y;
+        if (y > y1) y1 = y;
+      } else {
+        const g = (a[i] + a[i + 1] + a[i + 2]) / 3;
+        d[i] = d[i + 1] = d[i + 2] = 255 - (255 - g) * 0.25;
+      }
+      d[i + 3] = 255;
+      if (m > worst) worst = m;
+    }
+    ctx.putImageData(img, 0, 0);
+    return { changed, worst, box: changed ? { x0, y0, x1, y1 } : null, canvas: out };
+  }
+
   // A régua (linha de comando --grid): a imagem img, feita do retângulo rect do arquivo, com uma linha fina a cada step
   // unidades do arquivo e uma mais forte a cada 5, e os números do arquivo numa faixa em cima e noutra à esquerda,
   // fora do desenho. A cor das linhas contrasta com a imagem: clara num desenho escuro e escura num claro (o
@@ -1475,5 +1507,5 @@
     return out;
   }
 
-  W.exporter = { imageCanvas, gridCanvas, trajectoryCanvas, contactCanvas, uiContactCanvas, compareCanvas, cmp: { color: cmpColor, num: cmpNum, off: cmpOff, colors: CMP }, filmContactCanvas, contactTime, svgText, gifBytes, webpBytes, videoFrames, frameList, parseSeq, isSeq, sheetCanvas, godotText, image, gif, sheet, contentRect, buildFiles, exportJob, download, setupDialog, BUILD, ALL, SEQ, solidBg, artTarget, artThumb };
+  W.exporter = { imageCanvas, gridCanvas, diffImages, trajectoryCanvas, contactCanvas, uiContactCanvas, compareCanvas, cmp: { color: cmpColor, num: cmpNum, off: cmpOff, colors: CMP }, filmContactCanvas, contactTime, svgText, gifBytes, webpBytes, videoFrames, frameList, parseSeq, isSeq, sheetCanvas, godotText, image, gif, sheet, contentRect, buildFiles, exportJob, download, setupDialog, BUILD, ALL, SEQ, solidBg, artTarget, artThumb };
 })(window.Weasel = window.Weasel || {});

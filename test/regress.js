@@ -110,23 +110,13 @@ async function check(group, file, kind, actual) {
     fs.writeFileSync(outFile, data);
     return record(false, name, `tamanho mudou: ${ref.width}×${ref.height} → ${act.width}×${act.height}`);
   }
-  let diff = 0, worst = 0;
-  const D = createCanvas(ref.width, ref.height);
-  const dx = D.getContext('2d');
-  const dimg = dx.createImageData(ref.width, ref.height);
-  for (let i = 0; i < ref.data.length; i += 4) {
-    let m = 0;
-    for (let k = 0; k < 4; k++) m = Math.max(m, Math.abs(ref.data[i + k] - act.data[i + k]));
-    const g = (ref.data[i] + ref.data[i + 1] + ref.data[i + 2]) / 3;
-    if (m > TOL) { diff++; dimg.data[i] = 255; dimg.data[i + 1] = 0; dimg.data[i + 2] = 0; dimg.data[i + 3] = 255; } else { dimg.data[i] = dimg.data[i + 1] = dimg.data[i + 2] = 255 - (255 - g) * 0.25; dimg.data[i + 3] = 255; }
-    worst = Math.max(worst, m);
-  }
+  // a mesma conta do --diff da linha de comando (js/export.js, diffImages)
+  const D = X.diffImages(ref.data, act.data, ref.width, ref.height, TOL), diff = D.changed, worst = D.worst;
   const total = ref.width * ref.height;
   if (diff <= Math.max(STRICT ? 0 : 3, total * MAXFRAC)) return record(true);
   fs.mkdirSync(path.dirname(outFile), { recursive: true });
   fs.writeFileSync(outFile, data);
-  dx.putImageData(dimg, 0, 0);
-  fs.writeFileSync(outFile.replace(/\.png$/, '.diff.png'), D.toBuffer('image/png'));
+  fs.writeFileSync(outFile.replace(/\.png$/, '.diff.png'), D.canvas.toBuffer('image/png'));
   return record(false, name, `${diff} pixels diferentes (${((diff / total) * 100).toFixed(3)}%, maior diferença ${worst}); veja ${path.relative(ROOT, outFile.replace(/\.png$/, '.diff.png'))}`);
 }
 
@@ -1091,6 +1081,36 @@ async function gridCase() {
   await check('_regua', 'regua.txt', 'text', lines.join('\n') + '\n');
 }
 
+// --diff (1.89.0): o desenho contra uma cópia mudada (o traço mais grosso), contra ele mesmo, contra uma imagem (do mesmo
+// tamanho e de outro), a imagem da diferença com a régua, e as mensagens de erro. Os caminhos são relativos à raiz.
+async function diffCase() {
+  console.log(paint('1', '_diferenca'));
+  const dir = path.join(OUT, '_dif');
+  fs.mkdirSync(dir, { recursive: true });
+  for (const f of ['ponto.weasel', 'tema.weasel']) fs.copyFileSync(path.join(CASES, 'ponto', f), path.join(dir, f));
+  const outra = path.join(dir, 'ponto.weasel');
+  fs.writeFileSync(outra, fs.readFileSync(outra, 'utf8').replace('stroke risco w=2', 'stroke risco w=3').replace('ellipse bola{i} {20+i*30},50 6', 'ellipse bola{i} {20+i*30},51 6'));
+  const env = Object.assign({}, process.env, { NO_COLOR: '1' }), lines = [], rel = (p) => path.relative(ROOT, p).split(path.sep).join('/');
+  const file = rel(path.join(CASES, 'ponto', 'ponto.weasel')), other = rel(outra), png = rel(path.join(dir, 'antes.png'));
+  const say = (r) => (r.stdout + r.stderr).split(/\r?\n/).filter((l) => l && !/^Use "weasel/.test(l)).map((l) => l.replace(/^salvo \S+\s+/, 'salvo ').replace(/ · \d+(\.\d+)? (KB|MB)$/, ''));
+  const run = (args) => { const r = spawnSync(process.execPath, [CLI, ...args], { encoding: 'utf8', env, cwd: ROOT }); lines.push(`${args.join(' ')}: saída ${r.status}`, ...say(r)); return r; };
+  run([file, '--diff', other]);
+  run([file, '--diff', other, '-a', 'anda', '--frame', '3', '--variant', 'noite']);
+  run([file, '--diff', file]);
+  run([file, '-s', '2', '--quiet', '-o', png]);
+  run([file, '--diff', png, '-s', '2']);
+  run([file, '--diff', png]);
+  const out = path.join(dir, 'mudou.png');
+  if (!run([file, '--diff', other, '-s', '3', '--grid', '-o', rel(out)]).status) {
+    const img = await loadImage(fs.readFileSync(out));
+    const c = createCanvas(img.width, img.height);
+    c.getContext('2d').drawImage(img, 0, 0);
+    await check('_diferenca', 'mudou.png', 'png', c);
+  }
+  for (const args of [[file, '--diff', 'nao_existe.weasel'], [file, '--diff', 'package.json'], [file, '--diff', other, '-o', rel(path.join(dir, 'x.svg'))], [file, '--diff', other, '--contact'], [file, '--diff', other, '--variant', 'all'], ['-e', 'film fps=12 dur=1s', '--diff', other]]) run(args);
+  await check('_diferenca', 'diferenca.txt', 'text', lines.join('\n') + '\n');
+}
+
 // anim … from= to=: as peças de transição da sprite sheet (test/casos/transicao_pecas.weasel). Confere os erros
 // e avisos, que as animações de antes saem iguais com e sem transições, as peças (nomes, de onde partem, o peso,
 // a animação que vale para only=), o once com every= e o Godot (sem loop; com esqueleto, espelhadas).
@@ -1675,6 +1695,7 @@ async function main() {
   if (!only.length || only.some((o) => '_avisos'.includes(o))) await warnCase();
   if (!only.length || only.some((o) => '_ponto'.includes(o))) await atCase();
   if (!only.length || only.some((o) => '_regua'.includes(o))) await gridCase();
+  if (!only.length || only.some((o) => '_diferenca'.includes(o))) await diffCase();
   if (!only.length || only.some((o) => '_tracado'.includes(o))) await traceCase();
   const secs = ((Date.now() - t0) / 1000).toFixed(1);
   console.log('');

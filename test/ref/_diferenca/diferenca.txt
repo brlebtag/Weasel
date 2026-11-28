@@ -1,0 +1,26 @@
+test/casos/ponto/ponto.weasel --diff test/out/_dif/ponto.weasel: saída 0
+test/casos/ponto/ponto.weasel contra test/out/_dif/ponto.weasel (a pose parada): 417 ponto(s) mudaram (4,3% da imagem), todos na caixa 3,3 a 117,57 do arquivo; maior diferença de cor: 221 (de 255)
+test/casos/ponto/ponto.weasel --diff test/out/_dif/ponto.weasel -a anda --frame 3 --variant noite: saída 0
+test/casos/ponto/ponto.weasel contra test/out/_dif/ponto.weasel (anda, quadro 3, variante noite): 417 ponto(s) mudaram (4,3% da imagem), todos na caixa 3,3 a 117,57 do arquivo; maior diferença de cor: 221 (de 255)
+test/casos/ponto/ponto.weasel --diff test/casos/ponto/ponto.weasel: saída 0
+test/casos/ponto/ponto.weasel contra test/casos/ponto/ponto.weasel (a pose parada): nada mudou (os 120×80 pontos são iguais)
+test/casos/ponto/ponto.weasel -s 2 --quiet -o test/out/_dif/antes.png: saída 0
+test/casos/ponto/ponto.weasel --diff test/out/_dif/antes.png -s 2: saída 0
+test/casos/ponto/ponto.weasel contra test/out/_dif/antes.png (a pose parada): nada mudou (os 240×160 pontos são iguais)
+test/casos/ponto/ponto.weasel --diff test/out/_dif/antes.png: saída 0
+test/casos/ponto/ponto.weasel contra test/out/_dif/antes.png (a pose parada): o tamanho mudou, 240×160 → 120×80 (o canvas, o -s ou o --trim são outros?)
+test/casos/ponto/ponto.weasel --diff test/out/_dif/ponto.weasel -s 3 --grid -o test/out/_dif/mudou.png: saída 0
+test/casos/ponto/ponto.weasel contra test/out/_dif/ponto.weasel (a pose parada): 2383 ponto(s) mudaram (2,8% da imagem), todos na caixa 3.3,3.3 a 116.7,57 do arquivo; maior diferença de cor: 221 (de 255)
+salvo 389×258
+test/casos/ponto/ponto.weasel --diff nao_existe.weasel: saída 2
+weasel: --diff: não achei "nao_existe.weasel"
+test/casos/ponto/ponto.weasel --diff package.json: saída 2
+weasel: --diff "package.json": compare com um .weasel ou com uma imagem (.png, .jpg, .webp)
+test/casos/ponto/ponto.weasel --diff test/out/_dif/ponto.weasel -o test/out/_dif/x.svg: saída 2
+weasel: --diff grava a diferença em png ou jpg
+test/casos/ponto/ponto.weasel --diff test/out/_dif/ponto.weasel --contact: saída 2
+weasel: use --diff sozinho (sem --frames, --contact, --compare nem --trajectory)
+test/casos/ponto/ponto.weasel --diff test/out/_dif/ponto.weasel --variant all: saída 2
+weasel: --diff compara uma imagem de cada vez: --variant nome e --expr nome
+-e film fps=12 dur=1s --diff test/out/_dif/ponto.weasel: saída 2
+weasel: --diff vale para desenhos (num filme, grave um quadro com --time e -o quadro.png, e compare as imagens)

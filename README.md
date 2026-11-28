@@ -106,6 +106,7 @@ O formato sai da extensão de `-o` (`.png`, `.jpg`, `.gif`, `.webp`, `.svg`, `.t
 | Ver camadas, componentes, ossos, animações e eventos | `node cli/weasel.js meu.weasel --info` |
 | Achar a linha que pinta um ponto da imagem (ou as formas numa caixa) | `node cli/weasel.js meu.weasel --at 120,48` (ou `--at 100,40..140,60`) |
 | A imagem com a régua do arquivo (as coordenadas do `--at`) | `node cli/weasel.js meu.weasel --grid -s 4 -o regua.png` |
+| O que mudou desde outra versão (outro `.weasel` ou uma imagem) | `node cli/weasel.js meu.weasel --diff antes.weasel -o mudou.png` |
 | Menos pontos num desenho vetorizado (grava `vetorizado_simple.weasel`) | `node cli/weasel.js vetorizado.weasel --simplify 1.5` |
 | Traçar uma imagem: vira um desenho `.weasel` (formas, cores e degradês da imagem) | `node cli/weasel.js imagem.png -o desenho.weasel` |
 | Olhar uma peça clara num fundo escuro, sem mexer no arquivo | `node cli/weasel.js icone.weasel --bg 5a6070 -s 4 -o olhar.png` |

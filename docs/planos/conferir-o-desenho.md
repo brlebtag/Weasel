@@ -1,6 +1,6 @@
 # Conferir o desenho: o que ajuda o Claude
 
-**Situação:** proposta de 28/11/2026. Veio da pergunta "existe algo mais que poderia ser adicionado para ajudá-lo?", feita depois do [pacote de assets](pacote-de-assets.md). **A etapa 0 (os GIFs do guia) saiu na 1.86.2**, no mesmo dia: veja [como ficou](#como-ficou-a-etapa-0-1862-28112026). Depois do "pode fazer" da etapa 1, você precisou sair e pediu para concluir todas as etapas, com um commit e um envio para cada versão. As perguntas ainda abertas ficaram com as recomendações, e cada "Como ficou" diz o que foi escolhido. **A etapa 1 (`--at`) saiu na 1.87.0** e **a etapa 2 (`--grid`), na 1.88.0**: veja como ficaram a [etapa 1](#como-ficou-a-etapa-1-1870-28112026) e a [etapa 2](#como-ficou-a-etapa-2-1880-28112026).
+**Situação:** proposta de 28/11/2026. Veio da pergunta "existe algo mais que poderia ser adicionado para ajudá-lo?", feita depois do [pacote de assets](pacote-de-assets.md). **A etapa 0 (os GIFs do guia) saiu na 1.86.2**, no mesmo dia: veja [como ficou](#como-ficou-a-etapa-0-1862-28112026). Depois do "pode fazer" da etapa 1, você precisou sair e pediu para concluir todas as etapas, com um commit e um envio para cada versão. As perguntas ainda abertas ficaram com as recomendações, e cada "Como ficou" diz o que foi escolhido. **A etapa 1 (`--at`) saiu na 1.87.0**, **a etapa 2 (`--grid`) na 1.88.0** e **a etapa 3 (`--diff`) na 1.89.0**: veja como ficaram a [etapa 1](#como-ficou-a-etapa-1-1870-28112026), a [etapa 2](#como-ficou-a-etapa-2-1880-28112026) e a [etapa 3](#como-ficou-a-etapa-3-1890-28112026).
 
 ## O problema
 
@@ -121,7 +121,7 @@ Na etapa 5 do pacote de assets, o `npm run docs` regravou 86 GIFs do guia com by
 | 0 | Os GIFs do guia gerados de novo (item 6): **feita** | 1.86.2 |
 | 1 | `--at` (item 1): **feita** | 1.87.0 |
 | 2 | `--grid` (item 2): **feita** | 1.88.0 |
-| 3 | `--diff` (item 3) | 1.89.0 |
+| 3 | `--diff` (item 3): **feita** | 1.89.0 |
 | 4 | O protótipo dos avisos, fora do repositório, e depois os avisos (item 5) | 1.90.0 |
 | 5 | `--godot-check` (item 4) | 1.91.0 |
 
@@ -177,13 +177,24 @@ O item 2, com a pergunta 3 respondida pela recomendação: o passo 10, ou o bloc
 - **O que mudou em relação ao planejado:** a régua não entrou na folha do `--contact` da interface. A folha já tem as linhas do `slice=`, e cada célula tem um tamanho diferente; uma régua em cada uma deixaria a folha confusa. Para medir uma peça da interface, `--grid` no PNG dela.
 - **Testes e guia:** o caso `_regua` (o passo padrão, o `--trim` com um quadro da animação, a pixel art, o passo que cresce e as mensagens de erro, com as imagens). O guia: a seção "A régua na imagem" no capítulo 22, com a imagem de um botão, a tabela "Opções que só valem juntas" e o resumo; a ajuda da linha de comando, o README e a skill `weasel`.
 
+## Como ficou a etapa 3 (1.89.0, 28/11/2026)
+
+O item 3, com as perguntas 4 e 5 respondidas pela recomendação: sem o git, e uma versão para cada etapa.
+
+- **`--diff outro`** compara o desenho, com as opções do comando, com outra versão: outro `.weasel` (desenhado com as mesmas opções: `-s`, `-a`/`--frame`, `--variant`, `--expr`, `--art`, `--set`, `--bg`, `-t` e `--trim`; o `include` dele a partir da pasta dele) ou uma imagem que já existe (`.png`, `.jpg`, `.webp`).
+- **A resposta** diz quantos pontos mudaram, quanto isso é da imagem, a caixa onde estão todos (nas coordenadas do arquivo, as do `--at` e do `--grid`) e a maior diferença de cor. Sem diferença, `nada mudou`. Com tamanhos diferentes, `o tamanho mudou`, com os dois tamanhos.
+- **Com `-o`**, a imagem da diferença: o que mudou em vermelho, o resto clarinho. Com `--grid`, com a régua. Sem diferença, nada é gravado.
+- **A conta é uma só:** `diffImages` (em `js/export.js`) é a do `npm test` de antes, e os testes passaram a usá-la. O `--diff` conta qualquer diferença; os testes continuam com a tolerância deles.
+- **Erros:** um arquivo que não existe, uma extensão que não serve, outro formato no `-o`, junto com as folhas (`--frames`, `--contact`, `--compare`, `--trajectory`, `--vary`), `--variant all`, `--expr all`, um filme, e a animação, a variante ou a expressão que faltam no outro arquivo.
+- **Testes e guia:** o caso `_diferenca` (o traço mais grosso e as bolas descidas numa cópia, a própria cópia, a imagem do mesmo tamanho e de outro, a imagem da diferença com a régua e os erros). O guia: a seção "O que mudou" no capítulo 22, a tabela "Opções que só valem juntas" e o resumo; a ajuda da linha de comando, o README e a skill `weasel` (copiar antes, mexer, conferir).
+
 ## Para decidir
 
 1. **Decidido em 28/11/2026, como recomendado:** as coordenadas do `--at` e do `--grid` são as do arquivo.
 2. **Decidido em 28/11/2026, como recomendado:** o `--at` com uma caixa entrou junto, na 1.87.0.
 3. **Decidido em 28/11/2026, como recomendado:** o passo padrão do `--grid` é 10; na pixel art, o bloco.
-4. **O `--diff` com o git** (`--diff HEAD`, o mesmo arquivo no último commit): fica de fora por enquanto (recomendado), ou entra?
-5. **As etapas 1 a 3:** uma versão cada (recomendado, como manda o `CLAUDE.md`), ou as três juntas numa versão só?
+4. **Decidido em 28/11/2026, como recomendado:** o `--diff` com o git ficou de fora; compara com uma cópia do arquivo ou com uma imagem.
+5. **Decidido em 28/11/2026, como recomendado:** uma versão para cada etapa (1.87.0, 1.88.0 e 1.89.0).
 6. **Onde os avisos do item 5 aparecem:** no `--check` e no `--info` (recomendado), ou também no editor, num botão do painel de problemas?
 7. **O contraste mínimo do texto:** 3 para 1 (recomendado; é o da WCAG para texto grande e para botões), ou 4,5 para 1?
 8. **O nome da conferência no Godot:** `--godot-check` (recomendado, no jeito do `--check`), ou outro?
