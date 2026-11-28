@@ -1,0 +1,8 @@
+shape orelha @0.000 +0.782
+rect caixa @0.782 +0.865
+ellipse bola @1.647 +0.771
+stroke risco @2.417 +0.819
+line reta @3.236 +0.814
+ellipse olho @4.050 +0.357
+rect plaquinha @4.407 +0.498
+total 4.905

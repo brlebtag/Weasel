@@ -1,0 +1,7 @@
+canvas   80 × 80, fundo #f4efe6
+let      pontas=5 raio=30 seed=0
+variantes noite
+camadas  1
+  base            10 item(ns)
+formas   10
+animações nenhuma

@@ -1,0 +1,7 @@
+# teste: o if= do repeat: as contas em volta do oval, menos as que cairiam atrás da placa
+canvas 240 160 bg=#f4efe6
+palette ink=#1a1712 ouro=#c9a75a
+repeat k 0..35 if={abs(k*10-90)>30}
+  ellipse c{k} {120+cos(k*10)*90},{80+sin(k*10)*60} 3 c=ouro
+end
+rect placa 70,120 100,26 r=6 c=#1b222c ink=2 inkc=ouro

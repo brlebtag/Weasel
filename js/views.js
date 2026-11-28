@@ -53,7 +53,7 @@
   function piece(el) {
     let segs = null;
     if (el.type === 'ellipse') segs = G.ellipseSegs(el.center[0], el.center[1], el.radius[0], el.radius[1], el.rot || 0);
-    else if (el.type === 'rect') segs = G.rectSegs(el.xy[0], el.xy[1], el.size[0], el.size[1], el.r || 0, el.rot || 0);
+    else if (el.type === 'rect') segs = G.rectSegs(el.xy[0], el.xy[1], el.size[0], el.size[1], el.r || 0, el.rot || 0, el.corner);
     else if (el.type === 'line' && el.pts) segs = G.polySegs(el.pts, false);
     else if (el.pts && el.pts.length > 1) segs = G.smoothSegs(el.pts, el.closed, el.smooth);
     let pts = [];

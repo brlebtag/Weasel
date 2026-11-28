@@ -51,7 +51,10 @@ line meio c=ouro w=1 : 100,28 140,28                 # linha reta
 |---|---|
 | uma peça que se repete (canto, rebite, ornamento) | `def canto cor=ouro` … `end`, e `use canto x,y rot= scale= flip=x\|y\|xy cor=…` |
 | a outra metade, espelhada | `shape asaD mirror=asaE@80` (reflete na linha x=80) |
-| fileiras, grades | `repeat i 0..7` … `end`, com `{i*12}` nas contas |
+| fileiras, grades | `repeat i 0..7` … `end`, com `{i*12}` nas contas; `if={conta}` pula as cópias em que a conta dá 0 (`repeat k 0..35 if={abs(k*10-90)>30}`) |
+| cantos de moldura (mordidos ou cortados) | `rect m 0,0 96,48 r=8 corner=notch` (ou `chamfer`) |
+| canto vivo no contorno | `join=miter` (ou `bevel`, cortado); o padrão é redondo |
+| traço de desenho à mão | `rough=força,tamanho` na forma (`rough=2,14`) ou na `layer`; `boil=2` faz o traço ferver numa animação |
 | um sorteio que sai sempre igual | `rand(i)` (de 0 a 1) ou `rand(i,a,b)`; para outra versão, some um `let seed` dentro: `rand(i+seed*100)` |
 | outra cor ou outro estado da mesma peça | `variant hover ouro=#f0d48a`; `hide=` e `show=` trocam peças |
 | texto provisório, que não sai no asset | uma camada `layer textos guide` (aparece no editor e com `--guides`) |
@@ -121,7 +124,7 @@ node cli/weasel.js build caminho/do/pacote --art "pixel size=2 dither=bayer" -o 
 
 Confira cada peça, e o pacote inteiro numa folha:
 
-- **Toda cor e toda grossura vêm da `palette`.** Uma cor `#hex` solta numa forma é um erro de coesão. Vale também no `pattern` e nos efeitos de camada (`glow=ouro,10`): eles aceitam um nome da `palette` que guarda um `#hex`.
+- **Toda cor e toda grossura vêm da `palette`.** Ponha `palette strict` no tema: uma cor `#hex` solta numa forma, num `use`, num `def` ou numa camada vira um aviso no `--check` e no build. Vale também no `pattern` e nos efeitos de camada (`glow=ouro,10`): eles aceitam um nome da `palette` que guarda um `#hex`.
 - **A mesma luz em todas:** o mesmo `light=` no `canvas`, o brilho (`glow=`) com o mesmo raio, a sombra do mesmo lado.
 - **A mesma linha em todas:** as mesmas grossuras com nome (`line`, `inner`, `fino`), os mesmos cantos.
 - **Peças vazias e separadas:** o slot sem o item dentro, o painel e o botão sem o texto (o texto fica na camada `guide`; quem escreve é o jogo), o ícone sem a moldura do slot.
@@ -135,7 +138,7 @@ Se uma peça não passa, corrija e olhe de novo. Diga ao usuário o que ficou fr
 
 ## O modo rascunho
 
-Quando o pedido é "me dá opções", "brainstorm" ou o estilo ainda não está decidido: sem `estilo.md` e sem tema. Faça várias versões soltas de uma peça (ou de poucas), lado a lado num `canvas` ou em arquivos separados, bem diferentes entre si (forma, linha, paleta). Mostre a folha e pergunte qual seguir. Só depois da escolha vêm o `estilo.md` e o tema.
+Quando o pedido é "me dá opções", "brainstorm" ou o estilo ainda não está decidido: sem `estilo.md` e sem tema. Ponha o que pode variar em `let` (o raio, as pontas, um `seed` usado em `rand(i+seed*100)`) e faça a folha com `node cli/weasel.js peca.weasel --vary raio=4..12:4 --vary seed=0..3 -o opcoes.png`: uma tabela de opções numa imagem só. Faça várias versões soltas de uma peça (ou de poucas), lado a lado num `canvas` ou em arquivos separados, bem diferentes entre si (forma, linha, paleta). Mostre a folha e pergunte qual seguir. Só depois da escolha vêm o `estilo.md` e o tema.
 
 ## Armadilhas
 

@@ -784,6 +784,44 @@ salvo coruja.gif  480×480, 48 quadros · 843 KB
 - Precisa de um arquivo: com `-e` ou `-`, a resposta é `--watch precisa de um arquivo de entrada`.
 - Vale com qualquer formato: `-o coruja.png`, uma sprite sheet, a cena do Godot, um vídeo.
 
+## Opções do desenho: `--set` e `--vary`
+
+`--set nome=número` troca o valor de um `let` do arquivo só naquela exportação (pode repetir):
+
+```bash
+node cli/weasel.js estrela.weasel --set pontas=7 --set raio=40 -o estrela7.png
+```
+
+`--vary` desenha o arquivo várias vezes, uma por valor, numa **folha de opções**, com o valor embaixo de cada desenho. Com dois `--vary`, a folha vira uma tabela: o primeiro nas colunas, o segundo nas linhas.
+
+<!-- arquivo: estrela.weasel -->
+```weasel
+# estrela.weasel: as pontas, o raio e o sorteio são let, para o --set e o --vary trocarem
+canvas 80 80 bg=#f4efe6
+let pontas=5 raio=30 seed=0
+palette ink=#1a1712 ouro=#c9a75a
+repeat i 0..{pontas*2-1}
+  ellipse p{i} {40+cos(i*180/pontas-90)*(i%2 ? raio*0.45 : raio)},{40+sin(i*180/pontas-90)*(i%2 ? raio*0.45 : raio)} {3+rand(i+seed*100)*3} c=ouro
+end
+```
+
+<!-- gerar: img/22_opcoes.png --vary pontas=4..7 --vary seed=0,1 -->
+```weasel
+include "estrela.weasel"
+```
+
+![Uma folha com oito estrelas de pontinhos dourados: de 4 a 7 pontas nas colunas, e duas linhas com outro sorteio do tamanho dos pontinhos](img/22_opcoes.png)
+
+| Opção | O que faz | Valores | Padrão |
+|---|---|---|---|
+| `--set` | o valor de um `let`, no lugar do que está no arquivo | `nome=número`; pode repetir | o do arquivo |
+| `--vary` | uma folha de opções: o desenho uma vez por valor, com o valor embaixo | `nome=a..b` (de 1 em 1), `nome=a..b:passo`, `nome=a,b,c` ou `variant=all` (as variantes lado a lado); no máximo dois `--vary` e 64 desenhos | — |
+
+- O `--vary` sai em PNG ou JPG. Com `-t`, os desenhos ficam sobre um fundo escuro; com `--bg`, sobre essa cor.
+- **Para outro sorteio:** o `rand(x)` sai sempre igual para o mesmo `x`. Some um `let seed=0` dentro da conta, `rand(i+seed*100)`, e varie o `seed`: `--vary seed=0..5`.
+- Um nome que o arquivo não tem no `let` dá aviso, e as opções saem iguais.
+- Um intervalo com número quebrado precisa do passo: `--vary raio=1.5..3:0.5`.
+
 ## Um pacote de peças: `weasel build`
 
 Um **pacote** é um conjunto de peças que vão juntas para o jogo: botões, painéis, ícones, molduras. Cada peça é um arquivo, e todas incluem o mesmo tema (as cores e os componentes). O `build` exporta o pacote inteiro de uma vez:
@@ -880,6 +918,7 @@ Algumas opções só fazem sentido com um formato ou com um tipo de arquivo. For
 | `--art` | desenhos | num filme, erro: `--art vale para desenhos; num filme, ponha a linha art no filme, no plano ou no ator` |
 | `--bg` | qualquer formato de um desenho (no `build`, o fundo da folha) | com `-t`, erro |
 | `--no-sheet` | o `build` | ignorada |
+| `--vary` | PNG e JPG de um desenho | noutro formato, erro: `--vary sai em png ou jpg (uma folha com as opções)`; com `--frames`, `--contact`, `--trajectory` ou `--compare`, erro |
 | `--simplify` | um `-o` terminado em `.weasel` | erro: `--simplify grava código: use -o arquivo.weasel` |
 | `--colors`, `--tol`, `--blur` | uma imagem como entrada (`.png`, `.jpg`, `.jpeg`, `.webp`) | num `.weasel`, erro: `--colors vale para o traçado de uma imagem (a entrada .png, .jpg ou .webp)` |
 
@@ -891,7 +930,7 @@ Algumas opções só fazem sentido com um formato ou com um tipo de arquivo. For
 - `-a` escolhe a animação, `-s` a escala, `-t` o fundo transparente e `--trim` o recorte.
 - Vídeo precisa do ffmpeg; num filme, `--shot`, `--from` e `--to` escolhem o pedaço.
 - `--check` e `--info` conferem sem salvar, e `--watch` salva de novo a cada mudança.
-- `--bg` troca o fundo, `--art` o estilo e `--expr` a expressão, sem mexer no arquivo.
+- `--bg` troca o fundo, `--art` o estilo e `--expr` a expressão, sem mexer no arquivo; `--set` troca um `let`, e `--vary` faz uma folha de opções.
 - `weasel build pasta` exporta um pacote de peças (`src/` → `assets/`), com as linhas `export`, o relatório e a folha.
 - Uma imagem no lugar do `.weasel` (`node cli/weasel.js raposa.png`) vira um `.weasel` traçado.
 

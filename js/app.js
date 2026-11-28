@@ -1941,7 +1941,7 @@
     if (cmd === 'at' && idx >= 2) return atTargets(m);
     if (cmd === 'gradient' && idx === 2) return names(['linear', 'radial']);
     if (cmd === 'light' && idx === 2) return names(['point', 'spot', 'dir']);
-    if (cmd === 'pattern' && idx === 2) return [...names(['hatch', 'dots']), { label: 'noise', detail: 'textura: ruído suave (nuvem, pedra)' }, { label: 'stain', detail: 'textura: manchas' }, { label: 'speck', detail: 'textura: pontinhos soltos (grão)' }];
+    if (cmd === 'pattern' && idx === 2) return [...names(['hatch', 'dots']), { label: 'noise', detail: 'textura: ruído suave (nuvem, pedra)' }, { label: 'stain', detail: 'textura: manchas' }, { label: 'speck', detail: 'textura: pontinhos soltos (grão)' }, { label: 'wood', detail: 'textura: veios de madeira' }];
     if (cmd === 'art' && idx === 1) {
       return [
         { label: 'pixel', detail: 'pixel art nítido' }, { label: 'ascii', detail: 'letras (sai também em .txt)' },

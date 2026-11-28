@@ -277,7 +277,7 @@
             if (q.length < 4) { /* nada do contorno ainda */ } else if (withInk) body += el.weight > 0 ? varStroke(q, G.inkWidths(p, ink, el.weight, model.canvas.light).slice(0, q.length / 2), inkc, el, Lp, true) : `<path d="${preD(q)}" fill="none" ${strokeA(inkc, el, ink, false, Lp, true)} stroke-linejoin="round" stroke-linecap="round"/>`;
             else if (!hasInk && part !== 'ink' && fill && dp.fill < 1) body += `<path d="${preD(q)}" fill="none" ${strokeA(fill, el, 3 * (el.ws || 1), false, Lp)} stroke-linejoin="round" stroke-linecap="round" opacity="${n2(1 - dp.fill)}"/>`;
           } else if (withInk) {
-            if (el.weight > 0) { const p = S.flatOf(g); body += varStroke(p, G.inkWidths(p, ink, el.weight, model.canvas.light), inkc, el, Lp, true); } else body += `<path d="${d}" fill="none" ${strokeA(inkc, el, ink, false, Lp, true)} stroke-linejoin="round" stroke-linecap="round"/>`;
+            if (el.weight > 0) { const p = S.flatOf(g); body += varStroke(p, G.inkWidths(p, ink, el.weight, model.canvas.light), inkc, el, Lp, true); } else body += `<path d="${d}" fill="none" ${strokeA(inkc, el, ink, false, Lp, true)} stroke-linejoin="${el.join || 'round'}" stroke-linecap="round"/>`;
           }
           if (el.cuts) {
             body = `<g mask="url(#${maskOut(el.cuts.map((cu) => elPath(cu, P)))})">${body}</g>`;
@@ -295,7 +295,7 @@
           if (q && q.length < 4) return '';
           const dd = q ? preD(q) : pathD(g.segs, false);
           const vs = (p, ws) => (q ? varStroke(q, ws.slice(0, q.length / 2), color, el, Lp) : varStroke(p, ws, color, el, Lp));
-          if (el.type === 'line') body = `<path d="${dd}" fill="none" ${strokeA(color, el, w, false, Lp)} stroke-linejoin="round"${el.dash ? ` stroke-dasharray="${el.dash.map(n2).join(' ')}"` : ''}/>`;
+          if (el.type === 'line') body = `<path d="${dd}" fill="none" ${strokeA(color, el, w, false, Lp)} stroke-linejoin="${el.join || 'round'}"${el.dash ? ` stroke-dasharray="${el.dash.map(n2).join(' ')}"` : ''}/>`;
           else {
             if (layer.clip && !el.limb) alpha *= model.finish.inner;
             if (el.limb) {

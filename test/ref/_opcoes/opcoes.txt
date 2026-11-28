@@ -1,0 +1,35 @@
+--vary pontas=4..6 --vary seed=0,1:
+salvo 351×236, 6 opções
+--vary variant=all -t:
+salvo 196×124, 2 opções
+opcoes.weasel --set pontas=7 --set nada=1 --info: saída 0
+let      pontas=7 nada=1 raio=30 seed=0
+variantes noite
+formas   14
+animações nenhuma
+aviso: --set nada: o arquivo não tem let nada (o valor não muda nada)
+opcoes.weasel --vary raio=1.5..3 -o _x.png: saída 2
+weasel: --vary raio=1.5..3: com números quebrados, diga o passo (1.5..3:0.5)
+opcoes.weasel --vary raio=10,20 -f gif: saída 2
+weasel: --vary sai em png ou jpg (uma folha com as opções)
+-e canvas 60 60;palette strict ouro=#c9a75a;layer l glow=#ffffff,6;rect r 0,0 60,60 c=#ff0000 inkc=ouro ink=2;def d cor=#123456;rect q 0,0 5,5 c=cor;end;use d 0,0 cor=wheat;gradient g linear 0,0 0,1 box : #fff #000 --check: saída 0
+sem erros (só avisos).
+<-e>:3:9: aviso: cor fora da palette: #ffffff (com palette strict, use um nome da palette)
+<-e>:4:18: aviso: cor fora da palette: #ff0000 (com palette strict, use um nome da palette)
+<-e>:5:7: aviso: cor fora da palette: #123456 (com palette strict, use um nome da palette)
+<-e>:8:11: aviso: cor fora da palette: wheat (com palette strict, use um nome da palette)
+-e canvas 60 60;rect a 0,0 60,60 corner=notch;rect b 0,0 60,60 r=6 corner=x;shape s join=pointy ink=2 weight=1 join=miter : 0,0 9,0 9,9;rect c 0,0 9,9 rough=a,b;rect d 0,0 9,9 rough=200;ellipse e 9,9 3 boil=2 --check: saída 1
+2 erro(s).
+<-e>:2:18: aviso: corner= muda o canto do r=: sem r=, o canto é reto
+<-e>:3:22: erro: corner= aceita round (redondo), notch (mordido para dentro) ou chamfer (cortado reto)
+<-e>:4:36: aviso: atributo repetido "join"
+<-e>:4:36: aviso: join= vale no contorno de grossura igual: com weight=, o canto fica redondo
+<-e>:5:16: erro: use rough=força[,tamanho[,sorteio]], em pixels (rough=2,14)
+<-e>:6:16: aviso: a força do rough= deve ficar entre 0 e 100
+<-e>:7:17: aviso: boil= vale junto com rough= (na forma ou na camada)
+-e canvas 60 60;repeat i 0..9 if={i%3==0};ellipse e{i} {i*6},30 2;end;repeat j 0..3 if={nada};ellipse f{j} 1,1 1;end --check: saída 1
+1 erro(s).
+<-e>:5:15: erro: if=: variável desconhecida "nada"
+-e canvas 60 60;repeat i 0..9 if={i%3==0};ellipse e{i} {i*6},30 2;end --info: saída 0
+formas   4
+animações nenhuma

@@ -1,0 +1,8 @@
+# teste: a textura wood (veios de madeira): deitados, mais fortes com outro sorteio, e em pé (angle=90)
+canvas 300 110 bg=#f4efe6
+pattern tabua wood c=#6b3f22 bg=#c99a6a scale=12 amount=0.5
+pattern tabua2 wood c=#5a3418 bg=#d8b07c scale=8 amount=0.8 seed=3
+pattern tabua3 wood c=#6b3f22 bg=#c99a6a scale=16 amount=0.3 angle=90
+rect a 10,10 90,90 c=tabua ink=2
+rect b 105,10 90,90 c=tabua2 ink=2
+rect c 200,10 90,90 c=tabua3 ink=2

@@ -1,6 +1,6 @@
 # Pacote de assets: o Claude fazendo interface, ícones e peças no Weasel
 
-**Situação:** proposta de 28/11/2026. **Etapa 1 feita no mesmo dia**, sem versão (nenhum código do Weasel mudou): a skill, o `CLAUDE.md` e o teste com o pacote vitoriano. Veja [como ficou](#como-ficou-a-etapa-1-28112026). Com o teste, a ordem das etapas mudou (decidido no mesmo dia), e **os consertos saíram na 1.82.1**, também no mesmo dia: veja [como ficou](#como-ficou-a-1821-28112026). **A etapa 2 (as texturas) saiu na 1.83.0**, no mesmo dia: veja [como ficou](#como-ficou-a-etapa-2-1830-28112026). **A etapa 3 (o fluxo) saiu na 1.84.0**, no mesmo dia: veja [como ficou](#como-ficou-a-etapa-3-1840-28112026). A etapa 4 (os itens pequenos da linguagem) espera o seu "pode fazer".
+**Situação:** proposta de 28/11/2026. **Etapa 1 feita no mesmo dia**, sem versão (nenhum código do Weasel mudou): a skill, o `CLAUDE.md` e o teste com o pacote vitoriano. Veja [como ficou](#como-ficou-a-etapa-1-28112026). Com o teste, a ordem das etapas mudou (decidido no mesmo dia), e **os consertos saíram na 1.82.1**, também no mesmo dia: veja [como ficou](#como-ficou-a-1821-28112026). **A etapa 2 (as texturas) saiu na 1.83.0**, no mesmo dia: veja [como ficou](#como-ficou-a-etapa-2-1830-28112026). **A etapa 3 (o fluxo) saiu na 1.84.0**, no mesmo dia: veja [como ficou](#como-ficou-a-etapa-3-1840-28112026). **A etapa 4 (os itens pequenos da linguagem) saiu na 1.85.0**, no mesmo dia: veja [como ficou](#como-ficou-a-etapa-4-1850-28112026). Falta a etapa 5 (a interface no Godot), que espera o seu "pode fazer".
 
 **Origem:** um vídeo do YouTube sobre fazer arte de jogo por código com um agente, sem IA de imagem (a transcrição que você mandou, `https___www.youtube.com_watch.srt`). O autor mostra a ferramenta dele, o *Noct Asset Forge*. A transcrição não foi copiada para o repositório: o resumo abaixo basta. Os tempos entre parênteses são do vídeo.
 
@@ -264,7 +264,7 @@ Cada etapa só começa com o seu "pode fazer".
 - **1.82.1, os consertos** que o teste da etapa 1 achou: o `blur=` que vaza do `clip=`, o `use` que recusa um número da `palette` num parâmetro e o `art pixel` que deixa opaco o que é semitransparente (e ver se a faixa da vinheta some junto).
 - **Etapa 2, as texturas** (item 7): **feita na 1.83.0 (28/11/2026)**, com o `dither=full` da pergunta 14; veja [como ficou](#como-ficou-a-etapa-2-1830-28112026).
 - **Etapa 3, o fluxo: feita na 1.84.0 (28/11/2026),** veja [como ficou](#como-ficou-a-etapa-3-1840-28112026). O pedido era este: o `weasel build`, com a linha `export`, a `expr` fora do filme, a folha do pacote e a versão em pixel art (um `--art`, ou `art=` no `export`), e o `--bg` para olhar uma peça num fundo (item 5); e o `npm run web -- --dir` com a galeria (item 6).
-- **Etapa 4, os itens pequenos da linguagem:** `palette strict` (item 4), `--set` e `--vary` (item 2), `rough=` (item 3), os cantos do `rect` (`corner=notch` ou `chamfer`), o `join=` do contorno e pular cópias no `repeat`.
+- **Etapa 4, os itens pequenos da linguagem: feita na 1.85.0 (28/11/2026),** veja [como ficou](#como-ficou-a-etapa-4-1850-28112026). O pedido era este: `palette strict` (item 4), `--set` e `--vary` (item 2), `rough=` (item 3), os cantos do `rect` (`corner=notch` ou `chamfer`), o `join=` do contorno e pular cópias no `repeat`.
 - **Etapa 5, a interface no Godot** (item 8), conferida no Godot 4.7.2.
 
 A ordem mudou depois do teste da etapa 1 (decidido em 28/11/2026): antes, os itens pequenos vinham na etapa 2 e as texturas na 4.
@@ -417,6 +417,28 @@ O item 5 (`weasel build`) e o item 6 (`npm run web -- --dir` e a galeria), com o
 
 ![A mesma folha do pacote inteiro em pixel art, feita com --art](pacote-de-assets/etapa3/folha_build_pixel.png)
 
+## Como ficou a etapa 4 (1.85.0, 28/11/2026)
+
+Os itens 2, 3 e 4 e os itens novos que o teste da etapa 1 pediu, mais o `wood` (pergunta 16). As perguntas 7, 8 e 16 foram respondidas pelas recomendações.
+
+- **`palette strict`** (`js/lang.js`): com a palavra `strict` em qualquer linha `palette` (também na do tema incluído), toda cor escrita direto (`#hex` ou nome em inglês) numa forma, num `use`, num `def` ou numa camada (`glow=`, `shadow=`…) dá o aviso `cor fora da palette`. As linhas `palette`, `gradient`, `pattern` e `variant` continuam aceitando `#hex`. Só as cores, sem as espessuras.
+- **`--set nome=número`** (pode repetir): o valor de um `let` ganha do arquivo em todas as passadas da leitura, então os `let` que dependem dele e os limites dos `repeat` mudam junto. Um nome sem `let` dá aviso.
+- **`--vary`:** a folha de opções, o desenho uma vez por valor, com o valor embaixo; `a..b`, `a..b:passo`, `a,b,c` ou `variant=all`; dois `--vary` fazem uma tabela (no máximo 64 desenhos). O sorteio muda pelo jeito ensinado no guia e na skill: um `let seed` dentro do `rand()`.
+- **`rough=força[,tamanho[,sorteio]]`** (`js/scene.js`, `roughen`): a curva vira pontos a cada 1,5 unidade, e cada ponto anda pela normal por um ruído suave ao longo do comprimento (ondas do tamanho, mais uma oitava miúda), sorteado pelo nome da forma e pela cópia do `use`. Numa forma fechada, o número de ondas é inteiro e o tremido emenda. Vale no `shape`, no `stroke`, na `line`, na `ellipse`, no `rect` e na `layer` (para as formas dela). Muda a forma inteira: preenchimento, contorno, `clip=`, `cut=`, SVG e normal map. **`boil=N`** sorteia de novo a cada N quadros.
+- **`corner=notch`** e **`chamfer`** no `rect` (`js/geom.js`): o canto do `r=` mordido (o mesmo arco, com o centro no canto) ou cortado reto. É o `def recorte` de 12 pontos do pacote vitoriano numa palavra.
+- **`join=miter`** e **`bevel`** no contorno do `shape` e do `rect` e na `line`, também no SVG. Com `weight=`, o contorno de grossura variável continua com o canto redondo (aviso).
+- **`if={conta}` no `repeat`:** só as cópias em que a conta não dá 0. As contas do oval do modal, que o agente escondia com um `opacity=` cheio de comparações, viram um `if=`.
+- **A textura `wood`:** veios de madeira, um a cada `scale=` pixels, entortados por um ruído largo (duas ondas por azulejo, para ele emendar) e com a força e a grossura variando pelo ruído miúdo. Na primeira tentativa, o ruído que entortava tinha o tamanho dos veios e o resultado parecia um mapa de relevo; com o ruído largo, ficou madeira.
+- **Igual no navegador e na linha de comando:** os quatro casos novos dão a mesma média de cor nos dois.
+- **Testes:** os casos `rough` (com uma camada que ferve numa animação), `cantos`, `textura_madeira`, `repeat_if` e `opcoes`, e o caso `_opcoes` da linha de comando: as duas folhas do `--vary`, o `--set` no `--info`, e as mensagens do `strict`, do `rough=`, do `corner=`, do `join=` e do `if=`. O `npm test` passa inteiro (1424 conferidos, 489 exemplos do guia) com os dois casos do fim de linha em LF, e os casos de estilo e de textura saem iguais no modo estrito.
+- **O guia:** o `corner=` e o `rough=` no capítulo 2, o `join=`, o `strict` e o `wood` no 3, o `if=` no 5, o `--set` e o `--vary` no 22, com cinco imagens novas; a referência de cada um; o README, a ajuda F1 e a ajuda da linha de comando. A skill ensina o `strict` no tema, o `--vary` no modo rascunho, os cantos, o `join=`, o `rough=` e o `if=`.
+
+![Três retângulos: de cantos redondos, mordidos e cortados](../guia/img/02_corner.png)
+
+![Um triângulo, um quadrado e um círculo com a borda tremida](../guia/img/02_rough.png)
+
+![A folha de opções do --vary: as pontas nas colunas e o sorteio nas linhas](../guia/img/22_opcoes.png)
+
 ## Para decidir
 
 1. **Feito na etapa 1, como recomendado:** a skill em `.claude/skills/weasel/`, no git.
@@ -425,8 +447,8 @@ O item 5 (`weasel build`) e o item 6 (`npm run web -- --dir` e a galeria), com o
 4. **Decidido em 28/11/2026, como recomendado:** no `build`, um arquivo por peça; as regiões (várias peças num arquivo) ficam para depois, se fizerem falta.
 5. **Decidido em 28/11/2026, como recomendado:** a linha `export` entra.
 6. **Decidido em 28/11/2026, como recomendado:** o `--dir` grava no disco, só do próprio computador.
-7. **O `rough=` começa parado ou fervendo?** Recomendo parado, com `boil=` para ferver.
-8. **O `palette strict` confere também as espessuras** (`ink=`, `w=`) **ou só as cores?** Recomendo só as cores primeiro: uma espessura solta é comum e nem sempre é erro.
+7. **Decidido em 28/11/2026, como recomendado:** o `rough=` começa parado, e o `boil=` faz ferver.
+8. **Decidido em 28/11/2026, como recomendado:** o `palette strict` confere só as cores.
 9. **Feito na etapa 2:** `noise` e `stain`, como recomendado, e também o `speck`, porque o pacote do teste usou grão (o `ruido`, 600 pontos por azulejo). O `wood` ficou para depois (pergunta 16).
 10. **A interface no Godot:** `StyleBoxTexture` e `Theme` (recomendo), ou só cenas com `NinePatchRect`?
 11. **Decidido em 28/11/2026:** a nova ordem (consertos, texturas, fluxo, itens pequenos, Godot), já em [Etapas](#etapas).
@@ -434,4 +456,4 @@ O item 5 (`weasel build`) e o item 6 (`npm run web -- --dir` e a galeria), com o
 13. **Decidido em 28/11/2026, com a nova ordem:** os itens novos (`--art`, `--bg`, os cantos do `rect`, o `join=` e pular cópias no `repeat`) entram neste plano, nas etapas 3 e 4.
 14. **A faixa do degradê escuro na pixel art:** deixar como está, ou dar ao `dither=` um jeito de pontilhar também os degradês suaves (por exemplo, `dither=bayer all`, que pontilha tudo o que não é uma cor exata da paleta)? Recomendo a opção nova, sem mudar o `dither=bayer` de hoje, junto da etapa 2 (as texturas, que também são tons suaves). **Feito na etapa 2, como recomendado**, com o nome `dither=full` (um valor só, como `bayer` e `none`).
 15. **O fim de linha nesta máquina:** um `.gitattributes` com `* text=auto eol=lf` no repositório (vale em qualquer máquina, e os arquivos de hoje não mudam), ou só `git config --global core.autocrlf false` aqui? Recomendo o `.gitattributes`, numa versão própria, para o `npm test` passar sem truque.
-16. **O `wood`** (veios numa direção): entra na etapa 4, com os itens pequenos? Recomendo: ele usa o mesmo azulejo, com o ruído esticado pelo `angle=`.
+16. **Decidido em 28/11/2026, como recomendado:** o `wood` entrou na etapa 4.

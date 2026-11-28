@@ -1247,7 +1247,7 @@
   const lerpable = (a, b) => a.type === b.type && (!a.pts || !b.pts || a.pts.length === b.pts.length);
   function rawSegs(e) {
     if (e.type === 'ellipse') return G.ellipseSegs(e.center[0], e.center[1], e.radius[0], e.radius[1], e.rot);
-    if (e.type === 'rect') return G.rectSegs(e.xy[0], e.xy[1], e.size[0], e.size[1], e.r, e.rot);
+    if (e.type === 'rect') return G.rectSegs(e.xy[0], e.xy[1], e.size[0], e.size[1], e.r, e.rot, e.corner);
     if (e.type === 'line') return G.polySegs(e.pts, false);
     return G.smoothSegs(e.pts, e.closed, e.smooth);
   }
@@ -1674,6 +1674,36 @@
     } finally { PASS = prev; FILM = prevFilm; }
   }
 
+  // rough=: a borda tremida. A curva vira pontos (a cada 1,5 unidade), e cada ponto anda pela normal, por um ruído
+  // suave ao longo do comprimento (ondas do tamanho R.size, mais uma oitava miúda), com a força R.a. O sorteio vem do
+  // nome da forma (e da cópia do use) e do sorteio do rough=; com boil=N, de novo a cada N quadros. Numa forma
+  // fechada, o número de ondas é inteiro: o tremido dá a volta e emenda.
+  function roughen(segs, closed, R, key) {
+    const fl = G.flatten(segs, 1.5), pts = [];
+    for (let i = 0; i < fl.length; i += 2) pts.push([fl[i], fl[i + 1]]);
+    if (closed && pts.length > 2 && Math.hypot(pts[0][0] - pts[pts.length - 1][0], pts[0][1] - pts[pts.length - 1][1]) < 1e-6) pts.pop();
+    const n = pts.length;
+    if (n < 2 || !(R.a > 0)) return segs;
+    const len = [0];
+    for (let i = 1; i < n; i++) len.push(len[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+    const total = len[n - 1] + (closed ? Math.hypot(pts[0][0] - pts[n - 1][0], pts[0][1] - pts[n - 1][1]) : 0);
+    if (!(total > 0)) return segs;
+    const waves = closed ? Math.max(2, Math.round(total / R.size)) : total / R.size;
+    // ruído de valor suave: um sorteio por onda, misturado com a vizinha (numa fechada, a última emenda com a primeira)
+    const knot = (i, per, salt) => hashU(closed ? ((i % per) + per) % per : i, key, R.seed * 131 + salt) * 2 - 1;
+    const wave = (t, per, salt) => { const i = Math.floor(t), f = t - i, u = f * f * (3 - 2 * f); return knot(i, per, salt) + (knot(i + 1, per, salt) - knot(i, per, salt)) * u; };
+    const out = [];
+    for (let i = 0; i < n; i++) {
+      const t = (len[i] / total) * waves;
+      const d = ((wave(t, Math.round(waves), 1) + 0.35 * wave(t * 3, Math.round(waves) * 3, 2)) / 1.35) * R.a;
+      const a = pts[i > 0 ? i - 1 : closed ? n - 1 : 0], b = pts[i < n - 1 ? i + 1 : closed ? 0 : n - 1];
+      const tx = b[0] - a[0], ty = b[1] - a[1], tl = Math.hypot(tx, ty) || 1;
+      out.push({ x: pts[i][0] - (ty / tl) * d, y: pts[i][1] + (tx / tl) * d });
+    }
+    return G.polySegs(out, closed);
+  }
+  const roughKey = (el, pose) => hashKey(`${el.name || 'linha' + el.line}:${el.inst || 0}:${el.boil ? Math.floor((pose.frame || 0) / el.boil) : 0}`);
+
   function geometry(model, pose, el) {
     let g = pose.geo.get(el.id);
     if (g) return g;
@@ -1707,7 +1737,7 @@
         rot = lerp(A.rot, B.rot, t);
       }
       const f = mapOf();
-      segs = G.rectSegs(xy[0], xy[1], size[0], size[1], rr, rot).map((s) => G.mapSeg(s, f));
+      segs = G.rectSegs(xy[0], xy[1], size[0], size[1], rr, rot, el.corner).map((s) => G.mapSeg(s, f));
     } else if (el.type === 'text') {
       const b = textBox(el), m = textMatrix(pose, el);
       segs = G.rectSegs(b.x, b.y, b.w, b.h, 0, 0).map((s) => G.mapSeg(s, (x, y) => M.apply(m, x, y)));
@@ -1728,6 +1758,7 @@
       if (el.closed && pts.length > 2 && Math.hypot(pts[0].x - pts[pts.length - 1].x, pts[0].y - pts[pts.length - 1].y) < 1e-6) pts.pop();
       segs = G.polySegs(pts, el.closed);
     }
+    if (el.rough && segs.length && el.type !== 'text' && el.type !== 'emitter') segs = roughen(segs, el.closed, el.rough, roughKey(el, pose));
     // 3D: a curva vira pontos (flat2, como desenhada) e cada ponto gira e ganha perspectiva
     const d3 = el.type !== 'emitter' ? el3(model, pose, el) : null;
     let flat2 = null;
@@ -2527,7 +2558,7 @@
   // hachura: as coordenadas da forma antes do osso são as do azulejo, então a textura anda, gira e estica com ela,
   // e duas formas paradas, lado a lado, com o mesmo padrão continuam a mesma textura. Os sorteios são de números
   // inteiros: a textura sai igual em qualquer máquina.
-  const TEX_PER = { noise: 8, stain: 8, speck: 64 };
+  const TEX_PER = { noise: 8, stain: 8, speck: 64, wood: 8 };
   const TEX_MAX = 1024;
   const isTexture = (pat) => !!(pat && TEX_PER[pat.type]);
   // um sorteio de 0 a 1 para três inteiros
@@ -2606,14 +2637,26 @@
       for (let k = 0; k < al.length; k++) { d[k * 4] = rgb[0]; d[k * 4 + 1] = rgb[1]; d[k * 4 + 2] = rgb[2]; d[k * 4 + 3] = Math.round(255 * al[k]); }
       x.putImageData(img, 0, 0);
     } else {
-      const vals = noiseField(n, per, pat.seed, pat.type === 'stain' ? 2 : 4), img = x.createImageData(n, n), d = img.data;
+      const vals = noiseField(n, per, pat.seed, pat.type === 'stain' ? 2 : pat.type === 'wood' ? 3 : 4), img = x.createImageData(n, n), d = img.data;
       // noise: do vazio (bg) até a cor c, pela altura do ruído, com a força amount=; stain: as manchas cobrem a
       // fração amount= da área, com uma borda curta
       const lo = quantile(vals, 0.02), hi = quantile(vals, 0.98), span = hi - lo || 1;
       const q = pat.type === 'stain' ? quantile(vals, 1 - pat.amount) : 0, e = span * 0.08;
+      // wood: a onda larga que entorta os veios (2 células por azulejo, então ela também emenda)
+      let warp = null, wlo = 0, wspan = 1;
+      if (pat.type === 'wood') { warp = noiseField(n, 2, pat.seed + 7, 2); wlo = quantile(warp, 0.02); wspan = quantile(warp, 0.98) - wlo || 1; }
       for (let k = 0; k < vals.length; k++) {
         let t;
-        if (pat.type === 'stain') { const s = Math.min(1, Math.max(0, (vals[k] - q + e) / (2 * e))); t = pat.amount <= 0 ? 0 : pat.amount >= 1 ? 1 : s * s * (3 - 2 * s); } else t = Math.min(1, Math.max(0, (vals[k] - lo) / span)) * pat.amount;
+        if (pat.type === 'wood') {
+          // wood: um veio a cada scale= pontos (deitados; angle= gira), entortado pela onda larga; o ruído miúdo
+          // muda a força e a grossura de cada pedaço de veio, e um tom leve corre entre eles. amount= é a força e a
+          // grossura. Um número inteiro de veios no azulejo: ele emenda em cima e embaixo
+          const y = Math.floor(k / n), vn = (vals[k] - lo) / span;
+          const f = ((y + 0.5) / n) * per + ((warp[k] - wlo) / wspan - 0.5) * 1.6, fr = f - Math.floor(f), dist = Math.min(fr, 1 - fr);
+          const lw = (0.05 + 0.18 * pat.amount) * (0.6 + 0.8 * vn), ln = 1 - Math.min(1, dist / lw);
+          const tone = 0.18 * pat.amount * (0.5 + 0.5 * Math.cos(2 * Math.PI * f));
+          t = Math.min(1, Math.max(ln * ln * (3 - 2 * ln) * (0.35 + 0.65 * pat.amount) * (0.6 + 0.4 * vn), tone));
+        } else if (pat.type === 'stain') { const s = Math.min(1, Math.max(0, (vals[k] - q + e) / (2 * e))); t = pat.amount <= 0 ? 0 : pat.amount >= 1 ? 1 : s * s * (3 - 2 * s); } else t = Math.min(1, Math.max(0, (vals[k] - lo) / span)) * pat.amount;
         d[k * 4] = rgb[0]; d[k * 4 + 1] = rgb[1]; d[k * 4 + 2] = rgb[2]; d[k * 4 + 3] = Math.round(255 * ca * t);
       }
       x.putImageData(img, 0, 0);
@@ -3261,7 +3304,7 @@
       const body = (x) => {
         x.lineWidth = w;
         x.lineCap = 'butt';
-        x.lineJoin = 'round';
+        x.lineJoin = el.join || 'round';
         if (el.dash) x.setLineDash(el.dash);
         x.stroke(pathOf(g));
         x.setLineDash([]);
@@ -3274,7 +3317,7 @@
       ctx.fillStyle = ctx.strokeStyle = paint(ctx, model, pose, el, color);
       ctx.lineWidth = w;
       ctx.lineCap = 'butt';
-      ctx.lineJoin = 'round';
+      ctx.lineJoin = el.join || 'round';
       if (el.dash) ctx.setLineDash(el.dash);
       if (pre) strokePoly(ctx, pre, w, 'butt');
       else ctx.stroke(pathOf(g));
@@ -3400,7 +3443,9 @@
     ctx.fillStyle = ctx.strokeStyle = paint(ctx, model, pose, el, inkc);
     if (!(el.weight > 0)) {
       ctx.lineWidth = ink;
-      ctx.lineJoin = 'round';
+      // join=: o canto do contorno (round, o de sempre; miter, vivo; bevel, cortado)
+      ctx.lineJoin = el.join || 'round';
+      ctx.miterLimit = 10;
       ctx.lineCap = 'round';
       ctx.stroke(pathOf(g));
       return;

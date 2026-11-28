@@ -135,11 +135,19 @@
     return raw.map((s) => mapSeg(s, (x, y) => M.apply(m, x, y)));
   }
 
-  function rectSegs(x, y, w, h, r, rot) {
+  // corner: o jeito dos cantos com r=: round (redondo, para fora), notch (mordido, um quarto de círculo para dentro)
+  // ou chamfer (cortado reto)
+  function rectSegs(x, y, w, h, r, rot, corner) {
     r = Math.max(0, Math.min(r || 0, Math.abs(w) / 2, Math.abs(h) / 2));
     const segs = [];
     const line = (x0, y0, x1, y1) => segs.push([x0, y0, x0 + (x1 - x0) / 3, y0 + (y1 - y0) / 3, x1 - (x1 - x0) / 3, y1 - (y1 - y0) / 3, x1, y1]);
-    const arc = (x0, y0, x1, y1, cxp, cyp) => segs.push([x0, y0, x0 + (cxp - x0) * KAPPA, y0 + (cyp - y0) * KAPPA, x1 + (cxp - x1) * KAPPA, y1 + (cyp - y1) * KAPPA, x1, y1]);
+    // o canto (cxp, cyp): redondo, a curva vai na direção dele; mordido, na do ponto do outro lado (o centro do
+    // quarto de círculo é o próprio canto); cortado, uma reta
+    const arc = (x0, y0, x1, y1, cxp, cyp) => {
+      if (corner === 'chamfer') return line(x0, y0, x1, y1);
+      if (corner === 'notch') { cxp = x0 + x1 - cxp; cyp = y0 + y1 - cyp; }
+      segs.push([x0, y0, x0 + (cxp - x0) * KAPPA, y0 + (cyp - y0) * KAPPA, x1 + (cxp - x1) * KAPPA, y1 + (cyp - y1) * KAPPA, x1, y1]);
+    };
     // com largura ou altura negativa, o canto anda para o outro lado (antes os cantos saíam para dentro)
     const x2 = x + w, y2 = y + h, rx = w < 0 ? -r : r, ry = h < 0 ? -r : r;
     line(x + rx, y, x2 - rx, y);

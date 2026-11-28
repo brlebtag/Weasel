@@ -117,11 +117,31 @@ Da esquerda para a direita:
 | o canto `x,y` | o canto de cima, à esquerda | dois números, em pixels | obrigatório |
 | o tamanho `largura,altura` | a largura e a altura | dois números, em pixels | obrigatório |
 | `r=` | o raio dos cantos redondos | 0 ou mais, em pixels (no máximo, a metade do lado menor) | 0, cantos vivos |
+| `corner=` | o jeito dos cantos do `r=` (abaixo) | `round`, `notch` ou `chamfer` | `round` |
 | `rot=` | gira em volta do meio | qualquer número, em graus | 0 |
 
 A lista completa está na [referência do `rect`](20-referencia.md#rect). No editor, a ferramenta **Retângulo** (M) escreve esta linha ([capítulo 23](23-editor.md#elipse-e-retângulo)).
 
 Um tamanho negativo desenha o retângulo para o outro lado do canto (para a esquerda ou para cima), com os mesmos cantos redondos do `r=`.
+
+### Cantos mordidos e cortados: `corner=`
+
+O `corner=` muda o jeito dos cantos do `r=`. As molduras de interface usam muito os dois de baixo:
+
+<!-- gerar: img/02_corner.png -->
+```weasel
+canvas 400 120 bg=#f4efe6
+rect a 20,30 110,60 r=16 c=#ffb000 ink=3
+rect b 145,30 110,60 r=16 corner=notch c=#ffb000 ink=3
+rect c 270,30 110,60 r=16 corner=chamfer c=#ffb000 ink=3
+```
+
+![Três retângulos amarelos com contorno: de cantos redondos, de cantos mordidos para dentro e de cantos cortados em diagonal](img/02_corner.png)
+
+- `corner=round` (o de sempre): o canto redondo, para fora.
+- `corner=notch`: o canto **mordido**, um quarto de círculo para dentro.
+- `corner=chamfer`: o canto **cortado** reto, em diagonal.
+- O tamanho do canto é o `r=`. Sem `r=`, o `corner=` não muda nada (aviso).
 
 ## Linha reta: `line`
 
@@ -649,6 +669,32 @@ O traçado tem limites:
 - Um **traço mais fino que um pixel** sai um pouco mais claro e mais largo. E uma linha fina que cruza uma sombra semitransparente sai quebrada.
 - O `--no-bg` não separa **branco de branco**: uma parte da figura da mesma cor do fundo e encostada nele, sem uma linha entre os dois, sai junto com o fundo. E o fundo precisa ocupar, num pedaço só, pelo menos **metade da borda**: se a figura encosta na beirada e corta o fundo em pedaços menores, nada sai, e o comando avisa.
 
+## Borda tremida: `rough=`
+
+Um contorno certinho, de computador, às vezes não combina com o estilo. O `rough=` treme a borda, como feita à mão:
+
+<!-- gerar: img/02_rough.png -->
+```weasel
+canvas 400 150 bg=#f4efe6
+palette ink=#1a1712 pele=#e8c99a
+shape orelha c=pele ink=3 rough=2,14 : 30,130! 70,20! 110,130!
+rect caixa 140,25 100,100 c=pele ink=3 rough=1.5,10
+ellipse bola 320,75 50 c=pele ink=3 rough=3,20
+```
+
+![Um triângulo, um quadrado e um círculo bege com o contorno tremido, como desenhados à mão](img/02_rough.png)
+
+- `rough=força,tamanho`: quanto a borda sai do lugar, em pixels, e o tamanho de cada onda, em pixels (se não escrever, 12). `rough=2,14` é um tremido leve, de ondas longas.
+- **Sempre igual:** o tremido é sorteado pelo nome da forma. Um terceiro número dá outro sorteio: `rough=2,14,3`.
+- **A forma inteira muda:** o preenchimento, o contorno, os recortes (`clip=`, `cut=`) e o SVG. No editor, os pontos e as alças continuam os do código.
+- **Numa camada,** `layer ornamentos rough=1,10` treme todas as formas dela (uma forma com `rough=` próprio fica com o dela).
+- **Fervendo:** numa animação, `boil=2` sorteia o tremido de novo a cada 2 quadros, como num desenho animado feito à mão. Sem `boil=`, ele fica parado.
+- Vale no `shape`, no `stroke`, na `line`, na `ellipse` e no `rect`; o `text` não treme.
+
+O estilo `art sketch` ([capítulo 13](13-estilos.md)) também treme, mas pinta o desenho inteiro por cima. O `rough=` muda a própria forma: dá para tremer só a moldura e deixar o ícone limpo.
+
+**Experimente:** no `ellipse bola`, troque `rough=3,20` por `rough=6,8`. A bola fica nervosa.
+
 ## O que vale em toda forma
 
 Algumas opções valem em todas as formas:
@@ -663,7 +709,8 @@ As outras opções das formas aparecem nos próximos capítulos:
 
 | Opções | O que fazem | Onde |
 |---|---|---|
-| `ink=`, `inkc=`, `weight=`, `opacity=` | o contorno e a transparência | [capítulo 3](03-cores.md) |
+| `ink=`, `inkc=`, `weight=`, `join=`, `opacity=` | o contorno, o canto dele e a transparência | [capítulo 3](03-cores.md) |
+| `rough=`, `boil=` | a borda tremida | [acima](#borda-tremida-rough) |
 | `cut=`, `inkon=` | buracos e o contorno em outra camada | [capítulo 4](04-camadas.md) |
 | `mirror=` | uma cópia espelhada de outra forma | [capítulo 6](06-componentes.md#espelho-de-uma-forma-mirror) |
 | `bone=`, `bones=`, `cloth=` | a forma segue ossos ou balança como pano | [capítulo 8](08-ossos.md) |

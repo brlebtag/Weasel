@@ -267,6 +267,7 @@ text t2 440,178 "4..0" size=20 align=right bold
 |---|---|---|---|
 | a variável | o nome que muda a cada volta | um nome, como no `let` | obrigatório |
 | `início..fim` | o primeiro e o último valor, de 1 em 1 | dois números ou contas (`0..9`, `1..{n}`, `0..n-1`); de 1 a 1000 voltas | obrigatório |
+| `if={conta}` | só as cópias em que a conta não dá 0 (abaixo) | uma conta entre chaves | todas as cópias |
 
 A ficha completa está na [referência](20-referencia.md#repeat).
 
@@ -278,6 +279,26 @@ A ficha completa está na [referência](20-referencia.md#repeat).
 - Todas as cópias têm o mesmo nome. Um `cut=furo` abre todos os furos de um `repeat` de uma vez ([capítulo 4](04-camadas.md#furos-com-o-mesmo-nome-e-furos-que-se-cruzam)).
 - Um `{i}` dentro de um nome vira número, com zeros na frente: `ellipse p{i}` dá as formas `p000`, `p001`, `p002`… Assim, cada cópia ganha um nome só dela.
 - Um `let` dentro do `repeat` não muda a cada volta: ele não enxerga a variável do `repeat`. Escreva a conta direto na linha: `{i*2}`.
+
+### Pular cópias: `if=`
+
+O `if={conta}` faz só as cópias em que a conta não dá 0. Serve para tirar as que ficariam atrás de outra coisa:
+
+<!-- gerar: img/05_repeat_if.png -->
+```weasel
+canvas 240 160 bg=#f4efe6
+palette ink=#1a1712 ouro=#c9a75a
+# 36 contas em volta de um oval, menos as que cairiam atrás da placa (embaixo, perto de 90 graus)
+repeat k 0..35 if={abs(k*10-90)>30}
+  ellipse c{k} {120+cos(k*10)*90},{80+sin(k*10)*60} 3 c=ouro
+end
+rect placa 70,120 100,26 r=6 c=#1b222c ink=2 inkc=ouro
+```
+
+![Um oval de contas douradas, aberto embaixo, onde fica uma placa escura](img/05_repeat_if.png)
+
+- A conta usa a variável do `repeat` e as do `let`: `abs(k*10-90)>30` dá 1 longe dos 90 graus e 0 perto deles. As comparações (`>`, `==`…) dão 1 ou 0, como mostra a seção de comparar, mais abaixo.
+- Dentro de um `def`, a conta não enxerga os parâmetros do `def` (erro).
 
 ## Sorteios: `rand()`
 

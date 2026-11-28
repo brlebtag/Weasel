@@ -42,6 +42,10 @@ Saída:
                           o desenho e uma imagem por expressão (sufixo _expressao)
       --art "<estilo>"    pinta neste estilo, no lugar da linha art do arquivo: --art "pixel size=2
                           dither=bayer" (o mesmo texto da linha art; "none" tira o estilo)
+      --set <nome=n>      o valor de um let, no lugar do que está no arquivo (pode repetir)
+      --vary <nome=a..b>  png/jpg: a folha de opções, o desenho uma vez por valor, com o valor
+                          embaixo (a..b, a..b:passo, a,b,c ou variant=all); dois --vary: uma
+                          tabela. Para outro sorteio: let seed=0 e rand(i+seed*100), --vary seed=0..5
       --bg <cor>          o fundo, no lugar do bg= do canvas: --bg 5a6070 (para olhar uma peça
                           clara num fundo escuro); none = transparente
   -s, --scale <n>         escala (padrão 1; ex.: 0.5, 2)
@@ -199,7 +203,7 @@ function parseArgs(argv) {
     layout: 'grid', cols: 0, padding: 2, speed: 1, dither: false, guides: false, joints: false, watch: false, check: false, info: false, force: false, quiet: false,
     simplify: null, colors: null, tol: null, blur: null, noBg: null, outScale: null, prefix: null, bone: null, bones: null, time: null, shot: null, shots: false, from: null, to: null, jobs: null, crf: null, small: false, ffmpeg: null, minLength: null, sticker: false,
     normal: null, mirror: true, audio: true, subs: 'srt', burnSubs: false, lang: null, edl: false, fcpxml: false, ext: 'mp4',
-    bg: null, art: null, expr: null, sheet: true,
+    bg: null, art: null, expr: null, sheet: true, sets: null, vary: [],
   };
   const num = (name, v, min, max) => {
     const n = Number(v);
@@ -257,6 +261,34 @@ function parseArgs(argv) {
         if (o.bg !== 'none' && !/^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(o.bg)) usage(`--bg aceita uma cor (5a6070, ou "#5a6070" entre aspas) ou none, não "${o.bg}"`);
         break;
       case '--no-sheet': o.sheet = false; break;
+      case '--set': {
+        // --set raio=8: o valor de um let, no lugar do que está no arquivo (pode repetir)
+        const v = val(), eq = v.indexOf('='), k = v.slice(0, eq), n = Number(v.slice(eq + 1));
+        if (eq <= 0 || !/^[A-Za-z_]\w*$/.test(k) || v.slice(eq + 1) === '' || !Number.isFinite(n)) usage(`--set nome=número (ex.: --set raio=8), não "${v}"`);
+        (o.sets = o.sets || new Map()).set(k, n);
+        break;
+      }
+      case '--vary': {
+        // --vary raio=4..12 (de 1 em 1), raio=4..12:4 (de 4 em 4), raio=4,8,12 ou variant=all: uma folha de opções
+        const v = val(), eq = v.indexOf('='), k = v.slice(0, eq), list = v.slice(eq + 1);
+        if (eq <= 0 || !/^[A-Za-z_]\w*$/.test(k) || !list) usage(`--vary nome=a..b, nome=a,b,c ou variant=all, não "${v}"`);
+        if (o.vary.length >= 2) usage('no máximo dois --vary (a folha vira uma tabela: um nas colunas, o outro nas linhas)');
+        let values;
+        if (k === 'variant') values = list === 'all' ? ['all'] : list.split(',').filter(Boolean);
+        else {
+          const r = /^(-?[\d.]+)\.\.(-?[\d.]+)(?::([\d.]+))?$/.exec(list);
+          if (r) {
+            const a = Number(r[1]), b = Number(r[2]), step = r[3] ? Number(r[3]) : 1;
+            if (![a, b, step].every(Number.isFinite) || step <= 0) usage(`--vary ${k}: use a..b ou a..b:passo, com números (ex.: 4..12:4)`);
+            if (!r[3] && (!Number.isInteger(a) || !Number.isInteger(b))) usage(`--vary ${k}=${list}: com números quebrados, diga o passo (${list}:0.5)`);
+            values = [];
+            for (let x = a, d = b >= a ? step : -step; d > 0 ? x <= b + 1e-9 : x >= b - 1e-9; x += d) values.push(Math.round(x * 1e6) / 1e6);
+          } else values = list.split(',').map((x) => Number(x));
+          if (!values.length || values.some((x) => !Number.isFinite(x))) usage(`--vary ${k}: os valores são números (a..b, a..b:passo ou a,b,c)`);
+        }
+        o.vary.push({ name: k, values });
+        break;
+      }
       case '-s': case '--scale': o.scale = num('--scale', val(), 0.05, 16); o.scaleSet = true; break;
       case '-t': case '--transparent': o.transparent = true; break;
       case '--trim':
@@ -564,6 +596,55 @@ async function drawingVideo(model, o, format, source, opts, outName) {
   if (!o.quiet) console.log(`${paint('32', 'salvo')} ${out}  ${paint('2', `${v.width}×${v.height}, ${v.count} quadros a ${v.fps} fps, ${v.seconds.toFixed(1)} s${v.cycles > 1 ? ` (${v.cycles} voltas)` : ''} · ${kb(fs.statSync(out).size)} · ${((Date.now() - t0) / 1000).toFixed(1)}s`)}`);
 }
 
+// --vary: a folha de opções. O desenho uma vez por valor (com dois --vary, uma tabela: o primeiro nas colunas, o
+// segundo nas linhas), cada um com o valor embaixo. O sorteio muda com um let seed que o arquivo usa nas contas.
+async function varySheet(o, model, parse, source) {
+  if (model.film) usage('--vary vale para desenhos');
+  const format = (o.format || formatFromOut(o.out) || 'png').replace('jpeg', 'jpg');
+  if (format !== 'png' && format !== 'jpg') usage('--vary sai em png ou jpg (uma folha com as opções)');
+  if (o.frames || o.contact || o.trajectory || o.compare) usage('use --vary sozinho (sem --frames, --contact, --trajectory nem --compare)');
+  const axes = o.vary.map((v) => (v.name === 'variant' ? { name: 'variant', values: v.values[0] === 'all' ? [null, ...model.variants] : v.values } : v));
+  for (const ax of axes) {
+    if (ax.name === 'variant') { for (const x of ax.values) if (x && !model.variants.includes(x)) usage(`variante "${x}" não existe${model.variants.length ? ` (tem: ${model.variants.join(', ')})` : ''}`); }
+    else if (!model.letNames.has(ax.name) && !o.quiet) console.error(paint('33', 'aviso') + `: --vary ${ax.name}: o arquivo não tem let ${ax.name}, então as opções saem iguais`);
+  }
+  const cols = axes[0].values, rows = axes[1] ? axes[1].values : [undefined];
+  if (cols.length * rows.length > 64) usage(`--vary: ${cols.length * rows.length} opções; o máximo é 64`);
+  const anim = pickAnim(model, o.anim, false);
+  if (!anim && o.frame) usage('--frame precisa de --anim');
+  const cells = [];
+  for (const rv of rows) {
+    for (const cv of cols) {
+      const sets = new Map(o.sets || []), label = [];
+      let variant = o.variant && o.variant !== 'all' ? o.variant : null;
+      for (const [ax, v] of [[axes[0], cv], [axes[1], rv]]) {
+        if (!ax) continue;
+        if (ax.name === 'variant') { variant = v; label.push(v || 'normal'); } else { sets.set(ax.name, v); label.push(`${ax.name}=${v}`); }
+      }
+      const m = parse(variant, sets);
+      cells.push({ img: X.imageCanvas(m, anim, o.frame, { scale: o.scale, transparent: o.transparent, trim: o.trim, margin: o.margin, format: 'png', expr: o.expr && o.expr !== 'all' ? o.expr : null }), label: label.join(' · ') });
+    }
+  }
+  const PAD = 12, LABEL = 20, cw = Math.max(...cells.map((c) => c.img.width)), ch = Math.max(...cells.map((c) => c.img.height));
+  const probe = createCanvas(1, 1).getContext('2d');
+  probe.font = '12px sans-serif';
+  const colW = Math.max(cw, ...cells.map((c) => Math.ceil(probe.measureText(c.label).width)));
+  const W2 = PAD + cols.length * (colW + PAD), H2 = PAD + rows.length * (ch + LABEL + PAD);
+  const out = createCanvas(W2, H2), x = out.getContext('2d');
+  // o fundo da folha: escuro (o das peças transparentes, ou o --bg) ou claro
+  const dark = o.transparent || (o.bg && o.bg !== 'none');
+  x.fillStyle = o.bg && o.bg !== 'none' ? o.bg : dark ? '#3a3f4b' : '#e9eaee';
+  x.fillRect(0, 0, W2, H2);
+  x.font = '12px sans-serif';
+  x.fillStyle = dark ? '#dfe3ea' : '#2b2a33';
+  cells.forEach((c, i) => {
+    const cx = PAD + (i % cols.length) * (colW + PAD), cy = PAD + Math.floor(i / cols.length) * (ch + LABEL + PAD);
+    x.drawImage(c.img, cx + Math.round((colW - c.img.width) / 2), cy + ch - c.img.height);
+    x.fillText(c.label, cx, cy + ch + 15);
+  });
+  save(o.out || `${source.base}_opcoes.${format}`, format === 'jpg' ? out.toBuffer('image/jpeg', o.quality) : out.toBuffer('image/png'), `${W2}×${H2}, ${cells.length} opções`, o.quiet);
+}
+
 // Exporta um modelo (uma variante). sfx vai no fim do nome dos arquivos.
 async function exportModel(model, o, format, base, sfx) {
   const opts = { scale: o.scale, transparent: o.transparent && format !== 'jpg', trim: o.trim, margin: o.margin, quality: o.quality / 100, layout: o.layout, cols: o.cols, padding: o.padding, speed: o.speed, dither: o.dither, guides: o.guides, joints: o.joints, refs: o.refImages || null, format };
@@ -796,8 +877,8 @@ async function run(o) {
   const resolve = makeResolver(source, watched);
   // imagens guia (ref): relativas ao arquivo; só desenhadas com --refs
   const image = (file) => fs.existsSync(path.resolve(source.dir, file));
-  const parse = (variant) => {
-    const m = W.lang.parse(source.src, { file: path.basename(source.name), resolve, media: resolve.media, image, imageHint: 'o caminho é relativo ao arquivo .weasel', variant: variant || null, artLast: !!o.art });
+  const parse = (variant, sets) => {
+    const m = W.lang.parse(source.src, { file: path.basename(source.name), resolve, media: resolve.media, image, imageHint: 'o caminho é relativo ao arquivo .weasel', variant: variant || null, artLast: !!o.art, set: sets || o.sets });
     if (o.bg && o.bg !== 'none') m.canvas.bg = o.bg;
     return m;
   };
@@ -807,6 +888,7 @@ async function run(o) {
   if (o.expr && o.expr !== 'all' && !model.exprs.has(o.expr)) usage(`expressão "${o.expr}" não existe${model.exprs.size ? ` (tem: ${[...model.exprs.keys()].join(', ')})` : ''}`);
   if (o.expr === 'all' && !model.exprs.size) usage('o desenho não tem expressões (expr)');
   if (o.expr === 'all' && o.frames) usage('use --expr all ou --frames, não os dois');
+  if (o.sets && !o.quiet) for (const k of o.sets.keys()) if (!model.letNames.has(k)) console.error(paint('33', 'aviso') + `: --set ${k}: o arquivo não tem let ${k} (o valor não muda nada)`);
   if (o.refs) {
     const imgs = new Map();
     for (const r of model.refs) {
@@ -830,6 +912,7 @@ async function run(o) {
     return { code: 1, watched };
   }
   if (o.variant && o.variant !== 'all' && !model.variants.includes(o.variant)) usage(`variante "${o.variant}" não existe${model.variants.length ? ` (tem: ${model.variants.join(', ')})` : ''}`);
+  if (o.vary.length) { await varySheet(o, model, parse, source); return { code: 0, watched }; }
 
   let format = o.format || formatFromOut(o.out) || (model.film ? (o.frameSet || o.time !== null || o.contact ? 'png' : 'mp4') : 'png');
   if (format === 'jpeg') format = 'jpg';

@@ -1,0 +1,8 @@
+# teste: --set e --vary (linha de comando): as pontas, o raio e o sorteio são let
+canvas 80 80 bg=#f4efe6
+let pontas=5 raio=30 seed=0
+palette ink=#1a1712 ouro=#c9a75a
+repeat i 0..{pontas*2-1}
+  ellipse p{i} {40+cos(i*180/pontas-90)*(i%2 ? raio*0.45 : raio)},{40+sin(i*180/pontas-90)*(i%2 ? raio*0.45 : raio)} {3+rand(i+seed*100)*3} c=ouro
+end
+variant noite ouro=#7a8cff

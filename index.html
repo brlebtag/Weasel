@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="64x64" href="docs/icone.png">
 <!-- o tema (Exibir › Tema) antes de pintar, para não piscar; a troca fica em js/ui-theme.js -->
 <script>try{var p=localStorage.getItem('weasel.theme');document.documentElement.dataset.theme=p==='dark'||(p==='system'&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'}catch(e){document.documentElement.dataset.theme='light'}</script>
-<link rel="stylesheet" href="css/style.css?v=1.84.0">
+<link rel="stylesheet" href="css/style.css?v=1.85.0">
 </head>
 <body>
 <header class="top">
@@ -126,13 +126,13 @@
     <table>
       <tr><td><code>canvas L A bg= light=x,y</code></td><td>Tamanho, fundo (cor, gradiente ou <code>none</code>) e direção da luz, que engrossa o contorno do lado da sombra.</td></tr>
       <tr><td><code>finish game|flat inner= pixel= bloom= vignette= grain= posterize=</code></td><td><code>flat</code> tira os contornos. <code>inner</code> = opacidade dos traços dentro de camadas com <code>clip</code>. <code>pixel=4</code> deixa pixelado. <code>bloom</code> faz o claro vazar em brilho, <code>vignette</code> escurece as bordas, <code>grain</code> põe granulado, <code>posterize=palette</code> (ou um número) reduz às cores da palette.</td></tr>
-      <tr><td><code>palette nome=valor …</code></td><td>Cores e espessuras com nome. <code>ink</code> é a cor padrão dos contornos. Usar um nome (<code>c=</code>, <code>bg=</code>, cores de <code>gradient</code>…) vale no arquivo todo, acima ou abaixo da <code>palette</code>; copiar um nome em outro (<code>sombra=cabelo</code>) só depois do original: numa <code>palette</code> de cima, ou à esquerda na mesma linha.</td></tr>
+      <tr><td><code>palette [strict] nome=valor …</code></td><td>Cores e espessuras com nome. <code>ink</code> é a cor padrão dos contornos. Com <code>strict</code>, uma cor escrita direto numa forma, num <code>use</code>, num <code>def</code> ou numa camada dá aviso. Usar um nome (<code>c=</code>, <code>bg=</code>, cores de <code>gradient</code>…) vale no arquivo todo, acima ou abaixo da <code>palette</code>; copiar um nome em outro (<code>sombra=cabelo</code>) só depois do original: numa <code>palette</code> de cima, ou à esquerda na mesma linha.</td></tr>
       <tr><td><code>let nome=valor …</code></td><td>Variáveis para as contas: <code>let cx=400 r={cx/8}</code>. Funções: sin, cos, tan (em graus), sqrt, abs, min, max, round, floor, ceil, pow, lerp, clamp, atan2, <code>smoothstep(a,b,x)</code> (de 0 a 1 com começo e fim suaves), <code>mod(x,n)</code> (o resto que não fica negativo), <code>dist(x1,y1,x2,y2)</code> (a distância em linha reta), <code>rand(x)</code> e <code>rand(x,a,b)</code> (um número "sorteado", sempre o mesmo para o mesmo x); <code>pi</code>. Comparações <code>&lt; &lt;= &gt; &gt;= == !=</code> (dão 1 ou 0) e <code>c ? a : b</code>.</td></tr>
-      <tr><td><code>repeat i 0..29</code> … <code>end</code></td><td>Repete as linhas, com <code>i</code> valendo 0, 1, … 29 nas contas (até 1000 vezes).</td></tr>
+      <tr><td><code>repeat i 0..29 [if={conta}]</code> … <code>end</code></td><td>Repete as linhas, com <code>i</code> valendo 0, 1, … 29 nas contas (até 1000 vezes). Com <code>if=</code>, só as cópias em que a conta não dá 0.</td></tr>
       <tr><td><code>gradient nome linear x1,y1 x2,y2 [box] : cores</code></td><td>Gradiente. Cores com posição opcional: <code>: #fff@0 #889@1</code> ou <code>: pena penad</code>. Com <code>box</code>, as coordenadas vão de 0 a 1 dentro de cada forma.</td></tr>
       <tr><td><code>gradient nome radial cx,cy r [fx,fy] [box] : cores</code></td><td>Gradiente circular (com foco opcional). Use o nome em <code>c=</code>, <code>inkc=</code> ou <code>bg=</code>.</td></tr>
       <tr><td><code>pattern nome hatch|dots [cross] c= bg= gap= w= r= angle=</code></td><td>Preenchimento de hachura (linhas; <code>cross</code> cruza) ou pontos. Use o nome em <code>c=</code> de formas fechadas; o padrão acompanha a forma quando ela se mexe.</td></tr>
-      <tr><td><code>pattern nome noise|stain|speck c= bg= scale= amount= seed= angle=</code></td><td>Textura sorteada: nuvens, manchas ou pontinhos soltos (grão). <code>scale=</code> é o tamanho, <code>amount=</code> a força (ou o quanto cobre), <code>seed=</code> outro sorteio. Com uma cor transparente e sem <code>bg=</code>, junta com outras por cima.</td></tr>
+      <tr><td><code>pattern nome noise|stain|speck|wood c= bg= scale= amount= seed= angle=</code></td><td>Textura sorteada: nuvens, manchas, pontinhos soltos (grão) ou veios de madeira. <code>scale=</code> é o tamanho, <code>amount=</code> a força (ou o quanto cobre), <code>seed=</code> outro sorteio. Com uma cor transparente e sem <code>bg=</code>, junta com outras por cima.</td></tr>
       <tr><td><code>variant nome chave=valor … show= hide=</code></td><td>Outra versão das cores: troca valores da <code>palette</code>. <code>hide=elmo,espada</code> esconde formas ou camadas nessa versão e <code>show=chapeu</code> mostra as que têm <code>hidden</code> (peças trocáveis). Escolha no seletor da vista e exporte uma ou todas.</td></tr>
       <tr><td><code>include "arquivo.weasel"</code></td><td>Usa outro arquivo (palette, componentes, ossos…). No navegador, o arquivo precisa estar na lista de arquivos (no modo pasta, <code>npm run web -- --dir</code>, o caminho é a partir do arquivo que inclui).</td></tr>
       <tr><td><code>export "arquivo.png" scale= format= anim= variant= expr= bg= art= [trim]</code></td><td>O que o <code>weasel build</code> grava desta peça de um pacote, na pasta dela (as opções da linha de comando). Sem nenhum, sai a pose parada em PNG.</td></tr>
@@ -149,7 +149,8 @@
       <tr><td><code>stroke nome limb=w1,w2 hip=x,y on=osso target=mão</code></td><td>Braço com IK: a ponta vai atrás do osso <i>mão</i> (anime a mão com <code>key</code>).</td></tr>
       <tr><td><code>line nome c= w= dash=a,b : pontos</code></td><td>Linha reta entre os pontos (boa para guias).</td></tr>
       <tr><td><code>ellipse nome cx,cy rx,ry rot=</code></td><td>Elipse (ou círculo com um raio só).</td></tr>
-      <tr><td><code>rect nome x,y l,a r= rot=</code></td><td>Retângulo, com cantos arredondados por <code>r</code>.</td></tr>
+      <tr><td><code>rect nome x,y l,a r= rot= corner=</code></td><td>Retângulo, com cantos arredondados por <code>r</code>; <code>corner=notch</code> morde os cantos para dentro, <code>corner=chamfer</code> corta reto.</td></tr>
+      <tr><td><code>… rough=força,tamanho boil= join=</code></td><td>Nas formas: a borda tremida, como feita à mão (<code>boil=2</code>: de novo a cada 2 quadros; também na <code>layer</code>), e o canto do contorno (<code>join=miter</code> vivo, <code>bevel</code> cortado).</td></tr>
       <tr><td><code>text nome x,y "texto" size= font= align= rot= [bold] [italic]</code></td><td>Texto. <code>ink=</code> faz contorno em volta das letras.</td></tr>
     </table>
     <p>Todas as formas aceitam <code>bone=</code>, <code>cloth=</code>, <code>opacity=</code>, <code>cut=forma</code> (abre um buraco com o formato da outra) e as opções <code>hidden</code> (não aparece, mas serve de molde para <code>clip</code>, <code>cut</code> e morph) e <code>lock</code> (só no editor: o desenho não deixa escolher nem arrastar).</p>
@@ -428,51 +429,51 @@ at 3s heroi.pos=1400,900 camera.pos=1300,540 ease=out</pre>
   </div>
 </dialog>
 
-<script src="js/geom.js?v=1.84.0"></script>
-<script src="js/lang.js?v=1.84.0"></script>
-<script src="js/views.js?v=1.84.0"></script>
-<script src="js/simplify.js?v=1.84.0"></script>
-<script src="js/trace.js?v=1.84.0"></script>
-<script src="js/pathops.js?v=1.84.0"></script>
-<script src="js/art.js?v=1.84.0"></script>
-<script src="js/scene.js?v=1.84.0"></script>
-<script src="js/film.js?v=1.84.0"></script>
-<script src="js/audio.js?v=1.84.0"></script>
-<script src="js/nle.js?v=1.84.0"></script>
-<script src="js/webm.js?v=1.84.0"></script>
-<script src="js/svg.js?v=1.84.0"></script>
-<script src="js/gif.js?v=1.84.0"></script>
-<script src="js/webp.js?v=1.84.0"></script>
-<script src="js/mp4.js?v=1.84.0"></script>
-<script src="js/zip.js?v=1.84.0"></script>
-<script src="js/normal.js?v=1.84.0"></script>
-<script src="js/export.js?v=1.84.0"></script>
-<script src="js/godot.js?v=1.84.0"></script>
-<script src="js/rig.js?v=1.84.0"></script>
-<script src="js/editor.js?v=1.84.0"></script>
-<script src="js/examples.js?v=1.84.0"></script>
-<script src="js/ui-theme.js?v=1.84.0"></script>
-<script src="js/timeline.js?v=1.84.0"></script>
-<script src="js/keys.js?v=1.84.0"></script>
-<script src="js/app.js?v=1.84.0"></script>
-<script src="js/ui-menu.js?v=1.84.0"></script>
-<script src="js/ui-shell.js?v=1.84.0"></script>
-<script src="js/ui-3d.js?v=1.84.0"></script>
-<script src="js/ui-compare.js?v=1.84.0"></script>
-<script src="js/ui-props.js?v=1.84.0"></script>
-<script src="js/ui-select.js?v=1.84.0"></script>
-<script src="js/ui-draw.js?v=1.84.0"></script>
-<script src="js/ui-pen.js?v=1.84.0"></script>
-<script src="js/ui-pencil.js?v=1.84.0"></script>
-<script src="js/ui-trace.js?v=1.84.0"></script>
-<script src="js/ui-paths.js?v=1.84.0"></script>
-<script src="js/ui-cut.js?v=1.84.0"></script>
-<script src="js/ui-layers.js?v=1.84.0"></script>
-<script src="js/ui-symbols.js?v=1.84.0"></script>
-<script src="js/ui-bones.js?v=1.84.0"></script>
-<script src="js/ui-anim.js?v=1.84.0"></script>
-<script src="js/ui-film.js?v=1.84.0"></script>
-<script src="js/ui-style.js?v=1.84.0"></script>
-<script src="js/ui-keys.js?v=1.84.0"></script>
+<script src="js/geom.js?v=1.85.0"></script>
+<script src="js/lang.js?v=1.85.0"></script>
+<script src="js/views.js?v=1.85.0"></script>
+<script src="js/simplify.js?v=1.85.0"></script>
+<script src="js/trace.js?v=1.85.0"></script>
+<script src="js/pathops.js?v=1.85.0"></script>
+<script src="js/art.js?v=1.85.0"></script>
+<script src="js/scene.js?v=1.85.0"></script>
+<script src="js/film.js?v=1.85.0"></script>
+<script src="js/audio.js?v=1.85.0"></script>
+<script src="js/nle.js?v=1.85.0"></script>
+<script src="js/webm.js?v=1.85.0"></script>
+<script src="js/svg.js?v=1.85.0"></script>
+<script src="js/gif.js?v=1.85.0"></script>
+<script src="js/webp.js?v=1.85.0"></script>
+<script src="js/mp4.js?v=1.85.0"></script>
+<script src="js/zip.js?v=1.85.0"></script>
+<script src="js/normal.js?v=1.85.0"></script>
+<script src="js/export.js?v=1.85.0"></script>
+<script src="js/godot.js?v=1.85.0"></script>
+<script src="js/rig.js?v=1.85.0"></script>
+<script src="js/editor.js?v=1.85.0"></script>
+<script src="js/examples.js?v=1.85.0"></script>
+<script src="js/ui-theme.js?v=1.85.0"></script>
+<script src="js/timeline.js?v=1.85.0"></script>
+<script src="js/keys.js?v=1.85.0"></script>
+<script src="js/app.js?v=1.85.0"></script>
+<script src="js/ui-menu.js?v=1.85.0"></script>
+<script src="js/ui-shell.js?v=1.85.0"></script>
+<script src="js/ui-3d.js?v=1.85.0"></script>
+<script src="js/ui-compare.js?v=1.85.0"></script>
+<script src="js/ui-props.js?v=1.85.0"></script>
+<script src="js/ui-select.js?v=1.85.0"></script>
+<script src="js/ui-draw.js?v=1.85.0"></script>
+<script src="js/ui-pen.js?v=1.85.0"></script>
+<script src="js/ui-pencil.js?v=1.85.0"></script>
+<script src="js/ui-trace.js?v=1.85.0"></script>
+<script src="js/ui-paths.js?v=1.85.0"></script>
+<script src="js/ui-cut.js?v=1.85.0"></script>
+<script src="js/ui-layers.js?v=1.85.0"></script>
+<script src="js/ui-symbols.js?v=1.85.0"></script>
+<script src="js/ui-bones.js?v=1.85.0"></script>
+<script src="js/ui-anim.js?v=1.85.0"></script>
+<script src="js/ui-film.js?v=1.85.0"></script>
+<script src="js/ui-style.js?v=1.85.0"></script>
+<script src="js/ui-keys.js?v=1.85.0"></script>
 </body>
 </html>

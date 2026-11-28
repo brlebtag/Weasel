@@ -247,6 +247,7 @@ O `light=` não muda as cores: a luz que ilumina o desenho é a do [capítulo 10
 | `inkc=` | a cor do contorno | uma cor | quase preto, a cor da tinta |
 | `weight=` | engrossa o contorno do lado oposto à luz | de 0 a 3 | 0 (igual em toda a volta) |
 | `light=` (no `canvas`) | para onde a luz está, para o `weight=` | dois números, `x,y`; só a direção conta | `-0.6,-0.8` (em cima, à esquerda) |
+| `join=` | o canto do contorno: `round` redondo, `miter` vivo, `bevel` cortado (no `shape`, no `rect` e na `line`) | `round`, `miter` ou `bevel` | `round` |
 
 O `ink=`, o `inkc=` e o `weight=` valem no `ellipse`, no `rect` e no `shape`; o `text` aceita o `ink=` e o `inkc=`. A lista completa está nas [opções de todas as formas](20-referencia.md#opções-de-todas-as-formas) e no [`canvas`](20-referencia.md#canvas).
 
@@ -254,6 +255,7 @@ O `ink=`, o `inkc=` e o `weight=` valem no `ellipse`, no `rect` e no `shape`; o 
 - O `stroke` e a `line` não têm contorno: neles, a grossura é o `w=` e a cor é o `c=`. Um `ink=` num `stroke` dá o aviso `atributo desconhecido "ink" em stroke`.
 - O `weight=` não vale no `text` (aviso `atributo desconhecido`).
 - Um `weight=` fora de 0 a 3 dá o aviso `weight= deve ficar entre 0 e 3`, e o Weasel usa o limite. Um `ink=` negativo vira 0, com um aviso.
+- Os cantos do contorno saem redondos, mesmo nos pontos com `!`. Para um canto vivo, use `join=miter`; para um cortado, `join=bevel`. Com `weight=`, o canto continua redondo (aviso).
 
 ## A transparência da forma: `opacity=`
 
@@ -451,6 +453,23 @@ teste.weasel:2:9: erro: valor inválido "cabelo" (use #cor, número ou outro nom
 
 Só a cópia dentro da `palette` depende da ordem. Usar o nome numa forma (`c=sobrancelha`) vale em qualquer lugar do arquivo. As outras regras de ordem estão em [a ordem das linhas](20-referencia.md#a-ordem-das-linhas).
 
+### Só cores da palette: `strict`
+
+Num desenho grande, ou num pacote de peças, uma cor escrita direto (`c=#ff0000`) no meio de uma forma é fácil de esquecer, e as peças deixam de combinar. Com a palavra `strict` na `palette`, o Weasel avisa:
+
+```
+palette strict ink=#ebe6da fundo=#1b222c ouro=#c9a75a
+rect botao 0,0 80,30 c=#ff0000
+```
+
+```
+desenho.weasel:2:22: aviso: cor fora da palette: #ff0000 (com palette strict, use um nome da palette)
+```
+
+- Vale para as cores escritas direto (`#hex` ou um nome em inglês) numa forma, num `use`, num `def` e numa camada (`glow=`, `shadow=`…).
+- As linhas `palette`, `gradient`, `pattern` e `variant` continuam aceitando `#hex`: é nelas que as cores nascem.
+- Posto no arquivo do tema, que as peças incluem, o `strict` vale em todas elas.
+
 ### Opções da `palette`
 
 | Opção | O que faz | Valores | Se não escrever |
@@ -458,6 +477,7 @@ Só a cópia dentro da `palette` depende da ordem. Usar o nome numa forma (`c=so
 | `nome=valor` | dá um nome a uma cor ou a um número | uma cor `#`, um nome de cor em inglês, um número (uma grossura) ou outro nome da `palette` (copia) | — |
 | `ink=` | a cor da tinta | uma cor | `#14141c` (quase preto) |
 | `line=` `inner=` `edge=` | grossuras prontas | números | 8, 5 e 3 |
+| `strict` | avisa de toda cor escrita direto, fora da `palette` | palavra solta | desligada |
 
 A ficha completa está na [referência da `palette`](20-referencia.md#palette).
 
@@ -869,19 +889,32 @@ text t4 380,136 "as três juntas" size=13 align=center
 
 **Experimente:** no `manchas`, troque `amount=0.35` por `amount=0.6`, e depois acrescente `seed=2`. As manchas crescem, e depois mudam de lugar.
 
+A quarta textura, `wood`, faz **veios de madeira**: um a cada `scale=` pixels, deitados e ondulados. O `amount=` é a força e a grossura dos veios, e `angle=90` põe os veios em pé:
+
+<!-- gerar: img/03_madeira.png -->
+```weasel
+canvas 300 130 bg=#f4efe6
+pattern tabua wood c=#6b3f22 bg=#c99a6a scale=12 amount=0.5
+pattern tabua2 wood c=#6b3f22 bg=#c99a6a scale=16 amount=0.3 angle=90
+rect a 20,15 120,100 c=tabua ink=3
+rect b 160,15 120,100 c=tabua2 ink=3
+```
+
+![Duas tábuas: uma com veios deitados e ondulados, outra com veios em pé, mais fracos](img/03_madeira.png)
+
 ### Opções do `pattern`
 
 | Opção | O que faz | Valores | Se não escrever |
 |---|---|---|---|
 | `hatch` ou `dots` | linhas ou pontos | — | `hatch` |
-| `noise`, `stain` ou `speck` | as texturas sorteadas: nuvens, manchas ou pontinhos soltos | — | — |
+| `noise`, `stain`, `speck` ou `wood` | as texturas sorteadas: nuvens, manchas, pontinhos soltos ou veios de madeira | — | — |
 | `cross` | cruza as linhas com outras, a 90 graus (só no `hatch`) | — | linhas de uma direção só |
 | `angle=` | a inclinação das linhas, ou das fileiras de pontos; nas texturas, o giro | graus, qualquer número | 45 (nas texturas, 0) |
 | `gap=` | a distância entre as linhas, ou entre os pontos | de 1.5 a 500, em pixels | 6 |
 | `w=` | a grossura das linhas (só no `hatch`) | de 0.1 a 50, em pixels | 1.2 |
 | `r=` | o raio dos pontos (só no `dots`) | de 0.1 a 50, em pixels | 1.4 |
-| `scale=` | o tamanho das nuvens, das manchas ou dos pontinhos (só nas texturas) | de 0.5 a 2000, em pixels | 24 (`noise`), 40 (`stain`), 2 (`speck`) |
-| `amount=` | a força (`noise`), o quanto cobre (`stain`) ou a chance de um pontinho (`speck`) | de 0 a 1 | 0.5, 0.3 e 0.2 |
+| `scale=` | o tamanho das nuvens, das manchas ou dos pontinhos, ou a distância entre os veios (só nas texturas) | de 0.5 a 2000, em pixels | 24 (`noise`), 40 (`stain`), 2 (`speck`), 12 (`wood`) |
+| `amount=` | a força (`noise`), o quanto cobre (`stain`), a chance de um pontinho (`speck`) ou a força dos veios (`wood`) | de 0 a 1 | 0.5, 0.3, 0.2 e 0.5 |
 | `seed=` | outro sorteio (só nas texturas) | um número inteiro, de 0 a 1000000 | 0 |
 | `c=` | a cor das linhas, dos pontos ou da textura | uma cor `#` | a cor da tinta |
 | `bg=` | um fundo por baixo | uma cor `#` | sem fundo |

@@ -1,0 +1,10 @@
+# teste: o corner= do rect (round, notch, chamfer) e o join= do contorno (round, miter, bevel), também na line
+canvas 420 240 bg=#f4efe6
+palette ink=#1a1712 pele=#e8c99a
+rect a 20,20 110,80 r=16 c=pele ink=3
+rect b 150,20 110,80 r=16 corner=notch c=pele ink=3
+rect c 280,20 110,80 r=16 corner=chamfer c=pele ink=3
+shape q1 c=none ink=8 : 30,130! 100,130! 100,200! 30,200!
+shape q2 c=none ink=8 join=miter : 150,130! 220,130! 220,200! 150,200!
+shape q3 c=none ink=8 join=bevel : 270,130! 340,130! 340,200! 270,200!
+line zig c=ink w=6 join=miter : 360,140 380,200 400,140

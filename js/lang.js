@@ -26,12 +26,14 @@
   // 2.5D: profundidade, giro 3D e perspectiva (todas as formas); espessura e verso (formas fechadas)
   const DEPTH = ['z', 'yaw', 'pitch', 'persp'];
   const SOLID = ['thick', 'thickc', 'back'];
+  // a borda tremida (rough=) e o sorteio de novo a cada N quadros (boil=): nas formas e na camada
+  const ROUGH = ['rough', 'boil'];
   const ATTRS = {
     canvas: ['bg', 'light'],
     finish: ['inner', 'pixel', 'bloom', 'vignette', 'grain', 'posterize', 'oldfilm', 'vhs', 'crt', 'glitch'],
     art: ['size', 'palette', 'dither', 'chars', 'steps', 'shadow', 'gap', 'angle', 'tones', 'c', 'w', 'inks', 'shift', 'lead', 'grout', 'levels', 'paper', 'boil', 'seed', 'actor'],
     unity: ['unit', 'root', 'collider'],
-    layer: ['clip', 'cut', 'only', 'view', 'angle', 'opacity', 'blend', 'blur', 'glow', 'shadow', 'tint', 'brightness', 'saturate', 'contrast', 'hue', 'trail', 'cast', 'from', 'rim', 'shade', 'depth', 'yaw', 'pitch', 'persp', 'pivot', 'horizon', 'iso'],
+    layer: ['clip', 'cut', 'rough', 'boil', 'only', 'view', 'angle', 'opacity', 'blend', 'blur', 'glow', 'shadow', 'tint', 'brightness', 'saturate', 'contrast', 'hue', 'trail', 'cast', 'from', 'rim', 'shade', 'depth', 'yaw', 'pitch', 'persp', 'pivot', 'horizon', 'iso'],
     bone: ['parent', 'pivot', 'sway', 'bob', 'jitter', 'spring', 'path', 'turn', 'yaw', 'pitch', 'persp', 'round', 'side', 'lat', 'tip', 'shorten', 'back'],
     // três vistas (docs/planos/tres-vistas.md): tilt= é o ângulo da câmera do jogo, em graus
     views: ['tilt'],
@@ -42,11 +44,11 @@
     light: ['c', 'power', 'radius', 'glow', 'bone', 'flicker', 'aim', 'cone', 'rim'],
     ambient: ['c', 'power'],
     pattern: ['c', 'bg', 'gap', 'w', 'r', 'angle', 'scale', 'amount', 'seed'],
-    shape: [...COMMON, ...OUTLINE, 'smooth', ...DEPTH, ...SOLID],
-    ellipse: [...COMMON, ...OUTLINE, 'rot', ...DEPTH, ...SOLID],
-    rect: [...COMMON, ...OUTLINE, 'r', 'rot', ...DEPTH, ...SOLID],
-    stroke: [...COMMON, 'w', 'taper', 'cap', 'smooth', 'limb', 'hip', 'on', 'foot', 'target', 'bend', ...DEPTH],
-    line: [...COMMON, 'w', 'dash', ...DEPTH],
+    shape: [...COMMON, ...OUTLINE, 'smooth', ...ROUGH, 'join', ...DEPTH, ...SOLID],
+    ellipse: [...COMMON, ...OUTLINE, 'rot', ...ROUGH, ...DEPTH, ...SOLID],
+    rect: [...COMMON, ...OUTLINE, 'r', 'rot', 'corner', ...ROUGH, 'join', ...DEPTH, ...SOLID],
+    stroke: [...COMMON, 'w', 'taper', 'cap', 'smooth', 'limb', 'hip', 'on', 'foot', 'target', 'bend', ...ROUGH, ...DEPTH],
+    line: [...COMMON, 'w', 'dash', ...ROUGH, 'join', ...DEPTH],
     text: [...COMMON, 'ink', 'inkc', 'size', 'font', 'align', 'rot', ...DEPTH],
     emitter: ['c', 'bone', 'opacity', 'emit', 'rate', 'burst', 'life', 'speed', 'angle', 'spread', 'gravity', 'wind', 'drag', 'size', 'shape', 'area', 'seed', 'z'],
     film: ['fps', 'dur', 'lang', 'subs', 'subsize', 'subc'],
@@ -62,11 +64,12 @@
     ref: ['scale', 'rot', 'opacity', 'only', 'frames'],
     godot: ['body', 'root', 'normal', 'name', 'rig'],
     export: ['scale', 'format', 'anim', 'frame', 'variant', 'expr', 'bg', 'art'],
+    repeat: ['if'],
     tileset: ['size'],
     tile: ['collision'],
   };
   const FLAGS = {
-    layer: ['guide', 'hidden', 'lock', 'lit', 'unlit', 'screen', 'front', 'floor', 'zsort', 'iso'], anim: ['once', 'loop', 'turn'], gradient: ['linear', 'radial', 'box'], light: ['point', 'spot', 'dir'], pattern: ['hatch', 'dots', 'cross', 'noise', 'stain', 'speck'],
+    layer: ['guide', 'hidden', 'lock', 'lit', 'unlit', 'screen', 'front', 'floor', 'zsort', 'iso'], anim: ['once', 'loop', 'turn'], gradient: ['linear', 'radial', 'box'], light: ['point', 'spot', 'dir'], pattern: ['hatch', 'dots', 'cross', 'noise', 'stain', 'speck', 'wood'],
     shape: ['hidden', 'lock', 'billboard'], stroke: ['hidden', 'lock', 'billboard'], line: ['hidden', 'lock', 'billboard'], ellipse: ['hidden', 'lock', 'billboard'], rect: ['hidden', 'lock', 'billboard'], text: ['hidden', 'lock', 'bold', 'italic', 'billboard'], emitter: ['hidden', 'lock'],
     use: ['lock', 'billboard'],
     group: ['lock'],
@@ -78,6 +81,7 @@
     tile: ['solid', 'oneway'],
     ref: ['lock', 'hidden', 'front'],
     export: ['trim', 'frames'],
+    palette: ['strict'],
     art: ['outline', 'small', 'color', 'old', 'bw', 'frame'],
   };
   // lock: só o editor lê (o desenho não deixa escolher nem arrastar a linha); a imagem não muda
@@ -585,10 +589,21 @@
         else if (!name || !IDENT.test(name.text) || !m || isNaN(a) || isNaN(b)) fail('use: repeat i 0..9  (as linhas até o end se repetem, com i = 0, 1, … 9)', name && !IDENT.test(name.text) ? name : range);
         else if (Math.abs(b - a) >= 1000) fail('repeat de no máximo 1000 vezes', range);
         else {
+          // if={conta}: só as cópias em que a conta não dá 0 (repeat i 0..35 if={abs(i*10-270)>25})
+          const ifTok = ws.slice(3).find((t) => t.text.startsWith('if='));
+          let cond = null;
+          if (ifTok) { cond = ifTok.text.slice(3); if (cond[0] === '{' && cond[cond.length - 1] === '}') cond = cond.slice(1, -1); if (!cond) { fail('use if={conta}: as cópias em que a conta dá 0 ficam de fora', ifTok); cond = null; } }
           const step = b >= a ? 1 : -1;
+          let bad = false;
           for (let v = a; step > 0 ? v <= b : v >= b; v += step) {
             if (out.length > REPEAT_MAX) { fail('repeat demais: o arquivo passou de 20000 linhas'); break; }
-            emit(i + 1, end, new Map([...scope, [name.text, v]]));
+            const sc = new Map([...scope, [name.text, v]]);
+            if (cond !== null && !bad) {
+              let k;
+              try { k = evalExpr(cond, new Map([...vars, ...sc])); } catch (e) { fail(`if=: ${e.message}${inDef.has(i) ? ' (dentro de def, o if= usa a variável do repeat e as do let, não os parâmetros do def)' : ''}`, ifTok); bad = true; }
+              if (!bad && !k) continue;
+            }
+            emit(i + 1, end, sc);
           }
         }
         blank(lines[end]);
@@ -705,6 +720,9 @@
           const eq = w.text.indexOf('=');
           const key = eq > 0 ? w.text.slice(0, eq) : '';
           if (!IDENT.test(key)) { e(i, `use let nome=valor ("${w.text}")`, w.from, w.to); continue; }
+          m.letNames.add(key);
+          // --set nome=valor (opts.set): o valor de fora ganha do let, em todas as passadas
+          if (opts.set && opts.set.has(key)) continue;
           if (report) {
             const kTo = w.from + eq;
             if (key === 'pi') e(i, 'pi já é um nome das contas (3,14159…): o let pi não muda ele (use outro nome)', w.from, kTo, 'warn');
@@ -728,6 +746,8 @@
         if ([...globals].join(';') === before) break;
       }
     };
+    m.letNames = new Set();
+    if (opts.set) for (const [k, v] of opts.set) globals.set(k, v);
     // repeat: as variáveis do let já valem nos limites (repeat i 0..{n-1})
     settleLets();
     const RX = expandRepeats(L, globals);
@@ -787,16 +807,27 @@
     const pal = (k, ctx) => (ctx && ctx.over && ctx.over.has(k) ? ctx.over.get(k) : m.palette.get(k));
     // sem cor: none, transparent ou um parâmetro de componente que recebeu um dos dois (fica guardado como null)
     const noColor = (v, ctx) => v === 'none' || v === 'transparent' || pal(v, ctx) === null;
+    // rough=força[,tamanho[,sorteio]]: a borda tremida (scene.js roughen); ws: a escala do use
+    function readRough(st, a, ws) {
+      const p = splitTop(a.text, ',').map((x) => num(x));
+      if (!p.length || p.length > 3 || p.some((x) => isNaN(x))) { bad(st, a, 'use rough=força[,tamanho[,sorteio]], em pixels (rough=2,14)'); return null; }
+      if (p[0] < 0 || p[0] > 100) bad(st, a, 'a força do rough= deve ficar entre 0 e 100', 'warn');
+      if (p[1] !== undefined && (p[1] < 1 || p[1] > 2000)) bad(st, a, 'o tamanho do rough= deve ficar entre 1 e 2000', 'warn');
+      return { a: Math.max(0, Math.min(100, p[0])) * ws, size: Math.max(1, Math.min(2000, p[1] === undefined ? 12 : p[1])) * ws, seed: Math.round(p[2] || 0) };
+    }
+    // palette strict: as linhas que não podem ter uma cor solta (#hex ou nome em inglês), só um nome da palette
+    const STRICT_CMDS = new Set(['shape', 'stroke', 'line', 'ellipse', 'rect', 'text', 'emitter', 'use', 'def', 'layer']);
+    const loose = (st, a, v) => { if (m.strict && st && STRICT_CMDS.has(st.cmd)) bad(st, a, `cor fora da palette: ${v} (com palette strict, use um nome da palette)`, 'warn'); };
     function color(st, a, ctx) {
       const v = unq(a.text);
       if (noColor(v, ctx)) return null;
-      if (HEX.test(v)) return v;
+      if (HEX.test(v)) { loose(st, a, v); return v; }
       const p = pal(v, ctx);
       if (typeof p === 'string' || (p && p.kind === 'grad')) return p;
       if (typeof p === 'number') { bad(st, a, `"${v}" na palette é número, não cor`); return null; }
       const g = m.gradients.get(v) || m.patterns.get(v);
       if (g) return g;
-      if (isCssColor(v)) return v;
+      if (isCssColor(v)) { loose(st, a, v); return v; }
       bad(st, a, `cor desconhecida "${v}"`);
       return null;
     }
@@ -1102,6 +1133,9 @@
     // há formas soltas antes do primeiro layer (elas vão para a camada "base" que o Weasel cria)?
     const firstLayer = top.findIndex((s) => s.cmd === 'layer');
     const looseBefore = top.slice(0, firstLayer < 0 ? top.length : firstLayer).some((s) => DRAWABLE.has(s.cmd) || s.cmd === 'use');
+    // palette strict (em qualquer linha palette, também de um include): uma cor solta numa forma, num use, num def ou
+    // numa camada dá aviso (ver color)
+    m.strict = top.some((s) => s.cmd === 'palette' && s.pos.some((t) => t.text === 'strict'));
     for (const st of top) {
       const A = st.attrs;
       checkAttrs(st);
@@ -1187,7 +1221,7 @@
         }
         case 'palette': {
           for (const a of A.values()) { const v = paletteValue(st, a); if (v !== undefined) m.palette.set(a.key, v); }
-          if (st.pos.length) err(st.line, 'palette só aceita nome=valor', st.pos[0].from, st.pos[0].to);
+          for (const t of st.pos) if (t.text !== 'strict') err(st.line, 'palette só aceita nome=valor (e a palavra strict)', t.from, t.to);
           info(st);
           break;
         }
@@ -1214,6 +1248,8 @@
           }
           layerFx.push({ st, Ly });
           if (A.has('clip')) Ly.clip = A.get('clip').text;
+          if (A.has('rough')) Ly.rough = readRough(st, A.get('rough'), 1);
+          if (A.has('boil')) Ly.boil = Math.round(number(st, A.get('boil'), 0, 0, 1000));
           if (A.has('cut')) Ly.cut = A.get('cut').text;
           if (A.has('only')) Ly.only = A.get('only').text.split(',').filter(Boolean);
           // três vistas: view= diz de que vista a camada é (ela aparece nas animações dessa vista); angle= corrige o
@@ -1510,12 +1546,12 @@
     }
     // padrões de preenchimento: hachura e pontos, e as texturas (noise, stain e speck: um azulejo sorteado que se
     // repete sem emenda, ver scene.js)
-    const TEXTURES = { noise: { scale: 24, amount: 0.5 }, stain: { scale: 40, amount: 0.3 }, speck: { scale: 2, amount: 0.2 } };
+    const TEXTURES = { noise: { scale: 24, amount: 0.5 }, stain: { scale: 40, amount: 0.3 }, speck: { scale: 2, amount: 0.2 }, wood: { scale: 12, amount: 0.5 } };
     for (const st of lateStmts.filter((s) => s.cmd === 'pattern')) {
       const name = ident(st, st.pos[0], 'do padrão');
       if (!name) continue;
       const A = st.attrs, flags = st.pos.slice(1).map((t) => t.text);
-      for (const t of st.pos.slice(1)) if (!FLAGS.pattern.includes(t.text)) err(st.line, `opção desconhecida "${t.text}" (use hatch, dots, cross, noise, stain ou speck)`, t.from, t.to, 'warn');
+      for (const t of st.pos.slice(1)) if (!FLAGS.pattern.includes(t.text)) err(st.line, `opção desconhecida "${t.text}" (use hatch, dots, cross, noise, stain, speck ou wood)`, t.from, t.to, 'warn');
       // o tipo: a primeira textura escrita; sem textura, dots ou hatch (com os dois, vale o dots, como sempre foi)
       const texKinds = flags.filter((f) => TEXTURES[f]);
       const type = texKinds[0] || (flags.includes('dots') ? 'dots' : 'hatch'), tex = TEXTURES[type];
@@ -1537,7 +1573,7 @@
         if (ct) err(st.line, `cross vale só na hachura (hatch), não no ${type}`, ct.from, ct.to, 'warn');
         for (const k of ['gap', 'w', 'r']) if (A.has(k)) bad(st, A.get(k), `${k}= vale só na hachura e nos pontos (hatch, dots); no ${type}, o tamanho é o scale=`, 'warn');
       } else {
-        for (const k of ['scale', 'amount', 'seed']) if (A.has(k)) bad(st, A.get(k), `${k}= vale só nas texturas (noise, stain, speck); ${type === 'dots' ? 'nos pontos' : 'na hachura'}, o tamanho é o gap=`, 'warn');
+        for (const k of ['scale', 'amount', 'seed']) if (A.has(k)) bad(st, A.get(k), `${k}= vale só nas texturas (noise, stain, speck, wood); ${type === 'dots' ? 'nos pontos' : 'na hachura'}, o tamanho é o gap=`, 'warn');
         if (type === 'dots') {
           const ct = st.pos.slice(1).find((t) => t.text === 'cross');
           if (ct) err(st.line, 'cross vale só na hachura (hatch): os pontos não se cruzam', ct.from, ct.to, 'warn');
@@ -1776,6 +1812,18 @@
       if (A.has('back')) el.backAt = { st, a: A.get('back') };
       if (ctx.boardXf) { el.billboard = true; el.boardAt = M.apply(ctx.boardXf, 0, 0); } else if (flags.has('billboard')) el.billboard = true;
       if (el.z || el.zu || el.yaw || el.pitch || el.thick || el.backAt || el.billboard) m.has3d = true;
+      // a borda tremida: o rough= da forma, ou o da camada
+      if (A.has('rough')) el.rough = readRough(st, A.get('rough'), ws);
+      else if (layer && layer.rough) el.rough = { a: layer.rough.a * ws, size: layer.rough.size * ws, seed: layer.rough.seed };
+      if (A.has('boil')) el.boil = Math.round(number(st, A.get('boil'), 0, 0, 1000));
+      else if (layer && layer.boil) el.boil = layer.boil;
+      // join=: o canto do contorno (e da line): round (o de sempre), miter (vivo) ou bevel (cortado)
+      if (A.has('join')) {
+        const a = A.get('join');
+        if (['round', 'miter', 'bevel'].includes(a.text)) { if (a.text !== 'round') el.join = a.text; } else bad(st, a, 'join= aceita round (redondo), miter (vivo) ou bevel (cortado)');
+        if (el.closed && A.has('weight')) bad(st, a, 'join= vale no contorno de grossura igual: com weight=, o canto fica redondo', 'warn');
+      }
+      if (A.has('boil') && !el.rough) bad(st, A.get('boil'), 'boil= vale junto com rough= (na forma ou na camada)', 'warn');
       const inkColor = pal('ink', ctx);
       const defInk = typeof inkColor === 'string' ? inkColor : '#14141c';
 
@@ -1817,6 +1865,11 @@
         el.xy = posPair(st, pos[0], 'o canto', [0, 0]);
         el.size = posPair(st, pos[1], 'o tamanho (largura,altura)', [10, 10]);
         el.r = A.has('r') ? number(st, A.get('r'), 0, 0) : 0;
+        if (A.has('corner')) {
+          const a = A.get('corner');
+          if (['round', 'notch', 'chamfer'].includes(a.text)) { if (a.text !== 'round') el.corner = a.text; } else bad(st, a, 'corner= aceita round (redondo), notch (mordido para dentro) ou chamfer (cortado reto)');
+          if (!el.r) bad(st, a, 'corner= muda o canto do r=: sem r=, o canto é reto', 'warn');
+        }
         el.rot = A.has('rot') ? number(st, A.get('rot'), 0) : 0;
         if (pos[0] && !o.noHandles) rec.handles.push({ kind: 'corner', x: el.xy[0], y: el.xy[1], from: pos[0].from, to: pos[0].to, fixed: pos[0].text.includes('{') });
         // alça do tamanho no canto de baixo à direita e alça do r= (canto arredondado) na borda de cima

@@ -1,0 +1,11 @@
+ellipse p000 @0.000 +0.269
+ellipse p001 @0.269 +0.213
+ellipse p002 @0.482 +0.208
+ellipse p003 @0.690 +0.261
+ellipse p004 @0.951 +0.246
+ellipse p005 @1.198 +0.227
+ellipse p006 @1.424 +0.273
+ellipse p007 @1.697 +0.204
+ellipse p008 @1.901 +0.266
+ellipse p009 @2.167 +0.204
+total 2.371

@@ -1,0 +1,197 @@
+{
+  "frames": {
+    "pisca_00": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 100,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 100,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 100,
+        "h": 52
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 167
+    },
+    "pisca_01": {
+      "frame": {
+        "x": 104,
+        "y": 2,
+        "w": 100,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 100,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 100,
+        "h": 52
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 167
+    },
+    "pisca_02": {
+      "frame": {
+        "x": 206,
+        "y": 2,
+        "w": 100,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 100,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 100,
+        "h": 52
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 167
+    },
+    "pisca_03": {
+      "frame": {
+        "x": 308,
+        "y": 2,
+        "w": 100,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 100,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 100,
+        "h": 52
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 167
+    },
+    "pisca_04": {
+      "frame": {
+        "x": 410,
+        "y": 2,
+        "w": 100,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 100,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 100,
+        "h": 52
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 167
+    },
+    "pisca_05": {
+      "frame": {
+        "x": 512,
+        "y": 2,
+        "w": 100,
+        "h": 52
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 100,
+        "h": 52
+      },
+      "sourceSize": {
+        "w": 100,
+        "h": 52
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 167
+    }
+  },
+  "animations": {
+    "pisca": [
+      "pisca_00",
+      "pisca_01",
+      "pisca_02",
+      "pisca_03",
+      "pisca_04",
+      "pisca_05"
+    ]
+  },
+  "meta": {
+    "app": "Weasel",
+    "version": "1.1",
+    "image": "caso_rough.png",
+    "format": "RGBA8888",
+    "size": {
+      "w": 614,
+      "h": 56
+    },
+    "scale": "0.3",
+    "frameSize": {
+      "w": 100,
+      "h": 52
+    },
+    "padding": 2,
+    "frameTags": [
+      {
+        "name": "pisca",
+        "from": 0,
+        "to": 5,
+        "direction": "forward",
+        "fps": 6,
+        "loop": true
+      }
+    ],
+    "events": [],
+    "sourceRect": {
+      "x": 14,
+      "y": 14,
+      "w": 332,
+      "h": 172
+    }
+  }
+}

@@ -1138,6 +1138,7 @@ palette ink=#2b2a33
 | `line=` | um número pronto, para usar como espessura (`ink=line`) | um número | 8 | não |
 | `inner=` | um número pronto, para usar como espessura | um número | 5 | não |
 | `edge=` | um número pronto, para usar como espessura | um número | 3 | não |
+| `strict` | palavra solta: toda cor escrita direto (`#hex` ou nome em inglês) numa forma, num `use`, num `def` ou numa camada dá o aviso `cor fora da palette`. As linhas `palette`, `gradient`, `pattern` e `variant` continuam aceitando `#hex`. Vale em qualquer linha `palette`, também a de um `include` (o tema) | — | desligada | não |
 
 **Cuidado:**
 - Copiar (`orelha=pele`) só funciona com o original antes: numa linha `palette` de cima, ou mais à esquerda na mesma linha. Já usar o nome (`c=pele`) pode vir em qualquer lugar do arquivo.
@@ -1253,6 +1254,7 @@ rect chao 0,130 300,20 c=pedra
 | `noise` | textura sorteada: nuvens, do `bg=` até a cor `c=` | — | — | não |
 | `stain` | textura sorteada: manchas de borda curta na cor `c=` | — | — | não |
 | `speck` | textura sorteada: pontinhos soltos na cor `c=`, de força sorteada | — | — | não |
+| `wood` | textura sorteada: veios de madeira na cor `c=`, um a cada `scale=` pixels, ondulados; deitados (`angle=90` põe em pé) | — | — | não |
 | `cross` | cruza as linhas do `hatch` com outras, a 90 graus (no `dots` e nas texturas, não muda nada, e avisa) | — | — | não |
 | `c=` | a cor das linhas, dos pontos ou da textura (com transparência: `#rrggbbaa`) | uma cor `#hex` | a `ink` da `palette` | não |
 | `bg=` | uma cor de fundo por baixo das linhas | uma cor `#hex` | sem fundo (aparece o que está atrás) | não |
@@ -1260,8 +1262,8 @@ rect chao 0,130 300,20 c=pedra
 | `w=` | a grossura das linhas (só no `hatch`) | de 0.1 a 50, em pixels | 1.2 | não |
 | `r=` | o raio dos pontos (só no `dots`) | de 0.1 a 50, em pixels | 1.4 | não |
 | `angle=` | a inclinação das linhas; no `dots`, a das fileiras; nas texturas, o giro delas | qualquer número, em graus (0: linhas deitadas; 90: em pé) | 45 (nas texturas, 0) | não |
-| `scale=` | o tamanho das nuvens, das manchas ou dos pontinhos (só nas texturas) | de 0.5 a 2000, em pixels | 24 (`noise`), 40 (`stain`), 2 (`speck`) | não |
-| `amount=` | no `noise`, a força da cor; no `stain`, a fração da área coberta; no `speck`, a chance de um pontinho em cada lugar (só nas texturas) | de 0 a 1 | 0.5 (`noise`), 0.3 (`stain`), 0.2 (`speck`) | não |
+| `scale=` | o tamanho das nuvens, das manchas, dos pontinhos ou a distância entre os veios (só nas texturas) | de 0.5 a 2000, em pixels | 24 (`noise`), 40 (`stain`), 2 (`speck`), 12 (`wood`) | não |
+| `amount=` | no `noise`, a força da cor; no `stain`, a fração da área coberta; no `speck`, a chance de um pontinho em cada lugar; no `wood`, a força e a grossura dos veios (só nas texturas) | de 0 a 1 | 0.5 (`noise`), 0.3 (`stain`), 0.2 (`speck`), 0.5 (`wood`) | não |
 | `seed=` | outro sorteio, com o mesmo jeito (só nas texturas) | um número inteiro, de 0 a 1000000 | 0 | não |
 
 **Cuidado:**
@@ -1495,6 +1497,8 @@ rect tabua 190,15 90,40 r=4 c=#a0522d
 | `lock` | só o editor lê: as formas da camada não se escolhem nem se arrastam pelo desenho; a imagem não muda | — | desligada | não |
 | `clip=` | a camada só aparece dentro da forma que recorta (os buracos dessa forma continuam buracos) | um nome só: de uma forma fechada (`shape`, `ellipse`, `rect`) ou de uma camada (vale o que ela tem de formas fechadas); se uma forma e uma camada têm o mesmo nome, vale a forma | sem recorte | não |
 | `cut=` | a camada some dentro da forma que recorta e aparece fora dela (e pelos buracos dela) | como no `clip=` | sem recorte | não |
+| `rough=força[,tamanho[,sorteio]]` | a borda tremida de todas as formas da camada (as que têm `rough=` próprio ficam com o delas); ver as [opções de todas as formas](#opções-de-todas-as-formas) | como no `rough=` das formas | sem tremido | não |
+| `boil=` | com `rough=`, sorteia o tremido de novo a cada tantos quadros | um número de quadros | 0 (parado) | não |
 | `only=` | a camada só aparece nessas animações | nomes de [`anim`](#anim), separados por vírgula; `pose` é a pose parada (sem animação); num filme, também nomes de [`shot`](#shot) | aparece sempre | não |
 
 **Cuidado:**
@@ -1634,6 +1638,9 @@ ellipse vidro 250,60 24 c=#ffffff opacity=0.4
 | `inkon=` | pinta o contorno em outra camada: numa camada pintada antes, só a metade de fora aparece; numa pintada depois, o contorno fica por cima. Vale em: `shape`, `ellipse`, `rect`. | o nome de uma camada (pode vir antes ou depois no arquivo); só com `ink=` maior que 0 | a camada da forma | não |
 | `bone=` | a forma inteira segue o osso. Vale em: todas. | o nome de um [`bone`](#bone) | nenhum | não |
 | `bones=a,b,…` | a forma dobra: cada ponto segue os ossos mais perto dele. Vale em: `shape`, `stroke`, `line`, `ellipse`, `rect` (no `text`, avisa e não vale). | dois ou mais nomes de ossos, separados por vírgula | nenhum | não |
+| `rough=força[,tamanho[,sorteio]]` | a borda tremida, como feita à mão: cada ponto da borda sai do lugar até `força` pixels, em ondas de `tamanho` pixels; o terceiro número dá outro sorteio. A forma inteira muda (preenchimento, contorno, `clip=`, `cut=`, SVG); os pontos e as alças do editor continuam os do código. Vale em: `shape`, `stroke`, `line`, `ellipse`, `rect` (e na [`layer`](#layer), para as formas dela). | força de 0 a 100; tamanho de 1 a 2000; sorteio, um número inteiro | sem tremido (tamanho 12, sorteio 0) | não |
+| `boil=` | com `rough=`, sorteia o tremido de novo a cada tantos quadros da animação (o traço que "ferve"). Vale em: as mesmas do `rough=`. | um número de quadros, de 0 a 1000 | 0 (o tremido fica parado) | não |
+| `join=` | o canto do contorno (e da `line`): `round` redondo, `miter` vivo, `bevel` cortado. Com `weight=`, o canto fica redondo (aviso). Vale em: `shape`, `rect`, `line`. | `round`, `miter` ou `bevel` | `round` | não |
 | `cloth=` | a forma balança como um tecido. Vale em: `shape`, `stroke`, `line`, `ellipse`, `rect` (no `text`, não muda nada, e avisa). | o nome de um [`cloth`](#cloth) | nenhum | não |
 | `cut=a,b,…` | abre buracos com o formato de outras formas; o contorno também passa pela borda dos buracos. Vale em: `shape`, `ellipse`, `rect` (o `stroke`, a `line` e o `text` aceitam, mas não recortam). | nomes de formas fechadas, separados por vírgula | nenhum | não |
 | `mirror=forma@x` | esta linha vira uma cópia de outra forma, refletida num espelho. Vale em: todas, menos `emitter`. | o nome de uma forma do mesmo comando, mais `@` e um número (espelho em pé nesse x), `@y` e um número (espelho deitado nesse y, como `@y300`) ou nada (espelho em pé no meio do `canvas`) | — | não |
@@ -1686,7 +1693,7 @@ shape estrela c=#ffd34d : 230,20! 242,52! 276,52! 248,72! 258,104! 230,84! 202,1
 | os pontos (depois do `:`) | o contorno da forma | 3 ou mais pontos: `x,y` (liso), `x,y!` (canto), `x,y~dx,dy` (com alça), `x,y~ax,ay~bx,by` (alça quebrada), `x,y@osso` ou `x,y@osso:peso` (preso a um osso; peso de 0 a 1), em pixels | obrigatório | não |
 | `smooth=` | quanto os pontos lisos arredondam a curva | de 0 a 2 (0: retas entre os pontos; 2: bem redondo) | 1 | não |
 
-Também aceita as [opções de todas as formas](#opções-de-todas-as-formas): `c=` `opacity=` `ink=` `inkc=` `weight=` `inkon=` `bone=` `bones=` `cloth=` `cut=` `mirror=` `emit=` `z=` `yaw=` `pitch=` `persp=` `thick=` `thickc=` `back=` `hidden` `lock` `billboard`.
+Também aceita as [opções de todas as formas](#opções-de-todas-as-formas): `c=` `opacity=` `ink=` `inkc=` `weight=` `inkon=` `bone=` `bones=` `cloth=` `cut=` `mirror=` `emit=` `z=` `yaw=` `pitch=` `persp=` `thick=` `thickc=` `back=` `hidden` `lock` `billboard` `rough=` `boil=` `join=`
 
 **Cuidado:**
 - Sem `c=` e sem `ink=`, a forma sai pintada na cor `ink` da `palette`. Com `ink=` e sem `c=`, ela fica vazia: só o contorno aparece.
@@ -1730,7 +1737,7 @@ stroke raio c=#ff6b4a w=6 cap=square : 180,20 230,60! 200,60! 260,100
 | `target=` | a ponta do membro vai até o pivô desse osso (um braço que alcança) | o nome de um `bone` | — | não |
 | `bend=` | para que lado e quanto o membro dobra: o sinal escolhe o lado; de 0 a 1, quanto dobra | de −3 a 3 (acima de 1, ou abaixo de −1, dobra igual a 1 ou −1) | 1 | não |
 
-Também aceita as [opções de todas as formas](#opções-de-todas-as-formas): `c=` `opacity=` `bone=` `bones=` `cloth=` `cut=` `mirror=` `emit=` `z=` `yaw=` `pitch=` `persp=` `hidden` `lock` `billboard`.
+Também aceita as [opções de todas as formas](#opções-de-todas-as-formas): `c=` `opacity=` `bone=` `bones=` `cloth=` `cut=` `mirror=` `emit=` `z=` `yaw=` `pitch=` `persp=` `hidden` `lock` `billboard` `rough=` `boil=`
 
 **Cuidado:**
 - Sem `c=`, o traço sai na cor `ink` da `palette`.
@@ -1765,7 +1772,7 @@ line regua c=#e8443a w=2 dash=8,5 : 170,50 280,50
 | `w=` | a grossura da linha | uma espessura, em pixels | 1 | `key` |
 | `dash=traço,vão,…` | tracejado: o comprimento de cada traço e de cada vão | de 1 a 8 números, 0 ou mais, em pixels; com um número ímpar deles, a lista se repete; `dash=0` (só zeros) desliga | sem tracejado | não |
 
-Também aceita as [opções de todas as formas](#opções-de-todas-as-formas): `c=` `opacity=` `bone=` `bones=` `cloth=` `cut=` `mirror=` `emit=` `z=` `yaw=` `pitch=` `persp=` `hidden` `lock` `billboard`.
+Também aceita as [opções de todas as formas](#opções-de-todas-as-formas): `c=` `opacity=` `bone=` `bones=` `cloth=` `cut=` `mirror=` `emit=` `z=` `yaw=` `pitch=` `persp=` `hidden` `lock` `billboard` `rough=` `boil=` `join=`
 
 **Cuidado:**
 - Sem `c=`, a linha sai na cor `ink` da `palette`.
@@ -1799,7 +1806,7 @@ ellipse ovo 200,60 70,35 c=#4a90d9 ink=3 rot=20
 | o raio | a distância do centro à borda; com dois números, o da largura e o da altura | um ou dois números, em pixels (negativo desenha como positivo; 0 não aparece) | obrigatório | não |
 | `rot=` | gira em volta do centro | qualquer número, em graus (positivo: sentido do relógio) | 0 | não |
 
-Também aceita as [opções de todas as formas](#opções-de-todas-as-formas): `c=` `opacity=` `ink=` `inkc=` `weight=` `inkon=` `bone=` `bones=` `cloth=` `cut=` `mirror=` `emit=` `z=` `yaw=` `pitch=` `persp=` `thick=` `thickc=` `back=` `hidden` `lock` `billboard`.
+Também aceita as [opções de todas as formas](#opções-de-todas-as-formas): `c=` `opacity=` `ink=` `inkc=` `weight=` `inkon=` `bone=` `bones=` `cloth=` `cut=` `mirror=` `emit=` `z=` `yaw=` `pitch=` `persp=` `thick=` `thickc=` `back=` `hidden` `lock` `billboard` `rough=` `boil=`
 
 **Cuidado:**
 - Sem `c=` e sem `ink=`, a elipse sai pintada na cor `ink` da `palette`. Com `ink=` e sem `c=`, ela fica vazia: só o contorno aparece.
@@ -1829,9 +1836,10 @@ rect cartao 170,30 100,60 r=16 rot=15 c=#ffb000
 | o canto `x,y` | o canto de cima à esquerda | dois números, em pixels | obrigatório | não |
 | o tamanho `largura,altura` | a largura e a altura | dois números, em pixels (negativo desenha para o outro lado) | obrigatório | não |
 | `r=` | o raio dos cantos redondos | 0 ou mais, em pixels (acima da metade do lado menor, fica na metade, sem avisar) | 0 (cantos vivos) | não |
+| `corner=` | o jeito dos cantos do `r=`: `round` redondo (para fora), `notch` mordido (um quarto de círculo para dentro, o canto das molduras), `chamfer` cortado reto | `round`, `notch` ou `chamfer` | `round` | não |
 | `rot=` | gira em volta do meio do retângulo | qualquer número, em graus (positivo: sentido do relógio) | 0 | não |
 
-Também aceita as [opções de todas as formas](#opções-de-todas-as-formas): `c=` `opacity=` `ink=` `inkc=` `weight=` `inkon=` `bone=` `bones=` `cloth=` `cut=` `mirror=` `emit=` `z=` `yaw=` `pitch=` `persp=` `thick=` `thickc=` `back=` `hidden` `lock` `billboard`.
+Também aceita as [opções de todas as formas](#opções-de-todas-as-formas): `c=` `opacity=` `ink=` `inkc=` `weight=` `inkon=` `bone=` `bones=` `cloth=` `cut=` `mirror=` `emit=` `z=` `yaw=` `pitch=` `persp=` `thick=` `thickc=` `back=` `hidden` `lock` `billboard` `rough=` `boil=` `join=`
 
 **Cuidado:**
 - Sem `c=` e sem `ink=`, o retângulo sai pintado na cor `ink` da `palette`. Com `ink=` e sem `c=`, ele fica vazio: só o contorno aparece.
@@ -2075,6 +2083,7 @@ end
 |---|---|---|---|---|
 | a variável | o nome que muda a cada volta | um nome sem acento | obrigatório | não |
 | o intervalo `início..fim` | o primeiro e o último valor da variável, de 1 em 1 | dois números ou contas (`0..9`, `1..{n}`, `0..n-1`), arredondados | obrigatório | não |
+| `if={conta}` | só as cópias em que a conta não dá 0: `repeat i 0..35 if={abs(i*10-270)>25}` pula as que caem atrás de um enfeite. Dentro de um `def`, a conta usa a variável do `repeat` e as do `let`, não os parâmetros do `def` | uma conta entre chaves | todas as cópias | não |
 
 **Os limites:**
 

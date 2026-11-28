@@ -1,0 +1,6 @@
+canvas   300 × 110, fundo #f4efe6
+padrões  tabua (wood), tabua2 (wood), tabua3 (wood)
+camadas  1
+  base             3 item(ns)
+formas   3
+animações nenhuma

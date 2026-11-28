@@ -1,0 +1,8 @@
+canvas   360 × 200, fundo #f4efe6
+camadas  2
+  base             5 item(ns)
+  tremida          2 item(ns)
+formas   7
+ossos    b
+animações 1
+  pisca          6 quadros, 6 fps

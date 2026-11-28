@@ -461,7 +461,7 @@
     if (widths.length) h += `<div class="pp-sub">Larguras</div><div class="sw-grid">${widths.map(([k, v]) => chip(k, `height:${Math.max(1, Math.min(10, Number(v)))}px;align-self:center;background:currentColor`, 'width', `${k} = ${v} (vai para o ink=, ou para o w= do stroke e da line)`)).join('')}</div>`;
     if (grads.length) h += `<div class="pp-sub">Degradês</div><div class="sw-grid">${grads.map((k) => chip(k, gradStyle(m, k), 'grad', `gradient ${k}`)).join('')}</div>`;
     // a amostra de uma textura (noise, stain, speck) são manchas; a da hachura e dos pontos, listras
-    const patLook = (k) => { const p = m.patterns.get(k); return p && ['noise', 'stain', 'speck'].includes(p.type) ? 'background:radial-gradient(circle at 30% 35%,#8a96a3 0 22%,transparent 24%),radial-gradient(circle at 72% 68%,#8a96a3 0 16%,transparent 18%)' : 'background:repeating-linear-gradient(45deg,#8a96a3 0 2px,transparent 2px 6px)'; };
+    const patLook = (k) => { const p = m.patterns.get(k); return p && ['noise', 'stain', 'speck', 'wood'].includes(p.type) ? 'background:radial-gradient(circle at 30% 35%,#8a96a3 0 22%,transparent 24%),radial-gradient(circle at 72% 68%,#8a96a3 0 16%,transparent 18%)' : 'background:repeating-linear-gradient(45deg,#8a96a3 0 2px,transparent 2px 6px)'; };
     if (pats.length) h += `<div class="pp-sub">Padrões</div><div class="sw-grid">${pats.map((k) => chip(k, patLook(k), 'pat', `pattern ${k}`)).join('')}</div>`;
     bodyS.innerHTML = h;
   }

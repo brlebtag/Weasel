@@ -1,0 +1,5 @@
+canvas   240 × 160, fundo #f4efe6
+camadas  1
+  base            30 item(ns)
+formas   30
+animações nenhuma
