@@ -1,6 +1,6 @@
 # Conferir o desenho: o que ajuda o Claude
 
-**Situação:** proposta de 28/11/2026. Veio da pergunta "existe algo mais que poderia ser adicionado para ajudá-lo?", feita depois do [pacote de assets](pacote-de-assets.md). **A etapa 0 (os GIFs do guia) saiu na 1.86.2**, no mesmo dia: veja [como ficou](#como-ficou-a-etapa-0-1862-28112026). As etapas 1 a 5 esperam, cada uma, o seu "pode fazer".
+**Situação:** proposta de 28/11/2026. Veio da pergunta "existe algo mais que poderia ser adicionado para ajudá-lo?", feita depois do [pacote de assets](pacote-de-assets.md). **A etapa 0 (os GIFs do guia) saiu na 1.86.2**, no mesmo dia: veja [como ficou](#como-ficou-a-etapa-0-1862-28112026). Depois do "pode fazer" da etapa 1, você precisou sair e pediu para concluir todas as etapas, com um commit e um envio para cada versão. As perguntas ainda abertas ficaram com as recomendações, e cada "Como ficou" diz o que foi escolhido. **A etapa 1 (`--at`) saiu na 1.87.0**: veja [como ficou](#como-ficou-a-etapa-1-1870-28112026).
 
 ## O problema
 
@@ -119,7 +119,7 @@ Na etapa 5 do pacote de assets, o `npm run docs` regravou 86 GIFs do guia com by
 | Etapa | O quê | Versão |
 |---|---|---|
 | 0 | Os GIFs do guia gerados de novo (item 6): **feita** | 1.86.2 |
-| 1 | `--at` (item 1) | 1.87.0 |
+| 1 | `--at` (item 1): **feita** | 1.87.0 |
 | 2 | `--grid` (item 2) | 1.88.0 |
 | 3 | `--diff` (item 3) | 1.89.0 |
 | 4 | O protótipo dos avisos, fora do repositório, e depois os avisos (item 5) | 1.90.0 |
@@ -153,10 +153,23 @@ O `npm run docs` gerou de novo as 405 imagens do guia. Mudaram 86 GIFs e 1 PNG; 
 - **O PNG `10_ator_jeitos.png`** (capítulo 18) tinha sido gerado em 01/11/2026. Hoje, 53 pontos saem diferentes, em no máximo 5 (de 255), na última figura. Não se vê a diferença, e a imagem agora mostra o que o Weasel desenha hoje.
 - **Sai sempre igual:** o capítulo 7 e o capítulo 18 (34 imagens) foram gerados duas vezes e saíram iguais, byte a byte. Depois desta versão, o `npm run docs` só muda as imagens que mudaram de verdade.
 
+## Como ficou a etapa 1 (1.87.0, 28/11/2026)
+
+O item 1, com as perguntas 1 e 2 respondidas pela recomendação: as coordenadas do arquivo, e a caixa junto.
+
+- **`--at x,y`** lista as formas que pintam o ponto, da de cima para a de baixo: a linha, o comando e o nome, e a camada (quando o desenho tem mais de uma). Uma forma de um componente diz também a linha do `use`; uma de um arquivo incluído diz o arquivo (`linha 3 de tema.weasel`); uma cópia do `repeat` diz a variável (`no repeat, i=1`). `(na borda)` marca o ponto que só pega a borda, e `(o contorno do inkon=)`, o contorno pintado em outra camada.
+- **`--at x1,y1..x2,y2`** lista as formas com um pedaço do contorno na caixa, como a caixa de seleção do editor.
+- `--at` pode repetir. `-a`, `--frame`, `--variant` e `--expr` escolhem a pose; `--guides` põe as camadas guia na conta. Um ponto fora do `canvas` avisa que ali nada aparece. Sozinho, o `--at` não salva nada; com `-o` ou `-f`, salva também.
+- Erros: num filme, com `--variant all` e `--expr all`, um `--frame` que não existe e um ponto mal escrito, cada um dizendo o que fazer.
+- **A conta mudou de lugar, não de jeito:** `eachShown`, `shapesAt`, `shapesIn` e `segInRect` foram do `js/app.js` para o `js/scene.js`, e o editor chama os mesmos. A folga da borda é a do editor (10 pixels da tela) no clique, e meia unidade do arquivo de cada lado no `--at`. Conferido no navegador: o clique pega a forma certa, o segundo clique no mesmo ponto pega a de baixo, e a caixa de seleção escolhe as formas que toca.
+- **O modelo guarda de onde veio cada linha** (`srcLines` e `srcMain`, em `js/lang.js`): o arquivo, a linha nele e as variáveis do `repeat`. Nada mais mudou no modelo.
+- **O que mudou em relação ao planejado:** o exemplo do plano dizia `tema.weasel:6`; ficou `linha 6 de tema.weasel`, mais fácil de ler.
+- **Testes e guia:** o caso `_ponto` (`test/casos/ponto/`, com um `include`, `def`, `repeat`, `inkon=`, uma camada guia, uma variante e uma animação com osso, e as mensagens de erro). O guia: a seção "Qual linha pinta este ponto" no capítulo 22, a linha da tabela "Opções que só valem juntas" e o resumo; a ajuda da linha de comando, o README e a skill `weasel` (o `--at` no ciclo de conferir).
+
 ## Para decidir
 
-1. **As coordenadas do `--at` e do `--grid`:** as do arquivo (recomendado), ou as da imagem com o `-s`?
-2. **O `--at` com uma caixa** (`--at 20,10..40,30`: as formas que tocam a caixa, como a caixa de seleção do editor): entra junto (recomendado), ou fica para depois?
+1. **Decidido em 28/11/2026, como recomendado:** as coordenadas do `--at` e do `--grid` são as do arquivo.
+2. **Decidido em 28/11/2026, como recomendado:** o `--at` com uma caixa entrou junto, na 1.87.0.
 3. **O passo padrão do `--grid`:** 10 (recomendado; na pixel art, o bloco), ou outro?
 4. **O `--diff` com o git** (`--diff HEAD`, o mesmo arquivo no último commit): fica de fora por enquanto (recomendado), ou entra?
 5. **As etapas 1 a 3:** uma versão cada (recomendado, como manda o `CLAUDE.md`), ou as três juntas numa versão só?

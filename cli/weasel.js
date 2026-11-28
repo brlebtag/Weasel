@@ -157,6 +157,10 @@ Outros:
   -w, --watch             exporta de novo sempre que o arquivo (ou um include) mudar
       --check             só verifica o código e mostra erros
       --info              mostra canvas, camadas, componentes, ossos, animações e eventos
+      --at <x,y>          as formas que pintam esse ponto, da de cima para a de baixo, com o arquivo e
+                          a linha de cada uma (o clique do editor); x1,y1..x2,y2 = as que têm um pedaço
+                          do contorno na caixa. Nas coordenadas do arquivo; pode repetir; -a, --frame,
+                          --variant e --expr escolhem a pose
       --force             exporta mesmo com erros (ignora as linhas inválidas, como o editor)
       --quiet             não escreve nada além dos erros
   -h, --help              esta ajuda
@@ -187,6 +191,7 @@ Exemplos:
   weasel vetorizado.weasel --simplify 1.5           -> vetorizado_simple.weasel
   weasel goblin.weasel --expr all -t               -> goblin.png, goblin_feliz.png…
   weasel icone.weasel --bg 5a6070 -s 4 -o olhar.png
+  weasel botao.weasel --at 31,12                   -> as linhas das formas nesse ponto
   weasel botao.weasel --art "pixel size=2" -t -o botao_pixel.png
   weasel botao.weasel -o ui/botao.tres             -> botao.png, botao.tres, botao_hover.png…
   weasel build vitoriano                            -> vitoriano/assets/…, _folha.png e _tema.tres
@@ -209,7 +214,7 @@ function parseArgs(argv) {
     layout: 'grid', cols: 0, padding: 2, speed: 1, dither: false, guides: false, joints: false, watch: false, check: false, info: false, force: false, quiet: false,
     simplify: null, colors: null, tol: null, blur: null, noBg: null, outScale: null, prefix: null, bone: null, bones: null, time: null, shot: null, shots: false, from: null, to: null, jobs: null, crf: null, small: false, ffmpeg: null, minLength: null, sticker: false,
     normal: null, mirror: true, audio: true, subs: 'srt', burnSubs: false, lang: null, edl: false, fcpxml: false, ext: 'mp4',
-    bg: null, art: null, expr: null, sheet: true, sets: null, vary: [],
+    bg: null, art: null, expr: null, sheet: true, sets: null, vary: [], at: null,
   };
   const num = (name, v, min, max) => {
     const n = Number(v);
@@ -331,6 +336,14 @@ function parseArgs(argv) {
         break;
       }
       case '-w': case '--watch': o.watch = true; break;
+      case '--at': {
+        // um ponto (x,y) ou uma caixa (x1,y1..x2,y2), nas coordenadas do arquivo
+        const v = val().replace(/\s+/g, ''), n = '(-?\\d+(?:\\.\\d+)?)';
+        const mt = new RegExp(`^${n},${n}(?:\\.\\.${n},${n})?$`).exec(v);
+        if (!mt) usage(`--at "${v}": use x,y (um ponto) ou x1,y1..x2,y2 (uma caixa), nas coordenadas do arquivo (as do canvas)`);
+        (o.at || (o.at = [])).push(mt.slice(1).filter((x) => x !== undefined).map(Number));
+        break;
+      }
       case '--check': o.check = true; break;
       case '--info': o.info = true; break;
       case '--force': o.force = true; break;
@@ -936,11 +949,12 @@ async function run(o) {
   if (o.simplify !== null) return simplifyFile(o, source, nErr, (text) => W.lang.parse(text, { file: path.basename(source.name), resolve, media: resolve.media, image }), watched);
 
   if (o.info) info(model, o.scale);
+  if (o.at) atReport(model, o);
   if (o.check) {
     if (!o.quiet) console.log(nErr ? `${nErr} erro(s).` : model.errors.length ? 'sem erros (só avisos).' : 'sem erros.');
     return { code: nErr ? 1 : 0, watched };
   }
-  if (o.info && !o.out && !o.format) return { code: nErr ? 1 : 0, watched };
+  if ((o.info || o.at) && !o.out && !o.format) return { code: nErr ? 1 : 0, watched };
   if (nErr && !o.force) {
     console.error(`weasel: ${nErr} erro(s); nada foi exportado (use --force para exportar ignorando as linhas com erro).`);
     return { code: 1, watched };
@@ -979,6 +993,57 @@ async function run(o) {
     await exportModel(model, o, format, source.base, '');
   }
   return { code: 0, watched };
+}
+
+// --at: as formas que pintam um ponto (ou que tocam uma caixa), da de cima para a de baixo, com o arquivo e a linha de
+// cada uma. A conta é a do clique do editor (W.scene.shapesAt e shapesIn), na pose pedida (-a e --frame, --expr; a
+// variante já está no modelo), com meia unidade de folga em volta da borda.
+function atReport(model, o) {
+  const S = W.scene;
+  if (model.film) usage('--at vale para desenhos; num filme, confira o ator no arquivo dele');
+  if (o.variant === 'all') usage('--at olha uma variante de cada vez: --variant nome');
+  if (o.variant && !model.variants.includes(o.variant)) usage(`variante "${o.variant}" não existe${model.variants.length ? ` (tem: ${model.variants.join(', ')})` : ''}`);
+  if (o.expr === 'all') usage('--at olha uma expressão de cada vez: --expr nome');
+  const anim = pickAnim(model, o.anim, false);
+  if (!anim && o.frameSet) usage('--frame precisa de --anim');
+  if (anim && o.frame >= model.animMap.get(anim).frames) usage(`--frame ${o.frame} não existe em "${anim}" (quadros 0 a ${model.animMap.get(anim).frames - 1})`);
+  let pose = S.makePose(model, anim, o.frame);
+  if (o.expr) pose = S.exprPose(model, pose, { from: o.expr, to: o.expr, u: 1 });
+  const when = [anim ? `${anim}, quadro ${o.frame}` : 'a pose parada'];
+  if (o.variant) when.push(`variante ${o.variant}`);
+  if (o.expr) when.push(`expressão ${o.expr}`);
+  const src = model.srcLines, main = model.srcMain, layers = model.layers.length > 1;
+  const lineName = (i) => { const r = src[i]; return !r ? '?' : r.file === main ? `linha ${r.line + 1}` : `linha ${r.line + 1} de ${r.file}`; };
+  const copy = (i) => { const r = src[i]; return r && r.vars && r.vars.size ? [...r.vars].map(([k, v]) => `${k}=${v}`).join(' ') : ''; };
+  const describe = (h) => {
+    const el = h.el, notes = [];
+    if (h.part === 'ink') notes.push('o contorno do inkon=');
+    else if (h.edge) notes.push('na borda');
+    if (el.use !== undefined) notes.push(`pelo use da ${lineName(el.use)}`);
+    const c = copy(el.use !== undefined ? el.use : el.line);
+    if (c) notes.push(`no repeat, ${c}`);
+    return `  ${lineName(el.line)}: ${el.type}${el.name ? ' ' + el.name : ''}${layers ? `, na camada ${h.layer.name}` : ''}${notes.length ? ` (${notes.join('; ')})` : ''}`;
+  };
+  const W0 = model.canvas.w, H0 = model.canvas.h, fmt = (v) => String(Math.round(v * 100) / 100);
+  for (const p of o.at) {
+    let hits, head, out = false;
+    if (p.length === 2) {
+      const [x, y] = p;
+      out = x < 0 || y < 0 || x > W0 || y > H0;
+      hits = S.shapesAt(model, pose, x, y, { guides: o.guides, slack: 1 });
+      head = `no ponto ${fmt(x)},${fmt(y)}`;
+    } else {
+      const r = { x0: Math.min(p[0], p[2]), y0: Math.min(p[1], p[3]), x1: Math.max(p[0], p[2]), y1: Math.max(p[1], p[3]) };
+      out = r.x1 < 0 || r.y1 < 0 || r.x0 > W0 || r.y0 > H0;
+      const inside = (x, y) => x >= r.x0 && x <= r.x1 && y >= r.y0 && y <= r.y1;
+      hits = S.shapesIn(model, pose, inside, (ax, ay, bx, by) => S.segInRect(ax, ay, bx, by, r), { guides: o.guides }).reverse();
+      head = `na caixa ${fmt(r.x0)},${fmt(r.y0)} a ${fmt(r.x1)},${fmt(r.y1)} (as formas com um pedaço do contorno nela)`;
+    }
+    console.log(`${head}, ${when.join(', ')}${hits.length ? ', de cima para baixo' : ''}:`);
+    if (out) console.log(`  (fora do canvas, que vai de 0,0 a ${W0},${H0}: o que está aqui não aparece na imagem)`);
+    if (!hits.length) console.log(out ? '  nenhuma forma' : p.length === 2 ? '  nenhuma forma: só o fundo do canvas' : '  nenhuma forma (uma forma maior que a caixa, sem borda nela, não conta)');
+    for (const h of hits) console.log(describe(h));
+  }
 }
 
 // --simplify: o Simplificar do editor em todas as linhas shape, stroke e line do arquivo (não nos include), e um

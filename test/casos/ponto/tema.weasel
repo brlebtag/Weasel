@@ -1,0 +1,4 @@
+# o componente da moldura, num arquivo incluído
+def moldura
+rect borda 0,0 40,20 c=#334455 ink=2 inkc=#000000
+end

@@ -3728,6 +3728,11 @@
       m.preview = pv;
     }
 
+    // de onde veio cada linha lida (o el.line de uma forma é um índice aqui): { file, line, vars }, com o arquivo
+    // incluído e a linha dele, e as variáveis da cópia de um repeat. O --at da linha de comando usa.
+    m.srcLines = L;
+    m.srcMain = X.mainFile;
+
     // ---- linhas de arquivos incluídos: erros e alças voltam para a linha do include ----
     if (X.files.length || X.repeated) {
       const mainLines = src.split(/\r?\n/);

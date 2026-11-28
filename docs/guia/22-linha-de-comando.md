@@ -236,6 +236,49 @@ cat exemplos/bola.weasel | node cli/weasel.js - -o bola.png
 - Um arquivo de entrada e `-e` juntos dão erro: `use um arquivo OU -e, não os dois`.
 - Sem arquivo e sem `-e`, o Weasel mostra a ajuda.
 
+### Qual linha pinta este ponto: `--at`
+
+Você olha a imagem e vê um ponto errado. Para achar a linha do código, use `--at` com o ponto:
+
+```bash
+node cli/weasel.js exemplos/bola.weasel --at 225,235 --at 240,300
+```
+
+```
+no ponto 225,235, a pose parada, de cima para baixo:
+  linha 21: ellipse reflexo, na camada brilho
+  linha 18: ellipse b, na camada bola
+no ponto 240,300, a pose parada, de cima para baixo:
+  linha 18: ellipse b, na camada bola
+  linha 14: ellipse s, na camada sombra
+  linha 8: line piso, na camada chao
+```
+
+Repare:
+
+- **A de cima vem primeiro.** É a que você vê; as de baixo estão cobertas por ela (ou aparecem através dela).
+- **As coordenadas são as do arquivo**, as mesmas do `canvas` e das réguas do editor. Numa imagem feita com `-s 4`, divida a posição na imagem por 4.
+- É a mesma conta do clique do editor: a forma e a borda dela contam, com meia unidade de folga. O brilho de um `glow`, o borrão de um `blur`, as partículas e as texturas do `art` não contam.
+- Uma forma de um componente diz a linha dela no `def` e a linha do `use`. Uma forma de um arquivo incluído diz o arquivo: `linha 3 de tema.weasel`. Uma cópia do `repeat` diz a variável: `(no repeat, i=1)`.
+- `(na borda)`: o ponto pega só a borda da forma, fora do preenchimento. `(o contorno do inkon=)`: o contorno que a forma pinta em outra camada.
+- Um ponto fora do `canvas` ganha o aviso `(fora do canvas, …)`: o que está ali não aparece na imagem.
+
+**Numa animação**, `-a` e `--frame` escolhem o quadro. `--variant` e `--expr` também valem:
+
+```bash
+node cli/weasel.js exemplos/bola.weasel --at 225,90 -a quica --frame 12
+```
+
+**Uma caixa:** `--at 200,200..280,260` mostra as formas que têm um pedaço do contorno dentro da caixa, como a caixa de seleção do editor. Uma forma maior que a caixa, sem borda nela, não conta.
+
+| Opção | O que faz | Valores | Padrão |
+|---|---|---|---|
+| `--at` | as formas que pintam um ponto (ou que têm um pedaço do contorno numa caixa), da de cima para a de baixo, com o arquivo e a linha de cada uma. Sozinha, não salva nada; com `-o` ou `-f`, salva também | `x,y` (um ponto) ou `x1,y1..x2,y2` (uma caixa), nas coordenadas do arquivo; pode repetir | — |
+
+- Num filme, a resposta é um erro: `--at vale para desenhos; num filme, confira o ator no arquivo dele`.
+- `--variant all` e `--expr all` dão erro: o `--at` olha uma de cada vez.
+- As camadas guia só contam com `--guides`.
+
 ## Uma imagem
 
 ```bash
@@ -899,6 +942,7 @@ Algumas opções só fazem sentido com um formato ou com um tipo de arquivo. For
 | `--joints` | PNG, JPG, WebP, GIF e vídeo de um desenho, e o `--contact` | erro: `--joints sai em png, jpg, webp, gif ou vídeo`; num filme: `--joints vale para desenhos (num filme, confira o ator no arquivo dele)` |
 | `--contact` | PNG e JPG de um desenho com animações, ou de um filme | erro: `--contact sai em png ou jpg`; junto com `--trajectory`: `use --contact ou --trajectory, não os dois`; com `--frames`: `use --contact ou --frames, não os dois` |
 | `--compare` | PNG e JPG de um desenho com camadas `view=`, sem `-a` | erro: `--compare sai em png ou jpg`; junto com `--contact` ou `--trajectory`: `use --compare sozinho (sem --contact nem --trajectory)`; com `-a`: `--compare compara as vistas paradas, sem -a` |
+| `--at` | desenhos (com `-a`, `--frame`, `--variant` e `--expr`) | num filme, erro: `--at vale para desenhos; num filme, confira o ator no arquivo dele`; com `--variant all` ou `--expr all`, erro |
 | `--contact=N` | filmes | num desenho, erro: `--contact=N (o intervalo) vale para filmes; num desenho, a folha tem todos os quadros` |
 | `--sticker` | WebP de um desenho | erro: `--sticker vale para webp` |
 | `--min-length` | vídeo de um desenho | erro: `--min-length vale para o vídeo (mp4, mov, webm, mkv)`; num filme: `--min-length vale para o vídeo de um desenho; no filme, use --from e --to` |
@@ -933,6 +977,7 @@ Algumas opções só fazem sentido com um formato ou com um tipo de arquivo. For
 - `-a` escolhe a animação, `-s` a escala, `-t` o fundo transparente e `--trim` o recorte.
 - Vídeo precisa do ffmpeg; num filme, `--shot`, `--from` e `--to` escolhem o pedaço.
 - `--check` e `--info` conferem sem salvar, e `--watch` salva de novo a cada mudança.
+- `--at x,y` diz quais formas pintam um ponto, com o arquivo e a linha de cada uma.
 - `--bg` troca o fundo, `--art` o estilo e `--expr` a expressão, sem mexer no arquivo; `--set` troca um `let`, e `--vary` faz uma folha de opções.
 - `weasel build pasta` exporta um pacote de peças (`src/` → `assets/`), com as linhas `export`, o relatório e a folha.
 - Uma imagem no lugar do `.weasel` (`node cli/weasel.js raposa.png`) vira um `.weasel` traçado.

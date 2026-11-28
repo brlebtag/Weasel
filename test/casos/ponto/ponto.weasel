@@ -1,0 +1,25 @@
+# o --at: as formas num ponto ou numa caixa (test/regress.js, caso _ponto)
+canvas 120 80 bg=#dddddd
+include "tema.weasel"
+palette pele=#f0c090
+variant noite pele=#806040
+
+layer fundo
+rect chao 0,60 120,20 c=#888888
+
+layer frente
+use moldura 10,10
+repeat i 0..2
+ellipse bola{i} {20+i*30},50 6 c=#ff0000
+end
+stroke risco w=2 c=#000000 : 5,5 115,5
+bone pescoco pivot=90,35
+ellipse cabeca 90,25 10 c=pele ink=3 inkc=#000000 inkon=contorno bone=pescoco
+
+layer contorno
+
+layer guia guide
+line regua w=1 c=#00ffff : 60,0 60,80
+
+anim anda frames=4
+key 3 pescoco=-50,0,0

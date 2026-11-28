@@ -2825,6 +2825,75 @@
     return out;
   }
 
+  // ---------- as formas num ponto ou numa área (o clique do editor e o --at da linha de comando) ----------
+  // As formas que aparecem no desenho, de baixo para cima: fn(el, geometria, camada, parte). opts.guides: as camadas
+  // guia contam (como no desenho com as guias).
+  function eachShown(model, pose, opts, fn) {
+    for (const layer of orderLayers(model, pose)) {
+      if (!layerVisible(layer, pose, { guides: !!(opts && opts.guides) })) continue;
+      const lp = pose.lprops.get(layer.name);
+      if (lp && (lp.show === 0 || lp.opacity === 0)) continue;
+      let items = orderItems(layer.items, pose);
+      if (layer.zsort && model.has3d) items = zSort(model, pose, items);
+      for (const it of items) {
+        const el = it.el, pr = propsOf(pose, el);
+        if ((el.hidden && !pr.reveal) || pr.show === 0 || pr.opacity === 0) continue;
+        const g = geometry(model, pose, el);
+        if (g.segs.length) fn(el, g, layer, it.part);
+      }
+    }
+  }
+  let hitCtx = null;
+  // As formas sob o ponto x,y (nas coordenadas do arquivo), a de cima primeiro: [{ el, layer, part, edge }]. A borda
+  // conta, com a folga opts.slack somada à largura dela (o editor usa uns pixels da tela, para um traço fino dar para
+  // pegar); edge = o ponto pega só a borda, fora do preenchimento. O contorno que uma forma com inkon= pinta em outra
+  // camada (part 'ink') só pega pela borda.
+  function shapesAt(model, pose, x, y, opts) {
+    const ctx = hitCtx || (hitCtx = document.createElement('canvas').getContext('2d'));
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    const slack = (opts && opts.slack) || 0, hits = [];
+    eachShown(model, pose, opts, (el, g, layer, part) => {
+      const path = pathOf(g), open = el.type === 'stroke' || el.type === 'line';
+      ctx.lineWidth = (open ? el.w || 1 : el.ink || 0) + slack;
+      const inFill = !open && part !== 'ink' && ctx.isPointInPath(path, x, y);
+      if (inFill || ctx.isPointInStroke(path, x, y)) hits.push({ el, layer, part, edge: !open && !inFill });
+    });
+    return hits.reverse();
+  }
+  // As formas com um pedaço do contorno numa área (a caixa de seleção e o Laço do editor, o --at com uma caixa), de
+  // baixo para cima: [{ el, layer }]. inside(x, y): o ponto está na área? cross(ax, ay, bx, by), se houver: o pedaço
+  // reto passa por ela? O contorno é lido em 16 pedaços retos por curva. As camadas guia ficam de fora.
+  function shapesIn(model, pose, inside, cross, opts) {
+    const out = [];
+    const at = (s, t) => { const u = 1 - t; return [u * u * u * s[0] + 3 * u * u * t * s[2] + 3 * u * t * t * s[4] + t * t * t * s[6], u * u * u * s[1] + 3 * u * u * t * s[3] + 3 * u * t * t * s[5] + t * t * t * s[7]]; };
+    eachShown(model, pose, opts, (el, g, layer) => {
+      if (layer.guide) return;
+      const hit = g.segs.some((s) => {
+        let prev = null;
+        for (let k = 0; k <= 16; k++) {
+          const q = at(s, k / 16);
+          if (inside(q[0], q[1]) || (cross && prev && cross(prev[0], prev[1], q[0], q[1]))) return true;
+          prev = q;
+        }
+        return false;
+      });
+      if (hit) out.push({ el, layer });
+    });
+    return out;
+  }
+  // um pedaço reto passa pela caixa r ({ x0, y0, x1, y1 })? (o recorte de Liang-Barsky)
+  function segInRect(ax, ay, bx, by, r) {
+    let t0 = 0, t1 = 1;
+    const dx = bx - ax, dy = by - ay;
+    for (const [p, q] of [[-dx, ax - r.x0], [dx, r.x1 - ax], [-dy, ay - r.y0], [dy, r.y1 - ay]]) {
+      if (p === 0) { if (q < 0) return false; continue; }
+      const t = q / p;
+      if (p < 0) { if (t > t1) return false; if (t > t0) t0 = t; } else { if (t < t0) return false; if (t < t1) t1 = t; }
+    }
+    return true;
+  }
+
   // opts.items: só esses itens das camadas (o esqueleto do Godot desenha cada peça à parte);
   // opts.layers: só essas camadas (filme: cada profundidade é desenhada à parte);
   // opts.lighting: luz pronta (filme: a do ator mais a da cena); opts.glows=false: sem os halos das lâmpadas.
@@ -4017,6 +4086,6 @@
     flatOf, pathOf, layerVisible, mapper, textBox, textMatrix, textFont, localBox, gradGeom, textGradGeom, clipEls, crossing, moldHoles, findNamed, limbPoints, fillBg,
     el3, info3, fullMap, textMat, proxy3, solidParts, sideColor, zSort, viewOrder, viewShift, propsOf, isoOrigin, groupUnder, inGroup,
     sceneLights, lightAt, lightWeight, litColor, layerFx, castShadows, castSources, particles, patternLines, isTexture, textureSvg, segsBox, hasPost, postFx, hasScreen, screenNote, canFilter,
-    filmFrame, plateBox, boxArea, placeCanvas,
+    filmFrame, plateBox, boxArea, placeCanvas, eachShown, shapesAt, shapesIn, segInRect,
   };
 })(window.Weasel = window.Weasel || {});

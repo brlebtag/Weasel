@@ -1036,6 +1036,32 @@ async function optionsCase() {
   await check('_opcoes', 'opcoes.txt', 'text', lines.join('\n') + '\n');
 }
 
+// --at (1.87.0): as formas num ponto ou numa caixa, com o arquivo e a linha (test/casos/ponto/: um include com def,
+// repeat, inkon=, uma camada guia, uma variante e uma animação com osso), e as mensagens de erro.
+async function atCase() {
+  console.log(paint('1', '_ponto'));
+  const env = Object.assign({}, process.env, { NO_COLOR: '1' }), file = path.join(CASES, 'ponto', 'ponto.weasel'), lines = [];
+  const runs = [
+    ['--at', '15,15', '--at', '9.6,15', '--at', '90,25', '--at', '80,25'],
+    ['--at', '60,40'],
+    ['--at', '60,40', '--guides'],
+    ['--at', '40,25', '-a', 'anda', '--frame', '3'],
+    ['--at', '30,40..75,60'],
+    ['--at', '200,10', '--at', '150,90..160,95'],
+    ['--at', '90,25', '--variant', 'noite'],
+    ['--at', '40,25', '-a', 'anda', '--frame', '9'],
+    ['--at', '1,2,3'],
+    ['--at', '5,5', '--variant', 'all'],
+  ];
+  for (const args of runs) {
+    const r = spawnSync(process.execPath, [CLI, file, ...args], { encoding: 'utf8', env });
+    lines.push(`${args.join(' ')}: saída ${r.status}`, ...(r.stdout + r.stderr).split(/\r?\n/).filter((l) => l && !/^Use "weasel/.test(l)));
+  }
+  const r = spawnSync(process.execPath, [CLI, '-e', 'film fps=12 dur=1s', '--at', '1,1'], { encoding: 'utf8', env });
+  lines.push(`-e film --at 1,1: saída ${r.status}`, ...r.stderr.split(/\r?\n/).filter((l) => l && !/^Use "weasel/.test(l)));
+  await check('_ponto', 'ponto.txt', 'text', lines.join('\n') + '\n');
+}
+
 // anim … from= to=: as peças de transição da sprite sheet (test/casos/transicao_pecas.weasel). Confere os erros
 // e avisos, que as animações de antes saem iguais com e sem transições, as peças (nomes, de onde partem, o peso,
 // a animação que vale para only=), o once com every= e o Godot (sem loop; com esqueleto, espelhadas).
@@ -1618,6 +1644,7 @@ async function main() {
   if (!only.length || only.some((o) => '_simplificar'.includes(o))) await simplifyCase();
   if (!only.length || only.some((o) => '_caminhos'.includes(o))) await pathsCase();
   if (!only.length || only.some((o) => '_avisos'.includes(o))) await warnCase();
+  if (!only.length || only.some((o) => '_ponto'.includes(o))) await atCase();
   if (!only.length || only.some((o) => '_tracado'.includes(o))) await traceCase();
   const secs = ((Date.now() - t0) / 1000).toFixed(1);
   console.log('');

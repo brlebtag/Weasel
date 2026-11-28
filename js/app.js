@@ -5136,77 +5136,25 @@
   view.addEventListener('pointercancel', endPointer);
 
   // ---------- clique numa figura: o cursor do editor vai para a linha dela ----------
-  let pickCtx = null;
-  // as linhas das figuras sob o mouse, da de cima para a de baixo (cópia de um def: a linha do use)
-  // as figuras sob o mouse, a de cima primeiro
-  // as figuras que aparecem no desenho (e que o clique pega), de baixo para cima: fn(el, geometria)
-  function eachShown(fn) {
-    const m = pvModel() || st.model, pose = currentPose();
-    for (const layer of S.orderLayers(m, pose)) {
-      if (!S.layerVisible(layer, pose, { guides: st.show.guides })) continue;
-      const lp = pose.lprops.get(layer.name);
-      if (lp && (lp.show === 0 || lp.opacity === 0)) continue;
-      let items = S.orderItems(layer.items, pose);
-      if (layer.zsort && m.has3d) items = S.zSort(m, pose, items);
-      for (const it of items) {
-        const el = it.el, pr = S.propsOf(pose, el);
-        if ((el.hidden && !pr.reveal) || pr.show === 0 || pr.opacity === 0) continue;
-        const g = S.geometry(m, pose, el);
-        if (g.segs.length) fn(el, g, layer, it.part);
-      }
-    }
-  }
+  // as figuras sob o mouse, a de cima primeiro (a conta é a do scene.js, a mesma do --at da linha de comando): a borda
+  // conta, com uns pixels de folga (um traço fino também dá para pegar)
   function hitsAt(e) {
     if (!st.model || isFilm() || st.build) return [];
     const R = viewRect(), [x, y] = toCanvas(e), z = st.view.z;
     if (x < R.x || y < R.y || x > R.x + R.w || y > R.y + R.h) return [];
-    const ctx = pickCtx || (pickCtx = document.createElement('canvas').getContext('2d'));
-    ctx.lineJoin = 'round';
-    ctx.lineCap = 'round';
-    const hits = [];
-    eachShown((el, g, layer, part) => {
-      const path = S.pathOf(g), open = el.type === 'stroke' || el.type === 'line';
-      // a borda conta, com uns pixels de folga (um traço fino também dá para pegar); o contorno que uma forma com
-      // inkon= pinta em outra camada só pega pela borda
-      ctx.lineWidth = (open ? el.w || 1 : el.ink || 0) + 10 / z;
-      if ((!open && part !== 'ink' && ctx.isPointInPath(path, x, y)) || ctx.isPointInStroke(path, x, y)) hits.push(el);
-    });
-    return hits.reverse();
+    return S.shapesAt(pvModel() || st.model, currentPose(), x, y, { guides: st.show.guides, slack: 10 / z }).map((h) => h.el);
   }
   // a linha do código de uma figura (a cópia de um componente leva à linha do use)
   const lineOfEl = (el) => { const m = st.model, i = el.use !== undefined ? el.use : el.line; return m.lineMap ? m.lineMap[i] : i; };
-  // A caixa de seleção e o Laço: as formas que eles tocam (um pedaço do contorno dentro). O contorno é lido em 16
-  // pedaços retos por curva; na caixa, um pedaço que só a atravessa também conta. As camadas guia ficam de fora
-  // (o clique ainda pega uma linha guia).
+  // A caixa de seleção e o Laço: as linhas das formas que eles tocam (um pedaço do contorno dentro; na caixa, um
+  // pedaço que só a atravessa também conta). As camadas guia ficam de fora (o clique ainda pega uma linha guia).
   function linesInArea(inside, cross) {
     const out = [];
-    const at = (s, t) => { const u = 1 - t; return [u * u * u * s[0] + 3 * u * u * t * s[2] + 3 * u * t * t * s[4] + t * t * t * s[6], u * u * u * s[1] + 3 * u * u * t * s[3] + 3 * u * t * t * s[5] + t * t * t * s[7]]; };
-    eachShown((el, g, layer) => {
+    for (const { el } of S.shapesIn(pvModel() || st.model, currentPose(), inside, cross, { guides: st.show.guides })) {
       const line = lineOfEl(el);
-      if (layer.guide || line === undefined || line < 0 || out.includes(line)) return;
-      const hit = g.segs.some((s) => {
-        let prev = null;
-        for (let k = 0; k <= 16; k++) {
-          const q = at(s, k / 16);
-          if (inside(q[0], q[1]) || (cross && prev && cross(prev[0], prev[1], q[0], q[1]))) return true;
-          prev = q;
-        }
-        return false;
-      });
-      if (hit) out.push(line);
-    });
-    return out;
-  }
-  // um pedaço reto passa pela caixa? (o recorte de Liang-Barsky)
-  function segInRect(ax, ay, bx, by, r) {
-    let t0 = 0, t1 = 1;
-    const dx = bx - ax, dy = by - ay;
-    for (const [p, q] of [[-dx, ax - r.x0], [dx, r.x1 - ax], [-dy, ay - r.y0], [dy, r.y1 - ay]]) {
-      if (p === 0) { if (q < 0) return false; continue; }
-      const t = q / p;
-      if (p < 0) { if (t > t1) return false; if (t > t0) t0 = t; } else { if (t < t0) return false; if (t < t1) t1 = t; }
+      if (line !== undefined && line >= 0 && !out.includes(line)) out.push(line);
     }
-    return true;
+    return out;
   }
   // o ponto está dentro do contorno do Laço? (o raio que cruza as bordas)
   function inPoly(P, x, y) {
@@ -5226,7 +5174,7 @@
     } else {
       const r = { x0: Math.min(q.a[0], q.b[0]), y0: Math.min(q.a[1], q.b[1]), x1: Math.max(q.a[0], q.b[0]), y1: Math.max(q.a[1], q.b[1]) };
       inside = (x, y) => x >= r.x0 && x <= r.x1 && y >= r.y0 && y <= r.y1;
-      cross = (ax, ay, bx, by) => segInRect(ax, ay, bx, by, r);
+      cross = (ax, ay, bx, by) => S.segInRect(ax, ay, bx, by, r);
     }
     const sigs = nodeSigs(), hit = linesInArea(inside, cross).filter((l) => sigs.has(l) && selectable(l));
     const got = q.lasso ? hit : [...new Set(hit.flatMap(pickUnit))];

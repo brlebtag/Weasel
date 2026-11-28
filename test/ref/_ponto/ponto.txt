@@ -1,0 +1,43 @@
+--at 15,15 --at 9.6,15 --at 90,25 --at 80,25: saída 0
+no ponto 15,15, a pose parada, de cima para baixo:
+  linha 3 de tema.weasel: rect borda, na camada frente (pelo use da linha 11)
+no ponto 9.6,15, a pose parada, de cima para baixo:
+  linha 3 de tema.weasel: rect borda, na camada frente (na borda; pelo use da linha 11)
+no ponto 90,25, a pose parada, de cima para baixo:
+  linha 17: ellipse cabeca, na camada frente
+no ponto 80,25, a pose parada, de cima para baixo:
+  linha 17: ellipse cabeca, na camada contorno (o contorno do inkon=)
+  linha 17: ellipse cabeca, na camada frente
+--at 60,40: saída 0
+no ponto 60,40, a pose parada:
+  nenhuma forma: só o fundo do canvas
+--at 60,40 --guides: saída 0
+no ponto 60,40, a pose parada, de cima para baixo:
+  linha 22: line regua, na camada guia
+--at 40,25 -a anda --frame 3: saída 0
+no ponto 40,25, anda, quadro 3, de cima para baixo:
+  linha 17: ellipse cabeca, na camada frente
+  linha 3 de tema.weasel: rect borda, na camada frente (pelo use da linha 11)
+--at 30,40..75,60: saída 0
+na caixa 30,40 a 75,60 (as formas com um pedaço do contorno nela), a pose parada, de cima para baixo:
+  linha 13: ellipse bola002, na camada frente (no repeat, i=2)
+  linha 13: ellipse bola001, na camada frente (no repeat, i=1)
+  linha 8: rect chao, na camada fundo
+--at 200,10 --at 150,90..160,95: saída 0
+no ponto 200,10, a pose parada:
+  (fora do canvas, que vai de 0,0 a 120,80: o que está aqui não aparece na imagem)
+  nenhuma forma
+na caixa 150,90 a 160,95 (as formas com um pedaço do contorno nela), a pose parada:
+  (fora do canvas, que vai de 0,0 a 120,80: o que está aqui não aparece na imagem)
+  nenhuma forma
+--at 90,25 --variant noite: saída 0
+no ponto 90,25, a pose parada, variante noite, de cima para baixo:
+  linha 17: ellipse cabeca, na camada frente
+--at 40,25 -a anda --frame 9: saída 2
+weasel: --frame 9 não existe em "anda" (quadros 0 a 3)
+--at 1,2,3: saída 2
+weasel: --at "1,2,3": use x,y (um ponto) ou x1,y1..x2,y2 (uma caixa), nas coordenadas do arquivo (as do canvas)
+--at 5,5 --variant all: saída 2
+weasel: --at olha uma variante de cada vez: --variant nome
+-e film --at 1,1: saída 2
+weasel: --at vale para desenhos; num filme, confira o ator no arquivo dele
