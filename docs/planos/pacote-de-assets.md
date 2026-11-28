@@ -1,6 +1,6 @@
 # Pacote de assets: o Claude fazendo interface, ícones e peças no Weasel
 
-**Situação:** proposta de 28/11/2026. **Etapa 1 feita no mesmo dia**, sem versão (nenhum código do Weasel mudou): a skill, o `CLAUDE.md` e o teste com o pacote vitoriano. Veja [como ficou](#como-ficou-a-etapa-1-28112026). Com o teste, a ordem das etapas mudou (decidido no mesmo dia), e **os consertos saíram na 1.82.1**, também no mesmo dia: veja [como ficou](#como-ficou-a-1821-28112026). **A etapa 2 (as texturas) saiu na 1.83.0**, no mesmo dia: veja [como ficou](#como-ficou-a-etapa-2-1830-28112026). A etapa 3 (o fluxo) espera o seu "pode fazer".
+**Situação:** proposta de 28/11/2026. **Etapa 1 feita no mesmo dia**, sem versão (nenhum código do Weasel mudou): a skill, o `CLAUDE.md` e o teste com o pacote vitoriano. Veja [como ficou](#como-ficou-a-etapa-1-28112026). Com o teste, a ordem das etapas mudou (decidido no mesmo dia), e **os consertos saíram na 1.82.1**, também no mesmo dia: veja [como ficou](#como-ficou-a-1821-28112026). **A etapa 2 (as texturas) saiu na 1.83.0**, no mesmo dia: veja [como ficou](#como-ficou-a-etapa-2-1830-28112026). **A etapa 3 (o fluxo) saiu na 1.84.0**, no mesmo dia: veja [como ficou](#como-ficou-a-etapa-3-1840-28112026). A etapa 4 (os itens pequenos da linguagem) espera o seu "pode fazer".
 
 **Origem:** um vídeo do YouTube sobre fazer arte de jogo por código com um agente, sem IA de imagem (a transcrição que você mandou, `https___www.youtube.com_watch.srt`). O autor mostra a ferramenta dele, o *Noct Asset Forge*. A transcrição não foi copiada para o repositório: o resumo abaixo basta. Os tempos entre parênteses são do vídeo.
 
@@ -263,7 +263,7 @@ Cada etapa só começa com o seu "pode fazer".
 - **Etapa 1, a skill e o teste (sem código no Weasel): feita em 28/11/2026,** veja [como ficou](#como-ficou-a-etapa-1-28112026). O pedido era este: o `.gitignore`, a skill e o `CLAUDE.md` (item 1). Depois, o teste: com o Weasel de hoje e a skill, o Claude faz um pacote pequeno (3 botões, 2 painéis, um modal de diálogo, 6 ícones, 2 divisórias e 2 slots), em vetor e em `art pixel`. O resultado é um mapa, como o das [três vistas](tres-vistas.md#o-protótipo-etapa-0): o que saiu bom, o que precisou de mais rodadas, quantas linhas tem cada peça e o que o Claude escreveu à mão que uma função faria. Os originais ficam ao lado deste plano, em `pacote-de-assets/`. O mapa pode mudar a ordem das outras etapas.
 - **1.82.1, os consertos** que o teste da etapa 1 achou: o `blur=` que vaza do `clip=`, o `use` que recusa um número da `palette` num parâmetro e o `art pixel` que deixa opaco o que é semitransparente (e ver se a faixa da vinheta some junto).
 - **Etapa 2, as texturas** (item 7): **feita na 1.83.0 (28/11/2026)**, com o `dither=full` da pergunta 14; veja [como ficou](#como-ficou-a-etapa-2-1830-28112026).
-- **Etapa 3, o fluxo:** o `weasel build`, com a linha `export`, a `expr` fora do filme, a folha do pacote e a versão em pixel art (um `--art`, ou `art=` no `export`), e o `--bg` para olhar uma peça num fundo (item 5); e o `npm run web -- --dir` com a galeria (item 6).
+- **Etapa 3, o fluxo: feita na 1.84.0 (28/11/2026),** veja [como ficou](#como-ficou-a-etapa-3-1840-28112026). O pedido era este: o `weasel build`, com a linha `export`, a `expr` fora do filme, a folha do pacote e a versão em pixel art (um `--art`, ou `art=` no `export`), e o `--bg` para olhar uma peça num fundo (item 5); e o `npm run web -- --dir` com a galeria (item 6).
 - **Etapa 4, os itens pequenos da linguagem:** `palette strict` (item 4), `--set` e `--vary` (item 2), `rough=` (item 3), os cantos do `rect` (`corner=notch` ou `chamfer`), o `join=` do contorno e pular cópias no `repeat`.
 - **Etapa 5, a interface no Godot** (item 8), conferida no Godot 4.7.2.
 
@@ -384,14 +384,47 @@ As texturas do item 7 e o `dither=full` da pergunta 14.
 - **Testes:** os casos `textura` (os três tipos, `seed=`, `angle=`, três texturas juntas e uma tábua que gira com o osso) e `estilo_pixel_full`. O `npm test` passa inteiro (1376 conferidos, 482 exemplos do guia), com os dois casos do fim de linha em LF.
 - **O guia:** a seção "Texturas sorteadas" no capítulo 3, com a imagem, a tabela e os cuidados; o `dither=full` no capítulo 13, com as duas imagens; a referência do `pattern` e do `art`; o README e a ajuda F1. A skill ensina as texturas e o `dither=full`.
 
+## Como ficou a etapa 3 (1.84.0, 28/11/2026)
+
+O item 5 (`weasel build`) e o item 6 (`npm run web -- --dir` e a galeria), com o `--art`, o `--bg` e a `expr` fora do filme. As perguntas 4, 5 e 6 foram respondidas pelas recomendações.
+
+### Na linha de comando (`cli/weasel.js`, `js/export.js`, `js/lang.js`)
+
+- **`--bg <cor>`:** o fundo no lugar do `bg=` do `canvas`, para olhar uma peça clara num fundo escuro sem mexer no arquivo. Aceita a cor sem o `#` (`--bg 5a6070`), porque no terminal o `#` começa um comentário.
+- **`--art "<estilo>"`:** o estilo no lugar da linha `art`. Uma linha `art` vai no fim do arquivo, e a leitura ganhou a opção `artLast` para ela ganhar (antes, com duas linhas `art`, valia a primeira, com um aviso, e isso continua valendo sem o `--art`).
+- **`--expr <nome|all>`:** o desenho com uma expressão, como no filme (`exprPose`), em PNG, JPG e SVG; `all` grava uma imagem por expressão (`rosto_feliz.png`), também com `--variant all`.
+- **A linha `export`:** `export "arquivo.png" scale= format= anim= frame= variant= expr= bg= art= [trim] [frames]`, com o caminho preso à pasta da peça (sem caminho absoluto e sem `..`). Ela só vale no `build` e só no arquivo da peça (a de um tema incluído não sai).
+- **`weasel build <pasta>`:** cada `.weasel` de `pasta/src` sai em `pasta/assets`, no mesmo caminho, pela mesma exportação de sempre, uma peça depois da outra. Saem a pose parada (fundo transparente), uma imagem por variante e por expressão, ou o que as linhas `export` pedem. Um arquivo que outro inclui (o tema) e um filme só saem com `export`. Um erro numa peça não para o build: a mensagem sai com arquivo, linha e coluna, a peça ganha um `✗`, e o código de saída é 1. No fim, a folha `assets/_folha.png` (as imagens por pasta, com o nome; as maiores que 360 pixels diminuem, e o nome diz quanto) e o resumo. `-o` escolhe a pasta, `--art` faz o pacote inteiro num estilo, `--bg` muda o fundo da folha, `--no-sheet` tira a folha e `--watch` refaz só a peça que mudou e as que incluem ela.
+
+### No editor e no servidor (`cli/web.js`, `js/app.js`)
+
+- **`npm run web -- --dir pasta`:** o editor abre os `.weasel` da pasta (pelo caminho, com as subpastas), e não os guardados no navegador. O `include` acha o arquivo a partir do que inclui, como na linha de comando, e as imagens guia vêm da pasta.
+- **Grava no disco** um instante depois de cada mudança (o Ctrl+S grava na hora), **só do próprio computador**: aberto de outro aparelho, mostra e não grava.
+- **Recarrega o que muda no disco** (Server-Sent Events): o arquivo aberto, mantendo o cursor, e os outros (um tema que muda redesenha a peça aberta). Se você também mexeu no arquivo, pergunta qual fica.
+- **A galeria** (`/galeria`, e um botão na barra dos arquivos): as peças de `assets/` em grade, por pasta, com o tamanho e o peso; o fundo (escuro, claro, branco ou xadrez), o zoom e os pixels nítidos; ela se atualiza sozinha a cada exportação e marca de laranja o que mudou. Um clique abre a peça no editor (`/?abrir=src/…`), achando o `.weasel` mesmo com o sufixo da variante ou da expressão.
+- **Sem `--dir`, nada muda:** o editor pergunta `/__dir/info` ao abrir (uma vez; no GitHub Pages e no `index.html` aberto direto, nem pergunta) e, ouvindo "sem pasta", usa os arquivos do navegador, como sempre.
+- **No modo pasta, ficam de fora:** renomear e apagar (o editor manda fazer na pasta e vê sozinho), os exemplos (eles seriam gravados na pasta) e os sons do `audio` (continuam vindo do navegador).
+
+### Conferido
+
+- **No pacote vitoriano:** `weasel build` faz as 16 peças, 19 imagens e a folha em uns 1,7 s; a versão em pixel art inteira, com `--art "pixel size=2 dither=bayer" -o …/pixel`, em uns 2,1 s. No teste da etapa 1, isso eram o `exportar.sh` (24 linhas), 16 arquivos de 3 linhas em `pixel/` e duas folhas de 68 linhas montadas à mão. As duas folhas que o build gravou estão abaixo (os originais do teste não mudaram).
+- **O `--watch`:** mudar um ícone refez 1 peça (0,5 s); mudar o tema refez as 16.
+- **Pela tela** (no navegador do app, numa cópia do pacote): o modo pasta abre a peça com o `include "../tema.weasel"`; o que escrevi no editor chegou ao disco; o arquivo mudado no disco recarregou no editor; o tema mudado no disco redesenhou a peça aberta; a galeria se atualizou depois de um `build`; o `?abrir=` abriu a peça certa. O clique na galeria abre o editor numa janela nova, e o navegador do app não abre janelas: ele foi conferido pelo endereço, não pelo clique.
+- **Testes:** o caso `_pacote` roda o `build` num pacote pequeno (`test/casos/pacote/`: um tema, um botão com variante, um ícone com três `export`, um rosto com expressão e uma peça com erro) e confere o relatório, os arquivos e a folha, também com `--art`. O `npm test` passa inteiro (1378 conferidos, 483 exemplos do guia), com os dois casos do fim de linha em LF.
+- **A skill** usa o `build` no lugar dos laços e da folha montada com `ref`, o `--bg` no lugar do truque da segunda linha `canvas`, e sugere o `--dir` para o usuário acompanhar.
+
+![A folha que o weasel build gravou do pacote vitoriano: as peças por pasta, cada uma com o nome; o modal diminuído a 50%](pacote-de-assets/etapa3/folha_build.png)
+
+![A mesma folha do pacote inteiro em pixel art, feita com --art](pacote-de-assets/etapa3/folha_build_pixel.png)
+
 ## Para decidir
 
 1. **Feito na etapa 1, como recomendado:** a skill em `.claude/skills/weasel/`, no git.
 2. **Feito na etapa 1, como recomendado:** o `CLAUDE.md` na raiz.
 3. **O pacote do teste:** o pedido do vídeo, porque o Zombie Escape Room não está nesta máquina. Quando ele voltar, a interface dele pode ser o próximo teste.
-4. **No `build`, um arquivo por peça** (como no vídeo) **ou várias peças num arquivo só**, com regiões (como as pranchetas do Illustrator)? Recomendo um arquivo por peça agora, e as regiões depois, se fizerem falta.
-5. **A linha `export`:** ela entra, ou o `build` só faz o PNG (mais as variantes e as expressões)? Recomendo que entre: o próprio arquivo diz o que sai dele.
-6. **O `--dir` grava no disco, ou só lê?** Recomendo gravar, só do próprio computador.
+4. **Decidido em 28/11/2026, como recomendado:** no `build`, um arquivo por peça; as regiões (várias peças num arquivo) ficam para depois, se fizerem falta.
+5. **Decidido em 28/11/2026, como recomendado:** a linha `export` entra.
+6. **Decidido em 28/11/2026, como recomendado:** o `--dir` grava no disco, só do próprio computador.
 7. **O `rough=` começa parado ou fervendo?** Recomendo parado, com `boil=` para ferver.
 8. **O `palette strict` confere também as espessuras** (`ink=`, `w=`) **ou só as cores?** Recomendo só as cores primeiro: uma espessura solta é comum e nem sempre é erro.
 9. **Feito na etapa 2:** `noise` e `stain`, como recomendado, e também o `speck`, porque o pacote do teste usou grão (o `ruido`, 600 pontos por azulejo). O `wood` ficou para depois (pergunta 16).

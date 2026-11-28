@@ -1,0 +1,5 @@
+# um botão com a variante hover: sai botao.png e botao_hover.png
+canvas 80 40 bg=none
+include "../tema.weasel"
+use moldura 10,5
+variant hover fundo=#2c3648

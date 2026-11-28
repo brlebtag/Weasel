@@ -1394,6 +1394,46 @@ ellipse cabeca 200,120 60 c=#f2c9a0 ink=3
 
 **Para aprender:** [Desenhar por cima de uma imagem](02-formas.md#desenhar-por-cima-de-uma-imagem-ref) e [uma imagem guia para cada movimento](09-animacao.md#uma-imagem-guia-para-cada-movimento).
 
+### `export`
+
+O que o `weasel build` grava deste arquivo, numa peça de um pacote. Sem nenhuma linha `export`, sai a pose parada em PNG (com uma imagem por variante e por expressão); com elas, saem só as linhas. As opções são as da linha de comando, escritas como atributo. O desenho não muda.
+
+```
+export "arquivo.png" [scale=n] [format=tipo] [anim=nome] [frame=n] [variant=nome] [expr=nome] [bg=cor] [art="estilo"] [trim] [frames]
+```
+
+<!-- conferir -->
+```weasel
+canvas 48 48 bg=none
+ellipse sol 24,24 18 c=#ffb000 ink=2
+export "sol.png"
+export "sol@4x.png" scale=4
+export "sol_fundo.jpg" bg=#3a3f4b
+export "sol_pixel.png" art="pixel size=4"
+```
+
+| Opção | O que faz | Valores | Padrão | Anima? |
+|---|---|---|---|---|
+| o arquivo | o nome do arquivo que sai, na pasta da peça em `assets/`; a extensão escolhe o formato | um nome entre aspas, que pode ter subpastas (`"grande/sol.png"`), sem caminho absoluto e sem `..` | obrigatório | não |
+| `scale=` | a escala (o `-s`) | de 0.05 a 16 | 1 | não |
+| `format=` | o formato pelo nome (o `-f`), quando a extensão não diz | `png`, `jpg`, `gif`, `webp`, `svg`, `txt`, `sheet`, `godot`, `tscn`, `build`, `mp4`, `mov`, `webm` ou `mkv` | o da extensão | não |
+| `anim=` | a animação (o `-a`): na sprite sheet, `all` = todas | o nome de uma `anim` | sem animação | não |
+| `frame=` | o quadro da animação (o `--frame`) | um número, de 0 em diante | 0 | não |
+| `variant=` | as cores de uma variante (o `--variant`) | o nome de uma `variant`, ou `all` | o desenho normal | não |
+| `expr=` | uma expressão (o `--expr`) | o nome de uma `expr`, ou `all` | sem expressão | não |
+| `bg=` | um fundo (o `--bg`); sem ele, o fundo sai transparente | uma cor `#hex`, ou `none` | transparente | não |
+| `art=` | um estilo só para esta saída (o `--art`) | o texto da linha `art`, entre aspas: `art="pixel size=2"` | o do arquivo (ou o `--art` do build) | não |
+| `trim` | recorta em volta do desenho (o `--trim`) | — | o `canvas` inteiro | não |
+| `frames` | um arquivo por quadro (o `--frames`) | — | um quadro | não |
+
+**Cuidado:**
+- O `export` só vale no arquivo da peça: o de um arquivo incluído (o tema) não sai.
+- Fora do `weasel build`, a linha não faz nada: `weasel peca.weasel -o x.png` grava só o `-o`.
+- Uma opção errada para o formato (um `anim=` que não existe, `frames` num GIF) aparece no build, como na linha de comando, e a peça ganha um `✗`.
+- `frame=` sem `anim=` dá aviso.
+
+**Para aprender:** [Um pacote de peças](22-linha-de-comando.md#um-pacote-de-peças-weasel-build).
+
 ## Camadas
 
 Uma camada é uma folha do desenho: as formas dela são pintadas juntas, com os mesmos recortes e efeitos.

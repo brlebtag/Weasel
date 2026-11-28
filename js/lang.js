@@ -12,8 +12,11 @@
     film: 'film', scene: 'film', shot: 'film', actor: 'film', camera: 'film', at: 'film', audio: 'film', sub: 'film', mark: 'film', mouth: 'rig',
     box: 'game', godot: 'game', tileset: 'game', tile: 'game', point: 'game',
     views: 'rig',
+    export: 'setup',
   };
   const FILM_CMDS = new Set(['scene', 'shot', 'actor', 'camera', 'at', 'audio', 'sub', 'mark']);
+  // os formatos do export (os mesmos do -f da linha de comando)
+  const EXPORT_FORMATS = ['png', 'jpg', 'gif', 'webp', 'svg', 'txt', 'sheet', 'godot', 'tscn', 'build', 'mp4', 'mov', 'webm', 'mkv'];
   // bocas do lip sync (padrão do Rhubarb Lip Sync): A fechada … F biquinho, G F/V, H L, X descanso
   const VISEMES = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'X'];
   const DRAWABLE = new Set(['shape', 'stroke', 'line', 'ellipse', 'rect', 'text', 'emitter']);
@@ -58,6 +61,7 @@
     point: ['bone'],
     ref: ['scale', 'rot', 'opacity', 'only', 'frames'],
     godot: ['body', 'root', 'normal', 'name', 'rig'],
+    export: ['scale', 'format', 'anim', 'frame', 'variant', 'expr', 'bg', 'art'],
     tileset: ['size'],
     tile: ['collision'],
   };
@@ -73,6 +77,7 @@
     tileset: ['auto', 'iso'],
     tile: ['solid', 'oneway'],
     ref: ['lock', 'hidden', 'front'],
+    export: ['trim', 'frames'],
     art: ['outline', 'small', 'color', 'old', 'bw', 'frame'],
   };
   // lock: só o editor lê (o desenho não deixa escolher nem arrastar a linha); a imagem não muda
@@ -679,7 +684,7 @@
       elements: [], named: new Map(),
       defs: new Map(), variants: [], variant: null, vars: null, files: X.files,
       film: null,
-      boxes: new Map(), points: new Map(), exprs: new Map(), refs: [], godot: null, tileset: null, mouth: null, has3d: false, viewsSpec: null, views: null,
+      boxes: new Map(), points: new Map(), exprs: new Map(), refs: [], exports: [], godot: null, tileset: null, mouth: null, has3d: false, viewsSpec: null, views: null,
       byLine: new Map(), lineMap: null,
       errors,
     };
@@ -1154,11 +1159,13 @@
           info(st, { art: a });
           if (!a) break;
           if (a.actors) bad(st, a.actorAt, 'actor= só vale num filme (aqui o art vale para o desenho todo)', 'warn');
-          if (artSt) { err(st.line, `art repetido: só um por arquivo (vale o da linha ${artSt.line + 1})`, st.cmdTok.from, st.cmdTok.to, 'warn'); break; }
+          // opts.artLast: a última linha art vale, sem aviso (o --art da linha de comando, que vem no fim)
+          if (artSt && !opts.artLast) { err(st.line, `art repetido: só um por arquivo (vale o da linha ${artSt.line + 1})`, st.cmdTok.from, st.cmdTok.to, 'warn'); break; }
           artSt = st;
-          if (a.style !== 'none') m.art = a;
+          m.art = a.style !== 'none' ? a : null;
           break;
         }
+        case 'export': { readExport(st, A); break; }
         case 'views': {
           // views tilt=30: a câmera do jogo (o que vai para a frente desce sin(tilt) px na tela por px)
           if (m.viewsSpec) { err(st.line, 'já existe uma linha views (vale a primeira)', st.cmdTok.from, st.cmdTok.to, 'warn'); break; }
@@ -2548,6 +2555,29 @@
 
     // ref nome "imagem.png" x,y scale= rot= opacity= only= frames=a..b [lock] [hidden] [front]: imagem guia para
     // desenhar por cima. Só aparece no editor (e na linha de comando com --refs); nunca sai nas exportações.
+    // export "arquivo.png" scale=2 …: o que o weasel build grava deste arquivo, na pasta da peça (assets/…). As
+    // opções são as da linha de comando, escritas como atributo. Um export de um arquivo incluído (o tema) não vale.
+    function readExport(st, A) {
+      const rec = info(st);
+      if (L[st.line].file !== X.mainFile) return;
+      const ft = st.pos[0];
+      if (!ft || ft.text[0] !== '"') { err(st.line, 'use: export "arquivo.png" scale=2 (o arquivo entre aspas, na pasta da peça)', ft ? ft.from : st.cmdTok.from, ft ? ft.to : st.cmdTok.to); return; }
+      const file = unq(ft.text);
+      if (!file || /^[\\/]|^[A-Za-z]:|(^|[\\/])\.\.([\\/]|$)/.test(file)) { err(st.line, 'o arquivo do export fica na pasta da peça: sem caminho absoluto e sem ..', ft.from, ft.to); return; }
+      const e = { file, line: L[st.line].line, scale: 1, format: null, anim: null, frame: null, variant: null, expr: null, bg: null, art: null, trim: false, frames: false };
+      for (const t of st.pos.slice(1)) {
+        if (FLAGS.export.includes(t.text)) e[t.text] = true;
+        else err(st.line, `opção desconhecida "${t.text}" (use ${FLAGS.export.join(', ')})`, t.from, t.to, 'warn');
+      }
+      if (A.has('scale')) e.scale = number(st, A.get('scale'), 1, 0.05, 16);
+      if (A.has('frame')) e.frame = Math.round(number(st, A.get('frame'), 0, 0, 1e7));
+      for (const k of ['format', 'anim', 'variant', 'expr', 'bg', 'art']) if (A.has(k)) e[k] = unq(A.get(k).text);
+      if (e.format && !EXPORT_FORMATS.includes(e.format)) bad(st, A.get('format'), `format= aceita ${EXPORT_FORMATS.join(', ')}`);
+      if (e.bg && e.bg !== 'none' && !HEX.test(e.bg)) bad(st, A.get('bg'), 'bg= aceita uma cor #hex ou none');
+      if (e.frame !== null && !e.anim) bad(st, A.get('frame'), 'frame= precisa de anim=', 'warn');
+      m.exports.push(e);
+      rec.export = e;
+    }
     function readRef(st, A) {
       // a imagem guia é do arquivo que você está desenhando: as dos arquivos incluídos não aparecem
       if (L[st.line].file !== X.mainFile) return;

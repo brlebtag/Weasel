@@ -536,6 +536,23 @@ O editor chama o `def` de **símbolo**, e cada `use` de **instância**. O painel
 - Para o `include` ([capítulo 6](06-componentes.md#vários-arquivos-include)) funcionar no editor, o arquivo incluído precisa estar aberto numa aba (**Arquivo › Abrir…**). O editor acha o arquivo pelo nome.
 - Num arquivo só de peças, que não desenha nada, ponha o cursor num `def`: a prévia mostra o componente, e dá para conferir as peças sem sair do arquivo.
 
+## Uma pasta do computador
+
+Aberto direto (o `index.html`, ou o GitHub Pages), o editor guarda os arquivos no navegador. Para trabalhar nos `.weasel` de uma pasta do computador (um pacote de peças, o projeto do jogo), abra o editor pelo servidor do Weasel, com `--dir`:
+
+```bash
+npm run web -- --dir vitoriano
+```
+
+- **A lista de arquivos** passa a ser a dos `.weasel` da pasta, com as subpastas (`src/icones/cruz.weasel`). O título da aba é o nome da pasta.
+- **O `include` acha o arquivo pelo caminho**, a partir do arquivo que inclui, como na linha de comando: `include "../tema.weasel"`. As imagens guia (`ref`) também vêm da pasta.
+- **Ele grava no disco**, um instante depois de cada mudança (o **Ctrl+S** grava na hora). Os arquivos guardados no navegador ficam como estão.
+- **Ele recarrega o que muda no disco:** quando outro programa grava um arquivo (o Claude, o seu editor de texto), o desenho muda sozinho. Se você também tinha mexido no mesmo arquivo, o editor pergunta qual versão fica.
+- **Grava só do próprio computador.** Aberto de outro aparelho da rede (o celular), o editor mostra a pasta, mas não grava.
+- **Arquivo novo** nasce na pasta do arquivo aberto. Para renomear ou apagar, use a própria pasta: o editor vê sozinho. Os exemplos não abrem nesse modo (eles seriam gravados na pasta).
+
+O botão de **galeria**, na barra dos arquivos, abre a página `/galeria`: as peças exportadas da pasta (`assets/`, ver o [`weasel build`](22-linha-de-comando.md#um-pacote-de-peças-weasel-build)) em grade, por pasta, com o tamanho de cada uma. Ela se atualiza sozinha a cada exportação, marca de laranja o que mudou, e tem o fundo (escuro, claro, branco ou xadrez), o zoom e os pixels nítidos para conferir. Um clique numa peça abre o arquivo dela no editor.
+
 ## Variantes
 
 - O seletor de variante fica na barra da vista do desenho. Ele mostra a versão escolhida da `variant` ([capítulo 6](06-componentes.md#variantes-variant)), sem mudar o código.

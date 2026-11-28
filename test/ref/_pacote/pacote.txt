@@ -1,0 +1,41 @@
+weasel build : saída 1
+✓ botoes/botao.weasel  → 2 arquivos: botao.png, botao_hover.png
+✗ com_erro.weasel  erro no código (acima)
+✓ icones/estrela.weasel  → 3 arquivos: estrela.png, estrela@2x.png, estrela_fundo.jpg
+✓ rosto.weasel  → 2 arquivos: rosto.png, rosto_feliz.png
+· tema.weasel  sem saída: outro arquivo inclui este (uma biblioteca, como o tema): só sai com uma linha export
+4 peças, 7 arquivos, 1 com erro, 1 sem saída · folha ../../out/_pacote/_folha.png (7 imagens) · (tempo)
+test/casos/pacote/src/com_erro.weasel:3:18: erro: cor desconhecida "naoexiste"
+  3 | rect r 0,0 20,20 c=naoexiste
+    |                  ^^^^^^^^^^^
+weasel: 1 erro(s); nada foi exportado (use --force para exportar ignorando as linhas com erro).
+arquivos:
+  _folha.png
+  botoes/botao.png
+  botoes/botao_hover.png
+  icones/estrela.png
+  icones/estrela@2x.png
+  icones/estrela_fundo.jpg
+  rosto.png
+  rosto_feliz.png
+
+weasel build --art pixel size=2 --no-sheet: saída 1
+✓ botoes/botao.weasel  → 2 arquivos: botao.png, botao_hover.png
+✗ com_erro.weasel  erro no código (acima)
+✓ icones/estrela.weasel  → 3 arquivos: estrela.png, estrela@2x.png, estrela_fundo.jpg
+✓ rosto.weasel  → 2 arquivos: rosto.png, rosto_feliz.png
+· tema.weasel  sem saída: outro arquivo inclui este (uma biblioteca, como o tema): só sai com uma linha export
+4 peças, 7 arquivos, 1 com erro, 1 sem saída · (tempo)
+test/casos/pacote/src/com_erro.weasel:3:18: erro: cor desconhecida "naoexiste"
+  3 | rect r 0,0 20,20 c=naoexiste
+    |                  ^^^^^^^^^^^
+weasel: 1 erro(s); nada foi exportado (use --force para exportar ignorando as linhas com erro).
+arquivos:
+  botoes/botao.png
+  botoes/botao_hover.png
+  icones/estrela.png
+  icones/estrela@2x.png
+  icones/estrela_fundo.jpg
+  rosto.png
+  rosto_feliz.png
+

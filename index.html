@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="64x64" href="docs/icone.png">
 <!-- o tema (Exibir › Tema) antes de pintar, para não piscar; a troca fica em js/ui-theme.js -->
 <script>try{var p=localStorage.getItem('weasel.theme');document.documentElement.dataset.theme=p==='dark'||(p==='system'&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'}catch(e){document.documentElement.dataset.theme='light'}</script>
-<link rel="stylesheet" href="css/style.css?v=1.83.0">
+<link rel="stylesheet" href="css/style.css?v=1.84.0">
 </head>
 <body>
 <header class="top">
@@ -33,6 +33,7 @@
       <button id="fileRen" class="ic" title="Renomear este arquivo" aria-label="Renomear"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.8 2.2a1.4 1.4 0 0 1 2 2L5.5 11.5l-2.8.8.8-2.8z"/><path d="M9.5 3.5l3 3"/></svg></button>
       <button id="fileDel" class="ic" title="Excluir este arquivo do navegador" aria-label="Excluir"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5h11M6 4.5V3a.5.5 0 0 1 .5-.5h3a.5.5 0 0 1 .5.5v1.5M4 4.5l.7 9a1 1 0 0 0 1 .9h4.6a1 1 0 0 0 1-.9l.7-9M6.7 7v4.5M9.3 7v4.5"/></svg></button>
       <button id="fileZip" class="ic" title="Baixar todos os arquivos num .zip" aria-label="Baixar todos" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.8 3h12.4v3H1.8zM2.8 6v7.5h10.4V6M8 7.5v4M6 9.8l2 2 2-2"/></svg></button>
+      <a id="dirGallery" class="ic" href="/galeria" target="weasel-galeria" title="Galeria: as peças exportadas da pasta (weasel build), atualizadas sozinhas" aria-label="Galeria" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="5" height="5"/><rect x="9" y="2" width="5" height="5"/><rect x="2" y="9" width="5" height="5"/><rect x="9" y="9" width="5" height="5"/></svg></a>
       <button id="mediaBtn" title="Sons guardados neste navegador (para o audio dos filmes)" hidden>♪</button>
     </div>
     <div id="editor"></div>
@@ -133,7 +134,8 @@
       <tr><td><code>pattern nome hatch|dots [cross] c= bg= gap= w= r= angle=</code></td><td>Preenchimento de hachura (linhas; <code>cross</code> cruza) ou pontos. Use o nome em <code>c=</code> de formas fechadas; o padrão acompanha a forma quando ela se mexe.</td></tr>
       <tr><td><code>pattern nome noise|stain|speck c= bg= scale= amount= seed= angle=</code></td><td>Textura sorteada: nuvens, manchas ou pontinhos soltos (grão). <code>scale=</code> é o tamanho, <code>amount=</code> a força (ou o quanto cobre), <code>seed=</code> outro sorteio. Com uma cor transparente e sem <code>bg=</code>, junta com outras por cima.</td></tr>
       <tr><td><code>variant nome chave=valor … show= hide=</code></td><td>Outra versão das cores: troca valores da <code>palette</code>. <code>hide=elmo,espada</code> esconde formas ou camadas nessa versão e <code>show=chapeu</code> mostra as que têm <code>hidden</code> (peças trocáveis). Escolha no seletor da vista e exporte uma ou todas.</td></tr>
-      <tr><td><code>include "arquivo.weasel"</code></td><td>Usa outro arquivo (palette, componentes, ossos…). No navegador, o arquivo precisa estar na lista de arquivos.</td></tr>
+      <tr><td><code>include "arquivo.weasel"</code></td><td>Usa outro arquivo (palette, componentes, ossos…). No navegador, o arquivo precisa estar na lista de arquivos (no modo pasta, <code>npm run web -- --dir</code>, o caminho é a partir do arquivo que inclui).</td></tr>
+      <tr><td><code>export "arquivo.png" scale= format= anim= variant= expr= bg= art= [trim]</code></td><td>O que o <code>weasel build</code> grava desta peça de um pacote, na pasta dela (as opções da linha de comando). Sem nenhum, sai a pose parada em PNG.</td></tr>
       <tr><td><code>ref nome "imagem.png" x,y scale= rot= opacity= only= frames=a..b [lock] [hidden] [front]</code></td><td>Imagem guia por baixo, para desenhar por cima. Nunca sai na exportação. <code>lock</code> não deixa arrastar, <code>hidden</code> esconde, <code>front</code> põe por cima, <code>only=</code>/<code>frames=</code> mostram só em certas animações e quadros. Use o painel <b>Referências</b> para adicionar e ajustar.</td></tr>
       <tr><td><code>unity unit= root=x,y collider=l,a,dx,dy</code></td><td>Pixels por unidade, ponto raiz e colisor da Unity. Aparece como guia e vai no JSON da sprite sheet.</td></tr>
     </table>
@@ -426,51 +428,51 @@ at 3s heroi.pos=1400,900 camera.pos=1300,540 ease=out</pre>
   </div>
 </dialog>
 
-<script src="js/geom.js?v=1.83.0"></script>
-<script src="js/lang.js?v=1.83.0"></script>
-<script src="js/views.js?v=1.83.0"></script>
-<script src="js/simplify.js?v=1.83.0"></script>
-<script src="js/trace.js?v=1.83.0"></script>
-<script src="js/pathops.js?v=1.83.0"></script>
-<script src="js/art.js?v=1.83.0"></script>
-<script src="js/scene.js?v=1.83.0"></script>
-<script src="js/film.js?v=1.83.0"></script>
-<script src="js/audio.js?v=1.83.0"></script>
-<script src="js/nle.js?v=1.83.0"></script>
-<script src="js/webm.js?v=1.83.0"></script>
-<script src="js/svg.js?v=1.83.0"></script>
-<script src="js/gif.js?v=1.83.0"></script>
-<script src="js/webp.js?v=1.83.0"></script>
-<script src="js/mp4.js?v=1.83.0"></script>
-<script src="js/zip.js?v=1.83.0"></script>
-<script src="js/normal.js?v=1.83.0"></script>
-<script src="js/export.js?v=1.83.0"></script>
-<script src="js/godot.js?v=1.83.0"></script>
-<script src="js/rig.js?v=1.83.0"></script>
-<script src="js/editor.js?v=1.83.0"></script>
-<script src="js/examples.js?v=1.83.0"></script>
-<script src="js/ui-theme.js?v=1.83.0"></script>
-<script src="js/timeline.js?v=1.83.0"></script>
-<script src="js/keys.js?v=1.83.0"></script>
-<script src="js/app.js?v=1.83.0"></script>
-<script src="js/ui-menu.js?v=1.83.0"></script>
-<script src="js/ui-shell.js?v=1.83.0"></script>
-<script src="js/ui-3d.js?v=1.83.0"></script>
-<script src="js/ui-compare.js?v=1.83.0"></script>
-<script src="js/ui-props.js?v=1.83.0"></script>
-<script src="js/ui-select.js?v=1.83.0"></script>
-<script src="js/ui-draw.js?v=1.83.0"></script>
-<script src="js/ui-pen.js?v=1.83.0"></script>
-<script src="js/ui-pencil.js?v=1.83.0"></script>
-<script src="js/ui-trace.js?v=1.83.0"></script>
-<script src="js/ui-paths.js?v=1.83.0"></script>
-<script src="js/ui-cut.js?v=1.83.0"></script>
-<script src="js/ui-layers.js?v=1.83.0"></script>
-<script src="js/ui-symbols.js?v=1.83.0"></script>
-<script src="js/ui-bones.js?v=1.83.0"></script>
-<script src="js/ui-anim.js?v=1.83.0"></script>
-<script src="js/ui-film.js?v=1.83.0"></script>
-<script src="js/ui-style.js?v=1.83.0"></script>
-<script src="js/ui-keys.js?v=1.83.0"></script>
+<script src="js/geom.js?v=1.84.0"></script>
+<script src="js/lang.js?v=1.84.0"></script>
+<script src="js/views.js?v=1.84.0"></script>
+<script src="js/simplify.js?v=1.84.0"></script>
+<script src="js/trace.js?v=1.84.0"></script>
+<script src="js/pathops.js?v=1.84.0"></script>
+<script src="js/art.js?v=1.84.0"></script>
+<script src="js/scene.js?v=1.84.0"></script>
+<script src="js/film.js?v=1.84.0"></script>
+<script src="js/audio.js?v=1.84.0"></script>
+<script src="js/nle.js?v=1.84.0"></script>
+<script src="js/webm.js?v=1.84.0"></script>
+<script src="js/svg.js?v=1.84.0"></script>
+<script src="js/gif.js?v=1.84.0"></script>
+<script src="js/webp.js?v=1.84.0"></script>
+<script src="js/mp4.js?v=1.84.0"></script>
+<script src="js/zip.js?v=1.84.0"></script>
+<script src="js/normal.js?v=1.84.0"></script>
+<script src="js/export.js?v=1.84.0"></script>
+<script src="js/godot.js?v=1.84.0"></script>
+<script src="js/rig.js?v=1.84.0"></script>
+<script src="js/editor.js?v=1.84.0"></script>
+<script src="js/examples.js?v=1.84.0"></script>
+<script src="js/ui-theme.js?v=1.84.0"></script>
+<script src="js/timeline.js?v=1.84.0"></script>
+<script src="js/keys.js?v=1.84.0"></script>
+<script src="js/app.js?v=1.84.0"></script>
+<script src="js/ui-menu.js?v=1.84.0"></script>
+<script src="js/ui-shell.js?v=1.84.0"></script>
+<script src="js/ui-3d.js?v=1.84.0"></script>
+<script src="js/ui-compare.js?v=1.84.0"></script>
+<script src="js/ui-props.js?v=1.84.0"></script>
+<script src="js/ui-select.js?v=1.84.0"></script>
+<script src="js/ui-draw.js?v=1.84.0"></script>
+<script src="js/ui-pen.js?v=1.84.0"></script>
+<script src="js/ui-pencil.js?v=1.84.0"></script>
+<script src="js/ui-trace.js?v=1.84.0"></script>
+<script src="js/ui-paths.js?v=1.84.0"></script>
+<script src="js/ui-cut.js?v=1.84.0"></script>
+<script src="js/ui-layers.js?v=1.84.0"></script>
+<script src="js/ui-symbols.js?v=1.84.0"></script>
+<script src="js/ui-bones.js?v=1.84.0"></script>
+<script src="js/ui-anim.js?v=1.84.0"></script>
+<script src="js/ui-film.js?v=1.84.0"></script>
+<script src="js/ui-style.js?v=1.84.0"></script>
+<script src="js/ui-keys.js?v=1.84.0"></script>
 </body>
 </html>

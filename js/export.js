@@ -54,9 +54,11 @@
   const solidBg = (model) => { const bg = model.canvas.bg; return typeof bg === 'string' ? bg : bg && bg.stops ? bg.stops[0].c : '#ffffff'; };
 
   // As funções *Canvas / *Bytes / *Text não dependem do navegador: a linha de comando usa as mesmas.
+  // a pose do quadro, com a expressão o.expr (uma expr do arquivo) por cima, como no filme
+  const posed = (model, animName, frame, o) => { const p = S.makePose(model, animName, frame); return o && o.expr ? S.exprPose(model, p, { from: o.expr, to: o.expr, u: 1 }) : p; };
   function imageCanvas(model, animName, frame, o) {
     const rect = o.rect || (o.trim ? contentRect(model, [animName || null], o.margin) : fullRect(model));
-    return S.renderImage(model, S.makePose(model, animName, frame), { scale: o.scale, rect, transparent: o.format !== 'jpg' && o.transparent, guides: o.guides, joints: o.joints, refs: o.refs });
+    return S.renderImage(model, posed(model, animName, frame, o), { scale: o.scale, rect, transparent: o.format !== 'jpg' && o.transparent, guides: o.guides, joints: o.joints, refs: o.refs });
   }
 
   // A trajetória (linha de comando --trajectory): o caminho dos pés (anim feet=) ou dos pontos em todos os quadros da
@@ -413,7 +415,7 @@
 
   function svgText(model, animName, frame, o) {
     const rect = o.rect || (o.trim ? contentRect(model, [animName || null], o.margin) : fullRect(model));
-    return W.svg.render(model, S.makePose(model, animName, frame), { scale: o.scale, rect, transparent: o.transparent, guides: o.guides });
+    return W.svg.render(model, posed(model, animName, frame, o), { scale: o.scale, rect, transparent: o.transparent, guides: o.guides });
   }
 
   async function image(model, animName, frame, o) {

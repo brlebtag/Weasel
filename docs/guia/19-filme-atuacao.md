@@ -76,6 +76,7 @@ Repare como cada expressão usa uma coisa diferente:
 
 - Os ossos da expressão tomam o lugar dos da animação que o ator está tocando. Os outros ossos continuam na animação.
 - Duas expressões não podem ter o mesmo nome. A linha `expr` não tem `ease=`: o ritmo da troca vem do `ease=` do `at`.
+- Fora do filme, a linha de comando desenha o personagem com cada expressão: `node cli/weasel.js heroi.weasel --expr all -t` grava `heroi.png`, `heroi_feliz.png`, `heroi_bravo.png`… (os retratos de um diálogo de jogo; ver o [capítulo 22](22-linha-de-comando.md#uma-imagem)).
 
 ## Marcadores: `mark`
 

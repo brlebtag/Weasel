@@ -253,10 +253,87 @@
     return { n: at.length, only: twins > 0, from };
   }
 
-  const resolveFile = (name) => {
+  // ---------- modo pasta (npm run web -- --dir pasta) ----------
+  // Os arquivos são os .weasel da pasta, pelo caminho dentro dela (src/icones/cruz.weasel), e não os guardados no
+  // navegador. O editor lê do disco, grava no disco um pouco depois de cada mudança e recarrega o que muda lá (o
+  // agente, o build). O include acha o arquivo pelo caminho, a partir do arquivo que inclui, como na linha de comando.
+  // disk: o texto que está no disco de cada arquivo (o último lido ou gravado); inc: o caminho de cada nome de include
+  const DIR = { on: false, name: '', disk: new Map(), inc: new Map(), tried: new Set(), writing: new Map() };
+  const dirNorm = (p) => {
+    const out = [];
+    for (const s of p.split('/')) { if (!s || s === '.') continue; if (s === '..') out.pop(); else out.push(s); }
+    return out.join('/');
+  };
+  const dirOf = (p) => (p.includes('/') ? p.slice(0, p.lastIndexOf('/')) : '');
+  const resolveFile = (name, from) => {
+    if (DIR.on) {
+      const base = dirOf(DIR.inc.get(from) || from || st.current), p = dirNorm((base ? base + '/' : '') + name);
+      for (const k of [p, p + '.weasel']) if (st.files.has(k)) { DIR.inc.set(name, k); return k === st.current ? editor.value : st.files.get(k); }
+      return null;
+    }
     for (const k of [name, name + '.weasel']) if (st.files.has(k)) return k === st.current ? editor.value : st.files.get(k);
     return null;
   };
+  // grava o arquivo no disco, se mudou desde a última leitura ou gravação
+  async function dirWrite(name) {
+    if (DIR.readonly) return true;
+    const text = name === st.current ? editor.value : st.files.get(name);
+    if (text === undefined || DIR.disk.get(name) === text || DIR.writing.get(name) === text) return true;
+    DIR.writing.set(name, text);
+    try {
+      const r = await fetch('/__dir/file?p=' + encodeURIComponent(name), { method: 'PUT', body: text });
+      if (!r.ok) { hint(`Não gravei "${name}" na pasta: ${await r.text()}`, 4000); return false; }
+      DIR.disk.set(name, text);
+      return true;
+    } catch (e) { hint(`Não gravei "${name}" na pasta (o servidor parou?).`, 4000); return false; } finally { DIR.writing.delete(name); }
+  }
+  // um arquivo mudou no disco: recarrega (se você não mexeu nele desde a última gravação) ou pergunta
+  async function dirChanged(p, gone) {
+    if (!/\.weasel$/i.test(p)) {
+      // uma imagem guia da pasta mudou: lê de novo
+      if (IMAGE_EXT.test(p) && st.model && st.model.refs.some((r) => dirNorm((dirOf(st.current) ? dirOf(st.current) + '/' : '') + r.file) === p)) { DIR.tried.delete(p); dirRefs(true); }
+      return;
+    }
+    if (gone) {
+      if (p !== st.current && st.files.has(p)) { st.files.delete(p); DIR.disk.delete(p); fillFileSelect(); reparse(); }
+      return;
+    }
+    let text;
+    try { const r = await fetch('/__dir/raw?p=' + encodeURIComponent(p), { cache: 'no-store' }); if (!r.ok) return; text = (await r.text()).replace(/^﻿/, ''); } catch (e) { return; }
+    if (text === DIR.disk.get(p) || text === DIR.writing.get(p)) return; // a nossa própria gravação
+    const before = DIR.disk.get(p);
+    DIR.disk.set(p, text);
+    if (p !== st.current) {
+      const isNew = !st.files.has(p);
+      st.files.set(p, text);
+      if (isNew) fillFileSelect();
+      reparse();
+      return;
+    }
+    // o arquivo aberto: com mudanças suas ainda não gravadas, pergunta qual fica
+    if (editor.value !== before && editor.value !== text) {
+      if (!confirm(`"${p}" mudou na pasta (outro programa gravou), e você também mexeu nele.\n\nOK: fica a versão da pasta.\nCancelar: fica a sua, gravada por cima.`)) { dirWrite(p); return; }
+    }
+    const c = editor.ta.selectionStart;
+    editor.setValue(text, true);
+    try { editor.ta.selectionStart = editor.ta.selectionEnd = Math.min(c, text.length); } catch (e) { /* sem cursor */ }
+    hint(`"${p}" mudou na pasta: recarregado.`, 1800);
+  }
+  // as imagens guia (ref) do arquivo aberto vêm da pasta, pelo caminho a partir dele
+  async function dirRefs(force) {
+    if (!DIR.on || !st.model) return;
+    let got = false;
+    for (const r of st.model.refs) {
+      const p = dirNorm((dirOf(st.current) ? dirOf(st.current) + '/' : '') + r.file);
+      if ((!force && imageInfo(r.file)) || DIR.tried.has(p)) continue;
+      DIR.tried.add(p);
+      try {
+        const res = await fetch('/__dir/raw?p=' + encodeURIComponent(p), { cache: 'no-store' });
+        if (res.ok && (await addImage(r.file, await res.arrayBuffer(), false))) got = true;
+      } catch (e) { /* a imagem não está na pasta */ }
+    }
+    if (got) { fillRefPanel(); draw(); }
+  }
   // want: o def da prévia (com os valores do painel), só para o que aparece no editor
   const parseFor = (variant, want, params) => L.parse(editor.value, {
     file: st.current, resolve: resolveFile, media: mediaInfo, image: (f) => !!imageInfo(f), imageHint: 'abra a imagem no painel "Referências" para ela ficar guardada neste navegador', variant: variant || null,
@@ -1583,6 +1660,8 @@
   }
 
   function saveWorkspace() {
+    // no modo pasta, o arquivo vai para o disco, e os guardados no navegador ficam como estão
+    if (DIR.on) { dirWrite(st.current); store.set('weasel.dir.' + DIR.name, st.current); dirRefs(); return; }
     store.set('weasel.files', JSON.stringify(Object.fromEntries(st.files)));
     store.set('weasel.current', st.current);
   }
@@ -6091,8 +6170,13 @@
     for (let i = 2; ; i++) if (!st.files.has(`${stem}${i}.weasel`)) return `${stem}${i}.weasel`;
   }
   $('fileSel').addEventListener('change', (e) => openFile(e.target.value));
-  $('fileAdd').addEventListener('click', () => openFile(uniqueName('desenho.weasel'), W.blankProgram));
+  $('fileAdd').addEventListener('click', () => {
+    // no modo pasta, o arquivo novo nasce na pasta do arquivo aberto
+    if (DIR.on) { const d = dirOf(st.current); openFile(uniqueName((d ? d + '/' : '') + 'desenho.weasel'), W.blankProgram); return; }
+    openFile(uniqueName('desenho.weasel'), W.blankProgram);
+  });
   $('fileRen').addEventListener('click', () => {
+    if (DIR.on) { hint('No modo pasta, renomeie o arquivo na própria pasta: o editor vê o nome novo sozinho.', 3600); return; }
     let name = prompt('Novo nome do arquivo:', st.current);
     if (!name || name === st.current) return;
     if (!/\.\w+$/.test(name)) name += '.weasel';
@@ -6105,6 +6189,7 @@
     openFile(name, src);
   });
   $('fileDel').addEventListener('click', () => {
+    if (DIR.on) { hint('No modo pasta, apague o arquivo na própria pasta: o editor tira ele da lista sozinho.', 3600); return; }
     if (st.files.size < 2) { hint('Este é o único arquivo.', 2000); return; }
     if (!confirm(`Excluir "${st.current}" deste navegador? (o arquivo baixado, se houver, continua no seu computador)`)) return;
     saveGuides(st.current, null);
@@ -6121,6 +6206,8 @@
   function openExample(id) {
     const x = W.examples.find((e) => e.id === id);
     if (!x) return;
+    // no modo pasta, um exemplo iria parar na pasta: os exemplos abrem no editor sem --dir
+    if (DIR.on) { hint('No modo pasta, os exemplos não abrem (eles seriam gravados na pasta). Abra o editor sem --dir para vê-los.', 4000); return; }
     const name = x.file + '.weasel';
     // exemplos que usam include trazem junto os arquivos de que precisam (sem apagar versões editadas)
     for (const depId of x.deps || []) {
@@ -6201,6 +6288,8 @@
     openFiles(list, { at });
   });
   function saveFile() {
+    // no modo pasta, Salvar grava na pasta na hora (sem esperar)
+    if (DIR.on) { dirWrite(st.current).then((ok) => { if (ok) hint(`Gravado em ${DIR.name}/${st.current}.`, 1800); }); return; }
     W.exporter.download(new Blob([editor.value], { type: 'text/plain;charset=utf-8' }), st.current);
   }
 
@@ -6498,16 +6587,50 @@
   window.addEventListener('blur', () => { st.space = null; stage.classList.remove('space'); });
 
   // ---------- início ----------
-  let files = null;
-  try { files = JSON.parse(store.get('weasel.files') || 'null'); } catch (e) { files = null; }
-  if (files && Object.keys(files).length) {
-    for (const [k, v] of Object.entries(files)) st.files.set(k, v);
-    const cur = store.get('weasel.current');
-    openFile(st.files.has(cur) ? cur : [...st.files.keys()][0]);
-  } else {
-    const old = store.get('weasel.src');
-    if (old && old.trim()) openFile((store.get('weasel.name') || 'desenho') + '.weasel', old);
-    else openFile(W.examples[0].file + '.weasel', W.examples[0].src);
+  // Servido pelo npm run web -- --dir, o editor abre os arquivos da pasta (o modo pasta). A pergunta é feita antes de
+  // abrir qualquer arquivo; no GitHub Pages e no index.html aberto direto, ela nem é feita, e tudo é como sempre.
+  let dirInfo = null;
+  if (/^https?:$/.test(location.protocol) && !/github\.io$/i.test(location.hostname)) {
+    try {
+      const xhr = new XMLHttpRequest();
+      xhr.open('GET', '/__dir/info', false);
+      xhr.send();
+      if (xhr.status === 200) dirInfo = JSON.parse(xhr.responseText);
+    } catch (e) { dirInfo = null; }
+  }
+  if (dirInfo && dirInfo.files) startDir(dirInfo);
+  else startLocal();
+  function startLocal() {
+    let files = null;
+    try { files = JSON.parse(store.get('weasel.files') || 'null'); } catch (e) { files = null; }
+    if (files && Object.keys(files).length) {
+      for (const [k, v] of Object.entries(files)) st.files.set(k, v);
+      const cur = store.get('weasel.current');
+      openFile(st.files.has(cur) ? cur : [...st.files.keys()][0]);
+    } else {
+      const old = store.get('weasel.src');
+      if (old && old.trim()) openFile((store.get('weasel.name') || 'desenho') + '.weasel', old);
+      else openFile(W.examples[0].file + '.weasel', W.examples[0].src);
+    }
+  }
+  function startDir(info) {
+    DIR.on = true;
+    DIR.name = info.name;
+    DIR.readonly = !info.local;
+    for (const [k, v] of Object.entries(info.files)) { st.files.set(k, v); DIR.disk.set(k, v); }
+    // uma pasta sem nenhum .weasel: um desenho em branco, que só vai para o disco quando você mexer nele
+    if (!st.files.size) { st.files.set('desenho.weasel', W.blankProgram); DIR.disk.set('desenho.weasel', W.blankProgram); }
+    document.title = `${info.name} — Weasel`;
+    $('dirGallery').hidden = false;
+    $('fileSel').title = `Os arquivos .weasel da pasta ${info.name} (o include acha o arquivo pelo caminho, a partir do que inclui)`;
+    $('fileDel').title = 'No modo pasta, apague o arquivo na própria pasta';
+    if (DIR.readonly) hint('Aberto de outro aparelho: o editor mostra a pasta, mas não grava nela.', 5000);
+    // ?abrir=src/icones/cruz.weasel (a galeria abre assim), ou o último aberto nesta pasta, ou o primeiro que não é tema
+    const want = new URLSearchParams(location.search).get('abrir'), saved = store.get('weasel.dir.' + info.name);
+    const keys = [...st.files.keys()].sort();
+    openFile(st.files.has(want) ? want : st.files.has(saved) ? saved : keys.find((k) => !/(^|\/)tema\.weasel$/.test(k)) || keys[0]);
+    const ev = new EventSource('/__dir/events');
+    ev.onmessage = (e) => { let d = null; try { d = JSON.parse(e.data); } catch (er) { return; } dirChanged(d.path, d.gone); };
   }
 
   idb.all().then(async (list) => {

@@ -271,11 +271,17 @@ Um SVG da coruja e um de cada variante de cor: `coruja.svg`, `coruja_neve.svg` e
 | `--guides` | inclui as camadas `guide` | — | desligada: as camadas `guide` não saem |
 | `--joints` | as juntas dos ossos, para conferir os pivôs: uma bolinha em cada uma e um traço até a do pai. Nas [três vistas](17-jogo-tres-vistas.md#quando-as-vistas-não-batem-sidexy-e-backxy), a junta de cada vista (em azul, a desenhada: `side=x,y` ou `back=x,y`) | — | desligada |
 | `--refs` | desenha as imagens guia (`ref`) por baixo, para conferir o traço | — | desligada |
+| `--bg` | o fundo, no lugar do `bg=` do `canvas`: para olhar uma peça clara num fundo escuro | uma cor, com ou sem o `#` (`5a6070`); `none` = transparente | o `bg=` do `canvas` |
+| `--art` | pinta num estilo, no lugar da linha `art` do arquivo ([capítulo 13](13-estilos.md)) | o mesmo texto da linha `art`, entre aspas: `--art "pixel size=2 dither=bayer"`; `none` tira o estilo | a linha `art` do arquivo |
+| `--expr` | o desenho com uma expressão (`expr`) do arquivo, como no filme ([capítulo 19](19-filme-atuacao.md#expressões-expr)) | o nome de uma `expr`; ou `all`: o desenho e uma imagem para cada expressão (`goblin.png`, `goblin_feliz.png`…) | sem expressão |
 
 - `--trim` mede o desenho em **todos** os quadros da animação, então o recorte é o mesmo em todos. Ele nunca passa da borda do `canvas`.
 - `--frame` sem `-a` dá erro: `--frame precisa de --anim`. Um quadro que não existe também: `--frame 30 não existe em "jump" (quadros 0 a 23)`.
 - O JPG não tem transparência: com `-t`, ele sai com o fundo do `canvas`.
 - O SVG sai sem o estilo do `art` (a resposta avisa). O `.txt` só sai de um desenho com `art ascii` ([capítulo 13](13-estilos.md#letras-art-ascii)); em outro, a resposta é `o .txt sai do estilo ascii (ponha "art ascii" no arquivo)`.
+- No terminal, o `#` começa um comentário: escreva `--bg 5a6070`, sem o `#`, ou `--bg "#5a6070"`, entre aspas. Com `-t` junto, é erro: `use --bg (um fundo) ou -t (sem fundo), não os dois`.
+- O `--art` vale também num arquivo que já tem uma linha `art`: a do comando ganha. Num filme, é erro.
+- O `--expr` sai em PNG, JPG e SVG. Com `--variant all` junto, sai uma imagem de cada expressão em cada variante (`botao_hover_feliz.png`).
 - As variantes estão no [capítulo 6](06-componentes.md#variantes-variant); as camadas `guide`, no [capítulo 4](04-camadas.md#camada-de-construção-guide); as imagens guia, no [capítulo 9](09-animacao.md#uma-imagem-guia-para-cada-movimento).
 
 ## Uma animação
@@ -778,6 +784,66 @@ salvo coruja.gif  480×480, 48 quadros · 843 KB
 - Precisa de um arquivo: com `-e` ou `-`, a resposta é `--watch precisa de um arquivo de entrada`.
 - Vale com qualquer formato: `-o coruja.png`, uma sprite sheet, a cena do Godot, um vídeo.
 
+## Um pacote de peças: `weasel build`
+
+Um **pacote** é um conjunto de peças que vão juntas para o jogo: botões, painéis, ícones, molduras. Cada peça é um arquivo, e todas incluem o mesmo tema (as cores e os componentes). O `build` exporta o pacote inteiro de uma vez:
+
+```
+vitoriano/
+  src/
+    tema.weasel                as cores e os def de todas as peças
+    botoes/botao.weasel        uma peça por arquivo, com include "../tema.weasel"
+    icones/cruz.weasel
+  assets/                      o build grava aqui
+```
+
+```bash
+node cli/weasel.js build vitoriano
+```
+
+```
+✓ botoes/botao.weasel  → 2 arquivos: botao.png, botao_hover.png
+✓ icones/cruz.weasel  → assets/icones/cruz.png
+· tema.weasel  sem saída: outro arquivo inclui este (uma biblioteca, como o tema): só sai com uma linha export
+2 peças, 3 arquivos, 1 sem saída · folha assets/_folha.png (3 imagens) · 0.4 s
+```
+
+- Cada `.weasel` de `src/` vira um PNG em `assets/`, **no mesmo caminho**: `src/icones/cruz.weasel` vira `assets/icones/cruz.png`. Sai a pose parada, no tamanho do `canvas`, com fundo transparente.
+- Com variantes, sai uma imagem por variante (`botao_hover.png`); com expressões (`expr`), uma por expressão (`goblin_feliz.png`).
+- **Um arquivo que outro inclui** (o tema) é uma biblioteca e não sai. Um filme também não. Os dois saem com uma linha `export` (abaixo).
+- **Um erro numa peça não para o build:** a mensagem aparece, com o arquivo, a linha e a coluna, a peça ganha um `✗`, as outras saem, e o código de saída é 1.
+- **A folha** (`assets/_folha.png`): todas as imagens que saíram, por pasta, cada uma com o nome; as maiores que 360 pixels diminuem até caber (o nome diz quanto). É a imagem para conferir o pacote de uma vez.
+
+Quando uma peça precisa de outra saída, ela diz no próprio arquivo, com linhas `export` ([referência](20-referencia.md#export)). As opções são as da linha de comando, escritas como atributo; o arquivo vai na pasta da peça:
+
+```
+export "cruz.png"
+export "cruz@4x.png" scale=4
+export "cruz_fundo.jpg" bg=#3a3f4b
+export "fogo.png" format=sheet anim=all trim
+```
+
+Com uma linha `export`, a saída padrão não sai: só as linhas.
+
+| Opção do build | O que faz | Valores | Padrão |
+|---|---|---|---|
+| a pasta | o pacote: a pasta que tem `src/` | um caminho | obrigatório |
+| `-o`, `--out` | onde gravar | uma pasta (fora de `src/`) | `pasta/assets` |
+| `--art` | o pacote inteiro num estilo: a versão em pixel art | o texto da linha `art`: `--art "pixel size=2 dither=bayer"` | o estilo de cada arquivo |
+| `--bg` | o fundo da folha | uma cor | `3a3f4b` (cinza-azulado escuro) |
+| `--no-sheet` | sem a folha | — | com a folha |
+| `-w`, `--watch` | fica esperando: refaz a peça que mudou e as que incluem ela (mudar o tema refaz todas) | — | desligada |
+| `--quiet` | só os erros e o resumo | — | uma linha por peça |
+
+A versão em pixel art do pacote inteiro, numa pasta ao lado:
+
+```bash
+node cli/weasel.js build vitoriano --art "pixel size=2 dither=bayer" -o vitoriano/assets/pixel
+```
+
+- As outras opções (`-s`, `-a`, `--trim`…) não valem no `build`: o erro diz para pôr na linha `export` da peça.
+- Para ver as peças enquanto o pacote muda, abra a [galeria](23-editor.md#uma-pasta-do-computador) e deixe o `build --watch` rodando.
+
 ## Opções que só valem juntas
 
 Algumas opções só fazem sentido com um formato ou com um tipo de arquivo. Fora dele, umas dão erro (e nada é salvo) e outras são ignoradas sem aviso. Esta tabela diz qual é qual.
@@ -809,7 +875,11 @@ Algumas opções só fazem sentido com um formato ou com um tipo de arquivo. For
 | `.wav`, `.edl`, `.fcpxml` | filmes | num desenho, erro: `wav é para filmes (arquivo com a linha film); para animação de jogo use gif ou sheet` |
 | WebP, SVG, sprite sheet, `-f godot` e `-f build` | desenhos | num filme, erro: `webp sai de desenhos; para o filme use gif ou mp4`; `SVG não vale para filme (use mp4, mov, webm, gif ou png)`; `sprite sheet, Godot e pintura são para desenhos de jogo; um filme sai em vídeo (mp4, mov, webm), gif ou png` |
 | `--variant` | desenhos (num filme, a variante vai no `actor`, com `variant=`) | num filme, erro: `--variant vale para desenhos; num filme, escolha a variante no actor (variant=)`; com o nome de uma variante que o filme não tem, `variante "neve" não existe` |
-| `--watch` | um arquivo | com `-e` ou `-`, erro |
+| `--watch` | um arquivo, ou o `build` | com `-e` ou `-`, erro |
+| `--expr` | PNG, JPG e SVG de um desenho com `expr` | noutro formato, erro: `--expr vale para png, jpg e svg (uma imagem parada)`; num filme: `--expr vale para desenhos; num filme, use at ator.expr=` |
+| `--art` | desenhos | num filme, erro: `--art vale para desenhos; num filme, ponha a linha art no filme, no plano ou no ator` |
+| `--bg` | qualquer formato de um desenho (no `build`, o fundo da folha) | com `-t`, erro |
+| `--no-sheet` | o `build` | ignorada |
 | `--simplify` | um `-o` terminado em `.weasel` | erro: `--simplify grava código: use -o arquivo.weasel` |
 | `--colors`, `--tol`, `--blur` | uma imagem como entrada (`.png`, `.jpg`, `.jpeg`, `.webp`) | num `.weasel`, erro: `--colors vale para o traçado de uma imagem (a entrada .png, .jpg ou .webp)` |
 
@@ -821,6 +891,8 @@ Algumas opções só fazem sentido com um formato ou com um tipo de arquivo. For
 - `-a` escolhe a animação, `-s` a escala, `-t` o fundo transparente e `--trim` o recorte.
 - Vídeo precisa do ffmpeg; num filme, `--shot`, `--from` e `--to` escolhem o pedaço.
 - `--check` e `--info` conferem sem salvar, e `--watch` salva de novo a cada mudança.
+- `--bg` troca o fundo, `--art` o estilo e `--expr` a expressão, sem mexer no arquivo.
+- `weasel build pasta` exporta um pacote de peças (`src/` → `assets/`), com as linhas `export`, o relatório e a folha.
 - Uma imagem no lugar do `.weasel` (`node cli/weasel.js raposa.png`) vira um `.weasel` traçado.
 
 [← Funções das contas](21-funcoes.md) · [Índice](README.md) · [Próximo: O editor →](23-editor.md)

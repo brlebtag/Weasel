@@ -921,6 +921,37 @@ async function contactCase() {
   await check('_conferencia', 'conferencia.txt', 'text', lines.join('\n') + '\n');
 }
 
+// weasel build: o pacote de teste (test/casos/pacote/: um tema, um botão com variante, um ícone com três export, um
+// rosto com expressão e uma peça com erro). Confere o relatório (sem o tempo), os arquivos que saíram, a folha
+// (_folha.png) e o pacote inteiro com --art (a versão em pixel art, sem a folha). As peças com erro não param o build,
+// e ele sai com 1.
+async function packCase() {
+  console.log(paint('1', '_pacote'));
+  const env = Object.assign({}, process.env, { NO_COLOR: '1' });
+  const pack = path.join(CASES, 'pacote'), lines = [];
+  const list = (dir) => {
+    const out = [];
+    const walk = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else out.push(path.relative(dir, p).split(path.sep).join('/')); } };
+    if (fs.existsSync(dir)) walk(dir);
+    return out.sort();
+  };
+  for (const [name, extra] of [['pacote', []], ['pacote_pixel', ['--art', 'pixel size=2', '--no-sheet']]]) {
+    const out = path.join(OUT, '_' + name);
+    fs.rmSync(out, { recursive: true, force: true });
+    const r = spawnSync(process.execPath, [CLI, 'build', pack, '-o', out, ...extra], { encoding: 'utf8', env, cwd: ROOT });
+    lines.push(`weasel build ${extra.join(' ')}: saída ${r.status}`);
+    lines.push(...(r.stdout + r.stderr).split(/\r?\n/).filter(Boolean).map((l) => l.split(path.sep).join('/').replace(/ · \d+(\.\d+)? s$/, ' · (tempo)')));
+    lines.push('arquivos:', ...list(out).map((f) => '  ' + f), '');
+    if (name === 'pacote' && fs.existsSync(path.join(out, '_folha.png'))) {
+      const img = await loadImage(fs.readFileSync(path.join(out, '_folha.png')));
+      const c = createCanvas(img.width, img.height);
+      c.getContext('2d').drawImage(img, 0, 0);
+      await check('_pacote', 'folha.png', 'png', c);
+    }
+  }
+  await check('_pacote', 'pacote.txt', 'text', lines.join('\n') + '\n');
+}
+
 // anim … from= to=: as peças de transição da sprite sheet (test/casos/transicao_pecas.weasel). Confere os erros
 // e avisos, que as animações de antes saem iguais com e sem transições, as peças (nomes, de onde partem, o peso,
 // a animação que vale para only=), o once com every= e o Godot (sem loop; com esqueleto, espelhadas).
@@ -1497,6 +1528,7 @@ async function main() {
   if (!only.length || only.some((o) => '_vistas'.includes(o))) await viewsCase();
   if (!only.length || only.some((o) => '_velocidade'.includes(o))) await speedCase();
   if (!only.length || only.some((o) => '_conferencia'.includes(o))) await contactCase();
+  if (!only.length || only.some((o) => '_pacote'.includes(o))) await packCase();
   if (!only.length || only.some((o) => '_simplificar'.includes(o))) await simplifyCase();
   if (!only.length || only.some((o) => '_caminhos'.includes(o))) await pathsCase();
   if (!only.length || only.some((o) => '_avisos'.includes(o))) await warnCase();

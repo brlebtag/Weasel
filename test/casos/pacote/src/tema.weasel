@@ -1,0 +1,5 @@
+# tema do pacote de teste (weasel build): só cores e componentes, nenhum desenho
+palette ink=#ebe6da fundo=#1b222c ouro=#c9a75a linha=2
+def moldura l=60 a=30 w=linha
+rect m 0,0 {l},{a} r=4 c=fundo ink=w
+end

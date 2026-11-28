@@ -43,6 +43,8 @@ npm run web
 
 Depois abra <http://localhost:5317> (o endereço aparece no terminal e dá para clicar). Também mostra o endereço em IPv4 (`127.0.0.1`) e o da rede, para abrir no celular; `npm run web -- --port 8080` usa outra porta. Os arquivos ficam guardados por endereço: `localhost` e `127.0.0.1` não veem os mesmos.
 
+**Uma pasta do computador:** `npm run web -- --dir vitoriano` abre os `.weasel` dessa pasta no lugar dos guardados no navegador. O editor grava no disco a cada mudança, recarrega o que outro programa grava lá (o Claude, o `weasel build`) e acha o `include` pelo caminho, como a linha de comando. Em `/galeria`, as peças exportadas da pasta, que se atualizam sozinhas ([guia, cap. 23](docs/guia/23-editor.md#uma-pasta-do-computador)). Gravar só vale do próprio computador.
+
 **Opção 3 — na internet, pelo GitHub Pages.** Abra <https://brlebtag.github.io/Weasel/>. É o mesmo `index.html` deste repositório, servido pelo GitHub: não tem servidor nem banco de dados por trás, tudo roda no seu navegador.
 
 - **Funciona tudo o que o editor faz:** desenhar, animar, os exemplos e todas as exportações da janela **Exportar** (PNG, JPG, SVG, GIF, WebP, sprite sheet, Godot, sequência PNG, legendas). O vídeo (MP4 ou WebM) é gravado pelo próprio navegador, sem som, no Chrome e no Edge.
@@ -104,6 +106,11 @@ O formato sai da extensão de `-o` (`.png`, `.jpg`, `.gif`, `.webp`, `.svg`, `.t
 | Ver camadas, componentes, ossos, animações e eventos | `node cli/weasel.js meu.weasel --info` |
 | Menos pontos num desenho vetorizado (grava `vetorizado_simple.weasel`) | `node cli/weasel.js vetorizado.weasel --simplify 1.5` |
 | Traçar uma imagem: vira um desenho `.weasel` (formas, cores e degradês da imagem) | `node cli/weasel.js imagem.png -o desenho.weasel` |
+| Olhar uma peça clara num fundo escuro, sem mexer no arquivo | `node cli/weasel.js icone.weasel --bg 5a6070 -s 4 -o olhar.png` |
+| A peça noutro estilo (no lugar da linha `art`) | `node cli/weasel.js botao.weasel --art "pixel size=2" -t -o botao_pixel.png` |
+| Uma imagem por expressão (`expr`): os retratos de um diálogo | `node cli/weasel.js goblin.weasel --expr all -t` |
+| Um pacote de peças inteiro: `pasta/src/*.weasel` → `pasta/assets/`, com as linhas `export`, o relatório e a folha `_folha.png` ([guia, cap. 22](docs/guia/22-linha-de-comando.md#um-pacote-de-peças-weasel-build)) | `node cli/weasel.js build vitoriano` |
+| A versão em pixel art do pacote | `node cli/weasel.js build vitoriano --art "pixel size=2" -o vitoriano/assets/pixel` |
 
 No `.tscn`, `--no-normal` tira o normal map, `--no-mirror` não gera o lado espelhado e `--rig` exporta com [esqueleto de verdade](#esqueleto-de-verdade-experimental) (`--no-rig` volta para os quadros); no `-f godot`, `--normal` acrescenta o normal map. Outras opções: `-q` (qualidade do JPG), `--layout grid|rows`, `--cols`, `--padding`, `--speed` (velocidade da pintura), `--dither` (GIF com pontilhado, menos faixas em brilhos e degradês), `--guides` (inclui camadas `guide`), `--refs` (desenha as imagens guia por baixo), `--trajectory[=pontos]` (o caminho dos pés de `feet=`, ou desses pontos, em todos os quadros, numerado), `--quiet`. A lista completa sai com `--help`. Com `--watch`, mudanças nos arquivos de `include` também disparam a exportação.
 
@@ -271,6 +278,7 @@ ellipse reflexo 218,156 22,14 rot=-30 c=#ffc2ad
 | `gradient nome radial cx,cy r [fx,fy] [box] : cores` | Gradiente circular, com foco opcional. Use o nome em `c=`, `inkc=` ou `bg=`. Os gradientes seguem os ossos da forma. |
 | `variant nome chave=valor ... show= hide=` | Outra versão das cores: troca valores da `palette` (inimigos recoloridos, dia/noite...). `hide=elmo,espada` esconde formas ou camadas nessa versão e `show=chapeu` mostra as que têm `hidden`: peças trocáveis (outra arma, um chapéu, sem o elmo). |
 | `include "arquivo.weasel"` | Usa outro arquivo: palette, componentes, ossos. No terminal, o caminho é relativo ao arquivo que inclui. |
+| `export "arquivo.png" scale= format= anim= frame= variant= expr= bg= art= [trim] [frames]` | O que o `weasel build` grava desta peça de um pacote, na pasta dela; as opções são as da linha de comando. Sem nenhuma, sai a pose parada em PNG. |
 | `ref nome "imagem.png" x,y scale= rot= opacity= only= frames=a..b [lock] [hidden] [front]` | **Imagem guia**: um rascunho ou foto por baixo, para desenhar por cima. Nunca sai na exportação (só no editor e com `--refs`). `lock` não deixa arrastar, `hidden` esconde, `front` põe por cima das formas, `only=`/`frames=` mostram só em certas animações e quadros. No editor, a imagem fica guardada no navegador; no terminal, o caminho é relativo ao arquivo. |
 | `unity unit= root=x,y collider=l,a,dx,dy` | Pixels por unidade, ponto raiz e colisor para a Unity (vão no JSON da sprite sheet). |
 
@@ -712,7 +720,7 @@ cli/runtime.js      carrega os arquivos de js/ no Node (para a linha de comando 
 cli/video.js        filme na linha de comando: ffmpeg, sequência, GIF, render em paralelo
 cli/film-worker.js  thread que renderiza quadros de um filme
 cli/media.js        acha e lê os sons (audio) para a linha de comando
-cli/web.js          servidor local do editor (npm run web), só com o Node
+cli/web.js          servidor local do editor (npm run web), só com o Node; com --dir, a pasta e a galeria
 .nojekyll           arquivo vazio: o GitHub Pages publica o editor como está, sem o Jekyll
 test/regress.js     testes de regressão; test/ref/ guarda as referências; test/casos/ tem um arquivo por função
 exemplos/           os exemplos do menu como arquivos .weasel

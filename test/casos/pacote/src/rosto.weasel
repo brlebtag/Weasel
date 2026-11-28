@@ -1,0 +1,7 @@
+# um rosto com uma expressão: sai rosto.png e rosto_feliz.png
+canvas 60 60 bg=none
+palette ink=#2b2a33 pele=#ffcf8a
+ellipse cara 30,30 24 c=pele ink=2
+stroke boca w=3 : 20,38 30,40 40,38
+stroke sorriso w=3 hidden : 20,36 30,44 40,36
+expr feliz boca.shape=sorriso

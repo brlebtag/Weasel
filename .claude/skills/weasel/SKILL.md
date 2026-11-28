@@ -22,11 +22,8 @@ node cli/weasel.js peca.weasel --info                  # camadas, componentes, v
 
 - Depois de renderizar, **leia o PNG** com a ferramenta Read: ela mostra a imagem. Nunca diga que uma peça está pronta sem ter olhado.
 - Olhe a peça no tamanho do jogo e ampliada (`-s 4`). Para ver um ícone de 48 px em 32 px, `-s 0.6667` (a escala é o tamanho que você quer dividido pelo do `canvas`). Uma peça que só fica bonita ampliada não serve.
-- **A ferramenta Read mostra o transparente como branco**, e uma peça clara some. Para olhar, ponha um fundo só na hora, com uma segunda linha `canvas` (vale a de baixo) e o mesmo tamanho:
-  ```bash
-  node cli/weasel.js -e 'include "caminho/da/peca.weasel";canvas 48 48 bg=#5a6070' -s 4 -o olhar.png
-  ```
-  No `-e`, o caminho do `include` é a partir da pasta onde o terminal está (a raiz do repositório).
+- **A ferramenta Read mostra o transparente como branco**, e uma peça clara some. Para olhar, troque o fundo só na imagem: `node cli/weasel.js peca.weasel --bg 5a6070 -s 4 -o olhar.png` (sem o `#`, que no terminal começa um comentário; ou `--bg "#5a6070"`).
+- `--art "pixel size=2"` mostra a peça noutro estilo e `--expr feliz` (ou `all`) com uma expressão, sem mexer no arquivo.
 - Os erros vêm como num compilador (`arquivo:linha:coluna: erro: …`). O capítulo 25 do guia explica cada mensagem.
 - O código de saída é 1 com erros no código (e nada é salvo) e 2 com uma opção errada no comando. Os avisos não impedem a exportação, mas leia todos: quase sempre são um erro de digitação.
 
@@ -79,15 +76,14 @@ Um pacote é um conjunto de peças que precisam parecer do mesmo jogo: botões, 
   estilo.md                     as regras do estilo e a lista das peças
   src/tema.weasel               palette, gradient, pattern e os def de todo o pacote (nenhum desenho)
   src/<grupo>/<peca>.weasel     uma peça por arquivo, com include do tema
-  pixel/<grupo>/<peca>.weasel   (se pedir pixel art) include da peça e a linha art pixel
-  assets/<grupo>/<peca>.png     o que sai
+  assets/<grupo>/<peca>.png     o que o weasel build grava (e assets/_folha.png, a folha)
 ```
 
 1. **`estilo.md`.** Transforme o pedido e as imagens de referência em regras: a paleta (cada cor com um nome e para que serve), a linha (as grossuras, cantos vivos ou redondos, pontas), a luz (de onde vem; com brilho ou sem), as formas (angulosas, arredondadas, que ornamentos valem), o que **não** fazer, e a lista das peças, com o tamanho de cada uma. Das referências, descreva em palavras o que pegar de cada uma; não copie nenhuma. **Se o pacote vai ter pixel art,** escolha o `size=` aqui e desenhe na grade desde a primeira peça (veja as armadilhas): depois, sem mexer nas peças, não dá para consertar.
 2. **`tema.weasel`.** Só `palette`, `gradient`, `pattern`, `let` e `def`: nenhuma `layer` nem forma solta (elas apareceriam em todas as peças) e nenhum `canvas` (cada peça tem o seu tamanho). As peças que se repetem viram `def` com parâmetros (`def moldura l=96 a=48 cor=ouro`). Um parâmetro de grossura aceita um nome da `palette`: `def moldura w=linha` e `use moldura 0,0 w=grosso` (vale também nas contas, `{w*2}`).
-3. **Três amostras** de tipos diferentes (um botão, um painel, um ícone). Renderize, monte uma folha (abaixo) e confira pelos critérios. Se o problema é de todas, mude o tema, não as peças.
-4. **O resto do pacote**, uma peça por arquivo. A cada grupo, uma folha nova.
-5. **Exportar** tudo e olhar a folha final.
+3. **Três amostras** de tipos diferentes (um botão, um painel, um ícone). Rode o `weasel build` e olhe a folha (abaixo); confira pelos critérios. Se o problema é de todas, mude o tema, não as peças.
+4. **O resto do pacote**, uma peça por arquivo. A cada grupo, o build de novo e a folha.
+5. **A folha final** e, se pedirem, a versão em pixel art.
 
 Cada peça começa assim:
 
@@ -102,48 +98,24 @@ text t 80,36 "CAÇAR" size=18 align=center c=ink
 variant hover ouro=#f0d48a
 ```
 
-**Exportar o pacote.** Ainda não há um comando para isso; um laço resolve (rode da raiz do repositório):
+**Exportar o pacote:** `weasel build`, da raiz do repositório.
 
 ```bash
-P=caminho/do/pacote
-find "$P/src" -name '*.weasel' ! -name 'tema.weasel' | while read -r f; do
-  out="$P/assets/${f#"$P"/src/}"; out="${out%.weasel}.png"; mkdir -p "$(dirname "$out")"
-  v=; grep -q '^variant ' "$f" && v="--variant all"
-  node cli/weasel.js "$f" -t $v -o "$out" --quiet || echo "FALHOU: $f"
-done
+node cli/weasel.js build caminho/do/pacote                     # src/ → assets/, o relatório e assets/_folha.png
+node cli/weasel.js build caminho/do/pacote --art "pixel size=2 dither=bayer" -o caminho/do/pacote/assets/pixel
 ```
 
-O `--variant all` dá erro num arquivo sem `variant`; por isso o `grep`.
-
-**A versão em pixel art.** Sem mexer nas peças: um arquivo em `pixel/` que inclui a peça e acrescenta o estilo, o mesmo em todas.
-
-```weasel
-include "../../src/botoes/botao.weasel"
-art pixel size=2 dither=bayer
-```
-
-Para exportar, o mesmo laço sobre `pixel/`. O `variant` está na peça de `src/`, e não no arquivo de 3 linhas: o `grep` olha a peça (senão o `hover` some sem aviso).
-
-```bash
-find "$P/pixel" -name '*.weasel' | while read -r f; do
-  rel="${f#"$P"/pixel/}"; out="$P/assets/pixel/${rel%.weasel}.png"; mkdir -p "$(dirname "$out")"
-  v=; grep -q '^variant ' "$P/src/$rel" && v="--variant all"
-  node cli/weasel.js "$f" -t $v -o "$out" --quiet || echo "FALHOU: $f"
-done
-```
-
-**A folha para conferir.** Um `.weasel` com uma `ref` por PNG, exportado com `--refs`. A `ref` só sai com `--refs` e tem `opacity=0.5` de padrão: use `opacity=1`. Ela é pintada embaixo das camadas: para pôr peças de vidro sobre um fundo listrado (e ver a transparência), use `front` nas `ref`. O caminho é a partir do `.weasel` da folha; no Windows, escreva `C:/…`, não `/c/…`. A `ref` com `scale=` amplia borrando: para ver detalhe, exporte a peça com `-s 4`.
-
-```weasel
-canvas 720 400 bg=#3a3f4b
-ref r1 "botoes/botao.png" 20,20 opacity=1
-ref r2 "botoes/botao_hover.png" 200,20 opacity=1
-text n1 100,90 "botao" size=12 align=center c=#ffffff
-```
-
-```bash
-node cli/weasel.js caminho/do/pacote/assets/folha.weasel --refs -o caminho/do/pacote/assets/folha.png
-```
+- Cada `src/<grupo>/<peca>.weasel` vira `assets/<grupo>/<peca>.png` (fundo transparente), uma imagem por variante (`_hover`) e por expressão. O tema (um arquivo que outro inclui) não sai.
+- **Leia a folha** `assets/_folha.png` com a ferramenta Read: todas as peças, por pasta, com o nome, num fundo escuro (`--bg` muda). É assim que se confere a coesão do pacote inteiro de uma vez.
+- Um erro numa peça aparece com arquivo, linha e coluna, a peça ganha um `✗`, as outras saem, e o código de saída é 1.
+- **Outra saída para uma peça** (maior, com fundo, uma sprite sheet, a cena do Godot): linhas `export` no arquivo dela, com as opções da linha de comando como atributo. Com elas, sai só o que elas pedem.
+  ```weasel
+  export "cruz.png"
+  export "cruz@4x.png" scale=4
+  export "cruz_fundo.jpg" bg=#3a3f4b
+  ```
+- **A versão em pixel art** é o mesmo pacote com `--art`, numa pasta ao lado; nada de arquivos novos. Vale o que as armadilhas dizem da pixel art: desenhe na grade desde o começo.
+- **Para o usuário acompanhar:** `npm run web -- --dir caminho/do/pacote` abre o editor nos arquivos da pasta (ele grava e recarrega sozinho) e a galeria em `/galeria`, que se atualiza a cada build. Sugira isso quando ele quiser ver o trabalho enquanto você faz.
 
 ## Os critérios de qualidade
 

@@ -18,6 +18,7 @@ Uso:
   weasel -e "<código>" [opções]
   weasel - [opções]                 (lê o código da entrada padrão)
   weasel <imagem.png> [opções]      (traça a imagem: grava um .weasel com o desenho)
+  weasel build <pasta> [opções]     (exporta um pacote de peças: pasta/src → pasta/assets)
 
 Entrada:
   -e, --eval <código>     código direto no comando; ";" ou "\\n" separam as linhas
@@ -37,6 +38,12 @@ Saída:
       --frame <n>         quadro do png/jpg/svg (o mesmo número usado em key; começa em 0)
       --frames            png/jpg/svg: salva todos os quadros, um arquivo por quadro
       --variant <nome>    variante de cores; "all" exporta todas (sufixo _variante)
+      --expr <nome>       png/jpg/svg: o desenho com essa expressão (expr) do arquivo; "all" =
+                          o desenho e uma imagem por expressão (sufixo _expressao)
+      --art "<estilo>"    pinta neste estilo, no lugar da linha art do arquivo: --art "pixel size=2
+                          dither=bayer" (o mesmo texto da linha art; "none" tira o estilo)
+      --bg <cor>          o fundo, no lugar do bg= do canvas: --bg 5a6070 (para olhar uma peça
+                          clara num fundo escuro); none = transparente
   -s, --scale <n>         escala (padrão 1; ex.: 0.5, 2)
   -t, --transparent       fundo transparente (png, gif, svg, sheet, godot)
       --trim [margem]     recorta ao desenho (margem padrão 8)
@@ -125,6 +132,18 @@ Filme (arquivo com a linha film):
       --burn-subs         legendas desenhadas na imagem (ou film subs=burn)
       --lang <código>     língua das legendas desenhadas (padrão: a do film lang=)
 
+Pacote de peças (weasel build <pasta>):
+                          cada .weasel de pasta/src vira pasta/assets/<o mesmo caminho>.png (pose
+                          parada, fundo transparente, uma por variante e por expressão), ou o que
+                          as linhas export do arquivo pedem; um arquivo que outro inclui (o tema)
+                          não sai. No fim, a folha pasta/assets/_folha.png e o relatório
+  -o, --out <pasta>       onde gravar (padrão: pasta/assets)
+      --art "<estilo>"    o pacote inteiro nesse estilo (a versão em pixel art: --art "pixel
+                          size=2" -o pasta/assets/pixel)
+      --bg <cor>          o fundo da folha (padrão #3a3f4b)
+      --no-sheet          sem a folha
+  -w, --watch             exporta de novo só o que mudou (e quem inclui o que mudou)
+
 Outros:
   -w, --watch             exporta de novo sempre que o arquivo (ou um include) mudar
       --check             só verifica o código e mostra erros
@@ -157,6 +176,11 @@ Exemplos:
   weasel filme.weasel -o para_mandar.mp4 --small --burn-subs
   weasel filme.weasel -o render/filme.mov --shots --fcpxml --edl
   weasel vetorizado.weasel --simplify 1.5           -> vetorizado_simple.weasel
+  weasel goblin.weasel --expr all -t               -> goblin.png, goblin_feliz.png…
+  weasel icone.weasel --bg 5a6070 -s 4 -o olhar.png
+  weasel botao.weasel --art "pixel size=2" -t -o botao_pixel.png
+  weasel build vitoriano                            -> vitoriano/assets/… e _folha.png
+  weasel build vitoriano --art "pixel size=2 dither=bayer" -o vitoriano/assets/pixel
   weasel rascunho.png                               -> rascunho.weasel
   weasel foto.jpg -o arte.weasel --colors 24 -s 0.5
   weasel personagem.png --no-bg                     -> personagem.weasel, sem o fundo branco
@@ -175,6 +199,7 @@ function parseArgs(argv) {
     layout: 'grid', cols: 0, padding: 2, speed: 1, dither: false, guides: false, joints: false, watch: false, check: false, info: false, force: false, quiet: false,
     simplify: null, colors: null, tol: null, blur: null, noBg: null, outScale: null, prefix: null, bone: null, bones: null, time: null, shot: null, shots: false, from: null, to: null, jobs: null, crf: null, small: false, ffmpeg: null, minLength: null, sticker: false,
     normal: null, mirror: true, audio: true, subs: 'srt', burnSubs: false, lang: null, edl: false, fcpxml: false, ext: 'mp4',
+    bg: null, art: null, expr: null, sheet: true,
   };
   const num = (name, v, min, max) => {
     const n = Number(v);
@@ -223,6 +248,15 @@ function parseArgs(argv) {
       case '--ext': o.ext = val().replace(/^\./, ''); break;
       case '--frames': o.frames = true; break;
       case '--variant': o.variant = val(); break;
+      case '--expr': o.expr = val(); break;
+      case '--art': o.art = val().trim(); if (!o.art) usage('--art precisa de um estilo: --art "pixel size=2" (ou none)'); break;
+      case '--bg':
+        // no terminal, # começa um comentário: --bg 5a6070 (sem o #) também vale
+        o.bg = val().trim();
+        if (/^([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(o.bg)) o.bg = '#' + o.bg;
+        if (o.bg !== 'none' && !/^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(o.bg)) usage(`--bg aceita uma cor (5a6070, ou "#5a6070" entre aspas) ou none, não "${o.bg}"`);
+        break;
+      case '--no-sheet': o.sheet = false; break;
       case '-s': case '--scale': o.scale = num('--scale', val(), 0.05, 16); o.scaleSet = true; break;
       case '-t': case '--transparent': o.transparent = true; break;
       case '--trim':
@@ -470,9 +504,12 @@ function checkOut(out, format, film) {
 // os arquivos de um pacote (imagens com canvas, textos com text): as imagens comprimem juntas, cada uma numa thread
 // do libuv (encode, os mesmos bytes do toBuffer)
 const encodeAll = (files) => Promise.all(files.map((f) => (f.canvas ? f.canvas.encode('png') : Buffer.from(f.text))));
+// saveLog: a lista onde o weasel build anota cada arquivo salvo (null fora do build)
+let saveLog = null;
 function save(file, buf, what, quiet) {
   fs.mkdirSync(path.dirname(path.resolve(file)), { recursive: true });
   fs.writeFileSync(file, buf);
+  if (saveLog) saveLog.push(file);
   if (!quiet) console.log(`${paint('32', 'salvo')} ${file}  ${paint('2', `${what} · ${kb(buf.length)}`)}`);
 }
 const kb = (n) => (n > 1024 * 1024 ? (n / 1024 / 1024).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB');
@@ -636,10 +673,17 @@ async function exportModel(model, o, format, base, sfx) {
     }
     if (a && o.frame >= a.frames) usage(`--frame ${o.frame} não existe em "${anim}" (quadros 0 a ${a.frames - 1})`);
     if (!a && o.frame) usage('--frame precisa de --anim');
-    const r = one(o.frame);
-    save(named(o.out || (anim ? `${base}_${anim}_${o.frame}.${format}` : `${base}.${format}`)), await r.buf, r.what, o.quiet);
+    // --expr all: o desenho e uma imagem por expressão (sufixo _expressao, depois do da variante)
+    const exprs = o.expr === 'all' ? [null, ...model.exprs.keys()] : [o.expr || null];
+    for (const ex of exprs) {
+      opts.expr = ex;
+      const r = one(o.frame);
+      const file = named(o.out || (anim ? `${base}_${anim}_${o.frame}.${format}` : `${base}.${format}`));
+      save(ex && (o.expr === 'all' || !o.out) ? withSuffix(file, '_' + ex) : file, await r.buf, r.what, o.quiet);
+    }
     return;
   }
+  if (o.expr) usage('--expr vale para png, jpg e svg (uma imagem parada)');
 
   // as animações: GIF, WebP e vídeo, de uma animação, de uma sequência (-a "idle walk*3") ou da pintura (-f build)
   if (format === 'gif' || format === 'webp' || format === 'build' || V.VIDEO.includes(format)) {
@@ -744,11 +788,25 @@ async function run(o) {
   const watched = new Set();
   const source = readSource(o);
   if (o.input && o.input !== '-') watched.add(path.resolve(o.input));
+  // --art: uma linha art no fim do arquivo (a de baixo vale)
+  if (o.art) source.src += `${/\n$/.test(source.src) || !source.src ? '' : '\n'}art ${o.art}\n`;
+  // --bg: o fundo no lugar do bg= do canvas (none = transparente)
+  if (o.bg && o.transparent) usage('use --bg (um fundo) ou -t (sem fundo), não os dois');
+  if (o.bg === 'none') o.transparent = true;
   const resolve = makeResolver(source, watched);
   // imagens guia (ref): relativas ao arquivo; só desenhadas com --refs
   const image = (file) => fs.existsSync(path.resolve(source.dir, file));
-  const parse = (variant) => W.lang.parse(source.src, { file: path.basename(source.name), resolve, media: resolve.media, image, imageHint: 'o caminho é relativo ao arquivo .weasel', variant: variant || null });
+  const parse = (variant) => {
+    const m = W.lang.parse(source.src, { file: path.basename(source.name), resolve, media: resolve.media, image, imageHint: 'o caminho é relativo ao arquivo .weasel', variant: variant || null, artLast: !!o.art });
+    if (o.bg && o.bg !== 'none') m.canvas.bg = o.bg;
+    return m;
+  };
   const model = parse(o.variant && o.variant !== 'all' ? o.variant : null);
+  if (o.art && model.film) usage('--art vale para desenhos; num filme, ponha a linha art no filme, no plano ou no ator');
+  if (o.expr && model.film) usage('--expr vale para desenhos; num filme, use at ator.expr=');
+  if (o.expr && o.expr !== 'all' && !model.exprs.has(o.expr)) usage(`expressão "${o.expr}" não existe${model.exprs.size ? ` (tem: ${[...model.exprs.keys()].join(', ')})` : ''}`);
+  if (o.expr === 'all' && !model.exprs.size) usage('o desenho não tem expressões (expr)');
+  if (o.expr === 'all' && o.frames) usage('use --expr all ou --frames, não os dois');
   if (o.refs) {
     const imgs = new Map();
     for (const r of model.refs) {
@@ -913,7 +971,239 @@ async function traceImage(o) {
   return { code: 0, watched };
 }
 
+// ---------- weasel build: um pacote de peças (docs/planos/pacote-de-assets.md, item 5) ----------
+// Cada .weasel de pasta/src vira pasta/assets/<o mesmo caminho>.png (ou o que as linhas export pedem), pela mesma
+// exportação de sempre (run), uma peça depois da outra. Um arquivo que outro inclui (o tema) e um filme só saem com
+// export. No fim, a folha (_folha.png) com tudo o que saiu e o relatório.
+const SHEET_EXT = ['.png', '.jpg', '.jpeg', '.webp', '.gif'];
+function buildArgs(argv) {
+  const b = { dir: null, out: null, art: null, bg: '#3a3f4b', sheet: true, watch: false, quiet: false };
+  for (let i = 0; i < argv.length; i++) {
+    let a = argv[i], inline;
+    if (a.startsWith('--') && a.includes('=')) { inline = a.slice(a.indexOf('=') + 1); a = a.slice(0, a.indexOf('=')); }
+    const val = () => { if (inline !== undefined) return inline; if (i + 1 >= argv.length) usage(`falta o valor de ${a}`); return argv[++i]; };
+    switch (a) {
+      case '-o': case '--out': b.out = val(); break;
+      case '--art': b.art = val().trim(); if (!b.art) usage('--art precisa de um estilo: --art "pixel size=2"'); break;
+      case '--bg': {
+        let c = val().trim();
+        if (/^([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(c)) c = '#' + c;
+        if (!/^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(c)) usage(`--bg aceita uma cor (3a3f4b, ou "#3a3f4b" entre aspas), não "${c}"`);
+        b.bg = c;
+        break;
+      }
+      case '--no-sheet': b.sheet = false; break;
+      case '-w': case '--watch': b.watch = true; break;
+      case '--quiet': b.quiet = true; break;
+      case '-h': case '--help': process.stdout.write(HELP); process.exit(0); break;
+      default:
+        if (a.startsWith('-')) usage(`opção desconhecida no build: "${a}" (o build aceita -o, --art, --bg, --no-sheet, --watch e --quiet; as outras vão nas linhas export de cada peça)`);
+        if (b.dir) usage(`uma pasta por vez ("${b.dir}" e "${a}")`);
+        b.dir = a;
+    }
+  }
+  if (!b.dir) usage('use: weasel build <pasta> (a pasta com src/)');
+  return b;
+}
+// os .weasel de uma pasta, em ordem, com as subpastas
+function weaselFiles(dir) {
+  const out = [];
+  const walk = (d) => {
+    for (const e of fs.readdirSync(d, { withFileTypes: true }).sort((x, y) => x.name.localeCompare(y.name))) {
+      const p = path.join(d, e.name);
+      if (e.isDirectory()) walk(p);
+      else if (e.isFile() && /\.weasel$/i.test(e.name)) out.push(p);
+    }
+  };
+  walk(dir);
+  return out;
+}
+// os arquivos que cada arquivo inclui (pelo texto das linhas include, relativos a ele)
+function includesOf(file) {
+  let src = '';
+  try { src = fs.readFileSync(file, 'utf8'); } catch (e) { return []; }
+  const out = [];
+  for (const m of src.matchAll(/^[ \t]*include[ \t]+"([^"]+)"/gm)) out.push(path.resolve(path.dirname(file), m[1]));
+  return out;
+}
+// O plano do build: o que sai de cada peça (os argumentos da linha de comando de cada exportação)
+function buildPlan(b, src, out) {
+  const files = weaselFiles(src), inc = new Map(files.map((f) => [f, includesOf(f)]));
+  const included = new Set([...inc.values()].flat());
+  const pieces = [];
+  for (const f of files) {
+    const rel = path.relative(src, f), relOut = rel.replace(/\.weasel$/i, ''), pieceDir = path.join(out, path.dirname(rel));
+    const source = { src: fs.readFileSync(f, 'utf8').replace(/^﻿/, ''), name: f, base: path.basename(relOut), dir: path.dirname(f) };
+    const resolve = makeResolver(source, new Set());
+    const m = W.lang.parse(source.src, { file: path.basename(f), resolve, media: resolve.media, image: () => true, variant: null });
+    const piece = { file: f, rel, jobs: [], skip: null };
+    pieces.push(piece);
+    const art = b.art ? ['--art', b.art] : [];
+    if (m.exports.length) {
+      for (const e of m.exports) {
+        const fmt = (e.format || formatFromOut(e.file) || 'png').replace('jpeg', 'jpg');
+        const a = [f, '-o', path.join(pieceDir, e.file)];
+        if (e.scale !== 1) a.push('-s', String(e.scale));
+        if (e.format) a.push('-f', e.format);
+        if (e.anim) a.push('-a', e.anim);
+        if (e.frame !== null) a.push('--frame', String(e.frame));
+        if (e.variant) a.push('--variant', e.variant);
+        if (e.expr) a.push('--expr', e.expr);
+        if (e.trim) a.push('--trim');
+        if (e.frames) a.push('--frames');
+        if (e.art) a.push('--art', e.art); else a.push(...art);
+        if (e.bg) a.push('--bg', e.bg);
+        else if (['png', 'webp', 'gif', 'svg', 'sheet', 'godot', 'tscn'].includes(fmt)) a.push('-t');
+        piece.jobs.push(a);
+      }
+    } else if (m.film) piece.skip = 'filme: só sai com uma linha export';
+    else if (included.has(f)) piece.skip = 'outro arquivo inclui este (uma biblioteca, como o tema): só sai com uma linha export';
+    else {
+      const a = [f, '-o', path.join(out, relOut + '.png'), '-t', ...art];
+      if (m.variants.length) a.push('--variant', 'all');
+      if (m.exprs.size) a.push('--expr', 'all');
+      piece.jobs.push(a);
+    }
+  }
+  return { pieces, inc };
+}
+// a folha do pacote: as imagens que saíram, por pasta, cada uma com o nome; peças grandes diminuem até caber
+async function packSheet(images, out, file, bg) {
+  const MAXW = 1400, MAXC = 360, PAD = 16, LABEL = 18, HEAD = 26;
+  const items = [];
+  for (const f of images) {
+    if (!SHEET_EXT.includes(path.extname(f).toLowerCase()) || path.resolve(f) === path.resolve(file)) continue;
+    try { items.push({ f, img: await loadImage(fs.readFileSync(f)) }); } catch (e) { /* uma imagem que não abre fica de fora */ }
+  }
+  if (!items.length) return null;
+  const groups = new Map();
+  for (const it of items) {
+    const g = path.dirname(path.relative(out, it.f)).split(path.sep).join('/');
+    if (!groups.has(g)) groups.set(g, []);
+    groups.get(g).push(it);
+  }
+  // o tamanho de cada peça na folha: o dela, ou menor, até caber em MAXC × MAXC
+  for (const it of items) { const k = Math.min(1, MAXC / Math.max(it.img.width, it.img.height)); it.w = Math.max(1, Math.round(it.img.width * k)); it.h = Math.max(1, Math.round(it.img.height * k)); it.k = k; }
+  const probe = createCanvas(1, 1).getContext('2d');
+  probe.font = '12px sans-serif';
+  const place = [];
+  let y = PAD, wmax = 0;
+  for (const [g, list] of [...groups].sort((a, c) => a[0].localeCompare(c[0]))) {
+    place.push({ head: g === '.' ? '(raiz)' : g, x: PAD, y: y + 16 });
+    y += HEAD;
+    let x = PAD, rowH = 0;
+    for (const it of list) {
+      const label = path.basename(it.f).replace(/\.[^.]+$/, '') + (it.k < 1 ? ` (${Math.round(it.k * 100)}%)` : '');
+      const cw = Math.max(it.w, Math.ceil(probe.measureText(label).width));
+      if (x > PAD && x + cw > MAXW) { x = PAD; y += rowH + LABEL + PAD; rowH = 0; }
+      place.push({ it, label, x, y, cw });
+      x += cw + PAD;
+      rowH = Math.max(rowH, it.h);
+      wmax = Math.max(wmax, x);
+    }
+    y += rowH + LABEL + PAD;
+  }
+  const cv = createCanvas(Math.max(200, wmax + PAD), y + PAD), x = cv.getContext('2d');
+  x.fillStyle = bg;
+  x.fillRect(0, 0, cv.width, cv.height);
+  x.textBaseline = 'alphabetic';
+  for (const p of place) {
+    if (p.head) { x.font = 'bold 14px sans-serif'; x.fillStyle = '#ffffff'; x.fillText(p.head, p.x, p.y); continue; }
+    x.drawImage(p.it.img, p.x, p.y, p.it.w, p.it.h);
+    x.font = '12px sans-serif';
+    x.fillStyle = '#dfe3ea';
+    x.fillText(p.label, p.x, p.y + p.it.h + 14);
+  }
+  save(file, cv.toBuffer('image/png'), `${cv.width}×${cv.height}, folha com ${items.length} imagens`, true);
+  return { w: cv.width, h: cv.height, n: items.length };
+}
+async function buildMain(argv) {
+  const b = buildArgs(argv);
+  const root = path.resolve(b.dir), src = path.join(root, 'src');
+  if (!fs.existsSync(src) || !fs.statSync(src).isDirectory()) usage(`não achei ${path.join(b.dir, 'src')}: o pacote é uma pasta com src/ (as peças, .weasel) e o build grava em assets/`);
+  const out = b.out ? path.resolve(b.out) : path.join(root, 'assets');
+  if (!path.relative(src, out).startsWith('..')) usage('a pasta de saída (-o) não pode ficar dentro de src/');
+  const sheetFile = path.join(out, '_folha.png'), shown = (f) => path.relative(process.cwd(), f).split(path.sep).join('/');
+  // no relatório, os caminhos a partir da pasta do pacote
+  const fromRoot = (f) => path.relative(root, f).split(path.sep).join('/');
+  const made = new Map();
+  // uma rodada: as peças da lista (todas, ou as que mudaram); devolve quantas falharam
+  const round = async (only) => {
+    const t0 = Date.now();
+    const { pieces, inc } = buildPlan(b, src, out);
+    let nOk = 0, nFail = 0, nFiles = 0;
+    const skipped = [];
+    for (const p of pieces) {
+      if (only && !only.has(p.file)) continue;
+      if (p.skip) { skipped.push(p); made.delete(p.file); continue; }
+      const files = [];
+      let failed = null;
+      saveLog = files;
+      for (const a of p.jobs) {
+        try {
+          const o = parseArgs([...a, '--quiet']);
+          o.input = shown(o.input);
+          const r = await run(o);
+          if (r.code) failed = failed || 'erro no código (acima)';
+        } catch (e) {
+          failed = failed || (e instanceof Fail ? e.message : `erro do Weasel: ${e.message}`);
+        }
+      }
+      saveLog = null;
+      made.set(p.file, files);
+      nFiles += files.length;
+      const name = p.rel.split(path.sep).join('/');
+      if (failed) { nFail++; console.log(`${paint('31;1', '✗')} ${name}  ${paint('31', failed)}`); continue; }
+      nOk++;
+      if (!b.quiet) console.log(`${paint('32', '✓')} ${name}  ${paint('2', '→ ' + (files.length === 1 ? fromRoot(files[0]) : `${files.length} arquivos: ${files.map((f) => path.basename(f)).join(', ')}`))}`);
+    }
+    if (!b.quiet) for (const p of skipped) console.log(paint('2', `· ${p.rel.split(path.sep).join('/')}  sem saída: ${p.skip}`));
+    let sheet = null;
+    if (b.sheet) sheet = await packSheet([...made.values()].flat(), out, sheetFile, b.bg);
+    const n = nOk + nFail;
+    console.log(`${n} peça${n === 1 ? '' : 's'}, ${nFiles} arquivo${nFiles === 1 ? '' : 's'}${nFail ? paint('31;1', `, ${nFail} com erro`) : ''}${skipped.length ? `, ${skipped.length} sem saída` : ''}${sheet ? ` · folha ${fromRoot(sheetFile)} (${sheet.n} imagens)` : ''} · ${((Date.now() - t0) / 1000).toFixed(1)} s`);
+    return { nFail, inc };
+  };
+  const first = await round(null);
+  if (!b.watch) process.exit(first.nFail ? 1 : 0);
+  // --watch: refaz a peça que mudou e quem a inclui (de perto ou de longe)
+  let inc = first.inc, timer = null, busy = false;
+  const pending = new Set();
+  const stamp = () => new Date().toLocaleTimeString('pt-BR');
+  const affected = (changed) => {
+    const out2 = new Set(changed);
+    let grew = true;
+    while (grew) { grew = false; for (const [f, list] of inc) if (!out2.has(f) && list.some((x) => out2.has(x))) { out2.add(f); grew = true; } }
+    return out2;
+  };
+  const go = async () => {
+    if (busy) return;
+    busy = true;
+    const changed = new Set(pending);
+    pending.clear();
+    console.log(paint('2', `[${stamp()}] mudou: ${[...changed].map((f) => path.relative(src, f).split(path.sep).join('/')).join(', ')}`));
+    try { inc = (await round(affected(changed))).inc; } catch (e) { console.error(`weasel: ${e.message}`); }
+    busy = false;
+    if (pending.size) go();
+    else console.log(paint('2', `[${stamp()}] esperando mudanças em ${path.join(b.dir, 'src')} (Ctrl+C para sair)`));
+  };
+  const onChange = (name) => {
+    if (!name || !/\.weasel$/i.test(name)) return;
+    pending.add(path.resolve(src, name));
+    clearTimeout(timer);
+    timer = setTimeout(go, 150);
+  };
+  try { fs.watch(src, { recursive: true }, (ev, name) => onChange(name)); } catch (e) {
+    // sem recursive (Linux com Node antigo): uma vigia por pasta
+    const dirs = [src];
+    for (const f of weaselFiles(src)) if (!dirs.includes(path.dirname(f))) dirs.push(path.dirname(f));
+    for (const d of dirs) fs.watch(d, (ev, name) => onChange(name && path.relative(src, path.join(d, name))));
+  }
+  console.log(paint('2', `[${stamp()}] esperando mudanças em ${path.join(b.dir, 'src')} (Ctrl+C para sair)`));
+}
+
 async function main() {
+  if (process.argv[2] === 'build') { try { await buildMain(process.argv.slice(3)); } catch (e) { fail(e); } return; }
   let o;
   try { o = parseArgs(process.argv.slice(2)); } catch (e) { return fail(e); }
   if (!o.watch) {
