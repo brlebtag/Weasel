@@ -685,7 +685,7 @@ No editor, a ferramenta **Degradê** (G) cria um gradiente quando você arrasta 
 
 ## Textura: `pattern`
 
-Uma **textura** preenche uma forma com **linhas paralelas** (uma hachura) ou com **pontos**. Serve para o jeito de gravura ou de nanquim, para sombras, tecidos e madeira. Como o gradiente, ela ganha um nome e depois é usada como cor: `c=leve`.
+Uma **textura** preenche uma forma com **linhas paralelas** (uma hachura), com **pontos** ou com manchas sorteadas (adiante). Serve para o jeito de gravura ou de nanquim, para sombras, tecidos, madeira, pedra e sujeira. Como o gradiente, ela ganha um nome e depois é usada como cor: `c=leve`.
 
 ```
 pattern nome hatch [cross] [angle=graus] [gap=distância] [w=grossura] [c=cor] [bg=fundo]
@@ -823,17 +823,67 @@ text tf 275,269 "gap=16" size=14 align=center
 
 **Experimente:** na linha `pattern r4`, acrescente `c=#c44536 bg=#ffe2d6`. O quadrado fica com pontos vermelhos num fundo rosa.
 
+### Texturas sorteadas: `noise`, `stain` e `speck`
+
+Além das linhas e dos pontos certinhos, o `pattern` faz três **texturas sorteadas**, para pedra, parede velha, papel e sujeira:
+
+```
+pattern nome noise [scale=tamanho] [amount=força] [seed=número] [angle=graus] [c=cor] [bg=fundo]
+pattern nome stain [scale=tamanho] [amount=quanto cobre] [seed=número] [angle=graus] [c=cor] [bg=fundo]
+pattern nome speck [scale=tamanho] [amount=quantos] [seed=número] [angle=graus] [c=cor] [bg=fundo]
+```
+
+<!-- gerar: img/03_texturas.png -->
+```weasel
+canvas 440 150 bg=#f4efe6
+palette ink=#1a1712 ardosia=#1b222c
+pattern nuvem noise c=#3b4a6b bg=#c9d3e6 scale=20 amount=0.7
+pattern manchas stain c=#7a4a2c bg=#e8c99a scale=24 amount=0.35
+pattern grao speck c=#1a1712 bg=#efe6d2 scale=2 amount=0.25
+pattern sujeira stain c=#030406a0 scale=30 amount=0.25 seed=5
+pattern pontos speck c=#d8d2c4 scale=1.5 amount=0.12
+
+rect r1 20,20 90,90 c=nuvem ink=2
+rect r2 125,20 90,90 c=manchas ink=2
+rect r3 230,20 90,90 c=grao ink=2
+# três texturas juntas: a cor embaixo, as manchas e o grão por cima, sem bg=
+rect r4 335,20 90,90 c=ardosia ink=2
+rect r4m 335,20 90,90 c=sujeira
+rect r4g 335,20 90,90 c=pontos
+text t1 65,136 "noise" size=13 align=center
+text t2 170,136 "stain" size=13 align=center
+text t3 275,136 "speck" size=13 align=center
+text t4 380,136 "as três juntas" size=13 align=center
+```
+
+![Quatro quadrados: nuvens azuis num fundo azul-claro, manchas marrons num fundo bege, pontinhos pretos num papel claro, e um quadrado escuro com manchas pretas e grão claro por cima](img/03_texturas.png)
+
+- `noise` faz **nuvens**: onde o sorteio é baixo, aparece o fundo (`bg=`); onde é alto, a cor `c=`. O `amount=` é a força, de 0 a 1 (se não escrever, 0.5): com 1, os picos ficam com a cor inteira.
+- `stain` faz **manchas** de borda curta. O `amount=` é o quanto da área elas cobrem, de 0 a 1 (se não escrever, 0.3).
+- `speck` faz **pontinhos soltos**, como grão. O `scale=` é o tamanho de cada um, e o `amount=` é a chance de cair um pontinho em cada lugar, de 0 a 1 (se não escrever, 0.2).
+- `scale=` é o tamanho das nuvens e das manchas, em pixels (se não escrever: 24 no `noise`, 40 no `stain` e 2 no `speck`).
+- `seed=` dá **outro sorteio**: a mesma textura, com outras manchas. Sem mudar o `seed=`, ela sai igual em toda exportação, em qualquer computador.
+- `angle=` gira a textura (se não escrever, 0).
+- **Texturas juntas:** a cor de uma textura pode ser transparente (`#030406a0`), e sem `bg=` o que está atrás aparece. O último quadrado põe três formas iguais uma em cima da outra: a cor, as manchas e o grão. Para texturizar várias formas de uma vez, use uma camada com `clip=` ([capítulo 4](04-camadas.md#recortar-por-dentro-clip)).
+- A textura fica **presa à forma**, como a hachura: anda e gira com o osso. Duas formas paradas, lado a lado, com a mesma textura, continuam a mesma mancha de uma para a outra.
+
+**Experimente:** no `manchas`, troque `amount=0.35` por `amount=0.6`, e depois acrescente `seed=2`. As manchas crescem, e depois mudam de lugar.
+
 ### Opções do `pattern`
 
 | Opção | O que faz | Valores | Se não escrever |
 |---|---|---|---|
 | `hatch` ou `dots` | linhas ou pontos | — | `hatch` |
+| `noise`, `stain` ou `speck` | as texturas sorteadas: nuvens, manchas ou pontinhos soltos | — | — |
 | `cross` | cruza as linhas com outras, a 90 graus (só no `hatch`) | — | linhas de uma direção só |
-| `angle=` | a inclinação das linhas, ou das fileiras de pontos | graus, qualquer número | 45 |
+| `angle=` | a inclinação das linhas, ou das fileiras de pontos; nas texturas, o giro | graus, qualquer número | 45 (nas texturas, 0) |
 | `gap=` | a distância entre as linhas, ou entre os pontos | de 1.5 a 500, em pixels | 6 |
 | `w=` | a grossura das linhas (só no `hatch`) | de 0.1 a 50, em pixels | 1.2 |
 | `r=` | o raio dos pontos (só no `dots`) | de 0.1 a 50, em pixels | 1.4 |
-| `c=` | a cor das linhas ou dos pontos | uma cor `#` | a cor da tinta |
+| `scale=` | o tamanho das nuvens, das manchas ou dos pontinhos (só nas texturas) | de 0.5 a 2000, em pixels | 24 (`noise`), 40 (`stain`), 2 (`speck`) |
+| `amount=` | a força (`noise`), o quanto cobre (`stain`) ou a chance de um pontinho (`speck`) | de 0 a 1 | 0.5, 0.3 e 0.2 |
+| `seed=` | outro sorteio (só nas texturas) | um número inteiro, de 0 a 1000000 | 0 |
+| `c=` | a cor das linhas, dos pontos ou da textura | uma cor `#` | a cor da tinta |
 | `bg=` | um fundo por baixo | uma cor `#` | sem fundo |
 
 A ficha completa está na [referência do `pattern`](20-referencia.md#pattern).
@@ -842,6 +892,9 @@ A ficha completa está na [referência do `pattern`](20-referencia.md#pattern).
 - A textura só preenche formas fechadas (`ellipse`, `rect`, `shape`), no `c=`. No `stroke`, na `line`, no `text` e no `inkc=`, o Weasel avisa e pinta só a cor das linhas. No `bg=` do `canvas`, é erro.
 - O `c=` e o `bg=` da textura só aceitam o código `#` (ou um nome da `palette` que guarde um código). Com um nome em inglês, como `tomato`, o Weasel avisa (`use uma cor #hex aqui ("tomato")`), e as linhas saem na cor da tinta.
 - Um `gap=`, `w=` ou `r=` fora da faixa dá aviso, e o Weasel usa o limite.
+- Uma opção do tipo errado (`gap=` numa textura, `scale=` na hachura) dá aviso e não muda nada.
+- No SVG, a textura sorteada vai como uma imagem (PNG) dentro do arquivo. Os navegadores mostram; um programa que lê SVG sem imagens mostra só o fundo.
+- Na pixel art, uma textura fraca (`amount=` baixo) vira degraus; com `dither=full`, ela vira um pontilhado ([capítulo 13](13-estilos.md#as-paletas-palette)).
 
 ## Juntando tudo
 

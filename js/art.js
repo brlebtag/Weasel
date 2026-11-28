@@ -207,7 +207,9 @@
     }
     // a cor de cada bloco. Pontilhado (dither=bayer): a média fica entre a cor do bloco e a segunda mais
     // parecida da palette. Com 3 cores ou mais, só onde a cor muda aos poucos (degradê, luz): o que é liso
-    // fica liso. Com 2 cores (mono), em tudo, como no 1 bit.
+    // fica liso. Com 2 cores (mono), em tudo, como no 1 bit. Com dither=full, em todo bloco: um degradê suave
+    // demais (menos de 2 níveis de um bloco para o outro) e as texturas também pontilham; uma cor exata da
+    // palette continua lisa.
     const all = P && P.rgb.length <= 2;
     const smooth = (c, bx, by) => {
       if (all) return true;
@@ -226,7 +228,7 @@
         const mr = mean[c * 3], mg = mean[c * 3 + 1], mb = mean[c * 3 + 2], best = win[c], a = alp[c];
         if (!P) { put(o, [mr, mg, mb], a); continue; }
         const c1 = P.rgb[best];
-        if (!art.dither || !smooth(c, bx, by)) { put(o, c1, a); continue; }
+        if (!art.dither || (art.dither === 'bayer' && !smooth(c, bx, by))) { put(o, c1, a); continue; }
         const j2 = closest(P, lab(mr, mg, mb), best), c2 = j2 >= 0 ? P.rgb[j2] : null;
         let pick = c1;
         if (c2) {

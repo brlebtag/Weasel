@@ -1,0 +1,29 @@
+# teste: as texturas do pattern (noise, stain e speck): o fundo bg=, a força amount=, o tamanho scale=, outro
+# sorteio com seed=, o giro angle=, três texturas uma em cima da outra, e uma tábua presa a um osso que gira
+# (a textura gira junto)
+canvas 260 140 bg=#f4efe6
+palette ink=#1a1712 ardosia=#1b222c
+
+pattern nuvem noise c=#3b4a6b bg=#c9d3e6 scale=8 amount=0.7
+pattern manchas stain c=#7a4a2c bg=#e8c99a scale=10 amount=0.35
+pattern manchas2 stain c=#7a4a2c bg=#e8c99a scale=10 amount=0.35 seed=3 angle=30
+pattern grao speck c=#1a1712 bg=#efe6d2 scale=2 amount=0.25
+pattern sujeira stain c=#030406a0 scale=12 amount=0.25 seed=5
+pattern pontos speck c=#d8d2c4 scale=1.5 amount=0.12
+
+layer quadros
+rect r1 10,10 50,50 c=nuvem ink=2
+rect r2 70,10 50,50 c=manchas ink=2
+rect r3 130,10 50,50 c=manchas2 ink=2
+rect r4 190,10 50,50 c=grao ink=2
+# três texturas juntas: a cor embaixo, as manchas e o grão por cima, sem bg=
+rect painel 10,74 110,56 r=6 c=ardosia ink=2
+rect painel_m 10,74 110,56 r=6 c=sujeira
+rect painel_g 10,74 110,56 r=6 c=pontos
+
+bone b pivot=190,102
+layer tabua
+rect t 160,88 60,28 c=manchas ink=2 bone=b
+anim gira frames=6 fps=6
+key 0 b=0,0,0
+key 6 b=0,0,60 ease=linear

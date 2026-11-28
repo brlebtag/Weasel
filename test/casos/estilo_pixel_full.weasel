@@ -1,0 +1,16 @@
+# teste: art pixel com dither=full: o pontilhado em todo bloco que não é uma cor exata da paleta, também num
+# degradê escuro e suave demais para o dither=bayer (que vira degraus duros) e numa textura noise
+canvas 200 120 bg=#0b0d11
+palette ink=#ebe6da noite=#0b0d11 ardosia=#1b222c borda=#00000090 nada=#00000000
+gradient vinheta radial 0.5,0.5 0.75 box : nada@0.4 borda@1
+pattern nuvem noise c=#3a4656 bg=#1b222c scale=12 amount=0.8
+art pixel size=2 dither=full
+
+layer painel
+rect fundo 8,8 88,104 c=ardosia
+rect sombra 8,8 88,104 c=vinheta
+rect nuvens 104,8 88,104 c=nuvem
+# as molduras por cima: a sombra não escurece o contorno
+layer molduras
+rect m1 8,8 88,104 c=none ink=2
+rect m2 104,8 88,104 c=none ink=2

@@ -548,7 +548,7 @@ ellipse bola 90,62 30 c=#e8553a ink=line
 |---|---|---|---|---|
 | `size=` | O lado de cada bloco. | de 1 a 64 pixels (um número quebrado é arredondado) | 8 | não |
 | `palette=` | Troca cada cor pela mais parecida de uma paleta. Não é a linha `palette`. | `own` (as cores do próprio desenho, até 256), `gameboy` (4 verdes), `nes` (55 cores), `pico8` (16 cores) ou `mono` (preto e branco) | `own` | não |
-| `dither=` | `bayer` é o pontilhado: nos degradês, duas cores se misturam em pontinhos alternados, em vez de faixas. Onde a cor é lisa, fica lisa. Com só 2 cores (o `mono`), pontilha tudo. | `bayer` ou `none` | `none` | não |
+| `dither=` | `bayer` é o pontilhado: nos degradês, duas cores se misturam em pontinhos alternados, em vez de faixas. Onde a cor é lisa, fica lisa. Com só 2 cores (o `mono`), pontilha tudo. `full` pontilha todo bloco que não é uma cor exata da paleta, também um degradê suave demais para o `bayer` e as texturas sorteadas. | `bayer`, `full` ou `none` | `none` | não |
 | `outline` | Um contorno de 1 bloco por fora das formas, na cor da `ink` da `palette` (ou a mais parecida da paleta). A figura cresce 1 bloco de cada lado. | — | desligado | não |
 | `small` | A folha de sprites e o Godot saem com 1 pixel por bloco, e a escala (`-s`) passa a contar pixels por bloco (arredondada para um inteiro). O PNG, o GIF e o vídeo não mudam. | — | desligado | não |
 
@@ -1227,10 +1227,10 @@ ellipse astro 150,75 40 c=sol
 
 ### `pattern`
 
-Uma **textura** com nome, de linhas (hachura) ou de pontos, para preencher formas fechadas: `c=tabuas`.
+Uma **textura** com nome, de linhas (hachura), de pontos ou sorteada (nuvens, manchas, pontinhos), para preencher formas fechadas: `c=tabuas`.
 
 ```
-pattern nome [hatch ou dots] [cross] [opções]
+pattern nome [hatch, dots, noise, stain ou speck] [cross] [opções]
 ```
 
 <!-- conferir -->
@@ -1238,9 +1238,11 @@ pattern nome [hatch ou dots] [cross] [opções]
 canvas 300 150 bg=#f4efe6
 pattern tabuas hatch c=#6b4a30 bg=#c58a4c gap=8 w=2 angle=90
 pattern bolinhas dots c=#2f6fb5 gap=10 r=2
+pattern pedra stain c=#5a5f6b bg=#b8bcc6 scale=16 amount=0.4
 # o padrão só preenche formas fechadas (shape, ellipse, rect)
 rect caixa 30,30 110,90 c=tabuas ink=3
 ellipse bola 220,75 50 c=bolinhas ink=3
+rect chao 0,130 300,20 c=pedra
 ```
 
 | Opção | O que faz | Valores | Padrão | Anima? |
@@ -1248,22 +1250,30 @@ ellipse bola 220,75 50 c=bolinhas ink=3
 | o nome | o nome do padrão | as regras de [Nomes](#nomes) | obrigatório | não |
 | `hatch` | linhas paralelas | — | vale quando você não escreve `dots` | não |
 | `dots` | pontos, em fileiras desencontradas | — | — | não |
-| `cross` | cruza as linhas do `hatch` com outras, a 90 graus (no `dots`, não muda nada, e avisa) | — | — | não |
-| `c=` | a cor das linhas ou dos pontos | uma cor `#hex` | a `ink` da `palette` | não |
+| `noise` | textura sorteada: nuvens, do `bg=` até a cor `c=` | — | — | não |
+| `stain` | textura sorteada: manchas de borda curta na cor `c=` | — | — | não |
+| `speck` | textura sorteada: pontinhos soltos na cor `c=`, de força sorteada | — | — | não |
+| `cross` | cruza as linhas do `hatch` com outras, a 90 graus (no `dots` e nas texturas, não muda nada, e avisa) | — | — | não |
+| `c=` | a cor das linhas, dos pontos ou da textura (com transparência: `#rrggbbaa`) | uma cor `#hex` | a `ink` da `palette` | não |
 | `bg=` | uma cor de fundo por baixo das linhas | uma cor `#hex` | sem fundo (aparece o que está atrás) | não |
 | `gap=` | a distância entre as linhas, ou entre os pontos | de 1.5 a 500, em pixels | 6 | não |
 | `w=` | a grossura das linhas (só no `hatch`) | de 0.1 a 50, em pixels | 1.2 | não |
 | `r=` | o raio dos pontos (só no `dots`) | de 0.1 a 50, em pixels | 1.4 | não |
-| `angle=` | a inclinação das linhas; no `dots`, a das fileiras | qualquer número, em graus (0: linhas deitadas; 90: em pé) | 45 | não |
+| `angle=` | a inclinação das linhas; no `dots`, a das fileiras; nas texturas, o giro delas | qualquer número, em graus (0: linhas deitadas; 90: em pé) | 45 (nas texturas, 0) | não |
+| `scale=` | o tamanho das nuvens, das manchas ou dos pontinhos (só nas texturas) | de 0.5 a 2000, em pixels | 24 (`noise`), 40 (`stain`), 2 (`speck`) | não |
+| `amount=` | no `noise`, a força da cor; no `stain`, a fração da área coberta; no `speck`, a chance de um pontinho em cada lugar (só nas texturas) | de 0 a 1 | 0.5 (`noise`), 0.3 (`stain`), 0.2 (`speck`) | não |
+| `seed=` | outro sorteio, com o mesmo jeito (só nas texturas) | um número inteiro, de 0 a 1000000 | 0 | não |
 
 **Cuidado:**
 - O padrão só preenche formas fechadas (`shape`, `ellipse`, `rect`), no `c=`. No `stroke`, na `line`, no `text` e no `inkc=`, o Weasel avisa e pinta só a cor das linhas. No `bg=` do `canvas`, é erro.
-- Com `hatch` e `dots` juntos, vale o `dots`, sem aviso.
+- Com `hatch` e `dots` juntos, vale o `dots`, sem aviso. Com uma textura (`noise`, `stain`, `speck`) e outro tipo, vale a primeira textura, com um aviso.
+- `gap=`, `w=` e `r=` numa textura, e `scale=`, `amount=` e `seed=` na hachura ou nos pontos, dão aviso e não mudam nada.
 - O `c=` e o `bg=` só aceitam cor `#hex`: um nome do CSS dá aviso e fica de fora.
-- As linhas e os pontos seguem a forma: andam com o osso e o tecido e crescem com o `scale=` do `use`.
+- As linhas, os pontos e as texturas seguem a forma: andam com o osso e o tecido e crescem com o `scale=` do `use`. A textura usa as coordenadas da forma antes do osso: duas formas paradas lado a lado continuam a mesma textura.
+- A textura sorteada sai igual em toda exportação e em todo computador, até o `seed=` mudar. No SVG, ela vai como uma imagem (PNG) dentro do arquivo.
 - O nome de outro `pattern` ou `gradient` é erro. Com o nome de uma cor da `palette`, vale a cor, com um aviso.
 
-**Para aprender:** [Hachura e pontos](03-cores.md#textura-pattern).
+**Para aprender:** [Hachura e pontos](03-cores.md#textura-pattern) e [as texturas sorteadas](03-cores.md#texturas-sorteadas-noise-stain-e-speck).
 
 ### `variant`
 

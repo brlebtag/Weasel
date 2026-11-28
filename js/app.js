@@ -1809,7 +1809,7 @@
         case 'body': return names(L.GODOT_BODIES, 'nó raiz do Godot');
         case 'rig': return [{ label: 'frames', detail: 'quadros prontos (padrão)' }, { label: 'bones', detail: 'esqueleto de verdade: Bone2D e peças' }];
         case 'palette': return cmd === 'art' ? [{ label: 'own', detail: 'as cores do desenho (padrão)' }, { label: 'gameboy', detail: '4 verdes' }, { label: 'nes', detail: 'Nintendo 8 bits' }, { label: 'pico8', detail: '16 cores' }, { label: 'mono', detail: 'preto e branco (1 bit)' }] : [];
-        case 'dither': return [{ label: 'bayer', detail: 'pontilhado nos degradês e na luz' }, { label: 'none', detail: 'sem pontilhado' }];
+        case 'dither': return [{ label: 'bayer', detail: 'pontilhado nos degradês e na luz' }, { label: 'full', detail: 'pontilhado em tudo o que não é uma cor exata da paleta (degradês suaves, texturas)' }, { label: 'none', detail: 'sem pontilhado' }];
         case 'paper': case 'inks': return colorList();
         case 'boil': return cmd === 'art' ? [{ label: 'screen', detail: 'a textura fica parada na tela' }, { label: '0', detail: 'presa à forma, sem mudar' }, { label: '2', detail: 'presa à forma, sorteada de novo a cada 2 quadros' }] : [];
         case 'actor': return names(filmActors().map((a) => a.name), 'ator (separe com vírgula)');
@@ -1862,7 +1862,7 @@
     if (cmd === 'at' && idx >= 2) return atTargets(m);
     if (cmd === 'gradient' && idx === 2) return names(['linear', 'radial']);
     if (cmd === 'light' && idx === 2) return names(['point', 'spot', 'dir']);
-    if (cmd === 'pattern' && idx === 2) return names(['hatch', 'dots']);
+    if (cmd === 'pattern' && idx === 2) return [...names(['hatch', 'dots']), { label: 'noise', detail: 'textura: ruído suave (nuvem, pedra)' }, { label: 'stain', detail: 'textura: manchas' }, { label: 'speck', detail: 'textura: pontinhos soltos (grão)' }];
     if (cmd === 'art' && idx === 1) {
       return [
         { label: 'pixel', detail: 'pixel art nítido' }, { label: 'ascii', detail: 'letras (sai também em .txt)' },

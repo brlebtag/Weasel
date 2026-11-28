@@ -1,0 +1,24 @@
+# painel_opaco refeito com as texturas da 1.83.0 (no lugar dos def gota, manchas e ruido e dos repeat)
+canvas 288 208 bg=none light=-0.6,-0.8
+include "../vitoriano/src/tema.weasel"
+pattern manchas_c stain c=#34404f60 scale=36 amount=0.35 seed=1
+pattern manchas_e stain c=#03040670 scale=48 amount=0.2 seed=2
+pattern grao_c speck c=#d8d2c420 scale=1 amount=0.05 seed=3
+pattern grao_e speck c=#03040690 scale=1 amount=0.03 seed=4
+
+let x0=5 y0=7 l=278 a=194
+
+layer fundo
+use recorte {x0},{y0} l={l} a={a} r=12 fill=ardosia
+
+layer textura clip=fundo blur=2
+rect m1 {x0},{y0} {l},{a} c=manchas_c
+rect m2 {x0},{y0} {l},{a} c=manchas_e
+layer grao clip=fundo
+rect g1 {x0},{y0} {l},{a} c=grao_c
+rect g2 {x0},{y0} {l},{a} c=grao_e
+layer sombra clip=fundo
+rect vinheta_r {x0},{y0} {l},{a} c=vinheta
+
+layer moldura
+use moldura {x0},{y0} l={l} a={a} r=12 ch=20 cv=20 meio=1

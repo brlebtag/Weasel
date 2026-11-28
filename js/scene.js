@@ -2521,7 +2521,151 @@
     }
     return { lines, dots };
   }
+  // ---------- texturas: pattern noise, stain e speck ----------
+  // A textura é um azulejo que se repete sem emenda (o ruído volta ao começo a cada TEX_PER células de scale=
+  // pontos), feito uma vez para cada padrão e cada tamanho na tela, e guardado. Ele fica preso à forma como a
+  // hachura: as coordenadas da forma antes do osso são as do azulejo, então a textura anda, gira e estica com ela,
+  // e duas formas paradas, lado a lado, com o mesmo padrão continuam a mesma textura. Os sorteios são de números
+  // inteiros: a textura sai igual em qualquer máquina.
+  const TEX_PER = { noise: 8, stain: 8, speck: 64 };
+  const TEX_MAX = 1024;
+  const isTexture = (pat) => !!(pat && TEX_PER[pat.type]);
+  // um sorteio de 0 a 1 para três inteiros
+  function hashU(i, j, s) {
+    let h = Math.imul(i | 0, 0x27d4eb2d) ^ Math.imul((j | 0) + 0x5bd1e995, 0x165667b1) ^ Math.imul((s | 0) + 0x68e31da4, 0x9e3779b1);
+    h = Math.imul(h ^ (h >>> 15), 0x85ebca6b);
+    h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+  }
+  // o valor (de 0 a 1) de cada ponto de um azulejo de n×n pontos: ruído de gradiente (Perlin) em várias oitavas (octaves), cada
+  // uma repetindo a cada per×2^o células, então o azulejo inteiro emenda nas bordas
+  function noiseField(n, per, seed, octaves) {
+    const out = new Float32Array(n * n);
+    let amp = 1, tot = 0;
+    for (let o = 0; o < octaves; o++) {
+      const P = per << o, gx = new Float32Array(P * P), gy = new Float32Array(P * P);
+      for (let k = 0; k < P * P; k++) { const a = hashU(k % P, (k / P) | 0, seed * 7 + o) * Math.PI * 2; gx[k] = Math.cos(a); gy[k] = Math.sin(a); }
+      const f = P / n;
+      for (let y = 0; y < n; y++) {
+        const fy0 = (y + 0.5) * f, j0 = Math.floor(fy0), ty = fy0 - j0, j1 = (j0 + 1) % P, v = ty * ty * ty * (ty * (ty * 6 - 15) + 10);
+        for (let x = 0; x < n; x++) {
+          const fx0 = (x + 0.5) * f, i0 = Math.floor(fx0), tx = fx0 - i0, i1 = (i0 + 1) % P, u = tx * tx * tx * (tx * (tx * 6 - 15) + 10);
+          const a = j0 * P + i0, b = j0 * P + i1, c = j1 * P + i0, d = j1 * P + i1;
+          const n00 = gx[a] * tx + gy[a] * ty, n10 = gx[b] * (tx - 1) + gy[b] * ty;
+          const n01 = gx[c] * tx + gy[c] * (ty - 1), n11 = gx[d] * (tx - 1) + gy[d] * (ty - 1);
+          const top = n00 + u * (n10 - n00), bot = n01 + u * (n11 - n01);
+          out[y * n + x] += amp * (top + v * (bot - top));
+        }
+      }
+      tot += amp;
+      amp *= 0.5;
+    }
+    for (let k = 0; k < out.length; k++) out[k] /= tot;
+    return out;
+  }
+  // o valor abaixo do qual fica a fração q dos pontos (por uma amostra)
+  function quantile(vals, q) {
+    const step = Math.max(1, Math.floor(vals.length / 4096)), s = [];
+    for (let k = 0; k < vals.length; k += step) s.push(vals[k]);
+    s.sort((a, b) => a - b);
+    return s[Math.min(s.length - 1, Math.max(0, Math.round(q * (s.length - 1))))];
+  }
+  const texCache = new Map();
+  // o azulejo do padrão com ppu pontos por unidade do desenho (em degraus de meia oitava: um movimento pequeno não
+  // refaz o azulejo). unit: unidades do desenho por ponto do azulejo.
+  function textureTile(pat, ppu) {
+    const per = TEX_PER[pat.type], units = per * pat.scale;
+    const step = Math.pow(2, Math.ceil(Math.log2(Math.max(ppu, 1e-3)) * 2 - 1e-6) / 2);
+    const n = Math.max(8, Math.min(TEX_MAX, Math.round(units * step)));
+    const key = `${pat.type}|${pat.c}|${pat.scale}|${pat.amount}|${pat.seed}|${n}`;
+    let T = texCache.get(key);
+    if (T) return T;
+    if (texCache.size > 32) texCache.clear();
+    const cv = document.createElement('canvas');
+    cv.width = cv.height = n;
+    const x = cv.getContext('2d');
+    const rgb = G.parseHex(pat.c) || [20, 20, 28, 1], ca = rgb[3] === undefined ? 1 : rgb[3];
+    if (pat.type === 'speck') {
+      // pontinhos soltos: em cada célula, um ponto com a chance amount=, num lugar, num tamanho e numa força sorteados.
+      // Pintados ponto a ponto (a borda pela distância ao centro), e não com arc(): círculos menores que um ponto
+      // saem diferentes em cada navegador. Perto da borda, o ponto continua do outro lado (o azulejo emenda).
+      const cell = n / per, al = new Float32Array(n * n), img = x.createImageData(n, n), d = img.data;
+      for (let j = 0; j < per; j++) for (let i = 0; i < per; i++) {
+        if (hashU(i, j, pat.seed * 13 + 1) >= pat.amount) continue;
+        const cx = (i + 0.2 + 0.6 * hashU(i, j, pat.seed * 13 + 2)) * cell, cy = (j + 0.2 + 0.6 * hashU(i, j, pat.seed * 13 + 3)) * cell;
+        const r = cell * (0.3 + 0.2 * hashU(i, j, pat.seed * 13 + 4)), a = ca * (0.45 + 0.55 * hashU(i, j, pat.seed * 13 + 5));
+        // um ponto menor que um pixel fica do tamanho de um pixel, mais fraco (a mesma tinta, espalhada)
+        const rr = Math.max(r, 0.5), aa = a * Math.min(1, (r * r) / (rr * rr));
+        for (let py = Math.floor(cy - rr - 1); py <= Math.ceil(cy + rr + 1); py++) for (let px = Math.floor(cx - rr - 1); px <= Math.ceil(cx + rr + 1); px++) {
+          const cov = Math.min(1, Math.max(0, rr + 0.5 - Math.hypot(px + 0.5 - cx, py + 0.5 - cy)));
+          if (cov <= 0) continue;
+          const k = (((py % n) + n) % n) * n + (((px % n) + n) % n), s = aa * cov;
+          al[k] = al[k] + s * (1 - al[k]);
+        }
+      }
+      for (let k = 0; k < al.length; k++) { d[k * 4] = rgb[0]; d[k * 4 + 1] = rgb[1]; d[k * 4 + 2] = rgb[2]; d[k * 4 + 3] = Math.round(255 * al[k]); }
+      x.putImageData(img, 0, 0);
+    } else {
+      const vals = noiseField(n, per, pat.seed, pat.type === 'stain' ? 2 : 4), img = x.createImageData(n, n), d = img.data;
+      // noise: do vazio (bg) até a cor c, pela altura do ruído, com a força amount=; stain: as manchas cobrem a
+      // fração amount= da área, com uma borda curta
+      const lo = quantile(vals, 0.02), hi = quantile(vals, 0.98), span = hi - lo || 1;
+      const q = pat.type === 'stain' ? quantile(vals, 1 - pat.amount) : 0, e = span * 0.08;
+      for (let k = 0; k < vals.length; k++) {
+        let t;
+        if (pat.type === 'stain') { const s = Math.min(1, Math.max(0, (vals[k] - q + e) / (2 * e))); t = pat.amount <= 0 ? 0 : pat.amount >= 1 ? 1 : s * s * (3 - 2 * s); } else t = Math.min(1, Math.max(0, (vals[k] - lo) / span)) * pat.amount;
+        d[k * 4] = rgb[0]; d[k * 4 + 1] = rgb[1]; d[k * 4 + 2] = rgb[2]; d[k * 4 + 3] = Math.round(255 * ca * t);
+      }
+      x.putImageData(img, 0, 0);
+    }
+    T = { canvas: cv, n, unit: units / n };
+    texCache.set(key, T);
+    return T;
+  }
+  // das coordenadas do azulejo (em unidades do desenho) para o desenho agora: as da forma antes do osso, com o
+  // giro do angle=, pela pose (a mais parecida, pelo centro e dois pontos, como no texFill)
+  function textureMat(model, pose, el, pat) {
+    const f = fullMap(model, pose, el), b = localBox(el);
+    const cx = b.x + b.w / 2, cy = b.y + b.h / 2, h = Math.max(1, Math.max(b.w, b.h) / 2);
+    const p0 = f(cx, cy), px = f(cx + h, cy), py = f(cx, cy + h);
+    const A = [(px[0] - p0[0]) / h, (px[1] - p0[1]) / h, (py[0] - p0[0]) / h, (py[1] - p0[1]) / h, 0, 0];
+    A[4] = p0[0] - A[0] * cx - A[2] * cy;
+    A[5] = p0[1] - A[1] * cx - A[3] * cy;
+    const a = ((pat.angle || 0) * Math.PI) / 180;
+    return a ? M.mul(A, [Math.cos(a), Math.sin(a), -Math.sin(a), Math.cos(a), 0, 0]) : A;
+  }
+  const TEXFILL = new WeakMap();
+  function drawTexture(ctx, model, pose, el, g, pat) {
+    const path = pathOf(g);
+    ctx.save();
+    ctx.clip(path);
+    if (pat.bg) { ctx.fillStyle = pat.bg; ctx.fill(path); }
+    if (pat.amount > 0) {
+      const m = matOf(ctx), t = M.mul(m, textureMat(model, pose, el, pat));
+      const T = textureTile(pat, Math.sqrt(Math.abs(M.det(t))) || 1);
+      const pm = M.mul(t, [T.unit, 0, 0, T.unit, 0, 0]), inv = M.invert(pm), bb = segsBox(g.segs);
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      for (const [x, y] of [[bb.x, bb.y], [bb.x + bb.w, bb.y], [bb.x, bb.y + bb.h], [bb.x + bb.w, bb.y + bb.h]]) {
+        const q = M.apply(m, x, y), r = M.apply(inv, q[0], q[1]);
+        x0 = Math.min(x0, r[0]); y0 = Math.min(y0, r[1]); x1 = Math.max(x1, r[0]); y1 = Math.max(y1, r[1]);
+      }
+      ctx.setTransform(pm[0], pm[1], pm[2], pm[3], pm[4], pm[5]);
+      let fp = TEXFILL.get(T.canvas);
+      if (!fp) { fp = ctx.createPattern(T.canvas, 'repeat'); TEXFILL.set(T.canvas, fp); }
+      ctx.fillStyle = fp;
+      ctx.fillRect(x0 - 2, y0 - 2, x1 - x0 + 4, y1 - y0 + 4);
+    }
+    ctx.restore();
+  }
+  // a textura para o SVG: o azulejo como PNG e a matriz dele no desenho (um ponto do azulejo por unidade, como o PNG
+  // em tamanho normal)
+  function textureSvg(model, pose, el, pat) {
+    const T = textureTile(pat, 1);
+    return { href: T.canvas.toDataURL('image/png'), n: T.n, mat: M.mul(textureMat(model, pose, el, pat), [T.unit, 0, 0, T.unit, 0, 0]) };
+  }
+
   function drawPattern(ctx, model, pose, el, g, pat) {
+    if (isTexture(pat)) return drawTexture(ctx, model, pose, el, g, pat);
     const path = pathOf(g);
     ctx.save();
     ctx.clip(path);
@@ -3827,7 +3971,7 @@
     makePose, spinPose, testPose, poseVals, alongOf, turnOf, timePose, blendPose, boneMatrices, boneLocal, matsFrom, ikVals, pinWeights, pointMap, drawRefs, refOn, refMatrix, exprPose, skinWeights, pathAt, animIn, boxState, pointState, pointPath, gait, gaitText, slipFrames, turnPlan, turnDraws, partName, morphPlan, drawMorph, feetPhase, phaseFrame, trajectories, drawTrajectory, orderItems, orderLayers, drawParts, geometry, drawScene, renderImage, buildPlan, buildState, buildFilter, drawTrace, drawPen, handlePos, ELEMENT_HANDLES,
     flatOf, pathOf, layerVisible, mapper, textBox, textMatrix, textFont, localBox, gradGeom, textGradGeom, clipEls, crossing, moldHoles, findNamed, limbPoints, fillBg,
     el3, info3, fullMap, textMat, proxy3, solidParts, sideColor, zSort, viewOrder, viewShift, propsOf, isoOrigin, groupUnder, inGroup,
-    sceneLights, lightAt, lightWeight, litColor, layerFx, castShadows, castSources, particles, patternLines, segsBox, hasPost, postFx, hasScreen, screenNote, canFilter,
+    sceneLights, lightAt, lightWeight, litColor, layerFx, castShadows, castSources, particles, patternLines, isTexture, textureSvg, segsBox, hasPost, postFx, hasScreen, screenNote, canFilter,
     filmFrame, plateBox, boxArea, placeCanvas,
   };
 })(window.Weasel = window.Weasel || {});

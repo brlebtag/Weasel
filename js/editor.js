@@ -3,7 +3,7 @@
   'use strict';
   const L = W.lang;
   const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  const FLAG_WORDS = new Set(['guide', 'hidden', 'once', 'loop', 'game', 'flat', 'bold', 'italic', 'linear', 'radial', 'box', 'lit', 'unlit', 'point', 'spot', 'dir', 'hatch', 'dots', 'cross']);
+  const FLAG_WORDS = new Set(['guide', 'hidden', 'once', 'loop', 'game', 'flat', 'bold', 'italic', 'linear', 'radial', 'box', 'lit', 'unlit', 'point', 'spot', 'dir', 'hatch', 'dots', 'cross', 'noise', 'stain', 'speck']);
 
   function valueClass(v) {
     if (v.includes('{')) return 'expr';

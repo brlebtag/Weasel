@@ -78,7 +78,25 @@
       return fid;
     }
 
+    // as texturas (noise, stain, speck): o azulejo vai como PNG dentro de um <pattern>, preso à forma pela matriz
+    // dele (o mesmo azulejo da imagem, para o SVG sair igual ao PNG); azulejos iguais com a mesma matriz, uma vez só
+    const texPats = new Map();
+    function textureSvg(el, g, pat, P, Lp) {
+      const T = S.textureSvg(model, P, el, pat), key = `${T.href.length}|${T.href.slice(-64)}|${T.mat.map(n2).join(',')}`;
+      let pid = texPats.get(key);
+      if (!pid) {
+        pid = id('tx');
+        texPats.set(key, pid);
+        defs.push(`<pattern id="${pid}" patternUnits="userSpaceOnUse" width="${T.n}" height="${T.n}" patternTransform="${matAttr(T.mat)}"><image href="${T.href}" width="${T.n}" height="${T.n}"/></pattern>`);
+      }
+      const d = pathD(g.segs, true);
+      let body = '';
+      if (pat.bg) body += `<path d="${d}" ${fillA(pat.bg, el, false, Lp)}/>`;
+      if (pat.amount > 0) body += `<path d="${d}" fill="url(#${pid})"/>`;
+      return body;
+    }
     function patternSvg(el, g, pat, P, Lp) {
+      if (S.isTexture(pat)) return textureSvg(el, g, pat, P, Lp);
       const cid = clipDef([el], P);
       const { lines, dots } = S.patternLines(model, P, el, pat);
       const col = paintRef(pat.c, el, false, Lp);

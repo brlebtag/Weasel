@@ -207,6 +207,46 @@ art pixel size=5 palette=mono dither=bayer
 
 - Cada bloco fica com a cor mais parecida da paleta, do jeito que o olho vê.
 - `dither=bayer` é o **pontilhado**: nos degradês, duas cores se misturam em pontinhos alternados, em vez de faixas. Onde a cor é lisa, fica lisa. Com só 2 cores (o `mono`), pontilha tudo.
+- `dither=full` pontilha **todo** bloco que não é uma cor exata da paleta. O `bayer` só pontilha onde a cor muda de um bloco para o vizinho; num degradê muito suave (uma sombra escura nas bordas) ou numa textura sorteada fraca ([capítulo 3](03-cores.md#texturas-sorteadas-noise-stain-e-speck)), ele não acha a mudança, e a cor vira degraus duros. Com `full`, vira pontilhado. Uma cor lisa do desenho continua lisa; a borda entre duas cores pode ganhar alguns pontinhos.
+
+<details>
+<summary>Código dos dois</summary>
+
+<!-- gerar: img/14_dither_bayer.png -s 2 -->
+```weasel
+canvas 160 100 bg=#0b0d11
+palette ink=#ebe6da ardosia=#1b222c borda=#000000a0 nada=#00000000
+gradient vinheta radial 0.5,0.5 0.75 box : nada@0.35 borda@1
+pattern nuvem noise c=#3a4656 scale=12 amount=0.8
+art pixel size=2 dither=bayer
+rect fundo 6,6 70,88 c=ardosia
+rect sombra 6,6 70,88 c=vinheta
+rect painel 84,6 70,88 c=ardosia
+rect nuvens 84,6 70,88 c=nuvem
+rect m1 6,6 70,88 c=none ink=2
+rect m2 84,6 70,88 c=none ink=2
+```
+
+<!-- gerar: img/14_dither_full.png -s 2 -->
+```weasel
+canvas 160 100 bg=#0b0d11
+palette ink=#ebe6da ardosia=#1b222c borda=#000000a0 nada=#00000000
+gradient vinheta radial 0.5,0.5 0.75 box : nada@0.35 borda@1
+pattern nuvem noise c=#3a4656 scale=12 amount=0.8
+art pixel size=2 dither=full
+rect fundo 6,6 70,88 c=ardosia
+rect sombra 6,6 70,88 c=vinheta
+rect painel 84,6 70,88 c=ardosia
+rect nuvens 84,6 70,88 c=nuvem
+rect m1 6,6 70,88 c=none ink=2
+rect m2 84,6 70,88 c=none ink=2
+```
+
+</details>
+
+| `dither=bayer` | `dither=full` |
+|---|---|
+| ![Dois painéis escuros em pixel art: a sombra das bordas vira um degrau duro em volta do meio; as nuvens, fortes, já pontilham](img/14_dither_bayer.png) | ![Os mesmos painéis: a sombra das bordas vira um pontilhado que escurece aos poucos](img/14_dither_full.png) |
 
 **Experimente:** no código do `pico8`, troque para `palette=nes`, e depois para `size=10`.
 
@@ -262,7 +302,7 @@ key 4 bola=0,0,0,1.2,0.8 sombra=0,0,0,1.1
 |---|---|---|---|
 | `size=` | o lado de cada bloco | de 1 a 64 (um número quebrado é arredondado) | 8 |
 | `palette=` | troca cada cor pela mais parecida de uma paleta | `own` (as cores do desenho), `gameboy` (4 verdes), `nes` (55 cores), `pico8` (16 cores) ou `mono` (preto e branco) | `own` |
-| `dither=` | o pontilhado nos degradês | `bayer` ou `none` | `none` |
+| `dither=` | o pontilhado: nos degradês (`bayer`) ou em tudo o que não é uma cor exata da paleta (`full`) | `bayer`, `full` ou `none` | `none` |
 | `outline` | contorno de 1 bloco por fora | palavra | desligado |
 | `small` | folha de sprites e Godot com 1 pixel por bloco | palavra | desligado |
 

@@ -61,8 +61,9 @@ line meio c=ouro w=1 : 100,28 140,28                 # linha reta
 | recortar por dentro ou furar | `clip=forma` (na camada) e `cut=forma` (na forma ou na camada) |
 | brilho e sombra | `layer … glow=ouro,10` (cor, raio, força) e `layer … shadow=#000000a0,3,4,6` (cor, dx, dy, desfoque) |
 | textura de linhas ou pontos | `pattern trama hatch c=ouro gap=5 angle=45` (ou `dots`, `cross`) e `c=trama` |
+| pedra, parede velha, papel, sujeira, grão | `pattern pedra noise c=… bg=… scale=24 amount=0.6`, `pattern sujeira stain c=#030406a0 scale=40 amount=0.3`, `pattern grao speck c=#d8d2c4 scale=1.5 amount=0.1`; várias juntas: formas iguais umas em cima das outras (a de baixo com a cor, as de cima com a textura, sem `bg=`), ou uma camada com `clip=` |
 | degradê | `gradient luz linear 0,0 0,1 box : ouro #7a5a20` e `c=luz` |
-| pixel art | `art pixel size=4` (com `palette=pico8\|nes\|gameboy\|mono`, `dither=bayer`, `outline`) |
+| pixel art | `art pixel size=4` (com `palette=pico8\|nes\|gameboy\|mono`, `dither=bayer` ou `full`, `outline`) |
 | cel shading | `art toon steps=3 shadow=0.3` |
 | outros estilos | `art engraving`, `woodcut`, `halftone`, `comic`, `sketch`… (capítulo 13) |
 | o mesmo tema em vários arquivos | `include "tema.weasel"` (o caminho é a partir do arquivo que inclui) |
@@ -171,7 +172,7 @@ Quando o pedido é "me dá opções", "brainstorm" ou o estilo ainda não está 
   - o detalhe fino de **outra cor** some (linha fina, brilho, degradê suave, o ruído de 1 px);
   - a **tinta engorda** e engole os vãos menores que um bloco; um vão torto some mesmo maior;
   - para sair limpo, **desenhe na grade**, que começa em `0,0`. Com `size=2`: um contorno de 2 px centrado numa coordenada ímpar cobre um bloco inteiro; um de 1 px fica centrado em `x,5`; os vãos têm pelo menos um bloco, com bordas retas.
-- **Na pixel art, uma cor com transparência continua transparente** (um vidro `#…b0`), mas o que tem menos da metade da opacidade conta como vazio: o `glow=` e um brilho fraco somem. Um degradê escuro e suave vira degraus duros (o `dither=bayer` só pontilha onde a cor muda de um bloco para o outro), e a ponta de um `taper=` solta pontinhos. Avise o usuário quando o pacote depende disso.
+- **Na pixel art, uma cor com transparência continua transparente** (um vidro `#…b0`), mas o que tem menos da metade da opacidade conta como vazio: o `glow=` e um brilho fraco somem. Um degradê escuro e suave (uma vinheta) ou uma textura fraca vira degraus duros com o `dither=bayer`, que só pontilha onde a cor muda de um bloco para o outro: use `dither=full`. A ponta de um `taper=` solta pontinhos. Avise o usuário quando o pacote depende disso.
 - **O `blur=` numa camada com `clip=` ou `cut=`** fica dentro do recorte: manchas borradas recortadas pelo painel não saem dele.
 - **O contorno (`ink=`) tem sempre os cantos de fora redondos**, mesmo com `!`. Para cantos vivos, desenhe o contorno como forma cheia: a forma de fora com `cut=` da de dentro.
 - **Para um `variant` ligar um efeito** (o brilho do `hover`), ponha a cor do efeito na `palette` (`glow=halo,5`), transparente no normal (`halo=#00000000`) e visível na variante.
@@ -191,7 +192,7 @@ Quando o pedido é "me dá opções", "brainstorm" ou o estilo ainda não está 
 |---|---|
 | todo comando, com todas as opções | `docs/guia/20-referencia.md` |
 | formas, pontos, alças, texto | `docs/guia/02-formas.md` |
-| cores, `palette`, contorno, `gradient`, `pattern` | `docs/guia/03-cores.md` |
+| cores, `palette`, contorno, `gradient`, `pattern` (também as texturas `noise`, `stain` e `speck`) | `docs/guia/03-cores.md` |
 | camadas, `clip=`, `cut=`, `guide` | `docs/guia/04-camadas.md` |
 | `let`, contas, `repeat`, `rand()` | `docs/guia/05-contas.md` e `21-funcoes.md` |
 | `def`, `use`, `mirror=`, `include`, `variant` | `docs/guia/06-componentes.md` |
@@ -202,4 +203,4 @@ Quando o pedido é "me dá opções", "brainstorm" ou o estilo ainda não está 
 | a linha de comando | `docs/guia/22-linha-de-comando.md` |
 | uma mensagem de erro | `docs/guia/25-problemas.md` |
 | arquivos completos | `exemplos/*.weasel` |
-| um pacote de interface inteiro, em vetor e em pixel art | `docs/planos/pacote-de-assets/vitoriano/` (o `estilo.md`, o tema com cantos mordidos, ornamentos e a textura de ruído e manchas feita com `def`, `repeat` e `rand()`, as peças, o `exportar.sh` e as folhas), e o `diario.md` ao lado, com o que deu trabalho |
+| um pacote de interface inteiro, em vetor e em pixel art | `docs/planos/pacote-de-assets/vitoriano/` (o `estilo.md`, o tema com cantos mordidos e ornamentos, as peças, o `exportar.sh` e as folhas), e o `diario.md` ao lado, com o que deu trabalho. A textura do pacote foi feita à mão, antes do `pattern stain`/`speck`; o mesmo painel com as texturas está em `docs/planos/pacote-de-assets/etapa2/painel_textura.weasel`: faça assim |

@@ -1,0 +1,9 @@
+canvas   200 × 120, fundo #0b0d11
+art      pixel size=2 dither=full
+gradientes vinheta (radial, box)
+padrões  nuvem (noise)
+camadas  2
+  painel           3 item(ns)
+  molduras         2 item(ns)
+formas   5
+animações nenhuma

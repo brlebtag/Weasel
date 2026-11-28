@@ -1,0 +1,6 @@
+rect fundo @0.000 +0.891
+rect sombra @0.891 +0.891
+rect nuvens @1.781 +0.891
+rect m1 @2.672 +0.891
+rect m2 @3.563 +0.891
+total 4.454

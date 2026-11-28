@@ -30,7 +30,7 @@
   const COMMON = ['boil', 'seed', 'actor'];
   const OPT_NAMES = { size: 'Tamanho', palette: 'Paleta', dither: 'Pontilhado', chars: 'Letras', steps: 'Tons', shadow: 'Sombra', gap: 'Espaço', levels: 'Níveis', paper: 'Papel', boil: 'Ferver', seed: 'Sorteio', angle: 'Ângulo', shift: 'Deslocar', tones: 'Tons', inks: 'Tintas', c: 'Cor', lead: 'Chumbo', grout: 'Rejunte', w: 'Largura' };
   const FLAG_NAMES = { outline: 'contorno', small: 'pequeno no jogo', color: 'colorido', old: 'antigo', bw: 'preto e branco', frame: 'moldura' };
-  const OPT_LISTS = { palette: L.ART_PALETTES, dither: ['none', 'bayer'] };
+  const OPT_LISTS = { palette: L.ART_PALETTES, dither: ['none', 'bayer', 'full'] };
 
   // os números do finish: [chave, nome, mínimo, máximo, passo, dica]; o padrão tira a chave da linha
   const FIN = [

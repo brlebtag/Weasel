@@ -1,6 +1,6 @@
 # Pacote de assets: o Claude fazendo interface, ícones e peças no Weasel
 
-**Situação:** proposta de 28/11/2026. **Etapa 1 feita no mesmo dia**, sem versão (nenhum código do Weasel mudou): a skill, o `CLAUDE.md` e o teste com o pacote vitoriano. Veja [como ficou](#como-ficou-a-etapa-1-28112026). Com o teste, a ordem das etapas mudou (decidido no mesmo dia), e **os consertos saíram na 1.82.1**, também no mesmo dia: veja [como ficou](#como-ficou-a-1821-28112026). A etapa 2 (as texturas) espera o seu "pode fazer".
+**Situação:** proposta de 28/11/2026. **Etapa 1 feita no mesmo dia**, sem versão (nenhum código do Weasel mudou): a skill, o `CLAUDE.md` e o teste com o pacote vitoriano. Veja [como ficou](#como-ficou-a-etapa-1-28112026). Com o teste, a ordem das etapas mudou (decidido no mesmo dia), e **os consertos saíram na 1.82.1**, também no mesmo dia: veja [como ficou](#como-ficou-a-1821-28112026). **A etapa 2 (as texturas) saiu na 1.83.0**, no mesmo dia: veja [como ficou](#como-ficou-a-etapa-2-1830-28112026). A etapa 3 (o fluxo) espera o seu "pode fazer".
 
 **Origem:** um vídeo do YouTube sobre fazer arte de jogo por código com um agente, sem IA de imagem (a transcrição que você mandou, `https___www.youtube.com_watch.srt`). O autor mostra a ferramenta dele, o *Noct Asset Forge*. A transcrição não foi copiada para o repositório: o resumo abaixo basta. Os tempos entre parênteses são do vídeo.
 
@@ -262,7 +262,7 @@ Cada etapa só começa com o seu "pode fazer".
 
 - **Etapa 1, a skill e o teste (sem código no Weasel): feita em 28/11/2026,** veja [como ficou](#como-ficou-a-etapa-1-28112026). O pedido era este: o `.gitignore`, a skill e o `CLAUDE.md` (item 1). Depois, o teste: com o Weasel de hoje e a skill, o Claude faz um pacote pequeno (3 botões, 2 painéis, um modal de diálogo, 6 ícones, 2 divisórias e 2 slots), em vetor e em `art pixel`. O resultado é um mapa, como o das [três vistas](tres-vistas.md#o-protótipo-etapa-0): o que saiu bom, o que precisou de mais rodadas, quantas linhas tem cada peça e o que o Claude escreveu à mão que uma função faria. Os originais ficam ao lado deste plano, em `pacote-de-assets/`. O mapa pode mudar a ordem das outras etapas.
 - **1.82.1, os consertos** que o teste da etapa 1 achou: o `blur=` que vaza do `clip=`, o `use` que recusa um número da `palette` num parâmetro e o `art pixel` que deixa opaco o que é semitransparente (e ver se a faixa da vinheta some junto).
-- **Etapa 2, as texturas** (item 7).
+- **Etapa 2, as texturas** (item 7): **feita na 1.83.0 (28/11/2026)**, com o `dither=full` da pergunta 14; veja [como ficou](#como-ficou-a-etapa-2-1830-28112026).
 - **Etapa 3, o fluxo:** o `weasel build`, com a linha `export`, a `expr` fora do filme, a folha do pacote e a versão em pixel art (um `--art`, ou `art=` no `export`), e o `--bg` para olhar uma peça num fundo (item 5); e o `npm run web -- --dir` com a galeria (item 6).
 - **Etapa 4, os itens pequenos da linguagem:** `palette strict` (item 4), `--set` e `--vary` (item 2), `rough=` (item 3), os cantos do `rect` (`corner=notch` ou `chamfer`), o `join=` do contorno e pular cópias no `repeat`.
 - **Etapa 5, a interface no Godot** (item 8), conferida no Godot 4.7.2.
@@ -362,6 +362,28 @@ Os três consertos que o teste da etapa 1 achou. Nenhuma imagem dos testes de an
 - **No editor** (servido pelo `npm run web`), o desenho abre sem erro, o caso dos parâmetros não tem erro e o vidro em pixel art sai com alfa 128.
 - **O guia:** os parâmetros no capítulo 6 e na referência; o desfoque com recorte no capítulo 11 e na referência; a pixel art com transparência no capítulo 13. Também o README e a ajuda F1. A skill perdeu os três contornos que ensinava (o `let` por trás da grossura, o vidro opaco e o `blur=` que vazava).
 
+## Como ficou a etapa 2 (1.83.0, 28/11/2026)
+
+As texturas do item 7 e o `dither=full` da pergunta 14.
+
+- **Três texturas no `pattern`** (`js/lang.js`, `js/scene.js`): `noise` (nuvens, do `bg=` até a cor `c=`), `stain` (manchas) e `speck` (pontinhos soltos, como grão), com `c=`, `bg=`, `scale=`, `amount=`, `seed=` e `angle=`. O `amount=` é a força no `noise`, a fração da área coberta no `stain` (exata: o corte vem da distribuição do próprio ruído) e a chance de um pontinho no `speck`. O `wood` ficou para depois (pergunta 16).
+- **Como é feita:** um azulejo que se repete sem emenda (ruído de gradiente que volta ao começo a cada 8 células; 4 oitavas no `noise`, 2 no `stain`, para as manchas saírem redondas), com sorteios de números inteiros. O azulejo é feito uma vez por padrão e por tamanho na tela (em degraus de meia oitava, até 1024 pontos) e preso à forma como a hachura: anda e gira com o osso, e usa as coordenadas da forma antes do osso, então duas formas paradas lado a lado continuam a mesma textura.
+- **Igual no navegador e na linha de comando:** a média de cada textura, desenhada nos dois, deu 49,4/49,4 (`noise`), 43,0/42,9 (`stain`) e 44,5/44,6 (`speck`). Os pontinhos primeiro saíam diferentes (círculos menores que um pixel, com `arc()`, cada motor suaviza de um jeito); agora são pintados ponto a ponto.
+- **SVG** (`js/svg.js`): o azulejo vai como PNG dentro de um `<pattern>`, com um ponto por unidade. No navegador, sai igual ao PNG. O leitor de SVG da própria linha de comando (o da `@napi-rs/canvas`) não desenha imagem dentro de `<pattern>` nenhum, nem num SVG mínimo: é limite dele, e o guia avisa.
+- **Para o que existe, nada muda:** `hatch` e `dots` juntos continuam valendo `dots`, sem aviso; o aviso novo só aparece quando uma textura se mistura com outro tipo. Uma opção do tipo errado (`gap=` numa textura, `scale=` na hachura) dá aviso.
+- **`dither=full`** (`js/art.js`): pontilha todo bloco que não é uma cor exata da paleta. A faixa da vinheta do modal (o defeito 4) vira um pontilhado. O `dither=bayer` não mudou: os 443 casos de estilo saem iguais no modo estrito.
+- **No editor:** as sugestões (`noise`, `stain` e `speck` depois de `pattern nome`, e `full` no `dither=`), as cores do código, a lista do `dither=` em Acabamento e estilo e a amostra das texturas em Amostras (manchas, no lugar das listras). Conferido no editor servido pelo `npm run web`: um painel com três texturas desenha, com `sem erros`.
+- **O ganho, medido no painel opaco do pacote vitoriano,** refeito em [`pacote-de-assets/etapa2/painel_textura.weasel`](pacote-de-assets/etapa2/painel_textura.weasel) (os originais do teste não mudaram):
+  - a textura feita à mão (os `def` `gota`, `manchas` e `ruido`, 19 linhas no tema, mais 13 linhas com `repeat` em cada peça) virou 4 linhas `pattern` no tema e 6 linhas na peça (duas camadas com `clip=` e quatro `rect`);
+  - as formas do painel caíram de 3686 para 28 (no modal, que tinha 11 082, o ganho seria maior);
+  - a exportação foi de uns 350 ms para uns 290 ms (com a partida do Node);
+  - o jeito ficou bem perto, como mostra a imagem abaixo. Na primeira tentativa, as manchas saíram angulosas, com cara de camuflagem; com 2 oitavas e a borda um pouco mais macia, ficaram redondas como as do agente.
+
+![À esquerda, o painel opaco do pacote vitoriano, com a textura feita à mão; à direita, o mesmo painel com as texturas stain e speck: as mesmas manchas redondas e suaves e o mesmo grão](pacote-de-assets/etapa2/painel_comparacao.png)
+
+- **Testes:** os casos `textura` (os três tipos, `seed=`, `angle=`, três texturas juntas e uma tábua que gira com o osso) e `estilo_pixel_full`. O `npm test` passa inteiro (1376 conferidos, 482 exemplos do guia), com os dois casos do fim de linha em LF.
+- **O guia:** a seção "Texturas sorteadas" no capítulo 3, com a imagem, a tabela e os cuidados; o `dither=full` no capítulo 13, com as duas imagens; a referência do `pattern` e do `art`; o README e a ajuda F1. A skill ensina as texturas e o `dither=full`.
+
 ## Para decidir
 
 1. **Feito na etapa 1, como recomendado:** a skill em `.claude/skills/weasel/`, no git.
@@ -372,10 +394,11 @@ Os três consertos que o teste da etapa 1 achou. Nenhuma imagem dos testes de an
 6. **O `--dir` grava no disco, ou só lê?** Recomendo gravar, só do próprio computador.
 7. **O `rough=` começa parado ou fervendo?** Recomendo parado, com `boil=` para ferver.
 8. **O `palette strict` confere também as espessuras** (`ink=`, `w=`) **ou só as cores?** Recomendo só as cores primeiro: uma espessura solta é comum e nem sempre é erro.
-9. **Os tipos de textura:** quais entram primeiro? Recomendo `noise` e `stain` (o "ruído e manchas" do vídeo); `speck` e `wood` depois.
+9. **Feito na etapa 2:** `noise` e `stain`, como recomendado, e também o `speck`, porque o pacote do teste usou grão (o `ruido`, 600 pontos por azulejo). O `wood` ficou para depois (pergunta 16).
 10. **A interface no Godot:** `StyleBoxTexture` e `Theme` (recomendo), ou só cenas com `NinePatchRect`?
 11. **Decidido em 28/11/2026:** a nova ordem (consertos, texturas, fluxo, itens pequenos, Godot), já em [Etapas](#etapas).
 12. **Decidido em 28/11/2026:** os consertos numa 1.82.1, antes da etapa 2.
 13. **Decidido em 28/11/2026, com a nova ordem:** os itens novos (`--art`, `--bg`, os cantos do `rect`, o `join=` e pular cópias no `repeat`) entram neste plano, nas etapas 3 e 4.
-14. **A faixa do degradê escuro na pixel art:** deixar como está, ou dar ao `dither=` um jeito de pontilhar também os degradês suaves (por exemplo, `dither=bayer all`, que pontilha tudo o que não é uma cor exata da paleta)? Recomendo a opção nova, sem mudar o `dither=bayer` de hoje, junto da etapa 2 (as texturas, que também são tons suaves).
+14. **A faixa do degradê escuro na pixel art:** deixar como está, ou dar ao `dither=` um jeito de pontilhar também os degradês suaves (por exemplo, `dither=bayer all`, que pontilha tudo o que não é uma cor exata da paleta)? Recomendo a opção nova, sem mudar o `dither=bayer` de hoje, junto da etapa 2 (as texturas, que também são tons suaves). **Feito na etapa 2, como recomendado**, com o nome `dither=full` (um valor só, como `bayer` e `none`).
 15. **O fim de linha nesta máquina:** um `.gitattributes` com `* text=auto eol=lf` no repositório (vale em qualquer máquina, e os arquivos de hoje não mudam), ou só `git config --global core.autocrlf false` aqui? Recomendo o `.gitattributes`, numa versão própria, para o `npm test` passar sem truque.
+16. **O `wood`** (veios numa direção): entra na etapa 4, com os itens pequenos? Recomendo: ele usa o mesmo azulejo, com o ruído esticado pelo `angle=`.

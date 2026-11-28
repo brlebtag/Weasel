@@ -38,7 +38,7 @@
     use: ['scale', 'rot', 'flip', 'bone', 'cloth', 'opacity', 'z'],
     light: ['c', 'power', 'radius', 'glow', 'bone', 'flicker', 'aim', 'cone', 'rim'],
     ambient: ['c', 'power'],
-    pattern: ['c', 'bg', 'gap', 'w', 'r', 'angle'],
+    pattern: ['c', 'bg', 'gap', 'w', 'r', 'angle', 'scale', 'amount', 'seed'],
     shape: [...COMMON, ...OUTLINE, 'smooth', ...DEPTH, ...SOLID],
     ellipse: [...COMMON, ...OUTLINE, 'rot', ...DEPTH, ...SOLID],
     rect: [...COMMON, ...OUTLINE, 'r', 'rot', ...DEPTH, ...SOLID],
@@ -62,7 +62,7 @@
     tile: ['collision'],
   };
   const FLAGS = {
-    layer: ['guide', 'hidden', 'lock', 'lit', 'unlit', 'screen', 'front', 'floor', 'zsort', 'iso'], anim: ['once', 'loop', 'turn'], gradient: ['linear', 'radial', 'box'], light: ['point', 'spot', 'dir'], pattern: ['hatch', 'dots', 'cross'],
+    layer: ['guide', 'hidden', 'lock', 'lit', 'unlit', 'screen', 'front', 'floor', 'zsort', 'iso'], anim: ['once', 'loop', 'turn'], gradient: ['linear', 'radial', 'box'], light: ['point', 'spot', 'dir'], pattern: ['hatch', 'dots', 'cross', 'noise', 'stain', 'speck'],
     shape: ['hidden', 'lock', 'billboard'], stroke: ['hidden', 'lock', 'billboard'], line: ['hidden', 'lock', 'billboard'], ellipse: ['hidden', 'lock', 'billboard'], rect: ['hidden', 'lock', 'billboard'], text: ['hidden', 'lock', 'bold', 'italic', 'billboard'], emitter: ['hidden', 'lock'],
     use: ['lock', 'billboard'],
     group: ['lock'],
@@ -997,8 +997,8 @@
         a.dither = null;
         if (A.has('dither')) {
           const d = A.get('dither');
-          if (d.text === 'bayer') a.dither = 'bayer';
-          else if (d.text !== 'none') bad(st, d, 'dither= aceita bayer (pontilhado) ou none', 'warn');
+          if (d.text === 'bayer' || d.text === 'full') a.dither = d.text;
+          else if (d.text !== 'none') bad(st, d, 'dither= aceita bayer (pontilhado nos degradês e na luz), full (pontilhado em tudo o que não é uma cor exata da paleta) ou none', 'warn');
         }
       } else if (style === 'ascii') {
         a.cell = [6, 12];
@@ -1501,25 +1501,42 @@
         if (p.length >= 5) gh('gf', vals[2], p[3], p[4]);
       }
     }
-    // padrões de preenchimento: hachura e pontos
+    // padrões de preenchimento: hachura e pontos, e as texturas (noise, stain e speck: um azulejo sorteado que se
+    // repete sem emenda, ver scene.js)
+    const TEXTURES = { noise: { scale: 24, amount: 0.5 }, stain: { scale: 40, amount: 0.3 }, speck: { scale: 2, amount: 0.2 } };
     for (const st of lateStmts.filter((s) => s.cmd === 'pattern')) {
       const name = ident(st, st.pos[0], 'do padrão');
       if (!name) continue;
       const A = st.attrs, flags = st.pos.slice(1).map((t) => t.text);
-      for (const t of st.pos.slice(1)) if (!FLAGS.pattern.includes(t.text)) err(st.line, `opção desconhecida "${t.text}" (use hatch, dots ou cross)`, t.from, t.to, 'warn');
+      for (const t of st.pos.slice(1)) if (!FLAGS.pattern.includes(t.text)) err(st.line, `opção desconhecida "${t.text}" (use hatch, dots, cross, noise, stain ou speck)`, t.from, t.to, 'warn');
+      // o tipo: a primeira textura escrita; sem textura, dots ou hatch (com os dois, vale o dots, como sempre foi)
+      const texKinds = flags.filter((f) => TEXTURES[f]);
+      const type = texKinds[0] || (flags.includes('dots') ? 'dots' : 'hatch'), tex = TEXTURES[type];
+      const extra = texKinds.length ? st.pos.slice(1).find((x) => x.text !== type && (TEXTURES[x.text] || x.text === 'hatch' || x.text === 'dots')) : null;
+      if (extra) err(st.line, `um padrão tem um tipo só: vale o ${type}`, extra.from, extra.to, 'warn');
       const inkc = m.palette.get('ink');
-      const p = { kind: 'pat', name, type: flags.includes('dots') ? 'dots' : 'hatch', cross: flags.includes('cross'), c: typeof inkc === 'string' ? inkc : '#14141c', bg: null, gap: 6, w: 1.2, r: 1.4, angle: 45 };
+      const p = { kind: 'pat', name, type, cross: type === 'hatch' && flags.includes('cross'), c: typeof inkc === 'string' ? inkc : '#14141c', bg: null, gap: 6, w: 1.2, r: 1.4, angle: tex ? 0 : 45 };
       if (A.has('c')) p.c = plainColor(st, A.get('c')) || p.c;
       if (A.has('bg')) p.bg = plainColor(st, A.get('bg'));
       if (A.has('gap')) p.gap = number(st, A.get('gap'), 6, 1.5, 500);
       if (A.has('w')) p.w = number(st, A.get('w'), 1.2, 0.1, 50);
       if (A.has('r')) p.r = number(st, A.get('r'), 1.4, 0.1, 50);
-      if (A.has('angle')) p.angle = number(st, A.get('angle'), 45);
-      if (p.type === 'dots') {
+      if (A.has('angle')) p.angle = number(st, A.get('angle'), p.angle);
+      if (tex) {
+        p.scale = A.has('scale') ? number(st, A.get('scale'), tex.scale, 0.5, 2000) : tex.scale;
+        p.amount = A.has('amount') ? number(st, A.get('amount'), tex.amount, 0, 1) : tex.amount;
+        p.seed = A.has('seed') ? Math.round(number(st, A.get('seed'), 0, 0, 1e6)) : 0;
         const ct = st.pos.slice(1).find((t) => t.text === 'cross');
-        if (ct) err(st.line, 'cross vale só na hachura (hatch): os pontos não se cruzam', ct.from, ct.to, 'warn');
-        if (A.has('w')) bad(st, A.get('w'), 'w= vale só na hachura (hatch); o tamanho dos pontos é o r=', 'warn');
-      } else if (A.has('r')) bad(st, A.get('r'), 'r= vale só nos pontos (dots); a grossura da hachura é o w=', 'warn');
+        if (ct) err(st.line, `cross vale só na hachura (hatch), não no ${type}`, ct.from, ct.to, 'warn');
+        for (const k of ['gap', 'w', 'r']) if (A.has(k)) bad(st, A.get(k), `${k}= vale só na hachura e nos pontos (hatch, dots); no ${type}, o tamanho é o scale=`, 'warn');
+      } else {
+        for (const k of ['scale', 'amount', 'seed']) if (A.has(k)) bad(st, A.get(k), `${k}= vale só nas texturas (noise, stain, speck); ${type === 'dots' ? 'nos pontos' : 'na hachura'}, o tamanho é o gap=`, 'warn');
+        if (type === 'dots') {
+          const ct = st.pos.slice(1).find((t) => t.text === 'cross');
+          if (ct) err(st.line, 'cross vale só na hachura (hatch): os pontos não se cruzam', ct.from, ct.to, 'warn');
+          if (A.has('w')) bad(st, A.get('w'), 'w= vale só na hachura (hatch); o tamanho dos pontos é o r=', 'warn');
+        } else if (A.has('r')) bad(st, A.get('r'), 'r= vale só nos pontos (dots); a grossura da hachura é o w=', 'warn');
+      }
       if (m.patterns.has(name) || m.gradients.has(name)) err(st.line, `"${name}" já existe`, st.pos[0].from, st.pos[0].to);
       else if (m.palette.has(name)) err(st.line, `"${name}" já é um nome da palette, e vale a cor`, st.pos[0].from, st.pos[0].to, 'warn');
       m.patterns.set(name, p);

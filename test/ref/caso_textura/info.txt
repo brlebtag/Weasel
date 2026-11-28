@@ -1,0 +1,9 @@
+canvas   260 × 140, fundo #f4efe6
+padrões  nuvem (noise), manchas (stain), manchas2 (stain), grao (speck), sujeira (stain), pontos (speck)
+camadas  2
+  quadros          7 item(ns)
+  tabua            1 item(ns)
+formas   8
+ossos    b
+animações 1
+  gira           6 quadros, 6 fps

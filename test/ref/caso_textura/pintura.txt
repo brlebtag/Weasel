@@ -1,0 +1,9 @@
+rect r1 @0.000 +0.643
+rect r2 @0.643 +0.643
+rect r3 @1.286 +0.643
+rect r4 @1.928 +0.643
+rect painel @2.571 +0.815
+rect painel_m @3.386 +0.815
+rect painel_g @4.201 +0.815
+rect t @5.017 +0.603
+total 5.620
