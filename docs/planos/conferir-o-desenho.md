@@ -1,0 +1,154 @@
+# Conferir o desenho: o que ajuda o Claude
+
+**Situação:** proposta de 28/11/2026. Veio da pergunta "existe algo mais que poderia ser adicionado para ajudá-lo?", feita depois do [pacote de assets](pacote-de-assets.md). Nada foi feito ainda. O item 6 já foi investigado (veja abaixo), e cada etapa espera o seu "pode fazer".
+
+## O problema
+
+O Claude desenha num laço: escreve o código, gera a imagem pela linha de comando, olha a imagem e corrige. Esse laço funciona bem, mas em alguns pontos ele ainda adivinha:
+
+- **Qual linha pintou aquilo?** Ele vê um ponto errado na imagem, mas não sabe qual forma é. Procura pela posição, linha por linha.
+- **Onde exatamente?** Ele calcula as posições no olho. Num botão de 48 px ampliado 4 vezes, errar 2 px é fácil, e o `slice=` precisa da posição certa.
+- **O que mudou?** Depois de mexer num detalhe, ele olha as duas imagens e tenta achar a diferença. O `npm test` já faz uma imagem com a diferença em vermelho, mas só para os testes.
+- **No Godot, à mão.** Na etapa 5 do pacote de assets, ele escreveu um projeto e um script do Godot só para tirar as fotos dos botões.
+- **O que não aparece.** Uma forma fora do `canvas` ou escondida atrás de outra não dá aviso. Numa imagem pequena, ele não percebe que ela sumiu.
+
+As três primeiras também ajudam quem usa a linha de comando sem o editor.
+
+## O que já existe (e fica como está)
+
+Na linha de comando: o `--check` (os erros com arquivo, linha e coluna), o `--info` (camadas, ossos, animações e o pé que afunda), o `--contact` (a folha de quadros e a folha da interface), o `--compare` (as três vistas lado a lado), o `--vary` (a folha de opções), o `--bg`, o `--joints` e o `--trajectory`.
+
+No editor: o clique acha a forma e mostra a linha dela (clicar de novo pega a de baixo), e as réguas contam os pixels do desenho.
+
+As propostas abaixo levam o que o editor já faz para a linha de comando, e acrescentam o que ainda não existe em nenhum dos dois.
+
+## As propostas
+
+### 1. Qual linha pinta este ponto: `--at`
+
+```
+weasel botao.weasel --at 31,12
+```
+
+Sairia assim:
+
+```
+botao.weasel, no ponto 31,12 (pose parada), de cima para baixo:
+  linha 14: ellipse brilho (camada luz)
+  linha 9:  rect corpo (camada base)
+  tema.weasel:6, pelo use da linha 11: rect moldura
+```
+
+- As formas que passam pelo ponto, **da de cima para a de baixo**, cada uma com o arquivo e a linha. A forma de um componente diz também a linha do `use`. A de um arquivo incluído diz o arquivo dela.
+- **As coordenadas são as do arquivo**, as mesmas das réguas do editor e do `canvas`. Uma imagem feita com `-s 4` tem as coordenadas multiplicadas por 4.
+- `--at` pode repetir. O `-a`, o `--frame`, o `--variant`, o `--expr` e o `--art` valem: a pergunta é feita naquele quadro.
+- **Como:** a conta do clique do editor (`eachShown` e `hitsAt`, em `js/app.js:5143`) vai para `js/scene.js`, e o editor e a linha de comando usam a mesma. A linha de comando já tem o `Path2D` (`cli/runtime.js`). O modelo guarda também o arquivo e a linha de verdade das linhas incluídas. Hoje ele guarda só a linha do `include` (`js/lang.js:3745`), que continua valendo para o editor.
+- **O limite:** é o que o clique pega, a forma e o contorno dela. O brilho de um `glow`, o borrão de um `blur`, as partículas e as texturas do `art` não contam.
+
+### 2. A régua na imagem: `--grid`
+
+```
+weasel botao.weasel --grid -s 4 -o olhar.png
+```
+
+- Uma linha fina a cada 10 unidades do arquivo, uma mais forte a cada 50, e os números na borda de cima e na da esquerda, **fora do desenho**, como as réguas do editor. `--grid=16` escolhe o passo.
+- Com `art pixel size=N`, o passo padrão é o bloco (N), para contar os blocos.
+- A cor da linha contrasta com o fundo (clara num fundo escuro, escura num claro).
+- Vale no PNG e no JPG. Com `--contact` da interface, cada célula ganha a régua dela.
+- **Para que serve:** o Claude lê "o brilho termina em y=34" na imagem, em vez de calcular. Junto com o `--at`, ele vai da imagem para a linha certa.
+
+### 3. O que mudou: `--diff`
+
+```
+weasel botao.weasel --diff antes.weasel -o diferenca.png
+weasel botao.weasel --diff antes.png -o diferenca.png
+```
+
+Sairia assim:
+
+```
+diferenca.png: 212 pontos mudaram (1,4%), todos na caixa 18,6 a 40,20; maior diferença de cor: 96
+```
+
+- A imagem mostra em vermelho os pontos que mudaram e o resto clarinho, como o `.diff.png` dos testes. O terminal diz quantos pontos mudaram e **a caixa onde estão**, para o Claude saber onde olhar.
+- O outro lado pode ser um `.weasel` (gerado com as mesmas opções: `-s`, `-a`, `--frame`, `--variant`, `--art`) ou uma imagem que já existe.
+- Sem diferença, o terminal diz "nada mudou", e a imagem não é gravada.
+- **Como:** a conta do `test/regress.js:113` vai para uma função que os testes e a linha de comando usam. Os testes continuam com a mesma tolerância. O `--diff` conta qualquer diferença.
+- **Para que serve:** confirmar que mexer num detalhe só mudou aquele detalhe. É a regra "para o que existe, nada muda", aplicada ao desenho.
+
+### 4. Conferir no Godot sozinho
+
+```
+weasel build vitoriano --godot-check
+```
+
+- Depois do build, o Weasel monta um projeto do Godot numa pasta temporária. Ele carrega o `_tema.tres`, põe cada peça com `ui=` em cada estado (o botão parado, com o mouse por cima, apertado, desligado e com foco; a barra em 60%; o painel grande e pequeno), abre o Godot, tira a foto e fecha.
+- Sai `assets/_godot.png` (a foto) e, no terminal, o estilo que cada controle achou no tema e os erros do Godot (um `.tres` que não abre, uma imagem que falta).
+- **Onde está o Godot:** `--godot <caminho>` ou a variável `WEASEL_GODOT`, como o `--ffmpeg`. Sem o Godot, o build sai igual e diz como apontar o caminho.
+- **O limite:** a foto precisa de uma janela (o Godot `--headless` não desenha). A janela aparece por um ou dois segundos. Fica fora do `npm test`, porque nem toda máquina tem o Godot.
+- **Depois, se der certo:** o mesmo para um personagem (`.tscn`). O Godot toca cada animação, e a foto dos quadros é comparada com a sprite sheet do Weasel.
+- **De onde vem:** o projeto que foi escrito à mão na etapa 5 do pacote de assets. Eram 46 linhas de script para aquele pacote; o Weasel as escreveria a partir do tema.
+
+### 5. Avisos do que não aparece
+
+- **Uma forma fora do `canvas`:** na pose parada e em todos os quadros das animações. Ninguém vê essa forma, e quase sempre é um número errado.
+- **Uma forma escondida inteira** atrás de outras, opacas, na pose parada.
+- **Um detalhe menor que o bloco** na pixel art: com `art pixel size=N`, uma forma menor que N pode sumir ou virar um pontinho solto.
+- **O texto sem contraste:** o `fontc=` de um botão ou de uma barra (`ui=`) quase da mesma cor do meio do desenho, em algum estado. A conta é a do contraste das páginas da web (WCAG).
+- **Como:** essas contas desenham o arquivo (ou cada quadro), e isso é lento demais para o editor fazer a cada tecla. Elas ficariam no `--check` e no `--info`, como avisos normais (arquivo, linha, coluna e o que fazer).
+- **Primeiro um protótipo, com medidas:** a forma escondida é a parte incerta. Uma forma meio transparente por cima não esconde, e uma forma com `glow` aparece fora dela. O protótipo mede quantos avisos sairiam nos exemplos e nos casos de teste, quantos seriam falsos e quanto tempo leva.
+
+### 6. Os GIFs do guia (investigado em 28/11/2026)
+
+Na etapa 5 do pacote de assets, o `npm run docs` regravou 86 GIFs do guia com bytes diferentes, e a troca foi descartada. A dúvida era se o GIF saía sempre igual, como manda o `CLAUDE.md`.
+
+- **Sai sempre igual.** Os 12 GIFs do capítulo 7, gerados duas vezes seguidas, saíram iguais byte a byte.
+- **A diferença vem da 1.48.8 (16/11/2026),** que passou a gravar no GIF só a parte que muda de um quadro para o outro. Os GIFs do guia gravados antes disso ficaram no jeito antigo. No capítulo 7, 10 dos 12 eram assim; os outros 2 já saíam iguais.
+- **Os quadros são os mesmos:** nesses 10 GIFs, os quadros, ponto por ponto, e as pausas são iguais (conferido com um leitor de GIF feito para o teste). Só o arquivo é menor: os 10 juntos passam de 737 KB para 399 KB (46% a menos).
+- **A proposta:** gerar de novo, de uma vez, todos os GIFs do guia (hoje, 105 GIFs com 12 MB), conferir que os quadros são os mesmos e fazer um commit só com eles. Depois disso, o `npm run docs` para de mudar arquivos que ninguém mexeu, e o guia fica mais leve no GitHub Pages.
+
+## No Weasel e no jogo
+
+- **Weasel:** as propostas 1 a 3 são opções novas da linha de comando, e cada uma só age com a palavra nova. A 1 muda o editor por dentro (a conta do clique muda de lugar), mas o clique continua igual. A 4 é uma opção nova do build. A 5 traz avisos novos no `--check` e no `--info`, e nenhuma imagem muda. A 6 só regrava as imagens do guia.
+- **Jogo:** nada muda nos arquivos exportados. A 4 confere, no Godot de verdade, o que o Weasel já exporta. A 5 avisa do texto sem contraste antes de o botão chegar ao jogo.
+- **A skill `weasel`:** cada etapa ensina a ferramenta nova na skill, na parte de conferir o desenho. É para isso que as ferramentas existem.
+- **O guia:** o capítulo 22 (a linha de comando), a referência, a ajuda da linha de comando e o README, como sempre. O `--godot-check` entra no capítulo 16, junto da interface.
+
+## Ordem sugerida
+
+| Etapa | O quê | Versão |
+|---|---|---|
+| 0 | Os GIFs do guia gerados de novo (item 6) | 1.86.2 |
+| 1 | `--at` (item 1) | 1.87.0 |
+| 2 | `--grid` (item 2) | 1.88.0 |
+| 3 | `--diff` (item 3) | 1.89.0 |
+| 4 | O protótipo dos avisos, fora do repositório, e depois os avisos (item 5) | 1.90.0 |
+| 5 | `--godot-check` (item 4) | 1.91.0 |
+
+Por que essa ordem:
+- **0 primeiro:** é pequena e tira o ruído do `npm run docs`. Cada etapa seguinte gera as imagens do guia de novo, e o commit dela teria 86 GIFs mudados sem motivo.
+- **1 a 3:** são pequenas, não mudam nada do que existe e ajudam em todo desenho.
+- **4 antes de 5:** os avisos valem para todo desenho. O Godot só para as peças do Godot, e é a maior das etapas.
+
+## Recomendações
+
+- Fazer as etapas 0 a 3 primeiro, uma de cada vez. Juntas, elas fecham o laço de conferir: onde (`--grid`), quem (`--at`) e o que mudou (`--diff`).
+- No `--at` e no `--grid`, usar as coordenadas do arquivo, as mesmas das réguas do editor.
+- Deixar o git fora do `--diff` por enquanto. Para comparar com o último commit, basta gerar a imagem antes de mexer.
+
+## O que ficou de fora
+
+- **O `--info` em JSON:** o Claude lê bem o texto do `--info`, e nenhum script precisa dele agora.
+- **Ver a animação:** o `--contact` já mostra os quadros numerados, e o Claude lê a folha melhor que um GIF.
+
+## Para decidir
+
+1. **As coordenadas do `--at` e do `--grid`:** as do arquivo (recomendado), ou as da imagem com o `-s`?
+2. **O `--at` com uma caixa** (`--at 20,10..40,30`: as formas que tocam a caixa, como a caixa de seleção do editor): entra junto (recomendado), ou fica para depois?
+3. **O passo padrão do `--grid`:** 10 (recomendado; na pixel art, o bloco), ou outro?
+4. **O `--diff` com o git** (`--diff HEAD`, o mesmo arquivo no último commit): fica de fora por enquanto (recomendado), ou entra?
+5. **As etapas 1 a 3:** uma versão cada (recomendado, como manda o `CLAUDE.md`), ou as três juntas numa versão só?
+6. **Onde os avisos do item 5 aparecem:** no `--check` e no `--info` (recomendado), ou também no editor, num botão do painel de problemas?
+7. **O contraste mínimo do texto:** 3 para 1 (recomendado; é o da WCAG para texto grande e para botões), ou 4,5 para 1?
+8. **O nome da conferência no Godot:** `--godot-check` (recomendado, no jeito do `--check`), ou outro?
+9. **Os GIFs do guia:** gerar todos de novo na etapa 0 (recomendado), ou deixar como estão?
