@@ -1,6 +1,6 @@
 # Conferir o desenho: o que ajuda o Claude
 
-**Situação:** proposta de 28/11/2026. Veio da pergunta "existe algo mais que poderia ser adicionado para ajudá-lo?", feita depois do [pacote de assets](pacote-de-assets.md). **A etapa 0 (os GIFs do guia) saiu na 1.86.2**, no mesmo dia: veja [como ficou](#como-ficou-a-etapa-0-1862-28112026). Depois do "pode fazer" da etapa 1, você precisou sair e pediu para concluir todas as etapas, com um commit e um envio para cada versão. As perguntas ainda abertas ficaram com as recomendações, e cada "Como ficou" diz o que foi escolhido. **A etapa 1 (`--at`) saiu na 1.87.0**, **a etapa 2 (`--grid`) na 1.88.0** e **a etapa 3 (`--diff`) na 1.89.0** e **a etapa 4 (os avisos do que não aparece) na 1.90.0**: veja como ficaram a [etapa 1](#como-ficou-a-etapa-1-1870-28112026), a [etapa 2](#como-ficou-a-etapa-2-1880-28112026), a [etapa 3](#como-ficou-a-etapa-3-1890-28112026) e a [etapa 4](#como-ficou-a-etapa-4-1900-28112026).
+**Situação:** proposta de 28/11/2026. Veio da pergunta "existe algo mais que poderia ser adicionado para ajudá-lo?", feita depois do [pacote de assets](pacote-de-assets.md). **A etapa 0 (os GIFs do guia) saiu na 1.86.2**, no mesmo dia: veja [como ficou](#como-ficou-a-etapa-0-1862-28112026). Depois do "pode fazer" da etapa 1, você precisou sair e pediu para concluir todas as etapas, com um commit e um envio para cada versão. As perguntas ainda abertas ficaram com as recomendações, e cada "Como ficou" diz o que foi escolhido. **A etapa 1 (`--at`) saiu na 1.87.0**, **a etapa 2 (`--grid`) na 1.88.0** e **a etapa 3 (`--diff`) na 1.89.0** , **a etapa 4 (os avisos do que não aparece) na 1.90.0** e **a etapa 5 (`--godot-check`) na 1.91.0**: veja como ficaram a [etapa 1](#como-ficou-a-etapa-1-1870-28112026), a [etapa 2](#como-ficou-a-etapa-2-1880-28112026), a [etapa 3](#como-ficou-a-etapa-3-1890-28112026), a [etapa 4](#como-ficou-a-etapa-4-1900-28112026) e a [etapa 5](#como-ficou-a-etapa-5-1910-28112026). **O plano está completo.**
 
 ## O problema
 
@@ -123,7 +123,7 @@ Na etapa 5 do pacote de assets, o `npm run docs` regravou 86 GIFs do guia com by
 | 2 | `--grid` (item 2): **feita** | 1.88.0 |
 | 3 | `--diff` (item 3): **feita** | 1.89.0 |
 | 4 | O protótipo dos avisos, fora do repositório, e depois os avisos (item 5): **feita** | 1.90.0 |
-| 5 | `--godot-check` (item 4) | 1.91.0 |
+| 5 | `--godot-check` (item 4): **feita** | 1.91.0 |
 
 Por que essa ordem:
 - **0 primeiro:** é pequena e tira o ruído do `npm run docs`. Cada etapa seguinte gera as imagens do guia de novo, e o commit dela teria 86 GIFs mudados sem motivo.
@@ -209,6 +209,21 @@ Fora do repositório (na pasta de rascunho da sessão), o protótipo rodou as tr
 - **O que mudou em relação ao planejado:** o aviso de forma escondida nomeia a forma que cobre e a linha dela; com `--art "pixel size=N"`, o `--check` confere a versão em pixel art sem mexer no arquivo.
 - **Testes e guia:** o caso `_naoaparece` (os quatro avisos, o `--info`, o `include` e as cópias de um componente, e o que não avisa: a fileira que só em parte sai, a porta que a animação abre, `opacity=0`, a forma de cima meio transparente ou com `cut=`, o `zsort`, o `depth=` e o código com erro). O guia: o `--check` no capítulo 22, "A forma não aparece" no capítulo 25, a pixel art no capítulo 13 e o texto da interface no capítulo 16; a ajuda da linha de comando, o README e a skill `weasel`.
 
+## Como ficou a etapa 5 (1.91.0, 28/11/2026)
+
+O item 4, com a pergunta 8 respondida pela recomendação: `--godot-check`.
+
+- **`weasel build pasta --godot-check`** (`cli/godot-check.js`): depois do build, o Weasel copia `assets/` para um projeto do Godot numa pasta temporária, escreve o `project.godot`, a cena e o script, importa (`--headless --import`) e abre o Godot com janela. O script carrega o `_tema.tres` e põe cada peça com `ui=` numa linha: o botão parado, com o mouse por cima, apertado, desligado, com foco e num tamanho maior; o painel em dois tamanhos; a barra em 30%, 60% e 100%; a divisória. Depois tira a foto, diz o estilo que cada controle achou no tema e fecha. A pasta temporária é apagada.
+- **O mouse por cima e o foco:** só um controle de cada vez fica com o mouse ou com o foco. No lugar do mouse, o estilo do `hover` entra no lugar do `normal` daquele botão; no lugar do foco, o estilo do `focus` é desenhado por cima, como o Godot faz. O que o Godot acha no tema é conferido em todos os estados, com o `get_theme_stylebox` de cada controle.
+- **O relatório:** a linha `✓ Godot 4.7.2 → assets/_godot.png` e, por peça, se cada estado achou o estilo que o Weasel gravou (com o `uiFrom`: o estado que falta usa outro). Um estado errado e um erro do Godot viram avisos, e o código de saída é 1.
+- **Onde está o Godot:** `--godot <caminho>` (o executável ou a pasta dele) ou a variável `WEASEL_GODOT`. Numa pasta, e com um `.exe` que tem o `_console.exe` do lado, o Weasel usa o `_console.exe`, porque no Windows só ele escreve no terminal. Sem o Godot, o build nem começa, com uma mensagem que diz o que fazer. O `--godot-check` não vale com `--watch`, e um programa que não é o Godot 4 dá `✗`.
+- **Conferido no Godot 4.7.2,** com o pacote de teste da interface: as 7 peças, com os estados todos certos, em 5 s (o build e o Godot juntos).
+
+![No Godot 4.7.2, pelo --godot-check: as divisórias, a barra em 30, 60 e 100%, o botão Perigo (escala 2) e o Talisma em cada estado, e os painéis em dois tamanhos](conferir-o-desenho/godot.png)
+
+- **O que mudou em relação ao planejado:** o personagem (`.tscn`) ficou para depois, como o plano previa ("Depois, se der certo"). A interface deu certo; o personagem pede outra conta (tocar cada animação e comparar os quadros com a sprite sheet) e vale um plano dele.
+- **Testes e guia:** o caso `_godot_conferir` confere, sem o Godot, o projeto que o `--godot-check` monta, a comparação do que o Godot diria com o que o tema devia dar, como ele acha o executável numa pasta e as mensagens do build. A conferência com o Godot fica fora do `npm test`. O guia: a seção "Conferir no Godot de verdade" no capítulo 16 e as opções do build no capítulo 22; a ajuda da linha de comando, o README e a skill `weasel`.
+
 ## Para decidir
 
 1. **Decidido em 28/11/2026, como recomendado:** as coordenadas do `--at` e do `--grid` são as do arquivo.
@@ -218,5 +233,5 @@ Fora do repositório (na pasta de rascunho da sessão), o protótipo rodou as tr
 5. **Decidido em 28/11/2026, como recomendado:** uma versão para cada etapa (1.87.0, 1.88.0 e 1.89.0).
 6. **Decidido em 28/11/2026, como recomendado:** os avisos do item 5 aparecem no `--check` e no `--info`; o editor fica para depois.
 7. **Decidido em 28/11/2026, como recomendado:** o contraste mínimo do texto é 3 para 1.
-8. **O nome da conferência no Godot:** `--godot-check` (recomendado, no jeito do `--check`), ou outro?
+8. **Decidido em 28/11/2026, como recomendado:** a conferência no Godot se chama `--godot-check`.
 9. **Decidido em 28/11/2026, como recomendado:** os GIFs do guia gerados de novo, na etapa 0 (1.86.2).

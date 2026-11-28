@@ -6,6 +6,7 @@ const path = require('path');
 const { spawn } = require('child_process');
 
 const { W, loadImage, createCanvas } = require('./runtime');
+const GC = require('./godot-check');
 const X = W.exporter;
 const V = require('./video');
 const { makeMediaResolver } = require('./media');
@@ -157,6 +158,9 @@ Pacote de peças (weasel build <pasta>):
                           size=2" -o pasta/assets/pixel)
       --bg <cor>          o fundo da folha (padrão #3a3f4b)
       --no-sheet          sem a folha
+      --godot-check       depois do build, abre o Godot 4 com o tema e as peças com ui= em cada estado:
+                          a foto em pasta/assets/_godot.png e o estilo que cada controle achou
+      --godot <caminho>   onde está o Godot (o executável ou a pasta dele; ou a variável WEASEL_GODOT)
   -w, --watch             exporta de novo só o que mudou (e quem inclui o que mudou)
 
 Outros:
@@ -206,6 +210,7 @@ Exemplos:
   weasel botao.weasel -o ui/botao.tres             -> botao.png, botao.tres, botao_hover.png…
   weasel build vitoriano                            -> vitoriano/assets/…, _folha.png e _tema.tres
   weasel build vitoriano --art "pixel size=2 dither=bayer" -o vitoriano/assets/pixel
+  weasel build vitoriano --godot-check --godot C:/Godot   -> e a foto da interface no Godot
   weasel rascunho.png                               -> rascunho.weasel
   weasel foto.jpg -o arte.weasel --colors 24 -s 0.5
   weasel personagem.png --no-bg                     -> personagem.weasel, sem o fundo branco
@@ -1302,7 +1307,7 @@ async function traceImage(o) {
 // export. No fim, a folha (_folha.png) com tudo o que saiu e o relatório.
 const SHEET_EXT = ['.png', '.jpg', '.jpeg', '.webp', '.gif'];
 function buildArgs(argv) {
-  const b = { dir: null, out: null, art: null, bg: '#3a3f4b', sheet: true, watch: false, quiet: false };
+  const b = { dir: null, out: null, art: null, bg: '#3a3f4b', sheet: true, watch: false, quiet: false, godotCheck: false, godot: null };
   for (let i = 0; i < argv.length; i++) {
     let a = argv[i], inline;
     if (a.startsWith('--') && a.includes('=')) { inline = a.slice(a.indexOf('=') + 1); a = a.slice(0, a.indexOf('=')); }
@@ -1318,11 +1323,13 @@ function buildArgs(argv) {
         break;
       }
       case '--no-sheet': b.sheet = false; break;
+      case '--godot-check': b.godotCheck = true; break;
+      case '--godot': b.godot = val(); break;
       case '-w': case '--watch': b.watch = true; break;
       case '--quiet': b.quiet = true; break;
       case '-h': case '--help': process.stdout.write(HELP); process.exit(0); break;
       default:
-        if (a.startsWith('-')) usage(`opção desconhecida no build: "${a}" (o build aceita -o, --art, --bg, --no-sheet, --watch e --quiet; as outras vão nas linhas export de cada peça)`);
+        if (a.startsWith('-')) usage(`opção desconhecida no build: "${a}" (o build aceita -o, --art, --bg, --no-sheet, --godot-check, --godot, --watch e --quiet; as outras vão nas linhas export de cada peça)`);
         if (b.dir) usage(`uma pasta por vez ("${b.dir}" e "${a}")`);
         b.dir = a;
     }
@@ -1454,16 +1461,44 @@ function writeTheme(list, file) {
   fs.writeFileSync(file, t.text);
   return t;
 }
+// O --godot-check: roda a conferência (cli/godot-check.js) e escreve o resultado. Devolve true (tudo certo), false.
+function godotCheckReport(exe, list, out, themeFile, fromRoot) {
+  if (!list.length) { console.log(paint('33', 'aviso: --godot-check: o pacote não tem peças com godot ui=; não há interface para conferir')); return null; }
+  const r = GC.runCheck({ exe, pieces: list, out, themeFile });
+  if (!r.ok && !r.res) {
+    console.log(`${paint('31;1', '✗')} Godot  ${paint('31', r.lines.join('; '))}`);
+    return false;
+  }
+  console.log(`${paint(r.ok ? '32' : '33', r.ok ? '✓' : '!')} Godot ${r.version}  ${paint('2', `→ ${fromRoot(r.shot)}: a foto da interface`)}`);
+  for (const l of r.lines) console.log(paint('33', `aviso: Godot: ${l}`));
+  for (const x of r.res) {
+    if (!x.wrong.length) console.log(paint('2', `  ${x.name} (${x.type}): ${x.ok === 1 ? "o estado achou" : `os ${x.ok} estados acharam`} o estilo certo no tema`));
+    else for (const w of x.wrong) console.log(paint('33', `  aviso: ${x.name} (${x.type}), ${w.state}: o Godot achou ${w.got.replace('res://ui/', '')}, e o tema devia dar ${w.want.replace('res://ui/', '')}`));
+  }
+  for (const e of r.errs) console.log(paint('33', `  aviso: o Godot disse: ${e}`));
+  return r.ok;
+}
 async function buildMain(argv) {
   const b = buildArgs(argv);
   const root = path.resolve(b.dir), src = path.join(root, 'src');
   if (!fs.existsSync(src) || !fs.statSync(src).isDirectory()) usage(`não achei ${path.join(b.dir, 'src')}: o pacote é uma pasta com src/ (as peças, .weasel) e o build grava em assets/`);
   const out = b.out ? path.resolve(b.out) : path.join(root, 'assets');
   if (!path.relative(src, out).startsWith('..')) usage('a pasta de saída (-o) não pode ficar dentro de src/');
+  // --godot-check: o Godot precisa existir antes de o build começar
+  let godotExe = null;
+  if (b.godot && !b.godotCheck) usage('--godot diz onde está o Godot para o --godot-check: use os dois juntos');
+  if (b.godotCheck) {
+    if (b.watch) usage('use --godot-check sem --watch (a conferência abre o Godot a cada vez)');
+    const g = GC.findGodot(b.godot);
+    if (!g) usage('--godot-check precisa do Godot 4: diga onde ele está com --godot <caminho do executável> (ou da pasta dele), ou com a variável WEASEL_GODOT');
+    if (g.error) usage(`--godot-check: ${g.error}; diga onde está o Godot 4 com --godot <caminho do executável> (ou da pasta dele)`);
+    godotExe = g.exe;
+  }
   const sheetFile = path.join(out, '_folha.png'), shown = (f) => path.relative(process.cwd(), f).split(path.sep).join('/');
   // no relatório, os caminhos a partir da pasta do pacote
   const fromRoot = (f) => path.relative(root, f).split(path.sep).join('/');
   const made = new Map(), uis = new Map(), themeFile = path.join(out, '_tema.tres');
+  let checked = null; // a conferência no Godot: true (tudo certo), false (algo errado) ou null (não rodou)
   // uma rodada: as peças da lista (todas, ou as que mudaram); devolve quantas falharam
   const round = async (only) => {
     const t0 = Date.now();
@@ -1509,12 +1544,13 @@ async function buildMain(argv) {
       if (!b.quiet) console.log(`${paint('32', '✓')} tema  ${paint('2', `→ ${fromRoot(themeFile)}: ${byFile.map((t) => `${t.types.join(' e ')} (${t.file})`).join(', ')}${variations.length ? `; variações: ${variations.join(', ')}` : ''}`)}`);
       for (const n of theme.notes) console.log(paint('33', `aviso: tema: ${n}`));
     }
+    if (godotExe) checked = godotCheckReport(godotExe, theme ? [...uis.entries()].filter(([f]) => pieces.some((p) => p.file === f)).sort((x, y) => x[1].file.localeCompare(y[1].file)).map(([, v]) => v) : [], out, themeFile, fromRoot);
     const n = nOk + nFail;
     console.log(`${n} peça${n === 1 ? '' : 's'}, ${nFiles} arquivo${nFiles === 1 ? '' : 's'}${nFail ? paint('31;1', `, ${nFail} com erro`) : ''}${skipped.length ? `, ${skipped.length} sem saída` : ''}${sheet ? ` · folha ${fromRoot(sheetFile)} (${sheet.n} imagens)` : ''} · ${((Date.now() - t0) / 1000).toFixed(1)} s`);
     return { nFail, inc };
   };
   const first = await round(null);
-  if (!b.watch) process.exit(first.nFail ? 1 : 0);
+  if (!b.watch) process.exit(first.nFail || checked === false ? 1 : 0);
   // --watch: refaz a peça que mudou e quem a inclui (de perto ou de longe)
   let inc = first.inc, timer = null, busy = false;
   const pending = new Set();

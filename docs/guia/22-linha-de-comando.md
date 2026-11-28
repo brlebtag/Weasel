@@ -988,6 +988,8 @@ Com uma linha `export`, a saída padrão não sai: só as linhas.
 | `--art` | o pacote inteiro num estilo: a versão em pixel art | o texto da linha `art`: `--art "pixel size=2 dither=bayer"` | o estilo de cada arquivo |
 | `--bg` | o fundo da folha | uma cor | `3a3f4b` (cinza-azulado escuro) |
 | `--no-sheet` | sem a folha | — | com a folha |
+| `--godot-check` | depois do build, abre o Godot 4 com o tema e as peças com `ui=` em cada estado: a foto em `assets/_godot.png` e o estilo que cada controle achou ([capítulo 16](16-jogo-avancado.md#conferir-no-godot-de-verdade---godot-check)) | — | desligada |
+| `--godot` | onde está o Godot, para o `--godot-check` | o executável, ou a pasta dele | a variável `WEASEL_GODOT` |
 | `-w`, `--watch` | fica esperando: refaz a peça que mudou e as que incluem ela (mudar o tema refaz todas) | — | desligada |
 | `--quiet` | só os erros e o resumo | — | uma linha por peça |
 

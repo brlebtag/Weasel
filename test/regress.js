@@ -1140,6 +1140,49 @@ async function unseenCase() {
   await check('_naoaparece', 'naoaparece.txt', 'text', lines.join('\n') + '\n');
 }
 
+// O --godot-check (1.91.0), sem o Godot: o projeto que ele monta (as peças talisma e vida do pacote de teste da
+// interface), a comparação do que o Godot diria com o que o tema devia dar, como ele acha o executável numa pasta, e as
+// mensagens de erro do build. A conferência de verdade precisa do Godot: fica fora do npm test.
+async function godotCheckCase() {
+  console.log(paint('1', '_godot_conferir'));
+  const GC = require('../cli/godot-check');
+  const src = path.join(CASES, 'interface', 'src'), lines = [];
+  const pieces = [];
+  for (const rel of ['botoes/talisma.weasel', 'barras/vida.weasel']) {
+    const file = path.join(src, rel), dir = path.dirname(file), text = fs.readFileSync(file, 'utf8');
+    const parse = (variant) => W.lang.parse(text, { file: path.basename(file), resolve: (n) => { try { return fs.readFileSync(path.resolve(dir, n), 'utf8'); } catch (e) { return null; } }, variant });
+    const model = parse(null), U = W.lang.GODOT_UI[model.godot.ui], states = [{ state: U.states[0], model }];
+    for (const st of U.states.slice(1)) if (model.variants.includes(st)) states.push({ state: st, model: parse(st) });
+    const base = path.basename(file, '.weasel');
+    pieces.push({ meta: W.godot.uiFiles(states, { base, scale: 1, type: base }).meta, file: rel, dir: path.join(OUT, '_gc', 'assets', path.dirname(rel)) });
+  }
+  const files = GC.godotProject(pieces, 'res://ui/_tema.tres');
+  for (const f of ['project.godot', 'main.tscn', 'main.gd']) lines.push(`---- ${f}`, files[f].trimEnd());
+  // o que o Godot diria: o talisma certo, menos o hover (que achou o normal) e o hover_pressed (que faltou); a vida certa
+  const said = ['WEASEL|Talisma|normal|StyleBoxTexture|res://ui/botoes/talisma.tres', 'WEASEL|Talisma|hover|StyleBoxTexture|res://ui/botoes/talisma.tres',
+    'WEASEL|Talisma|pressed|StyleBoxTexture|res://ui/botoes/talisma_pressed.tres', 'WEASEL|Talisma|disabled|StyleBoxTexture|res://ui/botoes/talisma_disabled.tres',
+    'WEASEL|Talisma|focus|StyleBoxTexture|res://ui/botoes/talisma_focus.tres', 'WEASEL|Vida|background|StyleBoxTexture|res://ui/barras/vida.tres',
+    'WEASEL|Vida|fill|StyleBoxTexture|res://ui/barras/vida_fill.tres', 'WEASEL|fim'].join('\n');
+  const assets = path.join(OUT, '_gc', 'assets');
+  lines.push('---- a comparação', ...GC.compare(pieces, said, (p) => { const d = path.relative(assets, p.dir).split(path.sep).join('/'); return d ? d + '/' : ''; }).map((x) => `${x.name} (${x.type}): ${x.ok} certos${x.wrong.map((w) => `; ${w.state}: achou ${w.got}, devia ${w.want}`).join('')}`));
+  // achar o Godot: numa pasta (o _console.exe primeiro), o .exe com o _console.exe do lado, e o que não existe
+  const gd = path.join(OUT, '_gc', 'Godot_v4.7.2-stable_win64.exe');
+  fs.mkdirSync(gd, { recursive: true });
+  for (const f of ['Godot_v4.7.2-stable_win64.exe', 'Godot_v4.7.2-stable_win64_console.exe', 'leia.txt']) fs.writeFileSync(path.join(gd, f), '');
+  const show = (r) => (!r ? 'nada' : r.error ? `erro: ${r.error.replace(OUT, 'test/out').split(path.sep).join('/')}` : path.basename(r.exe));
+  lines.push('---- achar o Godot', `a pasta: ${show(GC.findGodot(gd))}`, `o .exe: ${show(GC.findGodot(path.join(gd, 'Godot_v4.7.2-stable_win64.exe')))}`, `o que não existe: ${show(GC.findGodot(path.join(OUT, '_gc', 'nada.exe')))}`);
+  // as mensagens do build (sem a variável WEASEL_GODOT)
+  const env = Object.assign({}, process.env, { NO_COLOR: '1' });
+  delete env.WEASEL_GODOT;
+  const pack = path.join('test', 'casos', 'interface'), o = path.join('test', 'out', '_gc', 'x');
+  lines.push('---- o build');
+  for (const args of [['--godot-check'], ['--godot-check', '--watch', '--godot', gd], ['--godot', gd], ['--godot-check', '--godot', 'nao/existe.exe'], ['--depois']]) {
+    const r = spawnSync(process.execPath, [CLI, 'build', pack, '-o', o, ...args], { encoding: 'utf8', env, cwd: ROOT });
+    lines.push(`${args.map((a) => (a === gd ? '<pasta do Godot>' : a)).join(' ')}: saída ${r.status}`, ...r.stderr.split(/\r?\n/).filter((l) => l && !/^Use "weasel/.test(l)));
+  }
+  await check('_godot_conferir', 'godot_conferir.txt', 'text', lines.join('\n') + '\n');
+}
+
 // anim … from= to=: as peças de transição da sprite sheet (test/casos/transicao_pecas.weasel). Confere os erros
 // e avisos, que as animações de antes saem iguais com e sem transições, as peças (nomes, de onde partem, o peso,
 // a animação que vale para only=), o once com every= e o Godot (sem loop; com esqueleto, espelhadas).
@@ -1726,6 +1769,7 @@ async function main() {
   if (!only.length || only.some((o) => '_regua'.includes(o))) await gridCase();
   if (!only.length || only.some((o) => '_diferenca'.includes(o))) await diffCase();
   if (!only.length || only.some((o) => '_naoaparece'.includes(o))) await unseenCase();
+  if (!only.length || only.some((o) => '_godot_conferir'.includes(o))) await godotCheckCase();
   if (!only.length || only.some((o) => '_tracado'.includes(o))) await traceCase();
   const secs = ((Date.now() - t0) / 1000).toFixed(1);
   console.log('');

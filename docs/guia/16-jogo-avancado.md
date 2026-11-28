@@ -289,6 +289,26 @@ A folha de conferência mostra cada estado em três tamanhos (o do desenho, o do
 
 No editor, com **Exibir › Guias**, as linhas do `slice=` aparecem tracejadas em cima do desenho.
 
+### Conferir no Godot de verdade: `--godot-check`
+
+A folha do `--contact` imita o Godot. Para ver no Godot de verdade, sem montar um projeto à mão, peça a conferência no build:
+
+```bash
+node cli/weasel.js build vitoriano --godot-check --godot C:/Godot
+```
+
+```
+✓ Godot 4.7.2  → assets/_godot.png: a foto da interface
+  Talisma (Button): os 6 estados acharam o estilo certo no tema
+  Vida (ProgressBar): os 2 estados acharam o estilo certo no tema
+```
+
+- Depois do build, o Weasel monta um projeto do Godot numa pasta temporária, com o `_tema.tres` e as imagens, e abre o Godot. Cada peça com `ui=` aparece numa linha: o botão parado, com o mouse por cima, apertado, desligado, com foco e num tamanho maior; o painel em dois tamanhos; a barra em 30%, 60% e 100%; a divisória.
+- **A foto** fica em `assets/_godot.png`. A janela do Godot aparece por um ou dois segundos e fecha sozinha.
+- **O relatório** diz, peça por peça, se cada estado achou no tema o estilo que o Weasel gravou. Um estado errado aparece como aviso (`o Godot achou …, e o tema devia dar …`), e o código de saída é 1.
+- `--godot` diz onde está o Godot 4: o executável, ou a pasta dele (no Windows, o Weasel usa o `_console.exe`, que escreve no terminal). Sem `--godot`, vale a variável `WEASEL_GODOT`. Sem nenhum dos dois, o build nem começa, e a mensagem diz o que fazer.
+- O `--godot-check` não vale com `--watch`, e fica fora do `npm test`: nem toda máquina tem o Godot.
+
 ### Repetir em vez de esticar: `stretch=`
 
 Esticar deforma um desenho com detalhes no meio, como uma fileira de pontinhos ou um padrão. `stretch=tile` **repete** as bordas e o meio, como azulejos. `stretch=fit` também repete, mas ajusta o tamanho de cada pedaço para caber um número inteiro deles (sem um pedaço cortado no fim).
