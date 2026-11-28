@@ -1062,6 +1062,35 @@ async function atCase() {
   await check('_ponto', 'ponto.txt', 'text', lines.join('\n') + '\n');
 }
 
+// --grid (1.88.0): a régua por cima da imagem (o passo padrão, o do bloco da pixel art, o --trim e o passo que cresce)
+// e as mensagens de erro.
+async function gridCase() {
+  console.log(paint('1', '_regua'));
+  fs.mkdirSync(OUT, { recursive: true });
+  const env = Object.assign({}, process.env, { NO_COLOR: '1' }), file = path.join(CASES, 'ponto', 'ponto.weasel'), lines = [];
+  const say = (r) => (r.stdout + r.stderr).split(/\r?\n/).filter((l) => l && !/^Use "weasel/.test(l)).map((l) => l.replace(/^salvo \S+\s+/, 'salvo ').replace(/ · \d+(\.\d+)? (KB|MB)$/, ''));
+  for (const [name, args] of [
+    ['regua.png', [file, '--grid', '-s', '3']],
+    ['regua_recorte.png', [file, '--grid=5', '-s', '3', '--trim', '2', '-a', 'anda', '--frame', '3']],
+    ['regua_pixel.png', [file, '--grid', '-s', '2', '--art', 'pixel size=4']],
+    ['regua_densa.png', [file, '--grid=1']],
+  ]) {
+    const out = path.join(OUT, `_regua_${name}`);
+    const r = spawnSync(process.execPath, [CLI, ...args, '-o', out], { encoding: 'utf8', env });
+    lines.push(`${args.slice(1).join(' ')}: saída ${r.status}`, ...say(r));
+    if (r.status) { record(false, `_regua/${name}`, r.stderr.trim()); continue; }
+    const img = await loadImage(fs.readFileSync(out));
+    const c = createCanvas(img.width, img.height);
+    c.getContext('2d').drawImage(img, 0, 0);
+    await check('_regua', name, 'png', c);
+  }
+  for (const args of [[file, '--grid', '-o', path.join(OUT, '_x.svg')], [file, '--grid', '--contact', '-o', path.join(OUT, '_x.png')], [file, '--grid', '--vary', 'variant=all'], ['-e', 'film fps=12 dur=1s', '--grid', '-o', path.join(OUT, '_x.png')]]) {
+    const r = spawnSync(process.execPath, [CLI, ...args], { encoding: 'utf8', env });
+    lines.push(`${args.map((a) => path.basename(a)).join(' ')}: saída ${r.status}`, ...say(r));
+  }
+  await check('_regua', 'regua.txt', 'text', lines.join('\n') + '\n');
+}
+
 // anim … from= to=: as peças de transição da sprite sheet (test/casos/transicao_pecas.weasel). Confere os erros
 // e avisos, que as animações de antes saem iguais com e sem transições, as peças (nomes, de onde partem, o peso,
 // a animação que vale para only=), o once com every= e o Godot (sem loop; com esqueleto, espelhadas).
@@ -1645,6 +1674,7 @@ async function main() {
   if (!only.length || only.some((o) => '_caminhos'.includes(o))) await pathsCase();
   if (!only.length || only.some((o) => '_avisos'.includes(o))) await warnCase();
   if (!only.length || only.some((o) => '_ponto'.includes(o))) await atCase();
+  if (!only.length || only.some((o) => '_regua'.includes(o))) await gridCase();
   if (!only.length || only.some((o) => '_tracado'.includes(o))) await traceCase();
   const secs = ((Date.now() - t0) / 1000).toFixed(1);
   console.log('');

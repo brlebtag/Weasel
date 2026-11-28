@@ -1,0 +1,17 @@
+--grid -s 3: saída 0
+salvo 389×258
+--grid=5 -s 3 --trim 2 -a anda --frame 3: saída 0
+salvo 389×252
+--grid -s 2 --art pixel size=4: saída 0
+salvo 269×178
+--grid=1: saída 0
+salvo 149×98
+aviso: --grid: com uma linha a cada 1, as linhas ficariam a menos de 4 pixels uma da outra (escala 1); a régua tem uma a cada 5
+ponto.weasel --grid -o _x.svg: saída 2
+weasel: --grid sai em png ou jpg
+ponto.weasel --grid --contact -o _x.png: saída 2
+weasel: use --grid na imagem de um quadro (sem --contact, --compare nem --trajectory)
+ponto.weasel --grid --vary variant=all: saída 2
+weasel: use --vary sem --grid (a régua vale na imagem de um quadro)
+-e film fps=12 dur=1s --grid -o _x.png: saída 2
+weasel: --grid vale para desenhos (num filme, confira o ator no arquivo dele)

@@ -1,6 +1,6 @@
 # Conferir o desenho: o que ajuda o Claude
 
-**Situação:** proposta de 28/11/2026. Veio da pergunta "existe algo mais que poderia ser adicionado para ajudá-lo?", feita depois do [pacote de assets](pacote-de-assets.md). **A etapa 0 (os GIFs do guia) saiu na 1.86.2**, no mesmo dia: veja [como ficou](#como-ficou-a-etapa-0-1862-28112026). Depois do "pode fazer" da etapa 1, você precisou sair e pediu para concluir todas as etapas, com um commit e um envio para cada versão. As perguntas ainda abertas ficaram com as recomendações, e cada "Como ficou" diz o que foi escolhido. **A etapa 1 (`--at`) saiu na 1.87.0**: veja [como ficou](#como-ficou-a-etapa-1-1870-28112026).
+**Situação:** proposta de 28/11/2026. Veio da pergunta "existe algo mais que poderia ser adicionado para ajudá-lo?", feita depois do [pacote de assets](pacote-de-assets.md). **A etapa 0 (os GIFs do guia) saiu na 1.86.2**, no mesmo dia: veja [como ficou](#como-ficou-a-etapa-0-1862-28112026). Depois do "pode fazer" da etapa 1, você precisou sair e pediu para concluir todas as etapas, com um commit e um envio para cada versão. As perguntas ainda abertas ficaram com as recomendações, e cada "Como ficou" diz o que foi escolhido. **A etapa 1 (`--at`) saiu na 1.87.0** e **a etapa 2 (`--grid`), na 1.88.0**: veja como ficaram a [etapa 1](#como-ficou-a-etapa-1-1870-28112026) e a [etapa 2](#como-ficou-a-etapa-2-1880-28112026).
 
 ## O problema
 
@@ -120,7 +120,7 @@ Na etapa 5 do pacote de assets, o `npm run docs` regravou 86 GIFs do guia com by
 |---|---|---|
 | 0 | Os GIFs do guia gerados de novo (item 6): **feita** | 1.86.2 |
 | 1 | `--at` (item 1): **feita** | 1.87.0 |
-| 2 | `--grid` (item 2) | 1.88.0 |
+| 2 | `--grid` (item 2): **feita** | 1.88.0 |
 | 3 | `--diff` (item 3) | 1.89.0 |
 | 4 | O protótipo dos avisos, fora do repositório, e depois os avisos (item 5) | 1.90.0 |
 | 5 | `--godot-check` (item 4) | 1.91.0 |
@@ -166,11 +166,22 @@ O item 1, com as perguntas 1 e 2 respondidas pela recomendação: as coordenadas
 - **O que mudou em relação ao planejado:** o exemplo do plano dizia `tema.weasel:6`; ficou `linha 6 de tema.weasel`, mais fácil de ler.
 - **Testes e guia:** o caso `_ponto` (`test/casos/ponto/`, com um `include`, `def`, `repeat`, `inkon=`, uma camada guia, uma variante e uma animação com osso, e as mensagens de erro). O guia: a seção "Qual linha pinta este ponto" no capítulo 22, a linha da tabela "Opções que só valem juntas" e o resumo; a ajuda da linha de comando, o README e a skill `weasel` (o `--at` no ciclo de conferir).
 
+## Como ficou a etapa 2 (1.88.0, 28/11/2026)
+
+O item 2, com a pergunta 3 respondida pela recomendação: o passo 10, ou o bloco da pixel art.
+
+- **`--grid`** (`gridCanvas`, em `js/export.js`) põe a régua por cima do PNG ou do JPG: uma linha fina a cada passo e uma mais forte a cada 5, e os números do arquivo numa faixa em cima e noutra à esquerda, fora do desenho. `--grid=4` escolhe o passo. Vale com `-s`, `--trim` (a régua começa no recorte, com os números do arquivo), `-a`/`--frame`, `--frames`, `--variant`, `--expr` e `--art`.
+- **A cor das linhas** segue o brilho médio da imagem: claras num desenho escuro, escuras num claro. O transparente conta como branco, que é como os visualizadores mostram.
+- **O passo cresce** (2, 5, 10 vezes…) quando as linhas ficariam a menos de 4 pixels uma da outra, com um aviso que diz o passo usado. Os números aparecem a cada 1, 2, 5, 10… linhas, para caberem lado a lado, e um número que encostaria no vizinho (perto da borda) fica de fora.
+- **Erros:** noutro formato, com `--contact`, `--compare`, `--trajectory` e `--vary`, e num filme, cada um dizendo o que fazer.
+- **O que mudou em relação ao planejado:** a régua não entrou na folha do `--contact` da interface. A folha já tem as linhas do `slice=`, e cada célula tem um tamanho diferente; uma régua em cada uma deixaria a folha confusa. Para medir uma peça da interface, `--grid` no PNG dela.
+- **Testes e guia:** o caso `_regua` (o passo padrão, o `--trim` com um quadro da animação, a pixel art, o passo que cresce e as mensagens de erro, com as imagens). O guia: a seção "A régua na imagem" no capítulo 22, com a imagem de um botão, a tabela "Opções que só valem juntas" e o resumo; a ajuda da linha de comando, o README e a skill `weasel`.
+
 ## Para decidir
 
 1. **Decidido em 28/11/2026, como recomendado:** as coordenadas do `--at` e do `--grid` são as do arquivo.
 2. **Decidido em 28/11/2026, como recomendado:** o `--at` com uma caixa entrou junto, na 1.87.0.
-3. **O passo padrão do `--grid`:** 10 (recomendado; na pixel art, o bloco), ou outro?
+3. **Decidido em 28/11/2026, como recomendado:** o passo padrão do `--grid` é 10; na pixel art, o bloco.
 4. **O `--diff` com o git** (`--diff HEAD`, o mesmo arquivo no último commit): fica de fora por enquanto (recomendado), ou entra?
 5. **As etapas 1 a 3:** uma versão cada (recomendado, como manda o `CLAUDE.md`), ou as três juntas numa versão só?
 6. **Onde os avisos do item 5 aparecem:** no `--check` e no `--info` (recomendado), ou também no editor, num botão do painel de problemas?

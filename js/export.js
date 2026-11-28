@@ -61,6 +61,84 @@
     return S.renderImage(model, posed(model, animName, frame, o), { scale: o.scale, rect, transparent: o.format !== 'jpg' && o.transparent, guides: o.guides, joints: o.joints, refs: o.refs });
   }
 
+  // A régua (linha de comando --grid): a imagem img, feita do retângulo rect do arquivo, com uma linha fina a cada step
+  // unidades do arquivo e uma mais forte a cada 5, e os números do arquivo numa faixa em cima e noutra à esquerda,
+  // fora do desenho. A cor das linhas contrasta com a imagem: clara num desenho escuro e escura num claro (o
+  // transparente conta como branco, como os visualizadores mostram). Se as linhas ficariam a menos de 4 pixels uma da
+  // outra, o passo cresce (2, 5, 10 vezes…). Devolve { canvas, step } (o passo usado).
+  function gridCanvas(img, rect, step) {
+    const k = img.width / rect.w, mult = [1, 2, 5];
+    const nice = (base, min) => { for (let p = 1; ; p *= 10) for (const m of mult) if (base * m * p * k >= min) return base * m * p; };
+    const st = nice(step, 4);
+    // a cor das linhas: pela média do brilho da imagem (uns 40 mil pontos, no máximo)
+    const d = img.getContext('2d').getImageData(0, 0, img.width, img.height).data;
+    let sum = 0, n = 0;
+    const every = Math.max(1, Math.floor((img.width * img.height) / 40000)) * 4;
+    for (let i = 0; i < d.length; i += every) { const a = d[i + 3] / 255; sum += (0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]) * a + 255 * (1 - a); n++; }
+    const ink = n && sum / n < 140 ? '255,255,255' : '0,0,0';
+    // os números: a cada 1, 2, 5, 10… linhas, para caberem lado a lado
+    const font = '11px ui-monospace, Menlo, Consolas, monospace';
+    const probe = document.createElement('canvas').getContext('2d');
+    probe.font = font;
+    const fmt = (v) => String(Math.round(v * 1000) / 1000);
+    const xs = [], ys = [];
+    for (let v = Math.ceil(rect.x / st) * st; v <= rect.x + rect.w + 1e-9; v += st) xs.push(v);
+    for (let v = Math.ceil(rect.y / st) * st; v <= rect.y + rect.h + 1e-9; v += st) ys.push(v);
+    const widest = Math.max(...[...xs, ...ys].map((v) => Math.ceil(probe.measureText(fmt(v)).width)), 8);
+    const every5 = (v) => Math.abs(v / st / 5 - Math.round(v / st / 5)) < 1e-6;
+    const label = nice(st, widest + 10);
+    const labeled = (v) => Math.abs(v / label - Math.round(v / label)) < 1e-6;
+    const top = 18, left = widest + 10;
+    const out = document.createElement('canvas');
+    out.width = left + img.width;
+    out.height = top + img.height;
+    const ctx = out.getContext('2d');
+    ctx.fillStyle = '#eceef2';
+    ctx.fillRect(0, 0, out.width, top);
+    ctx.fillRect(0, 0, left, out.height);
+    ctx.drawImage(img, left, top);
+    const px = (v) => Math.round((v - rect.x) * k), py = (v) => Math.round((v - rect.y) * k);
+    ctx.lineWidth = 1;
+    for (const v of xs) {
+      const x = left + Math.min(img.width - 1, px(v)) + 0.5;
+      ctx.strokeStyle = `rgba(${ink},${every5(v) ? 0.55 : 0.22})`;
+      ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, out.height); ctx.stroke();
+      ctx.strokeStyle = '#30343c';
+      ctx.beginPath(); ctx.moveTo(x, labeled(v) ? top - 6 : top - 3); ctx.lineTo(x, top); ctx.stroke();
+    }
+    for (const v of ys) {
+      const y = top + Math.min(img.height - 1, py(v)) + 0.5;
+      ctx.strokeStyle = `rgba(${ink},${every5(v) ? 0.55 : 0.22})`;
+      ctx.beginPath(); ctx.moveTo(left, y); ctx.lineTo(out.width, y); ctx.stroke();
+      ctx.strokeStyle = '#30343c';
+      ctx.beginPath(); ctx.moveTo(labeled(v) ? left - 6 : left - 3, y); ctx.lineTo(left, y); ctx.stroke();
+    }
+    ctx.font = font;
+    ctx.fillStyle = '#30343c';
+    ctx.textBaseline = 'alphabetic';
+    // um número que encostaria no anterior (perto da borda, onde ele é empurrado para dentro) fica de fora
+    let after = -Infinity;
+    for (const v of xs) {
+      if (!labeled(v)) continue;
+      const t = fmt(v), w = probe.measureText(t).width;
+      const x = Math.max(left, Math.min(out.width - w, left + px(v) - w / 2));
+      if (x < after + 4) continue;
+      ctx.fillText(t, x, top - 7);
+      after = x + w;
+    }
+    ctx.textBaseline = 'middle';
+    after = -Infinity;
+    for (const v of ys) {
+      if (!labeled(v)) continue;
+      const t = fmt(v), w = probe.measureText(t).width;
+      const y = Math.max(top + 6, Math.min(out.height - 6, top + py(v)));
+      if (y < after + 12) continue;
+      ctx.fillText(t, left - 8 - w, y);
+      after = y;
+    }
+    return { canvas: out, step: st };
+  }
+
   // A trajetória (linha de comando --trajectory): o caminho dos pés (anim feet=) ou dos pontos em todos os quadros da
   // animação, numerado, por cima do personagem clarinho no quadro. A imagem mostra só a região dos caminhos,
   // ampliada (até uns 1200 px); a escala (o.scale) vale para os números, como na exportação. names = só esses pontos.
@@ -1397,5 +1475,5 @@
     return out;
   }
 
-  W.exporter = { imageCanvas, trajectoryCanvas, contactCanvas, uiContactCanvas, compareCanvas, cmp: { color: cmpColor, num: cmpNum, off: cmpOff, colors: CMP }, filmContactCanvas, contactTime, svgText, gifBytes, webpBytes, videoFrames, frameList, parseSeq, isSeq, sheetCanvas, godotText, image, gif, sheet, contentRect, buildFiles, exportJob, download, setupDialog, BUILD, ALL, SEQ, solidBg, artTarget, artThumb };
+  W.exporter = { imageCanvas, gridCanvas, trajectoryCanvas, contactCanvas, uiContactCanvas, compareCanvas, cmp: { color: cmpColor, num: cmpNum, off: cmpOff, colors: CMP }, filmContactCanvas, contactTime, svgText, gifBytes, webpBytes, videoFrames, frameList, parseSeq, isSeq, sheetCanvas, godotText, image, gif, sheet, contentRect, buildFiles, exportJob, download, setupDialog, BUILD, ALL, SEQ, solidBg, artTarget, artThumb };
 })(window.Weasel = window.Weasel || {});

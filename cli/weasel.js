@@ -59,6 +59,9 @@ Saída:
       --speed <n>         velocidade da pintura no GIF "build" (padrão 1)
       --dither            GIF com pontilhado (menos faixas em brilhos e degradês)
       --guides            inclui as camadas "guide"
+      --grid[=passo]      png/jpg: a régua por cima do desenho, uma linha a cada 10 unidades do arquivo
+                          (na pixel art, a cada bloco), mais forte a cada 5, com os números em cima e
+                          à esquerda, fora do desenho (as coordenadas do --at)
       --joints            as juntas dos ossos: uma bolinha em cada uma e um traço até a do pai; nas
                           três vistas, a junta de cada vista (em azul, a desenhada: side=x,y, back=)
       --refs              desenha as imagens guia (ref) por baixo, para conferir o traço
@@ -192,6 +195,7 @@ Exemplos:
   weasel goblin.weasel --expr all -t               -> goblin.png, goblin_feliz.png…
   weasel icone.weasel --bg 5a6070 -s 4 -o olhar.png
   weasel botao.weasel --at 31,12                   -> as linhas das formas nesse ponto
+  weasel botao.weasel --grid -s 4 -o regua.png     -> a imagem com a régua do arquivo
   weasel botao.weasel --art "pixel size=2" -t -o botao_pixel.png
   weasel botao.weasel -o ui/botao.tres             -> botao.png, botao.tres, botao_hover.png…
   weasel build vitoriano                            -> vitoriano/assets/…, _folha.png e _tema.tres
@@ -214,7 +218,7 @@ function parseArgs(argv) {
     layout: 'grid', cols: 0, padding: 2, speed: 1, dither: false, guides: false, joints: false, watch: false, check: false, info: false, force: false, quiet: false,
     simplify: null, colors: null, tol: null, blur: null, noBg: null, outScale: null, prefix: null, bone: null, bones: null, time: null, shot: null, shots: false, from: null, to: null, jobs: null, crf: null, small: false, ffmpeg: null, minLength: null, sticker: false,
     normal: null, mirror: true, audio: true, subs: 'srt', burnSubs: false, lang: null, edl: false, fcpxml: false, ext: 'mp4',
-    bg: null, art: null, expr: null, sheet: true, sets: null, vary: [], at: null,
+    bg: null, art: null, expr: null, sheet: true, sets: null, vary: [], at: null, grid: null,
   };
   const num = (name, v, min, max) => {
     const n = Number(v);
@@ -344,6 +348,7 @@ function parseArgs(argv) {
         (o.at || (o.at = [])).push(mt.slice(1).filter((x) => x !== undefined).map(Number));
         break;
       }
+      case '--grid': o.grid = inline !== undefined ? num('--grid', inline, 0.01, 100000) : true; break;
       case '--check': o.check = true; break;
       case '--info': o.info = true; break;
       case '--force': o.force = true; break;
@@ -624,6 +629,7 @@ async function varySheet(o, model, parse, source) {
   const format = (o.format || formatFromOut(o.out) || 'png').replace('jpeg', 'jpg');
   if (format !== 'png' && format !== 'jpg') usage('--vary sai em png ou jpg (uma folha com as opções)');
   if (o.frames || o.contact || o.trajectory || o.compare) usage('use --vary sozinho (sem --frames, --contact, --trajectory nem --compare)');
+  if (o.grid !== null) usage('use --vary sem --grid (a régua vale na imagem de um quadro)');
   const axes = o.vary.map((v) => (v.name === 'variant' ? { name: 'variant', values: v.values[0] === 'all' ? [null, ...model.variants] : v.values } : v));
   for (const ax of axes) {
     if (ax.name === 'variant') { for (const x of ax.values) if (x && !model.variants.includes(x)) usage(`variante "${x}" não existe${model.variants.length ? ` (tem: ${model.variants.join(', ')})` : ''}`); }
@@ -751,10 +757,21 @@ async function exportModel(model, o, format, base, sfx) {
     if (format === 'svg' && W.scene.screenNote(model) && !o.quiet) console.error(paint('33', 'aviso') + `: ${W.scene.screenNote(model)}`);
     const anim = pickAnim(model, o.anim, o.frames);
     const a = anim ? model.animMap.get(anim) : null;
+    // --grid: a régua por cima da imagem, no retângulo da imagem (o do --trim, ou o canvas inteiro); o passo padrão é
+    // 10, ou o bloco da pixel art
+    const gridStep = o.grid === null ? null : o.grid !== true ? o.grid : model.art && model.art.style === 'pixel' ? model.art.size : 10;
+    let gridSaid = false;
     const one = (f) => {
       if (format === 'svg') { const s = X.svgText(model, anim, f, opts); return { buf: Buffer.from(s), what: 'SVG' }; }
       if (format === 'txt') { const t = X.imageCanvas(model, anim, f, opts).artText; const ls = t.split('\n').length - 1; return { buf: Buffer.from(t), what: `${ls} linhas de letras` }; }
-      const cv = X.imageCanvas(model, anim, f, opts);
+      if (gridStep && !opts.rect) opts.rect = o.trim ? X.contentRect(model, [anim || null], o.margin) : { x: 0, y: 0, w: model.canvas.w, h: model.canvas.h };
+      let cv = X.imageCanvas(model, anim, f, opts);
+      if (gridStep) {
+        const g = X.gridCanvas(cv, opts.rect, gridStep);
+        cv = g.canvas;
+        if (g.step !== gridStep && !gridSaid && !o.quiet) console.error(paint('33', 'aviso') + `: --grid: com uma linha a cada ${gridStep}, as linhas ficariam a menos de 4 pixels uma da outra (escala ${o.scale}); a régua tem uma a cada ${g.step}`);
+        gridSaid = true;
+      }
       // a compressão roda numa thread do libuv (encode, os mesmos bytes do toBuffer): buf é uma promessa
       const buf = format === 'jpg' ? cv.encode('jpeg', o.quality) : cv.encode('png');
       buf.catch(() => {}); // um erro aparece no await, na vez dele
@@ -968,6 +985,11 @@ async function run(o) {
   if (![...['png', 'jpg', 'gif', 'webp', 'svg', 'txt', 'sheet', 'godot', 'tscn', 'build', 'wav', 'edl', 'fcpxml'], ...V.VIDEO].includes(format)) usage(`formato desconhecido "${format}" (use png, jpg, gif, webp, svg, txt, sheet, godot, tscn, build, mp4, mov, webm ou mkv)`);
   if (o.joints && model.film) usage('--joints vale para desenhos (num filme, confira o ator no arquivo dele)');
   if (o.joints && ![...['png', 'jpg', 'webp', 'gif'], ...V.VIDEO].includes(format)) usage('--joints sai em png, jpg, webp, gif ou vídeo');
+  if (o.grid !== null) {
+    if (model.film) usage('--grid vale para desenhos (num filme, confira o ator no arquivo dele)');
+    if (format !== 'png' && format !== 'jpg') usage('--grid sai em png ou jpg');
+    if (o.contact || o.compare || o.trajectory) usage('use --grid na imagem de um quadro (sem --contact, --compare nem --trajectory)');
+  }
   if (model.film) {
     if (format === 'webp') usage('webp sai de desenhos; para o filme use gif ou mp4');
     if (o.sticker) usage('--sticker vale para o webp de um desenho');

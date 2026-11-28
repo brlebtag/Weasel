@@ -279,6 +279,37 @@ node cli/weasel.js exemplos/bola.weasel --at 225,90 -a quica --frame 12
 - `--variant all` e `--expr all` dão erro: o `--at` olha uma de cada vez.
 - As camadas guia só contam com `--guides`.
 
+### A régua na imagem: `--grid`
+
+Para saber a posição de um detalhe sem contar pixels, ponha a régua do arquivo por cima da imagem:
+
+<!-- gerar: img/22_regua.png --grid -s 3 -->
+```weasel
+canvas 96 40 bg=#2b2f45
+rect botao 4,4 88,32 r=6 c=#c9a75a ink=2 inkc=#14141c
+ellipse brilho 24,13 12,4 c=#ffffff80
+text rotulo 48,25 "Jogar" size=12 align=center c=#14141c
+```
+
+![Um botão dourado com a régua por cima: uma linha a cada 10 unidades, mais forte a cada 50, e os números em cima e à esquerda](img/22_regua.png)
+
+```bash
+node cli/weasel.js botao.weasel --grid -s 3 -o regua.png
+```
+
+Repare:
+
+- **Os números são as coordenadas do arquivo**, as do `canvas`, mesmo com `-s 3`. São as mesmas do `--at` e das réguas do editor: o brilho vai de x=12 a x=36.
+- Uma linha fina a cada 10 unidades e uma mais forte a cada 50. `--grid=4` escolhe o passo. Com `art pixel size=N`, o passo é o bloco (N).
+- Os números ficam numa faixa em cima e outra à esquerda, **fora do desenho**: a imagem fica um pouco maior.
+- A cor das linhas muda com o desenho: claras num desenho escuro, escuras num claro.
+- Se as linhas ficariam a menos de 4 pixels uma da outra, o passo cresce (2, 5, 10 vezes), com um aviso. Para ver a cada unidade, aumente o `-s`.
+- Com `--trim`, a régua começa onde o recorte começa, e os números continuam os do arquivo.
+
+| Opção | O que faz | Valores | Padrão |
+|---|---|---|---|
+| `--grid` | a régua do arquivo por cima da imagem, com os números em cima e à esquerda | `--grid=passo`: uma linha a cada tantas unidades do arquivo | 10; na pixel art, o bloco |
+
 ## Uma imagem
 
 ```bash
@@ -942,6 +973,7 @@ Algumas opções só fazem sentido com um formato ou com um tipo de arquivo. For
 | `--joints` | PNG, JPG, WebP, GIF e vídeo de um desenho, e o `--contact` | erro: `--joints sai em png, jpg, webp, gif ou vídeo`; num filme: `--joints vale para desenhos (num filme, confira o ator no arquivo dele)` |
 | `--contact` | PNG e JPG de um desenho com animações, ou de um filme | erro: `--contact sai em png ou jpg`; junto com `--trajectory`: `use --contact ou --trajectory, não os dois`; com `--frames`: `use --contact ou --frames, não os dois` |
 | `--compare` | PNG e JPG de um desenho com camadas `view=`, sem `-a` | erro: `--compare sai em png ou jpg`; junto com `--contact` ou `--trajectory`: `use --compare sozinho (sem --contact nem --trajectory)`; com `-a`: `--compare compara as vistas paradas, sem -a` |
+| `--grid` | PNG e JPG de um desenho (também com `--frames`) | erro: `--grid sai em png ou jpg`; com `--contact`, `--compare` ou `--trajectory`: `use --grid na imagem de um quadro (sem --contact, --compare nem --trajectory)`; com `--vary`, erro; num filme: `--grid vale para desenhos (num filme, confira o ator no arquivo dele)` |
 | `--at` | desenhos (com `-a`, `--frame`, `--variant` e `--expr`) | num filme, erro: `--at vale para desenhos; num filme, confira o ator no arquivo dele`; com `--variant all` ou `--expr all`, erro |
 | `--contact=N` | filmes | num desenho, erro: `--contact=N (o intervalo) vale para filmes; num desenho, a folha tem todos os quadros` |
 | `--sticker` | WebP de um desenho | erro: `--sticker vale para webp` |
@@ -977,7 +1009,7 @@ Algumas opções só fazem sentido com um formato ou com um tipo de arquivo. For
 - `-a` escolhe a animação, `-s` a escala, `-t` o fundo transparente e `--trim` o recorte.
 - Vídeo precisa do ffmpeg; num filme, `--shot`, `--from` e `--to` escolhem o pedaço.
 - `--check` e `--info` conferem sem salvar, e `--watch` salva de novo a cada mudança.
-- `--at x,y` diz quais formas pintam um ponto, com o arquivo e a linha de cada uma.
+- `--at x,y` diz quais formas pintam um ponto, com o arquivo e a linha de cada uma, e `--grid` põe a régua do arquivo na imagem.
 - `--bg` troca o fundo, `--art` o estilo e `--expr` a expressão, sem mexer no arquivo; `--set` troca um `let`, e `--vary` faz uma folha de opções.
 - `weasel build pasta` exporta um pacote de peças (`src/` → `assets/`), com as linhas `export`, o relatório e a folha.
 - Uma imagem no lugar do `.weasel` (`node cli/weasel.js raposa.png`) vira um `.weasel` traçado.

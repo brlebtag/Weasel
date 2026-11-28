@@ -19,12 +19,14 @@ node cli/weasel.js peca.weasel -t --guides -o com_texto.png   # com as camadas g
 node cli/weasel.js peca.weasel -t --variant all -o peca.png   # peca.png, peca_hover.png…
 node cli/weasel.js peca.weasel --info                  # camadas, componentes, variantes
 node cli/weasel.js peca.weasel --at 31,12              # quais linhas pintam esse ponto, a de cima primeiro
+node cli/weasel.js peca.weasel --grid -s 4 -o regua.png # a régua do arquivo por cima, para ler as posições
 ```
 
 - Depois de renderizar, **leia o PNG** com a ferramenta Read: ela mostra a imagem. Nunca diga que uma peça está pronta sem ter olhado.
 - Olhe a peça no tamanho do jogo e ampliada (`-s 4`). Para ver um ícone de 48 px em 32 px, `-s 0.6667` (a escala é o tamanho que você quer dividido pelo do `canvas`). Uma peça que só fica bonita ampliada não serve.
 - **A ferramenta Read mostra o transparente como branco**, e uma peça clara some. Para olhar, troque o fundo só na imagem: `node cli/weasel.js peca.weasel --bg 5a6070 -s 4 -o olhar.png` (sem o `#`, que no terminal começa um comentário; ou `--bg "#5a6070"`).
 - `--art "pixel size=2"` mostra a peça noutro estilo e `--expr feliz` (ou `all`) com uma expressão, sem mexer no arquivo.
+- **Para ler uma posição, não calcule no olho:** `--grid` põe a régua do arquivo por cima da imagem (uma linha a cada 10, ou a cada bloco na pixel art; `--grid=4` escolhe), com os números fora do desenho. Use para acertar o `slice=`, alinhar peças e saber onde um detalhe termina.
 - **Viu algo errado na imagem? Não procure a linha no olho:** `--at x,y` lista as formas que pintam o ponto, da de cima para a de baixo, com o arquivo e a linha (e o `use` e a cópia do `repeat`). As coordenadas são as do arquivo: numa imagem feita com `-s 4`, divida por 4. `--at x1,y1..x2,y2` lista as formas com contorno numa caixa; `-a` e `--frame` escolhem o quadro.
 - Os erros vêm como num compilador (`arquivo:linha:coluna: erro: …`). O capítulo 25 do guia explica cada mensagem.
 - O código de saída é 1 com erros no código (e nada é salvo) e 2 com uma opção errada no comando. Os avisos não impedem a exportação, mas leia todos: quase sempre são um erro de digitação.
