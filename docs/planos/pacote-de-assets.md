@@ -1,0 +1,282 @@
+# Pacote de assets: o Claude fazendo interface, ícones e peças no Weasel
+
+**Situação:** proposta de 28/11/2026. Nada foi implementado. Ela espera você ler e responder as perguntas do fim ([Para decidir](#para-decidir)).
+
+**Origem:** um vídeo do YouTube sobre fazer arte de jogo por código com um agente, sem IA de imagem (a transcrição que você mandou, `https___www.youtube.com_watch.srt`). O autor mostra a ferramenta dele, o *Noct Asset Forge*. A transcrição não foi copiada para o repositório: o resumo abaixo basta. Os tempos entre parênteses são do vídeo.
+
+## O que o vídeo mostra
+
+A ideia: a arte de uma IA de imagem sai em bitmap, com a densidade dos pixels desigual, textura mal colocada e ruído que aparece no zoom, e não dá para mudar um detalhe sem gerar a imagem de novo. Desenhada por código, cada detalhe é de propósito, a resolução é uma variável e cada peça sai separada (5:42).
+
+O fluxo do agente (14:32 e 17:21):
+
+1. **Guia de estilo** (`style.md`): o agente lê o pedido e as imagens de referência e escreve as regras do estilo e a lista das peças.
+2. **Tema** (`theme.ts`, obrigatório em todo projeto, 20:42): as cores, as paletas e as configurações de linha, de pintura e de cel shading que a biblioteca dele já tem.
+3. **Utilitários do projeto:** scripts que o agente cria para todas as peças usarem (uma textura procedural própria, uma fonte provisória).
+4. **Um script por peça:** botões, painéis, slots, modais, ícones, divisórias.
+5. **Revisão rápida:** primeiro algumas peças. Se a coesão e o pedido batem, ele faz o resto do pacote; senão, refaz.
+6. **Exportar:** tudo vira PNG numa pasta `assets/`, separado por tipo, pronto para arrastar para o motor. No fim: "24 outputs, apenas um falhou" (32:15).
+
+E mais:
+
+- **Ferramentas que poupam código** (19:49): "a orelha é só um triângulo com uma linha deformada". O agente chama a função da linha deformada com alguns parâmetros, em vez de escrever cada ponto. O mesmo vale para um gerador de texturas com máscaras (a pele do ferreiro).
+- **Uma tela que se atualiza sozinha** (25:25): cada vez que o agente renderiza, a página mostra as peças novas.
+- **Uma skill** (22:05): onde está a documentação de cada parte, as regras, os "critérios de qualidade universais" e um modo de brainstorm, que pula o guia e o tema e faz peças soltas para dar opções.
+- **Um módulo de pixel art:** o mesmo pacote refeito em pixel art nítida, o que mais surpreendeu o autor.
+- **Recolorir em vez de refazer** (6:36): o agente deveria ter feito uma peça e mudado a cor, e não um monte de peças parecidas.
+- **Personagens em camadas** (8:53): o goblin e o ferreiro com as expressões (neutro, feliz, bravo, assustado…) e as peças separadas para o rig.
+
+O que o próprio autor diz: para interface, HUD e ícones, já está ótimo; para personagens, ainda é o gargalo (23:19), principalmente de lado e de costas.
+
+## O que o Weasel já tem
+
+O Weasel já é esse tipo de linguagem, e vai além justamente nos personagens: três vistas com um esqueleto só, `expr`, `turns`, `rig=bones` e o traçado de imagem.
+
+| No vídeo | No Weasel |
+|---|---|
+| o tema (`theme.ts`) | um arquivo com `palette`, `pattern`, `gradient`, `art`, `finish` e `def`, usado por `include` ([capítulo 6](../guia/06-componentes.md)) |
+| recolorir uma peça | `variant`, que troca valores da `palette` e mostra ou esconde peças |
+| fonte provisória, que não entra no asset | uma camada `guide` (só aparece no editor) |
+| pixel art com a mesma densidade em tudo | `art pixel size= palette= dither= small` ([capítulo 13](../guia/13-estilos.md)) |
+| cel shading | `art toon steps= shadow=` |
+| brilho em volta do ícone | `glow=` da camada |
+| a resolução numa variável | é vetor: `-s 2`, `-s 4` |
+| hachura e pontilhado | `pattern hatch`, `cross` e `dots`, e `art engraving` |
+| peças separadas para o rig | `godot rig=bones` (uma imagem por peça) |
+| ver o resultado | a linha de comando renderiza o PNG, e o Claude lê a imagem |
+
+## O que falta
+
+O Weasel foi feito para uma pessoa desenhar um personagem por arquivo. O vídeo mostra um agente fazendo 30 peças que parecem do mesmo jogo. O que falta é desse lado:
+
+- **O agente não sabe usar o Weasel.** Não há skill nem `CLAUDE.md` no repositório. A pasta `.claude/` inteira é ignorada pelo git, e por isso os protótipos dos planos (`.claude/vetorizar/`, `.claude/juntas/`, `.claude/tres-vistas/`) sumiram na formatação de 28/11/2026. A skill `imagem-para-weasel` provavelmente também.
+- **Um arquivo é um desenho.** Não há como exportar 30 peças de uma vez, com um relatório no fim.
+- **O editor não vê o que o agente grava.** O editor guarda os arquivos no navegador (`weasel.files`, no localStorage), e o `npm run web` só serve arquivos (só GET). O Claude escreve no disco, e você só vê o resultado abrindo o PNG.
+- **A linha tremida vale só para o desenho inteiro.** `art sketch`, `marker` e `pencil` tremem tudo; não há como tremer a borda de uma forma só.
+- **Textura é só hachura e pontos.** O fundo "com textura procedural própria com ruído e manchas", pedido no vídeo (10:27), não tem como ser feito.
+- **Nada para a interface do jogo.** O Godot recebe personagens (cena, SpriteFrames) e blocos (TileSet), mas não painéis que esticam (9-slice), estados de botão nem um `Theme`.
+- **Nada confere a coesão.** Uma cor `#hex` solta no meio de uma peça passa sem aviso.
+
+**Weasel:** uma skill e um `CLAUDE.md` (sem código); na linha de comando, `--set`, `--vary` e `weasel build`; na linguagem, `rough=`, `palette strict`, os padrões novos, `export` e `godot ui=`; no servidor e no editor, `npm run web -- --dir`. **Jogo:** as peças saem prontas para a pasta do projeto do Godot; na etapa 5, saem também os `StyleBox` e o `Theme` da interface.
+
+**Para o que existe:** tudo depende das palavras novas. Sem elas, nada muda, e os desenhos dos testes (`npm test`) ficam iguais, byte a byte.
+
+## A proposta
+
+### 1. A skill do Weasel e o `CLAUDE.md`, no git
+
+Não muda o código do Weasel. É o item que mais pesa, e ele protege contra outra formatação.
+
+**O `.gitignore`.** Trocar a linha `.claude/` por:
+
+```
+.claude/*
+!.claude/skills/
+```
+
+O resto da pasta (`settings.local.json`, os protótipos) continua fora do git.
+
+**A skill, em `.claude/skills/weasel/SKILL.md`** (o Claude Code acha sozinho nessa pasta):
+
+- **Rodar e olhar:** `npm install` uma vez; depois `node cli/weasel.js peca.weasel -o peca.png`, `--check`, `--info` e `--contact`. O Claude lê o PNG e corrige. Esse é o ciclo de tudo.
+- **O fluxo de um pacote**, o do vídeo, no jeito do Weasel:
+  1. `estilo.md`: o pedido e as referências viram regras (cores, linha, luz, formas, o que não fazer) e a lista das peças.
+  2. `tema.weasel`: a `palette` (cores e espessuras com nome), `pattern`, `gradient`, `art` e `finish`, e os `def` que todas as peças usam (moldura, canto, ornamento, divisória).
+  3. Três peças de amostra e uma folha com elas. O Claude confere pelos critérios e refaz o tema ou segue.
+  4. O resto do pacote, um arquivo por peça, cada um com `include "tema.weasel"`.
+  5. Exportar e olhar a folha final.
+- **Os critérios de qualidade:**
+  - toda cor e toda espessura vêm da `palette` (com `palette strict`, o Weasel avisa; veja o item 4);
+  - o mesmo `light=` e o mesmo `art pixel size=` em todas as peças;
+  - peças vazias e separadas: o slot sem o item dentro, o painel sem o texto (texto só na camada `guide`);
+  - fundo transparente e tamanhos combinados (16, 32, 64…);
+  - legível no tamanho do jogo: olhar a peça em 1×, e não só ampliada;
+  - silhueta clara, e nenhum detalhe que o `estilo.md` não pede;
+  - repetir com `repeat`, `def` e `mirror=`, e não ponto a ponto.
+- **O modo rascunho:** sem `estilo.md` e sem tema, peças soltas para dar opções, numa folha (veja o item 2).
+- **O que o Weasel já tem para cada coisa**, numa tabela curta (moldura: `def` com `mirror=`; ornamento: `stroke` com `taper=`; brilho: `glow=`; recolorir: `variant`; pixel: `art pixel`…), com links para a [referência](../guia/20-referencia.md), as [funções](../guia/21-funcoes.md), a [linha de comando](../guia/22-linha-de-comando.md) e os [problemas comuns](../guia/25-problemas.md).
+
+Se você tiver um backup da `imagem-para-weasel`, ela volta junto para `.claude/skills/`.
+
+**O `CLAUDE.md` na raiz**, curto, com as regras de trabalho que hoje só estão no [README dos planos](README.md) e nos commits:
+
+- toda ideia nova vira um plano aqui;
+- nada começa sem o seu "pode fazer";
+- primeiro um protótipo, com medidas;
+- cada etapa é uma versão (`Weasel 1.x.0: …`);
+- `npm test` antes do commit;
+- o guia e o README acompanham cada mudança;
+- português simples.
+
+### 2. `--set` e a folha de opções (`--vary`)
+
+Hoje, para ver uma peça com outro valor, é preciso mudar o arquivo. Na prévia do `def`, o editor já deixa mudar os parâmetros só na tela. Este item leva a mesma ideia para a linha de comando.
+
+```
+weasel botao.weasel --set raio=8 --set borda=3 -o botao.png
+weasel caveira.weasel --vary seed=1..12 -o opcoes.png
+weasel botao.weasel --vary raio=4,8,12 --vary borda=2..4 -o opcoes.png
+```
+
+- `--set nome=valor` troca o valor de um `let`, no arquivo inteiro e nos `include`. Um nome sem `let` dá um aviso.
+- `--vary nome=a..b` (ou `a,b,c`) desenha uma vez por valor e junta tudo numa folha, com o valor embaixo de cada desenho (a mesma grade da folha de conferência, `contactGrid` em `export.js`). Dois `--vary` fazem uma tabela.
+- `--vary variant=all` põe as variantes lado a lado.
+- O `rand(x)` não muda, porque os desenhos de hoje sairiam diferentes. Para mudar o sorteio, o arquivo tem um `let seed=0` e usa esse valor nas contas: `rand(i+seed*100)`. A skill ensina isso.
+
+**Weasel:** só a linha de comando. **Jogo:** nada muda.
+
+### 3. `rough=`: a borda tremida de uma forma
+
+É a "orelha que é um triângulo com uma linha deformada": o agente escreve três pontos, e o Weasel treme a borda.
+
+```
+shape orelha c=pele ink=line rough=2,14 : 40,10! 60,50! 20,50!
+stroke risco w=2 rough=1.5,8 seed=3 : 10,10 90,30
+layer ornamentos rough=1,10
+```
+
+- `rough=força[,tamanho]`: quanto a borda sai do lugar (em px) e o tamanho de cada onda (em px; padrão 12). Vale em `shape`, `stroke`, `line`, `ellipse` e `rect`, e na `layer` (para todas as formas dela).
+- **Sempre igual:** o tremido vem do nome da forma e do `seed=`, e só muda com outro `seed=`.
+- **Anda com a forma:** o tremido é calculado nos pontos da forma, antes do osso; com `bones=` e `@osso`, ele dobra junto.
+- **Parado** (o padrão) ou **fervendo**: `boil=2` sorteia de novo a cada 2 quadros, como no `art sketch`.
+- Vale em tudo o que usa a forma: o preenchimento, o contorno, `clip=`, `cut=`, o SVG (a curva tremida vira pontos), o normal map e qualquer `art`.
+- No editor, os pontos e as alças continuam sendo os do código, sem o tremido.
+
+A diferença para o `art sketch`: o estilo treme o desenho inteiro, pintando por cima; o `rough=` muda a própria forma, então dá para tremer só a moldura e deixar o ícone limpo.
+
+**Weasel:** a linguagem e o desenho. **Jogo:** nada muda (o tremido já sai na imagem).
+
+### 4. `palette strict`: o aviso de cor fora da palette
+
+```
+palette strict ink=#e8e4da fundo=#1c2230 sangue=#8a1c1c line=3
+```
+
+- Com `strict`, toda cor escrita como `#hex` numa forma, num `use` ou numa camada dá um aviso: `cor fora da palette: #ff0000 (use um nome da palette)`.
+- As linhas `palette`, `gradient` e `variant` continuam aceitando `#hex`.
+- Posto no `tema.weasel`, o aviso vale em todas as peças que fazem `include` dele. É a "coesão" do vídeo, conferida pelo `--check`.
+
+**Weasel:** só o leitor (os avisos). **Jogo:** nada muda.
+
+### 5. `weasel build`: o pacote inteiro de uma vez
+
+A pasta de um pacote, no jeito do vídeo:
+
+```
+vitoriano/
+  estilo.md
+  src/
+    tema.weasel
+    botoes/talisma.weasel
+    icones/cruz.weasel  icones/lanterna.weasel  …
+    paineis/inventario.weasel
+  assets/              ← o build grava aqui
+```
+
+```
+weasel build vitoriano/
+weasel build vitoriano/ --watch
+```
+
+- **Cada `.weasel` de `src/` vira um PNG** em `assets/`, no mesmo caminho (`src/icones/cruz.weasel` vira `assets/icones/cruz.png`): a pose parada, no tamanho do `canvas` e com o fundo dele (com `bg=none`, transparente).
+- **Um arquivo que outro inclui** (como o `tema.weasel`) é uma biblioteca: não é exportado. Um filme também só sai com `export` (abaixo).
+- **Variantes e expressões:** com variantes, sai um PNG por variante, com o sufixo (`botao_hover.png`), como no `--variant all`. Com `expr`, sai um PNG por expressão (`goblin_feliz.png`): são os retratos de um diálogo. Hoje a `expr` só vale no filme.
+- **Mais saídas**, quando a peça pede, vêm numa linha nova do arquivo, com as opções da linha de comando escritas como atributos:
+  ```
+  export "cruz.png" scale=2
+  export "cruz@4x.png" scale=4
+  export "goblin.tscn"
+  export "fogo.png" format=sheet anim=all trim
+  ```
+- **O relatório**, no fim: uma linha por peça (✓ ou ✗, e o que saiu) e o resumo, `24 peças, 31 arquivos, 1 com erro`. O erro aparece como hoje, com arquivo, linha e coluna. Com um erro, o código de saída é 1, e as outras peças saem mesmo assim.
+- **A folha do pacote:** `assets/_folha.png`, com todas as peças numa grade, cada uma com o nome. É a imagem que o Claude olha para conferir a coesão de uma vez só, em vez de abrir 30 arquivos.
+- **`--watch`:** refaz só o que mudou e as peças que incluem o arquivo que mudou.
+
+**Weasel:** a linha de comando, mais a linha `export` e a `expr` fora do filme. **Jogo:** as peças saem prontas para a pasta do projeto do Godot (ou de qualquer motor).
+
+### 6. `npm run web -- --dir`: ver o que o Claude faz, ao vivo
+
+```
+npm run web -- --dir vitoriano/
+```
+
+- **O editor lê a pasta.** A lista de arquivos passa a ser a dos `.weasel` dela, e não a dos guardados no navegador. O `include` e as imagens do `ref` vêm da pasta (hoje, o `include` só acha o que está na lista do editor).
+- **Atualiza sozinho.** O servidor avisa o editor quando um arquivo muda no disco (por Server-Sent Events), e o editor redesenha o arquivo aberto, mantendo a vista e o cursor.
+- **Grava no disco.** Salvar grava o arquivo na pasta, e o Claude vê na hora o que você mudou no editor. Se o mesmo arquivo mudou nos dois lados, o editor pergunta qual versão fica.
+- **Grava só do seu computador:** com `--dir`, o servidor só aceita gravar do próprio computador. O celular na rede continua vendo, mas sem gravar.
+- **A galeria:** uma página com as peças de `assets/` em grade, com o nome e o tamanho de cada uma, que se atualiza a cada `weasel build`. Clicar numa peça abre o arquivo dela no editor.
+- **O GitHub Pages não muda:** sem o servidor, o editor é o de hoje, com os arquivos no navegador.
+
+**Weasel:** o servidor e o editor; a linguagem não muda. **Jogo:** nada muda.
+
+### 7. Texturas procedurais: `pattern noise`, `stain`…
+
+```
+pattern pedra noise c=#2a3140 bg=#1c2230 scale=40 amount=0.6 seed=2
+pattern sujeira stain c=#0e1118a0 scale=90 amount=0.4
+rect fundo 0,0 400,300 c=pedra
+```
+
+- **Os tipos:** `noise` (ruído suave, como nuvem ou pedra), `stain` (manchas de borda mais dura), `speck` (pontinhos soltos, como grão) e `wood` (veios numa direção, com `angle=`).
+- **As opções:** `c=` e `bg=` (as duas cores; sem `bg=`, só a mancha por cima), `scale=` (o tamanho das manchas, em px), `amount=` (o contraste), `angle=` e `seed=`.
+- **Anda com a forma**, como a hachura: a textura fica presa à forma e gira com o osso. O Weasel já faz isso com a textura dos estilos (`texFill` em `scene.js`), e o ruído que se repete sem emenda também já existe (`noiseP` em `art.js`).
+- **A máscara é a forma:** a textura só pinta dentro dela. Para texturizar várias formas juntas, use uma camada com `clip=`, como hoje.
+- **No SVG**, o azulejo da textura vai como imagem dentro do `<pattern>`, para sair igual ao PNG.
+- **Sempre igual:** sem um `seed=` novo, a textura é a mesma em toda exportação.
+
+**Weasel:** a linguagem e o desenho. **Jogo:** nada muda (a textura já sai na imagem).
+
+### 8. A interface no Godot: 9-slice, estados e `Theme`
+
+Para a interface, o jogo precisa de mais do que o PNG: um painel tem de esticar sem deformar os cantos, e um botão tem estados.
+
+```
+canvas 96 48 bg=none
+include "tema.weasel"
+godot ui=button slice=14,14,14,14
+variant hover borda=ouro
+variant pressed fundo=fundo_escuro
+variant disabled borda=cinza fundo=cinza_escuro
+```
+
+- **`slice=esquerda,cima,direita,baixo`:** as margens que não esticam (os cantos com ornamento). Sai um `StyleBoxTexture` (`.tres`) com essas margens.
+- **`ui=button`:** cada variante com o nome de um estado (`hover`, `pressed`, `disabled`, `focus`) vira o estilo daquele estado, e a pose parada é o `normal`.
+- **`ui=panel`**, **`ui=icon`** (só a textura) e outros tipos de `Control`, a decidir.
+- **O `Theme`:** o `weasel build` junta os `ui=` da pasta num `tema.tres` (`Button/styles/normal`, `PanelContainer/styles/panel`…). As cores do texto vêm de nomes da `palette` (`texto=`).
+- **Ver se estica bem:** no editor, as linhas do `slice=` aparecem com Guias ligado, e o `--contact` mostra o painel em três tamanhos, para ver se o meio estica sem quebrar o ornamento.
+- **Pixel art:** com `art pixel small`, as margens são divididas pelo tamanho do pixel, e uma margem que não divide certo dá um aviso.
+- Tudo conferido no Godot 4.7.2, como o resto.
+
+**Weasel:** a linguagem (`godot ui= slice=`) e a exportação. **Jogo:** um `Theme` pronto para pôr no nó de cima da interface.
+
+## O que fica de fora
+
+- **IA de imagem dentro do Weasel.** As imagens geradas continuam entrando pelo traçado, como no Zombie Escape Room.
+- **Os shaders do jogo do vídeo** (pixel, pontilhado e paleta dentro do motor, com zoom sem mudar a densidade dos pixels). O `finish` e o `art pixel` continuam saindo prontos na imagem. Isso pode virar um plano próprio, se algum jogo pedir.
+- **Trocar a linguagem por TypeScript ou HTML**, como na ferramenta do vídeo. O Weasel já é a biblioteca, e o editor, os testes e o guia dependem da linguagem.
+- **Um "Asset Forge" separado.** A galeria e o build ficam dentro do Weasel.
+
+## Etapas
+
+Cada etapa só começa com o seu "pode fazer".
+
+- **Etapa 1, a skill e o teste (sem código no Weasel).** O `.gitignore`, a skill e o `CLAUDE.md` (item 1). Depois, o teste: com o Weasel de hoje e a skill, o Claude faz um pacote pequeno (3 botões, 2 painéis, um modal de diálogo, 6 ícones, 2 divisórias e 2 slots), em vetor e em `art pixel`. O resultado é um mapa, como o das [três vistas](tres-vistas.md#o-protótipo-etapa-0): o que saiu bom, o que precisou de mais rodadas, quantas linhas tem cada peça e o que o Claude escreveu à mão que uma função faria. Os originais ficam ao lado deste plano, em `pacote-de-assets/`. O mapa pode mudar a ordem das outras etapas.
+- **Etapa 2, os itens pequenos:** `--set` e `--vary` (item 2), `rough=` (item 3) e `palette strict` (item 4).
+- **Etapa 3, o fluxo:** o `weasel build`, com a linha `export`, a `expr` fora do filme e a folha do pacote (item 5), e o `npm run web -- --dir` com a galeria (item 6).
+- **Etapa 4, as texturas** (item 7).
+- **Etapa 5, a interface no Godot** (item 8), conferida no Godot 4.7.2.
+
+Cada etapa leva o guia (um capítulo novo ou seções nos que existem), a referência, a ajuda da linha de comando, o README e um caso em `test/casos/`.
+
+## Para decidir
+
+1. **Onde fica a skill:** em `.claude/skills/weasel/`, no git, com o `.gitignore` acima? Recomendo, porque o Claude Code acha a skill sozinho nessa pasta.
+2. **O `CLAUDE.md` na raiz**, com as regras de trabalho? Recomendo, curto, apontando para o [README dos planos](README.md).
+3. **O pacote do teste (etapa 1):** o pedido do vídeo (a interface vitoriana de caçar vampiros, para comparar com o que ele mostra) ou a interface de um jogo seu (o inventário, os slots e os ícones de itens do Zombie Escape Room)? Recomendo um jogo seu, porque as peças ficam para usar.
+4. **No `build`, um arquivo por peça** (como no vídeo) **ou várias peças num arquivo só**, com regiões (como as pranchetas do Illustrator)? Recomendo um arquivo por peça agora, e as regiões depois, se fizerem falta.
+5. **A linha `export`:** ela entra, ou o `build` só faz o PNG (mais as variantes e as expressões)? Recomendo que entre: o próprio arquivo diz o que sai dele.
+6. **O `--dir` grava no disco, ou só lê?** Recomendo gravar, só do próprio computador.
+7. **O `rough=` começa parado ou fervendo?** Recomendo parado, com `boil=` para ferver.
+8. **O `palette strict` confere também as espessuras** (`ink=`, `w=`) **ou só as cores?** Recomendo só as cores primeiro: uma espessura solta é comum e nem sempre é erro.
+9. **Os tipos de textura:** quais entram primeiro? Recomendo `noise` e `stain` (o "ruído e manchas" do vídeo); `speck` e `wood` depois.
+10. **A interface no Godot:** `StyleBoxTexture` e `Theme` (recomendo), ou só cenas com `NinePatchRect`?
