@@ -1,0 +1,2 @@
+# um arquivo incluído com uma forma fora do canvas (test/regress.js, caso _naoaparece)
+rect placa 300,10 40,20 c=#884422

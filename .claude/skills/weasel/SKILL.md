@@ -12,7 +12,7 @@ O Weasel é uma linguagem de desenho. Cada linha de um `.weasel` é uma forma, u
 Uma vez por máquina, na raiz do repositório: `npm install`. Depois, sempre da raiz:
 
 ```bash
-node cli/weasel.js peca.weasel --check                 # só os erros e os avisos
+node cli/weasel.js peca.weasel --check                 # os erros, os avisos e o que não aparece
 node cli/weasel.js peca.weasel -t -o peca.png          # PNG com fundo transparente
 node cli/weasel.js peca.weasel -t -s 4 -o zoom.png     # 4 vezes maior, para ver os detalhes
 node cli/weasel.js peca.weasel -t --guides -o com_texto.png   # com as camadas guide
@@ -31,6 +31,7 @@ node cli/weasel.js peca.weasel --diff antes.weasel      # o que mudou desde a c�
 - **Mexeu num detalhe? Confira que só ele mudou:** copie o arquivo antes (`cp peca.weasel antes.weasel`, fora da pasta `src/` de um pacote), mexa e rode `--diff antes.weasel`. A resposta diz quantos pontos mudaram e a caixa onde estão; uma caixa maior que o detalhe quer dizer que mudou mais alguma coisa. Com `-o mudou.png`, a imagem mostra em vermelho o que mudou.
 - **Viu algo errado na imagem? Não procure a linha no olho:** `--at x,y` lista as formas que pintam o ponto, da de cima para a de baixo, com o arquivo e a linha (e o `use` e a cópia do `repeat`). As coordenadas são as do arquivo: numa imagem feita com `-s 4`, divida por 4. `--at x1,y1..x2,y2` lista as formas com contorno numa caixa; `-a` e `--frame` escolhem o quadro.
 - Os erros vêm como num compilador (`arquivo:linha:coluna: erro: …`). O capítulo 25 do guia explica cada mensagem.
+- **O `--check` também avisa do que não aparece:** uma forma fora do `canvas`, escondida inteira atrás de outras, menor que o bloco da pixel art, ou o `fontc=` sem contraste num estado do `ui=`. Rode `--check` antes de olhar a imagem, e de novo com `--art "pixel size=N"` na versão em pixel art.
 - O código de saída é 1 com erros no código (e nada é salvo) e 2 com uma opção errada no comando. Os avisos não impedem a exportação, mas leia todos: quase sempre são um erro de digitação.
 
 ## A linguagem numa página

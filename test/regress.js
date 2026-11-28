@@ -1111,6 +1111,35 @@ async function diffCase() {
   await check('_diferenca', 'diferenca.txt', 'text', lines.join('\n') + '\n');
 }
 
+// Os avisos do que não aparece (1.90.0), no --check e no --info: a forma fora do canvas e a escondida (também num
+// include e nas cópias de um componente), a menor que o bloco da pixel art e o texto da interface sem contraste; e o
+// que não avisa: a cópia de um repeat que só em parte sai do canvas, a forma que a animação mostra, opacity=0, a
+// forma de cima meio transparente ou com cut=, a camada zsort e o cenário de filme (depth=).
+async function unseenCase() {
+  console.log(paint('1', '_naoaparece'));
+  const env = Object.assign({}, process.env, { NO_COLOR: '1' }), lines = [];
+  const C = 'canvas 120 80 bg=#dddddd;';
+  const runs = [
+    ['o sol atrás do céu e a lua fora', [C + 'ellipse sol 90,30 10 c=#ffd34d;rect ceu 0,0 120,80 c=#8fc9ee;ellipse lua 400,30 10 c=#ffffff', '--check']],
+    ['o mesmo, no --info', [C + 'ellipse sol 90,30 10 c=#ffd34d;rect ceu 0,0 120,80 c=#8fc9ee', '--info']],
+    ['repeat: todas as cópias fora, e uma fileira que só em parte sai', [C + 'repeat i 0..3;ellipse longe {200+i*10},30 3 c=#000000;end;repeat j 0..9;ellipse fila {j*20},60 3 c=#000000;end', '--check']],
+    ['a porta cobre o vão, mas a animação abre', [C + 'rect vao 30,20 20,30 c=#000000;bone dobra pivot=20,10;rect porta 20,10 40,50 c=#884422 bone=dobra;anim abre frames=3;key 2 dobra=0,0,90', '--check']],
+    ['opacity=0, de cima meio transparente, de cima com cut=', [C + 'rect a 10,10 20,20 c=#ff0000 opacity=0;rect b 40,10 20,20 c=#ff0000;rect c 30,0 50,40 c=#0000ff80;rect d 80,10 20,20 c=#00ff00;ellipse furo 90,20 3 hidden;rect e 70,0 40,40 c=#333333 cut=furo', '--check']],
+    ['zsort e cenário de filme', [C + 'layer cabeca zsort;ellipse orelha 60,40 5 c=#000000;ellipse cranio 60,40 20 c=#f0c090;layer longe depth=3;rect morro 200,40 50,40 c=#447744', '--check']],
+    ['pixel art: menores que o bloco', [C + 'art pixel size=8;rect corpo 8,8 48,48 c=#333355;ellipse olho 30,30 2 c=#ffffff;repeat i 0..3;ellipse ponto {10+i*12},50 1.5 c=#ffffff;end', '--check']],
+    ['pixel art pelo --art', [C + 'rect corpo 8,8 48,48 c=#333355;ellipse olho 30,30 2 c=#ffffff', '--check', '--art', 'pixel size=6']],
+    ['o texto da interface', [C + 'palette ink=#555555 fundo=#444444;variant hover fundo=#f0f0f0;godot ui=button slice=8 fontc=ink;rect r 0,0 120,80 c=fundo', '--check']],
+    ['com erro no código, só o erro', [C + 'ellipse lua 400,30 10 c=#ffffff;rect x', '--check']],
+  ];
+  for (const [what, args] of runs) {
+    const r = spawnSync(process.execPath, [CLI, '-e', ...args], { encoding: 'utf8', env });
+    lines.push(`${what}: saída ${r.status}`, ...(r.stderr + r.stdout).split(/\r?\n/).filter((l) => l && !/^\s+\d* ?\|/.test(l) && !/^(canvas|camadas|formas|componentes|ossos|animações|  )/.test(l)));
+  }
+  const r = spawnSync(process.execPath, [CLI, 'test/casos/naoaparece/principal.weasel', '--check'], { encoding: 'utf8', env, cwd: ROOT });
+  lines.push(`include e componente: saída ${r.status}`, ...(r.stderr + r.stdout).split(/\r?\n/).filter((l) => l && !/^\s+\d* ?\|/.test(l)));
+  await check('_naoaparece', 'naoaparece.txt', 'text', lines.join('\n') + '\n');
+}
+
 // anim … from= to=: as peças de transição da sprite sheet (test/casos/transicao_pecas.weasel). Confere os erros
 // e avisos, que as animações de antes saem iguais com e sem transições, as peças (nomes, de onde partem, o peso,
 // a animação que vale para only=), o once com every= e o Godot (sem loop; com esqueleto, espelhadas).
@@ -1696,6 +1725,7 @@ async function main() {
   if (!only.length || only.some((o) => '_ponto'.includes(o))) await atCase();
   if (!only.length || only.some((o) => '_regua'.includes(o))) await gridCase();
   if (!only.length || only.some((o) => '_diferenca'.includes(o))) await diffCase();
+  if (!only.length || only.some((o) => '_naoaparece'.includes(o))) await unseenCase();
   if (!only.length || only.some((o) => '_tracado'.includes(o))) await traceCase();
   const secs = ((Date.now() - t0) / 1000).toFixed(1);
   console.log('');

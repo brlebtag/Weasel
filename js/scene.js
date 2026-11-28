@@ -2894,6 +2894,118 @@
     return true;
   }
 
+  // ---------- o que não aparece (os avisos do --check e do --info da linha de comando) ----------
+  // Três contas: (fora) a forma fora do canvas na pose parada e em todos os quadros das animações; (escondida) a forma
+  // coberta inteira por formas opacas de cima, na pose parada e em todos os quadros; (pequena) com art pixel size=N, a
+  // forma menor que o bloco nos dois lados. As cópias de um repeat e de um componente contam juntas: o aviso sai quando
+  // todas as cópias da linha estão assim. Ficam de fora as partículas, as formas com opacity=0 (o jeito de ligar e
+  // desligar uma peça), as camadas guia, o desenho com camadas depth= (o cenário de um filme, mais largo que o quadro)
+  // e, na conta das escondidas, as camadas com efeitos, rastro, zsort ou view= (lá, esconder é o jeito de girar e de
+  // trocar de vista). Devolve [{ el, kind, count, by }]: count = quantas cópias; by = a forma que cobre (escondida).
+  const lineKey = (model, el) => { const r = model.srcLines && model.srcLines[el.line]; return r ? `${r.file}\n${r.line}` : String(el.line); };
+  const padOf = (el) => (el.type === 'stroke' || el.type === 'line' ? (el.w || 1) / 2 : (el.ink || 0) / 2);
+  function unseen(model) {
+    if (model.film) return [];
+    const W0 = model.canvas.w, H0 = model.canvas.h, still = makePose(model, null, 0);
+    const poses = function* () { for (const a of model.anims) for (let f = 0; f < a.frames; f++) yield makePose(model, a.name, f); };
+    const skip = (el, layer, part) => part === 'ink' || layer.guide || el.type === 'emitter' || el.opacity === 0;
+    const groups = new Map(); // a linha → { els, fora, escondida, pequena, by }
+    const group = (el) => { const k = lineKey(model, el); let g = groups.get(k); if (!g) groups.set(k, (g = { els: new Set(), inside: new Set(), hid: new Map(), small: new Set() })); g.els.add(el); return g; };
+    // fora do canvas
+    const film = model.layers.some((Ly) => Ly.depth !== undefined && Ly.depth !== null);
+    const look = (pose) => eachShown(model, pose, {}, (el, g, layer, part) => {
+      if (skip(el, layer, part)) return;
+      const G2 = group(el), b = segsBox(g.segs), p = padOf(el);
+      if (b.x - p < W0 && b.y - p < H0 && b.x + b.w + p > 0 && b.y + b.h + p > 0) G2.inside.add(el);
+    });
+    look(still);
+    if (!film) for (const pose of poses()) look(pose);
+    // menor que o bloco da pixel art
+    if (model.art && model.art.style === 'pixel' && model.art.size > 1) {
+      const n = model.art.size;
+      eachShown(model, still, {}, (el, g, layer, part) => {
+        if (skip(el, layer, part) || el.type === 'text') return;
+        const b = segsBox(g.segs), p = padOf(el);
+        if (b.w + 2 * p < n && b.h + 2 * p < n) group(el).small.add(el);
+      });
+    }
+    // escondidas: na pose parada, e as que estão escondidas nela, em cada quadro (até aparecerem)
+    let cand = hiddenIn(model, still, null);
+    for (const [el, by] of cand) group(el).hid.set(el, by);
+    if (cand.size) for (const pose of poses()) { cand = hiddenIn(model, pose, cand); if (!cand.size) break; }
+    const out = [];
+    for (const g of groups.values()) {
+      const els = [...g.els], first = els[0];
+      if (!film && els.every((el) => !g.inside.has(el))) out.push({ el: first, kind: 'fora', count: els.length });
+      else if (cand.size && els.every((el) => cand.has(el))) out.push({ el: first, kind: 'escondida', count: els.length, by: cand.get(first) });
+      else if (g.small.size && els.every((el) => g.small.has(el))) out.push({ el: first, kind: 'pequena', count: els.length });
+    }
+    return out.sort((a, b) => a.el.line - b.el.line);
+  }
+  // As formas da pose escondidas inteiras atrás de formas opacas de cima: Map(forma → a forma que cobre). only: só
+  // essas formas (as que estavam escondidas nos quadros de antes); as outras, se forem mostradas, saem da lista.
+  // O mapa de quem cobre cada ponto tem cada forma opaca pintada com a cor do número dela, por cima das de baixo;
+  // uma forma está escondida quando todo ponto de dentro dela (e do contorno) tem, no mapa, uma forma de cima. Os
+  // pontos da beirada, misturados pelo serrilhado, contam como à mostra. O mapa é ampliado num desenho pequeno.
+  function hiddenIn(model, pose, only) {
+    const z = Math.max(1, Math.min(4, Math.floor(1200 / Math.max(model.canvas.w, model.canvas.h))));
+    const W0 = Math.ceil(model.canvas.w * z), H0 = Math.ceil(model.canvas.h * z);
+    const list = [];
+    eachShown(model, pose, {}, (el, g, layer, part) => list.push({ el, g, layer, part }));
+    const covers = ({ el, layer, part }) => {
+      if (part === 'ink' || !el.closed || el.type === 'text' || el.type === 'emitter' || layer.guide) return false;
+      const c = G.parseHex(el.fill), pr = propsOf(pose, el), lp = pose.lprops.get(layer.name) || {};
+      if (!c || c[3] < 1 || (el.opacity !== undefined && el.opacity < 1) || (pr.opacity !== undefined && pr.opacity < 1)) return false;
+      if (layer.opacity < 1 || (lp.opacity !== undefined && lp.opacity < 1) || (layer.blend && layer.blend !== 'source-over')) return false;
+      return !(layer.clip || layer.cut || (el.cuts && el.cuts.length) || (el.cutNames && el.cutNames.length));
+    };
+    const idc = document.createElement('canvas');
+    idc.width = W0;
+    idc.height = H0;
+    const ic = idc.getContext('2d');
+    ic.setTransform(z, 0, 0, z, 0, 0);
+    list.forEach((it, i) => {
+      if (!covers(it)) return;
+      const k = i + 1;
+      ic.fillStyle = `rgb(${k & 255},${(k >> 8) & 255},${(k >> 16) & 255})`;
+      ic.fill(pathOf(it.g));
+    });
+    const ids = ic.getImageData(0, 0, W0, H0).data;
+    const mc = document.createElement('canvas');
+    mc.width = W0;
+    mc.height = H0;
+    const mx = mc.getContext('2d');
+    const out = new Map();
+    list.forEach((it, i) => {
+      const { el, g, layer, part } = it;
+      if (only && !only.has(el)) return;
+      if (part === 'ink' || layer.guide || layer.fx || layer.trail || layer.zsort || layer.view || el.type === 'emitter' || el.opacity === 0) return;
+      const path = pathOf(g), open = el.type === 'stroke' || el.type === 'line', b = segsBox(g.segs), p = padOf(el) + 2;
+      const x0 = Math.max(0, Math.floor((b.x - p) * z)), y0 = Math.max(0, Math.floor((b.y - p) * z));
+      const x1 = Math.min(W0, Math.ceil((b.x + b.w + p) * z)), y1 = Math.min(H0, Math.ceil((b.y + b.h + p) * z));
+      if (x1 <= x0 || y1 <= y0) return; // fora do canvas: é a outra conta
+      mx.setTransform(1, 0, 0, 1, 0, 0);
+      mx.clearRect(x0, y0, x1 - x0, y1 - y0);
+      mx.setTransform(z, 0, 0, z, 0, 0);
+      mx.fillStyle = mx.strokeStyle = '#fff';
+      mx.lineJoin = mx.lineCap = 'round';
+      if (open) { mx.lineWidth = el.w || 1; mx.stroke(path); } else { mx.fill(path); if (el.ink) { mx.lineWidth = el.ink; mx.stroke(path); } }
+      const md = mx.getImageData(x0, y0, x1 - x0, y1 - y0).data, ww = x1 - x0;
+      let inner = 0, by = 0, shown = false;
+      for (let y = y0; y < y1 && !shown; y++) for (let x = x0; x < x1; x++) {
+        if (md[((y - y0) * ww + (x - x0)) * 4 + 3] < 255) continue;
+        inner++;
+        const o = (y * W0 + x) * 4, id = ids[o] | (ids[o + 1] << 8) | (ids[o + 2] << 16);
+        const top = ids[o + 3] === 255 && id > i + 1 && id <= list.length ? list[id - 1] : null;
+        // o ponto do mapa tem de ser a cor exata de uma forma de cima (a beirada misturada não é)
+        if (!top || !covers(top)) { shown = true; break; }
+        by = id;
+      }
+      if (inner && !shown) out.set(el, list[by - 1].el);
+    });
+    return out;
+  }
+
   // opts.items: só esses itens das camadas (o esqueleto do Godot desenha cada peça à parte);
   // opts.layers: só essas camadas (filme: cada profundidade é desenhada à parte);
   // opts.lighting: luz pronta (filme: a do ator mais a da cena); opts.glows=false: sem os halos das lâmpadas.
@@ -4086,6 +4198,6 @@
     flatOf, pathOf, layerVisible, mapper, textBox, textMatrix, textFont, localBox, gradGeom, textGradGeom, clipEls, crossing, moldHoles, findNamed, limbPoints, fillBg,
     el3, info3, fullMap, textMat, proxy3, solidParts, sideColor, zSort, viewOrder, viewShift, propsOf, isoOrigin, groupUnder, inGroup,
     sceneLights, lightAt, lightWeight, litColor, layerFx, castShadows, castSources, particles, patternLines, isTexture, textureSvg, segsBox, hasPost, postFx, hasScreen, screenNote, canFilter,
-    filmFrame, plateBox, boxArea, placeCanvas, eachShown, shapesAt, shapesIn, segInRect,
+    filmFrame, plateBox, boxArea, placeCanvas, eachShown, shapesAt, shapesIn, segInRect, unseen,
   };
 })(window.Weasel = window.Weasel || {});

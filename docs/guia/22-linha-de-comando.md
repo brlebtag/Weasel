@@ -190,6 +190,19 @@ node cli/weasel.js exemplos/bola.weasel --check
 
 A resposta é `sem erros.` Com avisos, `sem erros (só avisos).`; com erros, a lista deles e `1 erro(s).` (o número de erros).
 
+Sem erros no código, o `--check` (e o `--info`) também confere **o que não aparece** na imagem:
+
+- uma forma **fora do `canvas`**, na pose parada e em todos os quadros das animações;
+- uma forma **escondida inteira** atrás de formas opacas de cima, também em todos os quadros (a que a animação mostra não avisa);
+- com `art pixel size=N`, uma forma **menor que o bloco**, que pode sumir ou virar um ponto só;
+- numa peça com `godot ui=`, o **texto sem contraste** com o meio do desenho, em algum estado ([capítulo 16](16-jogo-avancado.md#a-interface-do-jogo-botões-e-painéis-que-esticam)).
+
+As cópias de um `repeat` e de um componente contam juntas: o aviso sai quando todas as cópias estão assim (uma fileira que só em parte sai da folha não avisa). As partículas, as formas com `opacity=0`, as camadas guia, as camadas com `zsort` ou `view=` (onde esconder é o jeito de girar) e um cenário com camadas `depth=` (mais largo que o quadro do filme) ficam de fora.
+
+```
+desenho.weasel:4:9: aviso: a forma "lua" fica fora do canvas: não aparece na imagem. Confira a posição: o canvas vai de 0,0 a 240,140
+```
+
 E `--info` mostra o que o arquivo tem, sem desenhar nada:
 
 ```bash
@@ -225,7 +238,7 @@ cat exemplos/bola.weasel | node cli/weasel.js - -o bola.png
 |---|---|---|---|
 | `-e`, `--eval` | desenha o código escrito no próprio comando | o código entre aspas; `;` ou `\n` separam as linhas | — |
 | `-` | lê o código da entrada padrão (de outro programa, com `\|`) | — | — |
-| `--check` | só confere o código e mostra os erros e avisos; não salva nada | — | desligada |
+| `--check` | só confere o código e mostra os erros e avisos (também o que não aparece na imagem); não salva nada | — | desligada |
 | `--info` | mostra o canvas, as camadas, os componentes, os ossos, as animações, os eventos, as caixas e os pontos; num filme, os planos, os atores, os sons e as legendas. Sozinha, não salva nada; com `-o` ou `-f`, salva também | — | desligada |
 | `--force` | salva mesmo com erros, pulando as linhas que não entendeu | — | desligada |
 | `--quiet` | só escreve os erros e os avisos do código, sem as linhas `salvo …` | — | desligada |

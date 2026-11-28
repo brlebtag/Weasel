@@ -1,0 +1,33 @@
+o sol atrás do céu e a lua fora: saída 0
+<-e>:2:9: aviso: a forma "sol" fica escondida inteira atrás de "ceu" (linha 3): não aparece. Escreva a forma depois dela (a linha de baixo pinta por cima), ou numa camada de cima
+<-e>:4:9: aviso: a forma "lua" fica fora do canvas: não aparece na imagem. Confira a posição: o canvas vai de 0,0 a 120,80
+sem erros (só avisos).
+o mesmo, no --info: saída 0
+<-e>:2:9: aviso: a forma "sol" fica escondida inteira atrás de "ceu" (linha 3): não aparece. Escreva a forma depois dela (a linha de baixo pinta por cima), ou numa camada de cima
+repeat: todas as cópias fora, e uma fileira que só em parte sai: saída 0
+<-e>:3:9: aviso: a forma "longe" (as 4 cópias) fica fora do canvas: não aparece na imagem. Confira a posição: o canvas vai de 0,0 a 120,80
+sem erros (só avisos).
+a porta cobre o vão, mas a animação abre: saída 0
+sem erros.
+opacity=0, de cima meio transparente, de cima com cut=: saída 0
+sem erros.
+zsort e cenário de filme: saída 0
+sem erros.
+pixel art: menores que o bloco: saída 0
+<-e>:4:9: aviso: a forma "olho" é menor que o bloco da pixel art (8×8): pode sumir ou virar um ponto só. Aumente a forma, ou use um size= menor no art
+<-e>:6:9: aviso: a forma "ponto" (as 4 cópias) é menor que o bloco da pixel art (8×8): pode sumir ou virar um ponto só. Aumente a forma, ou use um size= menor no art
+sem erros (só avisos).
+pixel art pelo --art: saída 0
+<-e>:3:9: aviso: a forma "olho" é menor que o bloco da pixel art (6×6): pode sumir ou virar um ponto só. Aumente a forma, ou use um size= menor no art
+sem erros (só avisos).
+o texto da interface: saída 0
+<-e>:4:25: aviso: o texto (fontc=, #555555) quase não se lê no estado normal: o contraste com o meio do desenho (#444444) é 1,3 para 1, e o mínimo é 3. Escolha uma cor de texto mais clara ou mais escura
+sem erros (só avisos).
+com erro no código, só o erro: saída 1
+<-e>:3:1: erro: esperado o canto no formato x,y
+<-e>:3:1: erro: esperado o tamanho (largura,altura) no formato x,y
+2 erro(s).
+include e componente: saída 0
+test/casos/naoaparece/principal.weasel:3:9: aviso: pecas.weasel:2: a forma "placa" fica fora do canvas: não aparece na imagem. Confira a posição: o canvas vai de 0,0 a 120,80
+test/casos/naoaparece/principal.weasel:5:6: aviso: a forma "vidro" (as 2 cópias) fica escondida inteira atrás de "predio" (linha 9): não aparece. Escreva a forma depois dela (a linha de baixo pinta por cima), ou numa camada de cima
+sem erros (só avisos).

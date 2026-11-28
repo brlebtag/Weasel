@@ -1,6 +1,6 @@
 # Conferir o desenho: o que ajuda o Claude
 
-**Situação:** proposta de 28/11/2026. Veio da pergunta "existe algo mais que poderia ser adicionado para ajudá-lo?", feita depois do [pacote de assets](pacote-de-assets.md). **A etapa 0 (os GIFs do guia) saiu na 1.86.2**, no mesmo dia: veja [como ficou](#como-ficou-a-etapa-0-1862-28112026). Depois do "pode fazer" da etapa 1, você precisou sair e pediu para concluir todas as etapas, com um commit e um envio para cada versão. As perguntas ainda abertas ficaram com as recomendações, e cada "Como ficou" diz o que foi escolhido. **A etapa 1 (`--at`) saiu na 1.87.0**, **a etapa 2 (`--grid`) na 1.88.0** e **a etapa 3 (`--diff`) na 1.89.0**: veja como ficaram a [etapa 1](#como-ficou-a-etapa-1-1870-28112026), a [etapa 2](#como-ficou-a-etapa-2-1880-28112026) e a [etapa 3](#como-ficou-a-etapa-3-1890-28112026).
+**Situação:** proposta de 28/11/2026. Veio da pergunta "existe algo mais que poderia ser adicionado para ajudá-lo?", feita depois do [pacote de assets](pacote-de-assets.md). **A etapa 0 (os GIFs do guia) saiu na 1.86.2**, no mesmo dia: veja [como ficou](#como-ficou-a-etapa-0-1862-28112026). Depois do "pode fazer" da etapa 1, você precisou sair e pediu para concluir todas as etapas, com um commit e um envio para cada versão. As perguntas ainda abertas ficaram com as recomendações, e cada "Como ficou" diz o que foi escolhido. **A etapa 1 (`--at`) saiu na 1.87.0**, **a etapa 2 (`--grid`) na 1.88.0** e **a etapa 3 (`--diff`) na 1.89.0** e **a etapa 4 (os avisos do que não aparece) na 1.90.0**: veja como ficaram a [etapa 1](#como-ficou-a-etapa-1-1870-28112026), a [etapa 2](#como-ficou-a-etapa-2-1880-28112026), a [etapa 3](#como-ficou-a-etapa-3-1890-28112026) e a [etapa 4](#como-ficou-a-etapa-4-1900-28112026).
 
 ## O problema
 
@@ -122,7 +122,7 @@ Na etapa 5 do pacote de assets, o `npm run docs` regravou 86 GIFs do guia com by
 | 1 | `--at` (item 1): **feita** | 1.87.0 |
 | 2 | `--grid` (item 2): **feita** | 1.88.0 |
 | 3 | `--diff` (item 3): **feita** | 1.89.0 |
-| 4 | O protótipo dos avisos, fora do repositório, e depois os avisos (item 5) | 1.90.0 |
+| 4 | O protótipo dos avisos, fora do repositório, e depois os avisos (item 5): **feita** | 1.90.0 |
 | 5 | `--godot-check` (item 4) | 1.91.0 |
 
 Por que essa ordem:
@@ -188,6 +188,27 @@ O item 3, com as perguntas 4 e 5 respondidas pela recomendação: sem o git, e u
 - **Erros:** um arquivo que não existe, uma extensão que não serve, outro formato no `-o`, junto com as folhas (`--frames`, `--contact`, `--compare`, `--trajectory`, `--vary`), `--variant all`, `--expr all`, um filme, e a animação, a variante ou a expressão que faltam no outro arquivo.
 - **Testes e guia:** o caso `_diferenca` (o traço mais grosso e as bolas descidas numa cópia, a própria cópia, a imagem do mesmo tamanho e de outro, a imagem da diferença com a régua e os erros). O guia: a seção "O que mudou" no capítulo 22, a tabela "Opções que só valem juntas" e o resumo; a ajuda da linha de comando, o README e a skill `weasel` (copiar antes, mexer, conferir).
 
+## Como ficou a etapa 4 (1.90.0, 28/11/2026)
+
+O item 5, com as perguntas 6 e 7 respondidas pela recomendação: os avisos no `--check` e no `--info`, e o contraste mínimo de 3 para 1.
+
+### O protótipo
+
+Fora do repositório (na pasta de rascunho da sessão), o protótipo rodou as três contas nos 535 desenhos que não são filmes: os exemplos, os casos de teste e os exemplos do guia.
+
+- **A primeira versão** deu 81 formas fora do `canvas` e 85 escondidas, quase todas falsas: as partículas (`emitter`, sem forma fixa), as janelas que ligam e desligam com `opacity=0`, as cópias de um `repeat` ou de um componente que caem umas atrás das outras (estrelas, pétalas, tufos de pelo), o cenário do filme (mais largo que o quadro, com camadas `depth=`), a porta que a animação abre e as peças que se escondem ao girar (`zsort`, as três vistas, o sapato de trás no andar).
+- **As regras que ficaram:** as cópias de uma linha contam juntas (o aviso sai quando todas estão assim); as partículas, `opacity=0`, as camadas guia e o cenário com `depth=` ficam de fora; uma forma escondida na pose parada é olhada em cada quadro das animações, até aparecer; e, na conta das escondidas, as camadas com efeitos, rastro, `zsort` ou `view=` ficam de fora. Só cobre uma forma de cor opaca, sem `opacity`, sem `cut=` e numa camada sem `clip=`, `cut=` nem mistura.
+- **A segunda versão** deu **2 avisos nos 535 desenhos, os dois certos**: a lua fora da folha do capítulo 1 e o sol atrás do céu do capítulo 25, os dois exemplos de propósito ("O que passa da borda da folha é cortado" e "A forma não aparece"). Nenhum falso.
+- **O tempo:** 2,9 s nos 535 desenhos (5 ms em média; o mais lento, a cidade do capítulo 6, 150 ms). Rápido para o `--check`, mas não para o editor a cada tecla.
+
+### Como ficou
+
+- **`W.scene.unseen`** (em `js/scene.js`) faz as três contas: fora do `canvas` (a caixa da forma, na pose parada e em todos os quadros), escondida (um mapa de quem cobre cada ponto, com cada forma opaca pintada com a cor do número dela, e a máscara de cada forma; os pontos da beirada, misturados pelo serrilhado, contam como à mostra) e menor que o bloco (com `art pixel size=N`, a forma menor que N nos dois lados).
+- **`W.godot.uiContrast`** (em `js/godot.js`) compara, em cada estado com cor de texto (o `focus` fica de fora), o `fontc=` com a média dos pontos opacos dentro das margens do conteúdo (as do `pad=`, ou as do `slice=`), pela conta de contraste da WCAG.
+- **A linha de comando** (`lookWarnings`) junta os avisos aos do código no `--check` e no `--info`, só quando o código não tem erros, no mesmo formato: arquivo, linha e coluna do nome da forma; numa forma de um `include`, a linha do `include` e o `arquivo:linha` na mensagem, como nos outros avisos. Cada aviso diz o que fazer.
+- **O que mudou em relação ao planejado:** o aviso de forma escondida nomeia a forma que cobre e a linha dela; com `--art "pixel size=N"`, o `--check` confere a versão em pixel art sem mexer no arquivo.
+- **Testes e guia:** o caso `_naoaparece` (os quatro avisos, o `--info`, o `include` e as cópias de um componente, e o que não avisa: a fileira que só em parte sai, a porta que a animação abre, `opacity=0`, a forma de cima meio transparente ou com `cut=`, o `zsort`, o `depth=` e o código com erro). O guia: o `--check` no capítulo 22, "A forma não aparece" no capítulo 25, a pixel art no capítulo 13 e o texto da interface no capítulo 16; a ajuda da linha de comando, o README e a skill `weasel`.
+
 ## Para decidir
 
 1. **Decidido em 28/11/2026, como recomendado:** as coordenadas do `--at` e do `--grid` são as do arquivo.
@@ -195,7 +216,7 @@ O item 3, com as perguntas 4 e 5 respondidas pela recomendação: sem o git, e u
 3. **Decidido em 28/11/2026, como recomendado:** o passo padrão do `--grid` é 10; na pixel art, o bloco.
 4. **Decidido em 28/11/2026, como recomendado:** o `--diff` com o git ficou de fora; compara com uma cópia do arquivo ou com uma imagem.
 5. **Decidido em 28/11/2026, como recomendado:** uma versão para cada etapa (1.87.0, 1.88.0 e 1.89.0).
-6. **Onde os avisos do item 5 aparecem:** no `--check` e no `--info` (recomendado), ou também no editor, num botão do painel de problemas?
-7. **O contraste mínimo do texto:** 3 para 1 (recomendado; é o da WCAG para texto grande e para botões), ou 4,5 para 1?
+6. **Decidido em 28/11/2026, como recomendado:** os avisos do item 5 aparecem no `--check` e no `--info`; o editor fica para depois.
+7. **Decidido em 28/11/2026, como recomendado:** o contraste mínimo do texto é 3 para 1.
 8. **O nome da conferência no Godot:** `--godot-check` (recomendado, no jeito do `--check`), ou outro?
 9. **Decidido em 28/11/2026, como recomendado:** os GIFs do guia gerados de novo, na etapa 0 (1.86.2).

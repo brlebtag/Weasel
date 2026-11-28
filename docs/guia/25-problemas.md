@@ -315,11 +315,17 @@ ellipse sol 170,50 26 c=#ffd34d
 |---|---|
 | ![Só o céu azul e a grama; o sol foi coberto pelo céu](img/13_ordem_errada.png) | ![O céu, a grama e o sol amarelo no alto](img/13_ordem_certa.png) |
 
+**O `--check` avisa.** Na linha de comando, `node cli/weasel.js desenho.weasel --check` diz:
+
+```
+desenho.weasel:2:9: aviso: a forma "sol" fica escondida inteira atrás de "ceu" (linha 3): não aparece. Escreva a forma depois dela (a linha de baixo pinta por cima), ou numa camada de cima
+```
+
 **Como resolver:** escreva primeiro o que fica **atrás** (céu, chão) e depois o que fica **na frente** (sol, personagem). Se não for isso, confira também:
 
 - a camada da forma é `guide` (só aparece com **Guias** ligado), `hidden`, ou tem `only=` com outras animações;
 - a forma tem `hidden`, `opacity=0`, ou `c=none` sem `ink=` (sem preenchimento e sem contorno, não sobra nada);
-- a forma está fora do `canvas`. Lembre que o **y cresce para baixo**: `y=500` num `canvas` de 200 de altura fica fora, embaixo.
+- a forma está fora do `canvas`. Lembre que o **y cresce para baixo**: `y=500` num `canvas` de 200 de altura fica fora, embaixo. O `--check` também avisa: `a forma "lua" fica fora do canvas`.
 
 ### A forma ficou atrás (ou na frente) da outra
 

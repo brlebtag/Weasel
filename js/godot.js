@@ -829,6 +829,32 @@ func _weasel_eventos(nomes: Array) -> void:
   }
   // A textura desenhada como o StyleBoxTexture do Godot: os cantos parados, as bordas esticam (ou repetem) num sentido
   // e o meio nos dois. q = as margens em pixels da textura; mode = stretch, tile ou fit. Para a folha de conferência.
+  // O texto da interface sobre o desenho (o --check e o --info da linha de comando): em cada estado que tem cor de texto
+  // (o focus fica de fora: ele é desenhado por cima de outro estado), a cor do fontc= contra a cor do meio do desenho, a
+  // média dos pontos opacos dentro das margens do conteúdo (as do pad=, ou as do slice=). O contraste é o da WCAG, de 1
+  // (igual) a 21 (preto no branco). states: [{ state, model }], como no uiFiles. Devolve [{ state, ratio, text, back }].
+  function uiContrast(states) {
+    const lum = (c) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+    const out = [];
+    for (const { state, model } of states) {
+      const g = model.godot, U = g && UI[g.ui];
+      if (!U || !U.font || !U.font[state] || state === 'focus' || !g.fontc) continue;
+      const text = W.geom.parseHex(g.fontc);
+      if (!text) continue;
+      const cw = model.canvas.w, ch = model.canvas.h, m = g.pad || g.slice || [0, 0, 0, 0];
+      const img = S.renderImage(model, S.makePose(model, null, 0), { scale: 1, rect: { x: 0, y: 0, w: cw, h: ch }, transparent: true, screen: false });
+      const x0 = Math.max(0, Math.floor(m[3])), y0 = Math.max(0, Math.floor(m[0])), x1 = Math.min(cw, Math.ceil(cw - m[1])), y1 = Math.min(ch, Math.ceil(ch - m[2]));
+      if (x1 <= x0 || y1 <= y0) continue;
+      const d = img.getContext('2d').getImageData(x0, y0, x1 - x0, y1 - y0).data;
+      let r = 0, gg = 0, b = 0, a = 0;
+      for (let i = 0; i < d.length; i += 4) { const w = d[i + 3] / 255; r += d[i] * w; gg += d[i + 1] * w; b += d[i + 2] * w; a += w; }
+      if (a < ((x1 - x0) * (y1 - y0)) / 4) continue; // o meio quase transparente: o texto fica sobre o que estiver atrás
+      const back = [r / a, gg / a, b / a], L1 = lum(text), L2 = lum(back);
+      out.push({ state, ratio: (Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05), text: g.fontc, back: W.geom.toHex([back[0], back[1], back[2], 1]) });
+    }
+    return out;
+  }
+
   function drawNine(ctx, img, q, x, y, w, h, mode) {
     const [l, t, r, b] = q, iw = img.width, ih = img.height;
     const sx = [0, l, iw - r, iw], dx = [x, x + l, x + w - r, x + w], sy = [0, t, ih - b, ih], dy = [y, y + t, y + h - b, y + h];
@@ -847,5 +873,5 @@ func _weasel_eventos(nomes: Array) -> void:
     }
   }
 
-  W.godot = { spriteFramesText, sceneText, tilesetText, packageFiles, playerAnims, rootOf, boxList, SCRIPT, dirOf, ROOT_TYPES, pascal, methodTrack, eventKeys, changes, speedsProp, phasesProp, transProp, UI, uiFiles, styleBoxText, themeText, uiTypes, uiFrom, uiScale, drawNine };
+  W.godot = { spriteFramesText, sceneText, tilesetText, packageFiles, playerAnims, rootOf, boxList, SCRIPT, dirOf, ROOT_TYPES, pascal, methodTrack, eventKeys, changes, speedsProp, phasesProp, transProp, UI, uiFiles, uiContrast, styleBoxText, themeText, uiTypes, uiFrom, uiScale, drawNine };
 })(window.Weasel = window.Weasel || {});

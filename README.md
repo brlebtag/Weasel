@@ -102,7 +102,7 @@ O formato sai da extensão de `-o` (`.png`, `.jpg`, `.gif`, `.webp`, `.svg`, `.t
 | TileSet do Godot (com normal map) | `node cli/weasel.js exemplos/blocos.weasel -f godot -o godot/blocos.tres --normal` |
 | Todas as variantes de cor | `node cli/weasel.js exemplos/coruja.weasel -o coruja.png --variant all` |
 | Exportar de novo a cada mudança | `node cli/weasel.js exemplos/coruja.weasel -a pia -o coruja.gif --watch` |
-| Só verificar o código | `node cli/weasel.js meu.weasel --check` |
+| Só verificar o código (e o que não aparece: fora do `canvas`, escondido, menor que o bloco da pixel art, texto sem contraste) | `node cli/weasel.js meu.weasel --check` |
 | Ver camadas, componentes, ossos, animações e eventos | `node cli/weasel.js meu.weasel --info` |
 | Achar a linha que pinta um ponto da imagem (ou as formas numa caixa) | `node cli/weasel.js meu.weasel --at 120,48` (ou `--at 100,40..140,60`) |
 | A imagem com a régua do arquivo (as coordenadas do `--at`) | `node cli/weasel.js meu.weasel --grid -s 4 -o regua.png` |

@@ -314,6 +314,7 @@ No Godot, a pixel art pede o filtro sem borrão: **Projeto › Configurações d
 - Com `ui=`, o `-f godot` sai sempre em `.tres` e com todos os estados: o `--variant` não vale, e `-o botao.tscn` é erro.
 - O botão do Godot fica do tamanho do texto mais o `pad=`, e não do tamanho do desenho. Para um botão do tamanho do desenho, ponha esse tamanho em **Custom Minimum Size**.
 - `body=`, `root=`, `rig=` e `normal=` são da cena de um personagem: com `ui=`, dão aviso. Num arquivo com `tileset`, o `ui=` não vale (sai o TileSet).
+- O `--check` (e o `--info`) confere o texto: em cada estado, compara a cor do `fontc=` com a cor do meio do desenho, e avisa quando o contraste fica abaixo de 3 para 1 (`o texto (fontc=, #555555) quase não se lê no estado normal…`). Abaixo disso, o texto quase não se lê.
 
 ## Sair de uma animação sem corte: `from=` e `to=`
 

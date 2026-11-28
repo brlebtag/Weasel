@@ -131,6 +131,8 @@ Repare:
 art pixel [size=…] [palette=…] [dither=…] [outline] [small]
 ```
 
+Um detalhe menor que o bloco (`size=`) pode sumir ou virar um ponto só. O `--check` da linha de comando avisa: `a forma "olho" é menor que o bloco da pixel art (8×8)`. Para conferir antes de trocar o estilo: `--check --art "pixel size=8"`.
+
 ### O voto por bloco
 
 O `pixel=` do `finish` ([capítulo 12](12-acabamento.md#acabamento-finish)) também faz blocos, mas cada bloco fica com a **média** das cores. O `art pixel` faz um **voto**: cada bloco fica com a cor que mais aparece nele.

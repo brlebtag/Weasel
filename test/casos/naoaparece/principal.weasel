@@ -1,0 +1,10 @@
+# o que não aparece, com um include (test/regress.js, caso _naoaparece)
+canvas 120 80 bg=#dddddd
+include "pecas.weasel"
+def janela
+rect vidro 0,0 10,10 c=#88ccff
+end
+use janela 20,20
+use janela 40,20
+rect predio 10,10 50,40 c=#555555
+ellipse sol 100,20 8 c=#ffd34d
