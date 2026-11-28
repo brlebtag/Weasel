@@ -1,6 +1,6 @@
 # Pacote de assets: o Claude fazendo interface, ícones e peças no Weasel
 
-**Situação:** proposta de 28/11/2026. **Etapa 1 feita no mesmo dia**, sem versão (nenhum código do Weasel mudou): a skill, o `CLAUDE.md` e o teste com o pacote vitoriano. Veja [como ficou](#como-ficou-a-etapa-1-28112026). Com o teste, a ordem das etapas mudou (decidido no mesmo dia), e **os consertos saíram na 1.82.1**, também no mesmo dia: veja [como ficou](#como-ficou-a-1821-28112026). **A etapa 2 (as texturas) saiu na 1.83.0**, no mesmo dia: veja [como ficou](#como-ficou-a-etapa-2-1830-28112026). **A etapa 3 (o fluxo) saiu na 1.84.0**, no mesmo dia: veja [como ficou](#como-ficou-a-etapa-3-1840-28112026). **A etapa 4 (os itens pequenos da linguagem) saiu na 1.85.0**, no mesmo dia: veja [como ficou](#como-ficou-a-etapa-4-1850-28112026). **A etapa 5 (a interface no Godot) saiu na 1.86.0**, no mesmo dia: veja [como ficou](#como-ficou-a-etapa-5-1860-28112026). Com ela, as cinco etapas estão feitas; fica a pergunta 15 (o fim de linha nesta máquina).
+**Situação:** proposta de 28/11/2026. **Etapa 1 feita no mesmo dia**, sem versão (nenhum código do Weasel mudou): a skill, o `CLAUDE.md` e o teste com o pacote vitoriano. Veja [como ficou](#como-ficou-a-etapa-1-28112026). Com o teste, a ordem das etapas mudou (decidido no mesmo dia), e **os consertos saíram na 1.82.1**, também no mesmo dia: veja [como ficou](#como-ficou-a-1821-28112026). **A etapa 2 (as texturas) saiu na 1.83.0**, no mesmo dia: veja [como ficou](#como-ficou-a-etapa-2-1830-28112026). **A etapa 3 (o fluxo) saiu na 1.84.0**, no mesmo dia: veja [como ficou](#como-ficou-a-etapa-3-1840-28112026). **A etapa 4 (os itens pequenos da linguagem) saiu na 1.85.0**, no mesmo dia: veja [como ficou](#como-ficou-a-etapa-4-1850-28112026). **A etapa 5 (a interface no Godot) saiu na 1.86.0**, no mesmo dia: veja [como ficou](#como-ficou-a-etapa-5-1860-28112026). Com ela, as cinco etapas estão feitas. **A pergunta 15 (o fim de linha) saiu na 1.86.1**, também no mesmo dia: veja [como ficou](#como-ficou-a-pergunta-15-1861-28112026). **O plano está completo.**
 
 **Origem:** um vídeo do YouTube sobre fazer arte de jogo por código com um agente, sem IA de imagem (a transcrição que você mandou, `https___www.youtube.com_watch.srt`). O autor mostra a ferramenta dele, o *Noct Asset Forge*. A transcrição não foi copiada para o repositório: o resumo abaixo basta. Os tempos entre parênteses são do vídeo.
 
@@ -482,6 +482,15 @@ As imagens dos estados saem iguais ao PNG comum em cada um (a mesma média de co
 - Os casos `interface_botao` (as quatro margens, o `pad=`, os cinco estados e uma variante que não é estado) e `interface_barra` (a barra na pixel art `small`, com `fit`), que conferem os `.tres` e o tema de cada um; e o caso `_interface`: o build do pacote de teste (o relatório, os arquivos e o `_tema.tres`), a folha do `--contact` e as mensagens da linha de comando. O `npm test` passa inteiro (1458 conferidos, 493 exemplos do guia) com os dois casos do fim de linha em LF; os casos de antes saem todos iguais.
 - **O guia:** a seção "A interface do jogo" no capítulo 16 (com a folha de conferência como imagem), a referência do `godot`, os capítulos 22 e 23, o README, a ajuda F1 e a ajuda da linha de comando. A skill ensina o `ui=` no pacote, a conferência pelo `--contact`, o `slice=` que estica o que passa da linha e o `focus` por cima.
 
+## Como ficou a pergunta 15 (1.86.1, 28/11/2026)
+
+O `.gitattributes` na raiz, com `* text=auto eol=lf`: todo arquivo de texto sai em LF, em qualquer máquina, mesmo com o `core.autocrlf=true` que o Git para Windows liga sozinho. As imagens e os sons ficam como estão (o git os reconhece como binários).
+
+- **Os arquivos do repositório não mudaram.** No git, todos os arquivos de texto já estavam em LF (1060 de texto, 1022 binários, nenhum em CRLF); só a cópia nesta pasta estava em CRLF (906 arquivos). Por isso, o commit leva só o `.gitattributes` e a versão.
+- **Nesta pasta,** os 906 arquivos foram trocados para LF, o que o git faria ao tirá-los de novo, e cada um conferido, byte a byte, contra o que está no git. Depois, um `git add -u` atualizou o registro de tamanho dos arquivos (o git os marcava como mudados só porque o tamanho mudou), sem nada para o commit.
+- **Conferido:** um arquivo tirado do git de novo sai em LF, e o `npm test` passa inteiro (1458 conferidos, 493 exemplos do guia) **sem o truque** de converter os dois casos à mão.
+- **Noutra máquina com o clone antigo,** os arquivos continuam em CRLF até o git tirá-los de novo. A troca, uma vez só: `git rm --cached -r -q .` e `git reset --hard`, com a pasta sem mudanças (o `reset --hard` desfaz o que não foi para um commit).
+
 ## Para decidir
 
 1. **Feito na etapa 1, como recomendado:** a skill em `.claude/skills/weasel/`, no git.
@@ -498,5 +507,5 @@ As imagens dos estados saem iguais ao PNG comum em cada um (a mesma média de co
 12. **Decidido em 28/11/2026:** os consertos numa 1.82.1, antes da etapa 2.
 13. **Decidido em 28/11/2026, com a nova ordem:** os itens novos (`--art`, `--bg`, os cantos do `rect`, o `join=` e pular cópias no `repeat`) entram neste plano, nas etapas 3 e 4.
 14. **A faixa do degradê escuro na pixel art:** deixar como está, ou dar ao `dither=` um jeito de pontilhar também os degradês suaves (por exemplo, `dither=bayer all`, que pontilha tudo o que não é uma cor exata da paleta)? Recomendo a opção nova, sem mudar o `dither=bayer` de hoje, junto da etapa 2 (as texturas, que também são tons suaves). **Feito na etapa 2, como recomendado**, com o nome `dither=full` (um valor só, como `bayer` e `none`).
-15. **O fim de linha nesta máquina:** um `.gitattributes` com `* text=auto eol=lf` no repositório (vale em qualquer máquina, e os arquivos de hoje não mudam), ou só `git config --global core.autocrlf false` aqui? Recomendo o `.gitattributes`, numa versão própria, para o `npm test` passar sem truque.
+15. **Decidido em 28/11/2026, como recomendado:** o `.gitattributes`, na 1.86.1 (veja [como ficou](#como-ficou-a-pergunta-15-1861-28112026)).
 16. **Decidido em 28/11/2026, como recomendado:** o `wood` entrou na etapa 4.
