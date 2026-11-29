@@ -2305,7 +2305,7 @@ key 24 quadril=0,0
 Começa uma animação com nome. As linhas `key` e `event` que vêm depois são dela, até o próximo `anim`. A duração é `frames=` ÷ `fps=`: 24 quadros a 12 por segundo dão 2 segundos.
 
 ```
-anim nome [frames=…] [fps=…] [once ou loop]
+anim nome [frames=…] [fps=…] [once ou loop] [ground ou ground=floor]
 anim nome mix=base,ação bones=osso,… [frames=…] [fps=…]
 anim nome from=animação to=animação [frames=…] [fps=…] [every=…]
 anim nome from=animação to=animação turn [pairs=…] [born=…]
@@ -2341,6 +2341,8 @@ key 12 b2=0,0
 | `mix=base,ação` | junta duas animações: a base inteira, com os ossos de `bones=` (e os filhos deles) vindos da ação | os nomes de duas animações do arquivo (nenhuma pode ser outro `mix=`) | — | não |
 | `bones=` | no `mix=`, os ossos que vêm da ação | nomes de osso, separados por vírgula | obrigatório com `mix=` | não |
 | `feet=` | os pontos que são os pés: o Weasel mede quanto o personagem anda sem os pés escorregarem | nomes de [`point`](#point), separados por vírgula | nenhum | não |
+| `ground` | nas três vistas: em cada quadro, o corpo inteiro sobe ou desce para o pé mais baixo encostar no chão | — | o pé fica onde as `key` deixam | não |
+| `ground=floor` | nas três vistas: o corpo só sobe quando o pé afundaria; o pulo e a corrida continuam no ar | `floor` | — | não |
 | `from=` | numa transição, a animação de onde se sai | o nome de uma animação, com ou sem a direção (`walk` acha `walk_right`, `walk_down`…) | — | não |
 | `to=` | numa transição, a animação aonde se chega (no primeiro quadro dela) | o nome de uma animação, com ou sem a direção | — | não |
 | `every=` | numa transição, de quantos em quantos quadros do `from=` sai uma peça | de 1 a 600 (arredondado) | 2; com um `from=` que tem `once`, só a peça do último quadro | não |
@@ -2357,9 +2359,10 @@ key 12 b2=0,0
 - Uma transição não aceita `key` nem `event` (dá erro): eles vão nas animações do `from=` e do `to=`.
 - `every=`, `turn`, `pairs=` e `born=` fora de uma transição dão aviso e não fazem nada. `pairs=` e `born=` sem `turn` também.
 - `loop` numa transição dá aviso: as peças sempre tocam uma vez.
+- `ground` só vale nas três vistas (camadas com `view=`), numa animação sem direção no nome: num desenho sem vistas, numa animação escrita à mão para uma vista (`walk_right`) ou numa transição, dá aviso e não muda nada. Outra palavra no `ground=` dá erro.
 - No GIF, uma animação com `once` recomeça do quadro 0 ao chegar no fim; no jogo, ela toca uma vez e para.
 
-**Para aprender:** [A primeira animação](07-movimento.md#a-primeira-animação), [Loop ou uma vez só](07-movimento.md#loop-ou-uma-vez-só-once), [Animações combinadas](09-animacao.md#animações-combinadas-mix), [Andar sem escorregar](15-jogo-personagem.md#andar-sem-escorregar-feet), [Transições](16-jogo-avancado.md#sair-de-uma-animação-sem-corte-from-e-to) e [Virada](16-jogo-avancado.md#virar-de-lado-para-a-frente-turn).
+**Para aprender:** [A primeira animação](07-movimento.md#a-primeira-animação), [Loop ou uma vez só](07-movimento.md#loop-ou-uma-vez-só-once), [Animações combinadas](09-animacao.md#animações-combinadas-mix), [Andar sem escorregar](15-jogo-personagem.md#andar-sem-escorregar-feet), [O pé no chão sozinho](17-jogo-tres-vistas.md#o-pé-no-chão-sozinho-ground), [Transições](16-jogo-avancado.md#sair-de-uma-animação-sem-corte-from-e-to) e [Virada](16-jogo-avancado.md#virar-de-lado-para-a-frente-turn).
 
 ### `key`
 

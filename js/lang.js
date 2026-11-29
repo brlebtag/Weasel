@@ -39,7 +39,7 @@
     views: ['tilt'],
     cloth: ['pivot', 'tension', 'bone', 'swing', 'drag'],
     ik: ['bones', 'foot', 'target', 'bend'],
-    anim: ['frames', 'fps', 'mix', 'bones', 'feet', 'from', 'to', 'every', 'pairs', 'born'],
+    anim: ['frames', 'fps', 'mix', 'bones', 'feet', 'from', 'to', 'every', 'pairs', 'born', 'ground'],
     use: ['scale', 'rot', 'flip', 'bone', 'cloth', 'opacity', 'z'],
     light: ['c', 'power', 'radius', 'glow', 'bone', 'flicker', 'aim', 'cone', 'rim'],
     ambient: ['c', 'power'],
@@ -69,7 +69,7 @@
     tile: ['collision'],
   };
   const FLAGS = {
-    layer: ['guide', 'hidden', 'lock', 'lit', 'unlit', 'screen', 'front', 'floor', 'zsort', 'iso'], anim: ['once', 'loop', 'turn'], gradient: ['linear', 'radial', 'box'], light: ['point', 'spot', 'dir'], pattern: ['hatch', 'dots', 'cross', 'noise', 'stain', 'speck', 'wood'],
+    layer: ['guide', 'hidden', 'lock', 'lit', 'unlit', 'screen', 'front', 'floor', 'zsort', 'iso'], anim: ['once', 'loop', 'turn', 'ground'], gradient: ['linear', 'radial', 'box'], light: ['point', 'spot', 'dir'], pattern: ['hatch', 'dots', 'cross', 'noise', 'stain', 'speck', 'wood'],
     shape: ['hidden', 'lock', 'billboard'], stroke: ['hidden', 'lock', 'billboard'], line: ['hidden', 'lock', 'billboard'], ellipse: ['hidden', 'lock', 'billboard'], rect: ['hidden', 'lock', 'billboard'], text: ['hidden', 'lock', 'bold', 'italic', 'billboard'], emitter: ['hidden', 'lock'],
     use: ['lock', 'billboard'],
     group: ['lock'],
@@ -2230,13 +2230,16 @@
           for (const k of ['pairs', 'born']) if (A.has(k)) bad(st, A.get(k), `${k}= só vale numa virada: anim nome from=… to=… turn`, 'warn');
         }
         if (A.has('feet')) an.feetSpec = { a: A.get('feet'), st };
+        // ground: o pé mais baixo encosta no chão em cada quadro; ground=floor: só não afunda (o pulo continua no ar)
+        if (A.has('ground')) { const a = A.get('ground'); if (a.text === 'floor') an.ground = 'floor'; else bad(st, a, 'ground= aceita floor (o corpo só sobe quando o pé afundaria; o pulo continua no ar); ground sozinho faz o pé sempre encostar no chão'); }
         if (A.has('frames')) an.frames = Math.round(number(st, A.get('frames'), 24, 1, 600));
         if (A.has('fps')) an.fps = number(st, A.get('fps'), 12, 1, 60);
         for (const f of st.pos.slice(1)) {
           if (f.text === 'once') an.loop = false;
           else if (f.text === 'loop') an.loop = true;
           else if (f.text === 'turn') {}
-          else err(st.line, `opção desconhecida "${f.text}" (use once, loop ou turn)`, f.from, f.to, 'warn');
+          else if (f.text === 'ground') { if (!an.ground) an.ground = 'always'; }
+          else err(st.line, `opção desconhecida "${f.text}" (use once, loop, turn ou ground)`, f.from, f.to, 'warn');
         }
         m.anims.push(an);
         m.animMap.set(name, an);
@@ -3021,6 +3024,7 @@
     // três vistas: cada animação sem direção vira uma por vista (walk → walk_down, walk_right…)
     if (viewsOn && !isFilm) W.views.build(m, { warn: (line, msg) => { const r = m.byLine.get(line), t = r && r.st && r.st.cmdTok; err(line, msg, t ? t.from : 0, t ? t.to : 0, 'warn'); } });
     else if (m.viewsSpec) err(m.viewsSpec.line, 'views não muda nada sem camadas com view= (layer frente view=down)', 0, 0, 'warn');
+    if (!viewsOn || isFilm) for (const an of m.anims) if (an.ground) { const r = m.byLine.get(an.line), t = r && r.st && r.st.cmdTok; err(an.line, `ground vale nas três vistas (camadas com view=), onde o Weasel mede o pé no chão: em ${an.name}, nada muda`, t ? t.from : 0, t ? t.to : 0, 'warn'); }
     for (const an of m.anims) if (an.mixSpec) mixAnim(an);
     if (m.anims.some((an) => an.transSpec)) transAnims();
     for (const an of m.anims) {

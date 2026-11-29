@@ -1,0 +1,27 @@
+canvas   120 × 120, fundo #eef0e6
+camadas  3
+  guia             1 item(ns)  guide
+  frente           4 item(ns)  view=down
+  lado             4 item(ns)  view=right
+formas   9
+ossos    quadril, tronco←quadril, pernaD←quadril, pernaE←quadril
+vistas   down, right (principal: down), câmera tilt=30 (o que vai para a frente desce 0.5 px por px)
+  profundidade quadril 0.4 (par de tronco) · tronco 0.4 (lado) · pernaD 0 (lado) · pernaE 0 (lado)
+  grossura     quadril 8/8 · tronco 20/16 · pernaD 8/8 · pernaE 8/8  [de lado a lado / de frente para trás]
+  aponta       quadril (para baixo: curto demais para medir) · tronco (as peças, de frente e de lado) · pernaD (as peças, de frente e de lado) · pernaE (as peças, de frente e de lado)
+  pé no chão   copiado: -3.2 -6.3 -8 -6.3 -3.2 -6.3 -8 -6.3
+  pé no chão   andar: 0 0 0 0 0 0 0 0
+  pé no chão   pulo: 0 0.7 13.3 20 13.3 0.7
+  ground       andar: −3.2 −6.3 −8 −6.3 −3.2 −6.3 −8 −6.3  [o corpo subiu (−) ou desceu (+) para o pé encostar no chão]
+  ground       pulo: −6 0 0 0 0 0  [ground=floor: o corpo subiu (−) onde o pé afundaria]
+  geradas      copiado → copiado_down, copiado_right
+  geradas      andar → andar_down, andar_right
+  geradas      pulo → pulo_down, pulo_right
+animações 6
+  copiado_down   8 quadros, 12 fps, gerada de copiado
+  copiado_right  8 quadros, 12 fps, gerada de copiado
+  andar_down     8 quadros, 12 fps, gerada de andar
+  andar_right    8 quadros, 12 fps, gerada de andar
+  pulo_down      6 quadros, 12 fps, once, gerada de pulo
+  pulo_right     6 quadros, 12 fps, once, gerada de pulo
+godot    character, raiz 60,110

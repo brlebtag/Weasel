@@ -531,6 +531,8 @@ function viewsInfo(V) {
     if (es.length) out.push(`${pad}pelas peças  ${v}: ${es.map((r) => `${r.bone} ${sg(r.dy)}${Math.abs(r.dx) >= 0.5 ? ` (x ${sg(r.dx)})` : ''}`).join(' · ')}  [sem side=x,y${v === 'up' ? ' e back=x,y' : ''}: onde a junta cairia pelas peças, contra a da ${V.main}; confira com --compare]`);
   }
   for (const [a, g] of V.ground) out.push(`${pad}pé no chão   ${a}: ${g.map(n).join(' ')}`);
+  // anim … ground: quanto o corpo andou em cada quadro para o pé encostar no chão (− sobe, + desce)
+  for (const [a, fx] of V.groundFix || []) out.push(`${pad}ground       ${a}: ${fx.dy.map((d) => (Math.abs(d) < 0.05 ? '0' : `${d > 0 ? '+' : '−'}${n(Math.abs(d))}`)).join(' ')}  [${fx.mode === 'floor' ? 'ground=floor: o corpo subiu (−) onde o pé afundaria' : 'o corpo subiu (−) ou desceu (+) para o pé encostar no chão'}]`);
   for (const g of V.gens) out.push(`${pad}geradas      ${g.base} → ${g.names.length ? g.names.join(', ') : 'nenhuma (todas escritas à mão)'}`);
   // ordem troca: em quantos quadros, e quem passa na frente de quem, com os quadros (0–3, 6)
   const runs = (fs) => {

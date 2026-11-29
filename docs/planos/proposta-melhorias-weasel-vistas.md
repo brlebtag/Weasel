@@ -622,3 +622,29 @@ A fresta em cada junta, no pior quadro (px do arquivo; a junta desenhada, levada
   `fotos/`), no capítulo 23 e na página dos atalhos (24, da lista nova em `js/keys.js`); a ajuda F1 também. A tela não
   tem teste automático (os testes não abrem o editor): ela foi conferida no navegador com o herói, o furão, o bicho e
   os dois soldados (arrastar, duplo clique, Ctrl+Z, clique na peça e setas, as costas, a fresta).
+
+**Etapa E (item 5): feita em 29/11/2026, na 1.92.0**, com o "pode fazer" do mesmo dia e os detalhes acima (os nomes
+`ground` e `ground=floor`, o `bob=` somado depois, só nas três vistas).
+
+- **`anim … ground`:** em cada quadro, o corpo inteiro (todos os ossos juntos) sobe ou desce até o pé mais baixo
+  encostar no chão. **`ground=floor`:** só sobe, quando o pé afundaria; o meio do pulo continua no ar. O chão e o pé
+  são os da medida de antes (`V.ground`): o pé mais baixo do desenho parado, e só os ossos que tocam o chão parados.
+- **A conta é feita no 3D** (`world`, em `js/views.js`), antes das vistas: as `key` geradas de cada vista já saem
+  com o corpo no lugar, e as vistas saem iguais. O Godot com `rig=bones`, a folha, o player do editor, as Vistas em
+  3D e o Testar ossos usam a mesma conta. O `bob=` é somado depois, na hora de desenhar: o `ground` não o apaga.
+- **O `--info`** ganha a linha `ground`, com quanto o corpo subiu (−) ou desceu (+) em cada quadro, e o `pé no chão`
+  passa a mostrar o resultado (0 em todo quadro com `ground`). O aviso de pé afundando some com o `ground`.
+- **Avisos:** `ground` num desenho sem vistas, numa animação escrita à mão para uma vista (`walk_right`) e numa
+  transição ou num `mix=` dá aviso e não muda nada; outra palavra no `ground=` dá erro.
+- **Conferido:** no caso de teste, um andar feito para pernas mais curtas (o quadril 6 a 8 px baixo demais) afundava os
+  pés até 8 px; com `ground`, o pé fica a 0 px do chão em todos os quadros, de frente e de lado. O pulo com
+  `ground=floor` sobe só o quadro 0 (6 px) e continua no ar no meio. No editor, o player mostra o mesmo.
+- **O que mudou em relação ao planejado:** nada na linguagem. O corpo anda junto inteiro, e uma forma sem osso (uma
+  sombra no chão) fica parada, o que o guia avisa.
+- **Testes e guia:** o caso `vistas_chao` (o andar que afunda, o mesmo com `ground` e o pulo com `ground=floor`:
+  as imagens de cada vista, a folha, o Godot e o `--info`) e quatro avisos no caso `_avisos`. O guia: a seção "O pé
+  no chão sozinho" no capítulo 17, com a folha de conferência, a ficha do `anim` na referência, o README, a ajuda F1
+  e a skill `weasel`.
+
+**Com a etapa E, as cinco etapas estão feitas.** Fica só o que a ordem sugerida já deixava para depois: o esticar
+entre linhas, se fizer falta.

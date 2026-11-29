@@ -246,7 +246,7 @@ Um desenho chapado não mostra um osso girando em volta do próprio comprimento:
 
 ### 7. O pé no chão
 
-O Weasel também confere se o pé não afunda. O chão é a altura do pé mais baixo no desenho parado, e só contam os ossos que tocam o chão parados (até 6 pixels acima dele): a espada que desce no golpe não é um pé. Em cada quadro da animação base, o `--info` diz quanto o pé mais baixo fica acima do chão. Abaixo de −1 pixel, o pé afundou, e o Weasel avisa.
+O Weasel também confere se o pé não afunda. O chão é a altura do pé mais baixo no desenho parado, e só contam os ossos que tocam o chão parados (até 6 pixels acima dele): a espada que desce no golpe não é um pé. Em cada quadro da animação base, o `--info` diz quanto o pé mais baixo fica acima do chão. Abaixo de −1 pixel, o pé afundou, e o Weasel avisa. Com `ground` na `anim`, o Weasel acerta isso sozinho ([O pé no chão sozinho](#o-pé-no-chão-sozinho-ground)).
 
 ## Girar em 3D: `pitch=`, `yaw=`, `tip=` e `turns`
 
@@ -1323,6 +1323,69 @@ A cena tem a `walk_down`, a `walk_right`, a `walk_up` e a `walk_left` (espelhada
 - **Uma animação escrita à mão numa vista** (`anim walk_up`) vale no lugar da gerada. Ela conta como `walk` no `only=` das caixas e das camadas. Nela, `osso.z=`, `osso.pitch=` e `osso.yaw=` não fazem nada (aviso): o 3D vale nas animações sem direção no nome.
 - **Uma animação combinada (`mix=`)** não sai em cada vista: escreva uma para cada vista, com os nomes gerados (`anim walk_atk_right mix=walk_right,attack_right bones=espada`).
 
+## O pé no chão sozinho: `ground`
+
+Quando você copia uma animação de um personagem para outro, com pernas de outro tamanho, os pés afundam no chão ou ficam no ar. Com `ground` na linha `anim`, o Weasel acerta isso sozinho: em cada quadro, o corpo inteiro sobe ou desce até o pé mais baixo encostar no chão.
+
+No exemplo, o `andar` foi feito para pernas mais curtas: o quadril desce demais. Sem `ground`, os pés afundariam até 8 pixels, e o Weasel avisaria: `andar, quadros 0, 1, 2, 3, 4, 5, 6, 7: o pé afunda no chão (até 8 px)`. Com `ground`, eles encostam no chão. O `pulo` usa `ground=floor`.
+
+<!-- gerar: img/17_chao.png --contact --guides -s 0.7 -->
+```weasel
+canvas 120 120 bg=#eef0e6
+godot body=character root=60,110
+views tilt=30
+layer guia guide
+line chao c=#b9bba8 w=1 : 10,110 110,110
+bone quadril pivot=60,80
+bone tronco parent=quadril pivot=60,80
+bone pernaD parent=quadril pivot=55,80
+bone pernaE parent=quadril pivot=65,80
+layer frente view=down
+rect coxaD 51,80 8,30 c=#333355 bone=pernaD
+rect coxaE 61,80 8,30 c=#333355 bone=pernaE
+rect peito 50,50 20,32 c=#aa3333 bone=tronco
+ellipse cabeca 60,42 10 c=#ffcc99 bone=tronco
+layer lado view=right
+rect coxaEl 56,80 8,30 c=#222244 bone=pernaE
+rect peitoL 52,50 16,32 c=#aa3333 bone=tronco
+rect coxaDl 56,80 8,30 c=#333355 bone=pernaD
+ellipse cabecaL 61,42 10 c=#ffcc99 bone=tronco
+# um andar feito para pernas mais curtas: o quadril desce demais (sem ground, o pé afundaria até 8 px)
+anim andar frames=8 fps=12 ground
+key 0 quadril=0,6 pernaD.pitch=25 pernaE.pitch=-25
+key 2 quadril=0,8 pernaD.pitch=0 pernaE.pitch=0
+key 4 quadril=0,6 pernaD.pitch=-25 pernaE.pitch=25
+key 6 quadril=0,8 pernaD.pitch=0 pernaE.pitch=0
+key 8 quadril=0,6 pernaD.pitch=25 pernaE.pitch=-25
+anim pulo frames=6 fps=12 once ground=floor
+key 0 quadril=0,6
+key 3 quadril=0,-20
+key 6 quadril=0,6
+```
+
+![A folha de conferência: no andar, com ground, os pés ficam na linha do chão em todos os quadros, de frente e de lado; no pulo, com ground=floor, o primeiro quadro sobe para o chão e o meio do pulo continua no ar](img/17_chao.png)
+
+Repare:
+
+- **`ground`:** em todo quadro, o pé mais baixo encosta no chão. Serve para andar e para ficar parado.
+- **`ground=floor`:** o corpo só sobe quando o pé afundaria. O meio do pulo, e a fase da corrida com os dois pés fora do chão, continuam no ar. No pulo, só o quadro 0 subiu.
+- **A conta é feita no 3D**, antes das vistas: as vistas saem iguais, e cada uma mostra o pé no chão.
+- O chão é o mesmo da seção [O pé no chão](#7-o-pé-no-chão): a altura do pé mais baixo no desenho parado.
+- O balanço do `bob=` do osso é somado depois: o `ground` não o apaga.
+- O `--info` mostra, na linha `ground`, quanto o corpo subiu (−) ou desceu (+) em cada quadro. O `pé no chão` passa a mostrar o resultado:
+
+```
+  pé no chão   andar: 0 0 0 0 0 0 0 0
+  pé no chão   pulo: 0 0.7 13.3 20 13.3 0.7
+  ground       andar: −3.2 −6.3 −8 −6.3 −3.2 −6.3 −8 −6.3  [o corpo subiu (−) ou desceu (+) para o pé encostar no chão]
+  ground       pulo: −6 0 0 0 0 0  [ground=floor: o corpo subiu (−) onde o pé afundaria]
+```
+
+**Cuidado:**
+- O `ground` vale na animação sem direção no nome, que o Weasel transforma em uma por vista. Numa animação escrita à mão para uma vista (`walk_right`), numa transição e num desenho sem vistas, ele dá aviso e não muda nada.
+- Com `ground`, o corpo todo anda junto, com os ossos e as peças deles. Uma forma sem osso (uma sombra no chão, por exemplo) fica parada.
+- `ground` encosta o pé também quando a animação queria o personagem no ar: num pulo, use `ground=floor`.
+
 ## Conferir as vistas: `--info`
 
 O `--info` mostra o que o Weasel mediu no desenho. Com o furão:
@@ -1473,8 +1536,9 @@ Com o furão aberto (**Arquivo › Exemplos › Furão em três vistas**):
 | `bone` | `turns` | troca as peças do osso pelas da vista para onde ele virou | palavra solta | não troca |
 | `key` | `osso.z=` | o osso anda para a frente ou para trás | qualquer número, em pixels | 0 |
 | `key` | `osso.pitch=`, `osso.yaw=` | o osso gira para a frente ou para trás; de um lado para o outro | graus, qualquer número | 0 |
+| `anim` | `ground`, `ground=floor` | o corpo sobe ou desce em cada quadro para o pé encostar no chão; com `floor`, só sobe onde o pé afundaria | palavra solta; `floor` | o pé fica onde as `key` deixam |
 
-As fichas completas estão na referência: [`layer`](20-referencia.md#layer), [`views`](20-referencia.md#views), [`bone`](20-referencia.md#bone) e [`key`](20-referencia.md#key).
+As fichas completas estão na referência: [`layer`](20-referencia.md#layer), [`views`](20-referencia.md#views), [`bone`](20-referencia.md#bone), [`key`](20-referencia.md#key) e [`anim`](20-referencia.md#anim).
 
 ## Os limites
 
@@ -1519,6 +1583,7 @@ E no editor:
 - Quando uma junta foi desenhada em outro lugar de lado ou de costas, `side=x,y` e `back=x,y` dizem onde, e as peças giram em volta dela; o `--joints` mostra as juntas de cada vista.
 - A animação é escrita uma vez, sem direção no nome, com `osso.z=`, `osso.pitch=` e `osso.yaw=`; o Weasel gera uma para cada vista, com `key` comuns.
 - `views tilt=` é a câmera: o que vai para a frente desce na tela.
+- `ground` na `anim` encosta o pé no chão em cada quadro; `ground=floor` só não deixa afundar.
 - A ordem das peças troca sozinha, dentro de cada camada; `turns` troca o desenho do osso que gira; `tip=` diz para onde ele aponta.
 - O `--info` mostra a profundidade, a grossura, a direção, o pé no chão, as geradas, as juntas desenhadas, as pistas das juntas pelas peças e a ordem que troca; o `--compare` põe as vistas paradas lado a lado, com as linhas das juntas, do alto e do chão; no editor, **Exibir › Comparar vistas** faz o mesmo, e nela se arrasta a junta (`side=x,y`, `back=x,y`), se move a peça e se vê a fresta de cada junta na animação.
 - No editor: os botões de direção no player, a **Vistas em 3D**, o **Testar ossos** com `z`, `yaw` e `pitch`, e o `side=` arrastado no **Prender**.

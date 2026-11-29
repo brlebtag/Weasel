@@ -2912,7 +2912,7 @@
     const groups = new Map(); // a linha → { els, fora, escondida, pequena, by }
     const group = (el) => { const k = lineKey(model, el); let g = groups.get(k); if (!g) groups.set(k, (g = { els: new Set(), inside: new Set(), hid: new Map(), small: new Set() })); g.els.add(el); return g; };
     // fora do canvas
-    const film = model.layers.some((Ly) => Ly.depth !== undefined && Ly.depth !== null);
+    const film = model.layers.some((Ly) => Ly.depth !== undefined && Ly.depth !== null && Ly.depth !== 1); // o padrão do depth= é 1
     const look = (pose) => eachShown(model, pose, {}, (el, g, layer, part) => {
       if (skip(el, layer, part)) return;
       const G2 = group(el), b = segsBox(g.segs), p = padOf(el);

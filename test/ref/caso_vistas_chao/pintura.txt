@@ -1,0 +1,5 @@
+rect coxaD @0.000 +0.396
+rect coxaE @0.396 +0.396
+rect peito @0.793 +0.464
+ellipse cabeca @1.256 +0.360
+total 1.616

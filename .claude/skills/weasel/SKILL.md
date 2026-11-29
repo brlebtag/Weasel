@@ -74,6 +74,7 @@ line meio c=ouro w=1 : 100,28 140,28                 # linha reta
 | cel shading | `art toon steps=3 shadow=0.3` |
 | outros estilos | `art engraving`, `woodcut`, `halftone`, `comic`, `sketch`… (capítulo 13) |
 | o mesmo tema em vários arquivos | `include "tema.weasel"` (o caminho é a partir do arquivo que inclui) |
+| nas três vistas, o pé que afunda ou flutua (um andar copiado de outro personagem) | `anim walk … ground` (o pé sempre no chão); num pulo, `ground=floor` (só não afunda) |
 
 Para conferir uma opção, a referência tem todo comando, com todas as opções, faixas e padrões: `docs/guia/20-referencia.md`. Procure o título com Grep (por exemplo, `` ### `pattern` ``).
 

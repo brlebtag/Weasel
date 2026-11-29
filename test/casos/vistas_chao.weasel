@@ -1,0 +1,38 @@
+# Caso de teste do pé no chão sozinho (anim … ground, 1.92.0): copiado é um andar de pernas mais curtas, com o
+# quadril baixo demais, e os pés afundam (o Weasel avisa); andar tem as mesmas key e ground, e o pé encosta no chão
+# em todo quadro; pulo, com ground=floor, só sobe onde o pé afundaria, e o meio do pulo continua no ar.
+canvas 120 120 bg=#eef0e6
+godot body=character root=60,110
+views tilt=30
+layer guia guide
+line chao c=#b9bba8 w=1 : 10,110 110,110
+bone quadril pivot=60,80
+bone tronco parent=quadril pivot=60,80
+bone pernaD parent=quadril pivot=55,80
+bone pernaE parent=quadril pivot=65,80
+layer frente view=down
+rect coxaD 51,80 8,30 c=#333355 bone=pernaD
+rect coxaE 61,80 8,30 c=#333355 bone=pernaE
+rect peito 50,50 20,32 c=#aa3333 bone=tronco
+ellipse cabeca 60,42 10 c=#ffcc99 bone=tronco
+layer lado view=right
+rect coxaEl 56,80 8,30 c=#222244 bone=pernaE
+rect peitoL 52,50 16,32 c=#aa3333 bone=tronco
+rect coxaDl 56,80 8,30 c=#333355 bone=pernaD
+ellipse cabecaL 61,42 10 c=#ffcc99 bone=tronco
+anim copiado frames=8 fps=12
+key 0 quadril=0,6 pernaD.pitch=25 pernaE.pitch=-25
+key 2 quadril=0,8 pernaD.pitch=0 pernaE.pitch=0
+key 4 quadril=0,6 pernaD.pitch=-25 pernaE.pitch=25
+key 6 quadril=0,8 pernaD.pitch=0 pernaE.pitch=0
+key 8 quadril=0,6 pernaD.pitch=25 pernaE.pitch=-25
+anim andar frames=8 fps=12 ground
+key 0 quadril=0,6 pernaD.pitch=25 pernaE.pitch=-25
+key 2 quadril=0,8 pernaD.pitch=0 pernaE.pitch=0
+key 4 quadril=0,6 pernaD.pitch=-25 pernaE.pitch=25
+key 6 quadril=0,8 pernaD.pitch=0 pernaE.pitch=0
+key 8 quadril=0,6 pernaD.pitch=25 pernaE.pitch=-25
+anim pulo frames=6 fps=12 once ground=floor
+key 0 quadril=0,6
+key 3 quadril=0,-20
+key 6 quadril=0,6

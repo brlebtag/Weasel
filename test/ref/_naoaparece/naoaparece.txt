@@ -11,6 +11,9 @@ a porta cobre o vão, mas a animação abre: saída 0
 sem erros.
 opacity=0, de cima meio transparente, de cima com cut=: saída 0
 sem erros.
+com camadas, a forma fora avisa (o depth= de toda camada é 1): saída 0
+<-e>:5:9: aviso: a forma "lua" fica fora do canvas: não aparece na imagem. Confira a posição: o canvas vai de 0,0 a 120,80
+sem erros (só avisos).
 zsort e cenário de filme: saída 0
 sem erros.
 pixel art: menores que o bloco: saída 0

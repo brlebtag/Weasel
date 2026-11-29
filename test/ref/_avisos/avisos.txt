@@ -25,6 +25,10 @@ ink negativo: [aviso l2] ink= não aceita número negativo; vale 0
 taper 2: [aviso l2] os dois números do taper= devem ficar entre 0 e 1
   imagem sem a opção avisada: igual (1 quadro)
 variant com nome novo: [aviso l3] "pela" não está na palette: a variante só troca cores que a palette já tem
+ground sem vistas: [aviso l4] ground vale nas três vistas (camadas com view=), onde o Weasel mede o pé no chão: em a, nada muda
+  imagem sem a opção avisada: igual (2 quadros)
+ground= com outra palavra: [erro l4] ground= aceita floor (o corpo só sobe quando o pé afundaria; o pulo continua no ar); ground sozinho faz o pé sempre encostar no chão
+ground escrito à mão numa vista e numa transição: [aviso l4] mao: nenhuma peça dele no lado (nem na diagonal) e nenhum osso espelhado na frente; a profundidade é a do pai, corpo (side= no osso corrige) | [aviso l9] walk, quadros 0, 1: o pé afunda no chão (até 5 px) | [aviso l12] ground vale nas animações sem direção no nome (o Weasel gera uma por vista): em walk_right, escrita à mão, nada muda | [aviso l14] ground vale numa animação com key: em para, que mistura outras, nada muda (ponha ground nelas)
 pattern com nome da palette: [aviso l3] "grade" já é um nome da palette, e vale a cor
 gradient fora de 0 a 1: [aviso l2] a posição em "#ff0000@-0.2" fica fora de 0 a 1: vale 0 | [aviso l2] a posição em "#0000ff@1.5" fica fora de 0 a 1: vale 1
   imagem sem a opção avisada: igual (1 quadro)

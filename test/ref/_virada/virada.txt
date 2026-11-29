@@ -8,7 +8,7 @@ pairs= ao contrário: error linha 39: a parte "olhoE" não aparece em idle_right
 born= de uma parte das duas vistas: error linha 39: a parte "sombra" aparece em idle_right e em idle_down: born= é para uma parte que só existe numa das vistas (para casar, use pairs=)
 born= de uma parte que não existe: error linha 39: a parte "asa" não aparece em idle_right nem em idle_down
 born= com a outra parte na mesma vista: error linha 39: a parte "cabeca" não aparece em idle_right (born=olhoD->cabeca: cabeca é uma parte da outra vista)
-opção desconhecida: warn linha 39: opção desconhecida "virar" (use once, loop ou turn)
+opção desconhecida: warn linha 39: opção desconhecida "virar" (use once, loop, turn ou ground)
 o arquivo: nenhum aviso
 plano (o arquivo): vira olhoL->olhoE, corpoL->corpo, cabecaL->cabeca, focinhoL->focinho · nascem barriga->corpoL, olhoD->cabecaL · somem caudaL->corpo
 plano (sem pairs= e born=): vira corpoL->corpo, cabecaL->cabeca, olhoL->olhoD, focinhoL->focinho · nascem barriga->corpoL, olhoE->cabecaL · somem caudaL->corpo

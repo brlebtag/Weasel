@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="64x64" href="docs/icone.png">
 <!-- o tema (Exibir › Tema) antes de pintar, para não piscar; a troca fica em js/ui-theme.js -->
 <script>try{var p=localStorage.getItem('weasel.theme');document.documentElement.dataset.theme=p==='dark'||(p==='system'&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'}catch(e){document.documentElement.dataset.theme='light'}</script>
-<link rel="stylesheet" href="css/style.css?v=1.91.0">
+<link rel="stylesheet" href="css/style.css?v=1.92.0">
 </head>
 <body>
 <header class="top">
@@ -174,6 +174,7 @@
       <tr><td><code>bone … spring=0.4</code></td><td>Mola: o osso gira atrasado quando o pai se mexe (orelhas, antenas, cabelo).</td></tr>
       <tr><td><code>cloth nome pivot=x,y tension= drag= swing= bone=</code></td><td>Tecido: os pontos longe do pivô balançam atrasados. <code>tension</code> 0–1 (mole a duro).</td></tr>
       <tr><td><code>anim nome frames= fps= [once]</code></td><td>Começa uma animação. Ela repete, a não ser com <code>once</code>.</td></tr>
+      <tr><td><code>anim nome … ground</code></td><td>Nas três vistas: em cada quadro, o corpo sobe ou desce para o pé mais baixo encostar no chão (o andar copiado de um personagem de pernas de outro tamanho). <code>ground=floor</code> só não deixa afundar: o pulo continua no ar. O <code>--info</code> mostra quanto foi corrigido.</td></tr>
       <tr><td><code>anim nome … feet=pontos</code></td><td>Os pés (pontos na sola): o Weasel mede quanto o personagem anda por segundo para os pés no chão não escorregarem. Sai no <code>--info</code>, no JSON e no Godot (<code>velocidade()</code>); o botão <b>Trajetória</b> mostra o caminho deles.</td></tr>
       <tr><td><code>anim nome from=anim to=anim frames= every=</code></td><td>Transição para a sprite sheet: gera as peças <code>nome_0</code>, <code>nome_2</code>…, cada uma partindo de um quadro do <code>from</code> (a cada <code>every=</code> quadros, 2; num <code>once</code>, do último) e chegando no primeiro quadro do <code>to</code> em <code>frames=</code> quadros (4). Com direções, <code>from=walk</code> acha <code>walk_right</code>, <code>walk_down</code>… As peças tocam uma vez.</td></tr>
       <tr><td><code>anim nome mix=base,ação bones=ossos</code></td><td>Junta duas animações: a base inteira, com os ossos listados (e os filhos) vindos da ação. O tempo, as caixas e os eventos são os da ação. Num loop, o tempo tem de fechar o ciclo de onde os ossos vêm, senão eles pulam ao recomeçar (o editor avisa).</td></tr>
@@ -430,51 +431,51 @@ at 3s heroi.pos=1400,900 camera.pos=1300,540 ease=out</pre>
   </div>
 </dialog>
 
-<script src="js/geom.js?v=1.91.0"></script>
-<script src="js/lang.js?v=1.91.0"></script>
-<script src="js/views.js?v=1.91.0"></script>
-<script src="js/simplify.js?v=1.91.0"></script>
-<script src="js/trace.js?v=1.91.0"></script>
-<script src="js/pathops.js?v=1.91.0"></script>
-<script src="js/art.js?v=1.91.0"></script>
-<script src="js/scene.js?v=1.91.0"></script>
-<script src="js/film.js?v=1.91.0"></script>
-<script src="js/audio.js?v=1.91.0"></script>
-<script src="js/nle.js?v=1.91.0"></script>
-<script src="js/webm.js?v=1.91.0"></script>
-<script src="js/svg.js?v=1.91.0"></script>
-<script src="js/gif.js?v=1.91.0"></script>
-<script src="js/webp.js?v=1.91.0"></script>
-<script src="js/mp4.js?v=1.91.0"></script>
-<script src="js/zip.js?v=1.91.0"></script>
-<script src="js/normal.js?v=1.91.0"></script>
-<script src="js/export.js?v=1.91.0"></script>
-<script src="js/godot.js?v=1.91.0"></script>
-<script src="js/rig.js?v=1.91.0"></script>
-<script src="js/editor.js?v=1.91.0"></script>
-<script src="js/examples.js?v=1.91.0"></script>
-<script src="js/ui-theme.js?v=1.91.0"></script>
-<script src="js/timeline.js?v=1.91.0"></script>
-<script src="js/keys.js?v=1.91.0"></script>
-<script src="js/app.js?v=1.91.0"></script>
-<script src="js/ui-menu.js?v=1.91.0"></script>
-<script src="js/ui-shell.js?v=1.91.0"></script>
-<script src="js/ui-3d.js?v=1.91.0"></script>
-<script src="js/ui-compare.js?v=1.91.0"></script>
-<script src="js/ui-props.js?v=1.91.0"></script>
-<script src="js/ui-select.js?v=1.91.0"></script>
-<script src="js/ui-draw.js?v=1.91.0"></script>
-<script src="js/ui-pen.js?v=1.91.0"></script>
-<script src="js/ui-pencil.js?v=1.91.0"></script>
-<script src="js/ui-trace.js?v=1.91.0"></script>
-<script src="js/ui-paths.js?v=1.91.0"></script>
-<script src="js/ui-cut.js?v=1.91.0"></script>
-<script src="js/ui-layers.js?v=1.91.0"></script>
-<script src="js/ui-symbols.js?v=1.91.0"></script>
-<script src="js/ui-bones.js?v=1.91.0"></script>
-<script src="js/ui-anim.js?v=1.91.0"></script>
-<script src="js/ui-film.js?v=1.91.0"></script>
-<script src="js/ui-style.js?v=1.91.0"></script>
-<script src="js/ui-keys.js?v=1.91.0"></script>
+<script src="js/geom.js?v=1.92.0"></script>
+<script src="js/lang.js?v=1.92.0"></script>
+<script src="js/views.js?v=1.92.0"></script>
+<script src="js/simplify.js?v=1.92.0"></script>
+<script src="js/trace.js?v=1.92.0"></script>
+<script src="js/pathops.js?v=1.92.0"></script>
+<script src="js/art.js?v=1.92.0"></script>
+<script src="js/scene.js?v=1.92.0"></script>
+<script src="js/film.js?v=1.92.0"></script>
+<script src="js/audio.js?v=1.92.0"></script>
+<script src="js/nle.js?v=1.92.0"></script>
+<script src="js/webm.js?v=1.92.0"></script>
+<script src="js/svg.js?v=1.92.0"></script>
+<script src="js/gif.js?v=1.92.0"></script>
+<script src="js/webp.js?v=1.92.0"></script>
+<script src="js/mp4.js?v=1.92.0"></script>
+<script src="js/zip.js?v=1.92.0"></script>
+<script src="js/normal.js?v=1.92.0"></script>
+<script src="js/export.js?v=1.92.0"></script>
+<script src="js/godot.js?v=1.92.0"></script>
+<script src="js/rig.js?v=1.92.0"></script>
+<script src="js/editor.js?v=1.92.0"></script>
+<script src="js/examples.js?v=1.92.0"></script>
+<script src="js/ui-theme.js?v=1.92.0"></script>
+<script src="js/timeline.js?v=1.92.0"></script>
+<script src="js/keys.js?v=1.92.0"></script>
+<script src="js/app.js?v=1.92.0"></script>
+<script src="js/ui-menu.js?v=1.92.0"></script>
+<script src="js/ui-shell.js?v=1.92.0"></script>
+<script src="js/ui-3d.js?v=1.92.0"></script>
+<script src="js/ui-compare.js?v=1.92.0"></script>
+<script src="js/ui-props.js?v=1.92.0"></script>
+<script src="js/ui-select.js?v=1.92.0"></script>
+<script src="js/ui-draw.js?v=1.92.0"></script>
+<script src="js/ui-pen.js?v=1.92.0"></script>
+<script src="js/ui-pencil.js?v=1.92.0"></script>
+<script src="js/ui-trace.js?v=1.92.0"></script>
+<script src="js/ui-paths.js?v=1.92.0"></script>
+<script src="js/ui-cut.js?v=1.92.0"></script>
+<script src="js/ui-layers.js?v=1.92.0"></script>
+<script src="js/ui-symbols.js?v=1.92.0"></script>
+<script src="js/ui-bones.js?v=1.92.0"></script>
+<script src="js/ui-anim.js?v=1.92.0"></script>
+<script src="js/ui-film.js?v=1.92.0"></script>
+<script src="js/ui-style.js?v=1.92.0"></script>
+<script src="js/ui-keys.js?v=1.92.0"></script>
 </body>
 </html>

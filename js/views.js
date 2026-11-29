@@ -139,7 +139,7 @@
     const tilt = m.viewsSpec ? m.viewsSpec.tilt : 30, K = Math.sin(tilt * D2R);
     const rootX = m.godot && m.godot.root ? m.godot.root[0] : m.canvas.w / 2;
     const bones = [...m.bones.values()];
-    const V = { drawn, main, tilt, K, rootX, depth: new Map(), angles: {}, thick: new Map(), gens: [], ground: new Map(), swaps: [], off: new Map(), xf: new Map(), aim: new Map(), turned: [], joints: [], dj: new Map() };
+    const V = { drawn, main, tilt, K, rootX, depth: new Map(), angles: {}, thick: new Map(), gens: [], ground: new Map(), groundFix: new Map(), swaps: [], off: new Map(), xf: new Map(), aim: new Map(), turned: [], joints: [], dj: new Map() };
     m.views = V;
 
     // as formas de cada vista (as das camadas view=), na ordem do arquivo; as escondidas (os buracos de um cut=) e as
@@ -512,6 +512,7 @@
     const valOf = (an, b, f) => { const s = an && G.segment(an.tracks.get(b.name), f, an.frames, an.loop); return s ? s.a.v.map((x, k) => x + (s.b.v[k] - x) * s.t) : REST.slice(); };
     const numOf = (an, key, f) => { const tr = an && an.ptracks.get(key), s = tr && G.segment(tr.keys, f, an.frames, an.loop); return s ? s.a.v + (s.b.v - s.a.v) * s.t : 0; };
     // an = null: a pose parada. over (o Testar ossos): nome -> { v, z, pitch, yaw }, cada parte no lugar da animação
+    let lowest = null, ground = 0;
     function world(an, f, over) {
       const out = new Map();
       const get = (b, depth) => {
@@ -535,6 +536,13 @@
         return w;
       };
       for (const b of bones) get(b, 0);
+      // anim … ground: todos os ossos sobem ou descem juntos, para o pé mais baixo encostar no chão (ground=floor: só
+      // sobem, quando o pé afundaria; o pulo continua no ar). out.groundDy guarda quanto (para o --info).
+      if (an && an.ground && lowest) {
+        const g = ground - lowest(out), dy = an.ground === 'floor' ? Math.min(0, g) : g;
+        if (Math.abs(dy) > 1e-9) for (const w of out.values()) w.t[1] += dy;
+        out.groundDy = Math.abs(dy) > 1e-9 ? dy : 0;
+      }
       return out;
     }
     // a pose 2D de uma vista: para cada osso, a key (em volta do pivot= de sempre) que leva as peças da vista do lugar
@@ -749,7 +757,7 @@
     }
     const restLow = new Map(bones.map((b) => [b.name, Math.max(...LOW.get(b.name).map((p) => p[1]))]));
     const floorY = Math.max(...restLow.values()), feet = bones.filter((b) => restLow.get(b.name) >= floorY - 6);
-    const lowest = (Wf) => {
+    lowest = (Wf) => {
       let lo = -Infinity;
       for (const b of feet) {
         const w = Wf && Wf.get(b.name), r = w && w.L[1];
@@ -757,7 +765,7 @@
       }
       return lo;
     };
-    const ground = lowest(null);
+    ground = lowest(null);
 
     // ---------- as animações ----------
     const both = drawn.includes('right') && drawn.includes('left');
@@ -769,6 +777,7 @@
     for (const an of m.anims) {
       if (!isBase(an)) {
         const d = dirOf(an.name);
+        if (an.ground) warn(an.line, d && !an.mixSpec && !an.transSpec ? `ground vale nas animações sem direção no nome (o Weasel gera uma por vista): em ${an.name}, escrita à mão, nada muda` : `ground vale numa animação com key: em ${an.name}, que mistura outras, nada muda (ponha ground nelas)`);
         if (d && !an.mixSpec && !an.transSpec) {
           // walk_up escrita à mão conta como walk (only=walk numa caixa ou numa camada sem view=)
           const base = an.name.slice(0, -d.length - 1);
@@ -790,6 +799,7 @@
       const g = [];
       for (let f = 0; f < N; f++) g.push(ground - lowest(WF[f]));
       V.ground.set(an.name, g);
+      if (an.ground) V.groundFix.set(an.name, { mode: an.ground, dy: WF.slice(0, N).map((w) => w.groundDy || 0) });
       const sink = g.map((x, f) => [f, x]).filter((p) => p[1] < -1);
       if (sink.length) {
         const worst = Math.min(...sink.map((p) => p[1]));
