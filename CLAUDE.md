@@ -11,6 +11,7 @@ Para **desenhar** num `.weasel` (peças, ícones, interface, pacotes de assets),
 - **Primeiro um protótipo, com medidas**, quando a ideia é incerta (fora do repositório ou em `.claude/`, que o git ignora, menos as skills). O resultado volta para o plano; `npm run corpus -- --each medida.js` mede uma conta em todos os desenhos do repositório.
 - **Cada etapa é uma versão:** `package.json`, `package-lock.json` e os `?v=` do `index.html` mudam juntos: `npm run versao 1.x.y` troca os três, e o `npm test` confere que eles batem. O commit é `Weasel 1.x.y: o que mudou`, com o detalhe no corpo; um plano novo é `Planos: nome do plano`. No fim do plano, a seção "Como ficou" conta o que foi feito e o que mudou em relação ao planejado.
 - **O guia acompanha cada mudança:** o capítulo que ensina, a referência (`docs/guia/20-referencia.md`), a ajuda da linha de comando, a ajuda F1 do editor e o README.
+- **O Claude sugere o que o ajudaria.** Sempre que, no trabalho, ele achar algo que deixaria o Weasel mais próximo de um harness para ele (uma ferramenta que teve de improvisar por fora, um limite que contornou, uma conferência feita no olho que um comando faria), ele sugere ao usuário, dizendo o que aconteceu e onde. A sugestão vira um plano, e nada é feito sem o "pode fazer". Foi assim que nasceram os planos [Conferir o desenho](docs/planos/conferir-o-desenho.md) e [Ferramentas de trabalho](docs/planos/ferramentas-de-trabalho.md).
 
 ## Regras do código
 
