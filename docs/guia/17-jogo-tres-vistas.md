@@ -1327,9 +1327,10 @@ A cena tem a `walk_down`, a `walk_right`, a `walk_up` e a `walk_left` (espelhada
 
 Quando você copia uma animação de um personagem para outro, com pernas de outro tamanho, os pés afundam no chão ou ficam no ar. Com `ground` na linha `anim`, o Weasel acerta isso sozinho: em cada quadro, o corpo inteiro sobe ou desce até o pé mais baixo encostar no chão.
 
-No exemplo, o `andar` foi feito para pernas mais curtas: o quadril desce demais. Sem `ground`, os pés afundariam até 8 pixels, e o Weasel avisaria: `andar, quadros 0, 1, 2, 3, 4, 5, 6, 7: o pé afunda no chão (até 8 px)`. Com `ground`, eles encostam no chão. O `pulo` usa `ground=floor`.
+No exemplo, o `copiado` é um andar feito para pernas mais curtas: o quadril desce demais, e os pés afundam até 8 pixels. O Weasel avisa: `copiado, quadros 0, 1, 2, 3, 4, 5, 6, 7: o pé afunda no chão (até 8 px)`. O `andar` tem as mesmas `key`, com `ground`, e os pés encostam no chão. O `pulo` usa `ground=floor`.
 
 <!-- gerar: img/17_chao.png --contact --guides -s 0.7 -->
+<!-- aviso: o pé afunda no chão -->
 ```weasel
 canvas 120 120 bg=#eef0e6
 godot body=character root=60,110
@@ -1350,7 +1351,14 @@ rect coxaEl 56,80 8,30 c=#222244 bone=pernaE
 rect peitoL 52,50 16,32 c=#aa3333 bone=tronco
 rect coxaDl 56,80 8,30 c=#333355 bone=pernaD
 ellipse cabecaL 61,42 10 c=#ffcc99 bone=tronco
-# um andar feito para pernas mais curtas: o quadril desce demais (sem ground, o pé afundaria até 8 px)
+# um andar feito para pernas mais curtas: o quadril desce demais, e o pé afunda
+anim copiado frames=8 fps=12
+key 0 quadril=0,6 pernaD.pitch=25 pernaE.pitch=-25
+key 2 quadril=0,8 pernaD.pitch=0 pernaE.pitch=0
+key 4 quadril=0,6 pernaD.pitch=-25 pernaE.pitch=25
+key 6 quadril=0,8 pernaD.pitch=0 pernaE.pitch=0
+key 8 quadril=0,6 pernaD.pitch=25 pernaE.pitch=-25
+# as mesmas key, com ground: o pé encosta no chão
 anim andar frames=8 fps=12 ground
 key 0 quadril=0,6 pernaD.pitch=25 pernaE.pitch=-25
 key 2 quadril=0,8 pernaD.pitch=0 pernaE.pitch=0
@@ -1363,7 +1371,7 @@ key 3 quadril=0,-20
 key 6 quadril=0,6
 ```
 
-![A folha de conferência: no andar, com ground, os pés ficam na linha do chão em todos os quadros, de frente e de lado; no pulo, com ground=floor, o primeiro quadro sobe para o chão e o meio do pulo continua no ar](img/17_chao.png)
+![A folha de conferência: no copiado, os pés passam da linha do chão; no andar, com as mesmas key e ground, os pés ficam na linha em todos os quadros, de frente e de lado; no pulo, com ground=floor, o primeiro quadro sobe para o chão e o meio do pulo continua no ar](img/17_chao.png)
 
 Repare:
 
@@ -1375,6 +1383,7 @@ Repare:
 - O `--info` mostra, na linha `ground`, quanto o corpo subiu (−) ou desceu (+) em cada quadro. O `pé no chão` passa a mostrar o resultado:
 
 ```
+  pé no chão   copiado: -3.2 -6.3 -8 -6.3 -3.2 -6.3 -8 -6.3
   pé no chão   andar: 0 0 0 0 0 0 0 0
   pé no chão   pulo: 0 0.7 13.3 20 13.3 0.7
   ground       andar: −3.2 −6.3 −8 −6.3 −3.2 −6.3 −8 −6.3  [o corpo subiu (−) ou desceu (+) para o pé encostar no chão]

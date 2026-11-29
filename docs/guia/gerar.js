@@ -4,11 +4,13 @@
    pode haver mais de um "gerar" antes do mesmo bloco. Com <!-- conferir -->, o bloco só é lido.
    Os exemplos rodam como se estivessem em exemplos/, então include e actor acham os arquivos de lá.
    Com <!-- arquivo: rosto.weasel -->, o bloco também vira esse arquivo para os exemplos seguintes do
-   mesmo capítulo (um personagem que o filme do bloco de baixo usa como ator).
+   mesmo capítulo (um personagem que o filme do bloco de baixo usa como ator). Com <!-- aviso: texto -->, o exemplo pode
+   dar o aviso que contém aquele texto, de propósito (um exemplo do que dá errado); sem a marca, nenhum aviso vale,
+   também os do --check (uma forma fora do canvas, escondida, menor que o bloco, o texto sem contraste).
 
      npm run docs                       gera todas as imagens
      node docs/guia/gerar.js formas     só os capítulos cujo nome contém "formas"
-     node docs/guia/gerar.js --check    só confere que os exemplos rodam sem erro nem aviso (vai no npm test)
+     node docs/guia/gerar.js --check    só confere que os exemplos rodam sem erro nem aviso a mais (vai no npm test)
 
    Nos dois casos, também roda as conferências do conferir.js: a referência tem todo comando e toda opção do código,
    as funções e a linha de comando estão completas, e os links entre os capítulos levam a títulos que existem.
@@ -17,7 +19,8 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { blocks, resolver } = require('./blocos');
+const { blocks, resolver, expectedWarnings } = require('./blocos');
+const { lookWarnings } = require('../../cli/avisos');
 const { spawnSync } = require('child_process');
 const { W } = require('../../cli/runtime');
 const { makeMediaResolver } = require('../../cli/media');
@@ -103,10 +106,14 @@ for (const f of files) {
     checked++;
     for (const j of b.jobs) if (j.kind === 'arquivo') virt.set(j.rest.trim(), b.code);
     const fromEx = resolver(EX);
-    const model = W.lang.parse(b.code, { file: 'guia.weasel', resolve: (name, from) => (virt.has(name) ? virt.get(name) : fromEx(name, from)), media: makeMediaResolver(() => EX) });
-    for (const e of model.errors) {
+    const po = { file: 'guia.weasel', resolve: (name, from) => (virt.has(name) ? virt.get(name) : fromEx(name, from)), media: makeMediaResolver(() => EX) };
+    const model = W.lang.parse(b.code, po);
+    // os avisos da linguagem e os do --check (o que não aparece); um aviso de propósito leva <!-- aviso: texto -->
+    const warns = [...model.errors];
+    if (!model.film && !model.errors.some((e) => e.level === 'error')) warns.push(...lookWarnings(model, b.code, (variant) => W.lang.parse(b.code, Object.assign({}, po, { variant }))));
+    for (const p of expectedWarnings(warns, b.jobs)) {
       bad++;
-      console.log(`${f}:${b.line + e.line}: ${e.level === 'warn' ? 'aviso' : 'erro'}: ${e.msg}`);
+      console.log(`${f}:${p.line === null ? b.line : b.line + p.line}: ${p.msg}`);
     }
     for (const j of b.jobs) {
       if (j.kind !== 'gerar') continue;

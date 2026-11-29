@@ -296,6 +296,7 @@ end
 **Por quê:** o Weasel pinta as linhas **na ordem do arquivo**, como tinta sobre tinta: o que vem depois cobre o que veio antes. O caso mais comum é uma forma grande (um céu, um fundo) escrita **depois** da pequena.
 
 <!-- gerar: img/13_ordem_errada.png -->
+<!-- aviso: "sol" fica escondida inteira -->
 ```weasel
 canvas 240 140
 ellipse sol 170,50 26 c=#ffd34d

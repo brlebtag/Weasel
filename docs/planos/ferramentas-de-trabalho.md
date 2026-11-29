@@ -1,6 +1,6 @@
 # Ferramentas de trabalho: mudar e conferir o Weasel com menos improviso
 
-**Situação:** proposta de 29/11/2026. Veio da pergunta "durante as implementações, encontrou mais coisas para implementar para tornar o weasel mais próximo de um harness para você?", feita depois dos planos [Conferir o desenho](conferir-o-desenho.md) e [Três vistas com arte traçada](proposta-melhorias-weasel-vistas.md). **A etapa 1 (`npm run versao`) saiu na 1.92.1**, no mesmo dia: veja [como ficou](#como-ficou-a-etapa-1-1921-29112026). Depois, você pediu para fazer todas as etapas, com um commit e um envio para cada versão; as perguntas abertas ficaram com as recomendações, e cada "Como ficou" diz o que foi escolhido. **A etapa 2 (`npm run corpus`) saiu na 1.92.2**: veja [como ficou](#como-ficou-a-etapa-2-1922-29112026).
+**Situação:** proposta de 29/11/2026. Veio da pergunta "durante as implementações, encontrou mais coisas para implementar para tornar o weasel mais próximo de um harness para você?", feita depois dos planos [Conferir o desenho](conferir-o-desenho.md) e [Três vistas com arte traçada](proposta-melhorias-weasel-vistas.md). **A etapa 1 (`npm run versao`) saiu na 1.92.1**, no mesmo dia: veja [como ficou](#como-ficou-a-etapa-1-1921-29112026). Depois, você pediu para fazer todas as etapas, com um commit e um envio para cada versão; as perguntas abertas ficaram com as recomendações, e cada "Como ficou" diz o que foi escolhido. **A etapa 2 (`npm run corpus`) saiu na 1.92.2** e **a etapa 3 (o aviso esperado no guia) na 1.92.3**: veja como ficaram a [etapa 2](#como-ficou-a-etapa-2-1922-29112026) e a [etapa 3](#como-ficou-a-etapa-3-1923-29112026).
 
 ## O problema
 
@@ -109,7 +109,7 @@ http://localhost:5317/?abrir=vistas_chao.weasel&anim=andar&frame=2&view=right
 |---|---|---|
 | 1 | `npm run versao` e a conferência no `npm test`: **feita** | 1.92.1 |
 | 2 | `npm run corpus`: **feita** | 1.92.2 |
-| 3 | `<!-- aviso: … -->` no guia, com os avisos do `--check`; o andar que afunda volta para o capítulo 17 | 1.92.3 |
+| 3 | `<!-- aviso: … -->` no guia, com os avisos do `--check`; o andar que afunda volta para o capítulo 17: **feita** | 1.92.3 |
 | 4 | `--diff … --frames`, também com um GIF | 1.93.0 |
 | 5 | o editor aberto num estado certo, e o `W.app.state()` | 1.94.0 |
 
@@ -148,12 +148,22 @@ O item 3 do plano (a ordem sugerida o pôs como etapa 2).
 - **O que mudou em relação ao planejado:** no guia, o corpus não confere as imagens guia (`ref`), como o `npm run docs` não confere; nos arquivos, confere, como a linha de comando. A primeira rodada achou um aviso falso por isso (`não achei a imagem "rascunho.png"`, num exemplo da referência).
 - **Testes:** o caso `_corpus` (`--only` em três grupos, a medida com a soma, o `--quiet` e os dois erros). O `CLAUDE.md` (no protótipo, com medidas) e o README (a estrutura do projeto) ensinam o comando.
 
+## Como ficou a etapa 3 (1.92.3, 29/11/2026)
+
+O item 2, com as perguntas 3 e 4 respondidas pela recomendação: só a marca de aviso, e os avisos do `--check` também.
+
+- **`<!-- aviso: texto -->`** antes de um exemplo do guia: o exemplo pode dar o aviso que contém aquele texto. Um aviso a mais é problema, como antes; uma marca sem o aviso também (`o aviso esperado "…" não saiu`); um erro nunca é esperado; uma marca vazia avisa. A conta é `expectedWarnings`, em `docs/guia/blocos.js`.
+- **O conferidor olha os avisos do `--check`:** além dos avisos da linguagem, os do que não aparece (`cli/avisos.js`). Os 2 de propósito ganharam a marca: a lua fora da folha no capítulo 1 (`<!-- aviso: "lua" fica fora do canvas -->`) e o sol atrás do céu no capítulo 25. Antes, eles passavam porque o conferidor só via os avisos da linguagem.
+- **O andar que afunda voltou** para o exemplo do capítulo 17 (`copiado`, com `<!-- aviso: o pé afunda no chão -->`). A folha de conferência mostra, agora, o pé passando da linha no `copiado` e encostando nela no `andar`, com as mesmas `key`.
+- **O tempo:** o `npm test` ficou uns 3 s mais lento no guia, como o plano previa.
+- **Testes e guia:** o caso `_guia_avisos` (o aviso esperado, um a mais, a marca sem o aviso, um erro com a marca, a marca vazia, sem marca nem aviso). O README do guia e o `CLAUDE.md` ensinam a marca; o `gerar.js` também, no comentário do começo.
+
 ## Para decidir
 
 1. **Decidido em 29/11/2026, como recomendado:** os scripts de trabalho ficam na pasta nova `tools/`.
 2. **Decidido em 29/11/2026, como recomendado:** o `npm test` confere que as versões batem.
-3. **A marca do guia:** só `<!-- aviso: … -->` (recomendado), ou também `<!-- erro: … -->` para um exemplo que mostra um erro de propósito?
-4. **O conferidor do guia olha os avisos do `--check`** (o que não aparece), com os 2 exemplos de hoje marcados (recomendado), ou só os avisos da linguagem?
+3. **Decidido em 29/11/2026, como recomendado:** só a marca `<!-- aviso: … -->`; um erro nunca é esperado.
+4. **Decidido em 29/11/2026, como recomendado:** o conferidor do guia olha também os avisos do `--check`, e os 2 exemplos de hoje ganharam a marca.
 5. **`--diff --frames` com `-o`:** uma imagem por quadro que mudou (recomendado, como o `--frames`), ou uma folha só, como o `--contact`?
 6. **`--diff` com um GIF:** entra na etapa 4 (recomendado: foi o que faltou nos GIFs do guia), ou fica para depois?
 7. **O endereço do editor:** só no modo pasta (recomendado, onde o `?abrir=` já existe), ou também com os arquivos guardados no navegador?

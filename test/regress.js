@@ -1238,6 +1238,25 @@ async function corpusCase() {
   await check('_corpus', 'corpus.txt', 'text', lines.join('\n') + '\n');
 }
 
+// A marca <!-- aviso: … --> do guia (docs/guia/blocos.js, 1.92.3): o aviso esperado passa, o que sobra é problema, a
+// marca sem aviso também, um erro nunca é esperado, e uma marca vazia avisa.
+async function guideWarnCase() {
+  console.log(paint('1', '_guia_avisos'));
+  const { expectedWarnings } = require('../docs/guia/blocos');
+  const w = (msg, line, level) => ({ msg, line, level: level || 'warn' });
+  const mark = (t) => ({ kind: 'aviso', rest: t });
+  const cases = [
+    ['o aviso esperado', [w('a forma "lua" fica fora do canvas', 1)], [mark('"lua" fica fora do canvas')]],
+    ['um aviso a mais', [w('a forma "lua" fica fora do canvas', 1), w('o pé afunda no chão', 4)], [mark('"lua" fica fora')]],
+    ['a marca sem o aviso', [], [{ kind: 'gerar', rest: 'img/x.png' }, mark('o pé afunda')]],
+    ['um erro com a marca', [w('esperado o tamanho', 2, 'error')], [mark('esperado o tamanho')]],
+    ['a marca vazia', [w('qualquer aviso', 0)], [mark('')]],
+    ['sem marca e sem aviso', [], [{ kind: 'conferir', rest: '' }]],
+  ];
+  const lines = cases.map(([what, warns, jobs]) => `${what}: ${expectedWarnings(warns, jobs).map((p) => `[${p.line === null ? 'bloco' : `l${p.line + 1}`}] ${p.msg}`).join(' | ') || 'nenhum problema'}`);
+  await check('_guia_avisos', 'guia_avisos.txt', 'text', lines.join('\n') + '\n');
+}
+
 // anim … from= to=: as peças de transição da sprite sheet (test/casos/transicao_pecas.weasel). Confere os erros
 // e avisos, que as animações de antes saem iguais com e sem transições, as peças (nomes, de onde partem, o peso,
 // a animação que vale para only=), o once com every= e o Godot (sem loop; com esqueleto, espelhadas).
@@ -1830,6 +1849,7 @@ async function main() {
   if (!only.length || only.some((o) => '_godot_conferir'.includes(o))) await godotCheckCase();
   if (!only.length || only.some((o) => '_versao'.includes(o))) await versionCase();
   if (!only.length || only.some((o) => '_corpus'.includes(o))) await corpusCase();
+  if (!only.length || only.some((o) => '_guia_avisos'.includes(o))) await guideWarnCase();
   if (!only.length || only.some((o) => '_tracado'.includes(o))) await traceCase();
   const secs = ((Date.now() - t0) / 1000).toFixed(1);
   console.log('');

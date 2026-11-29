@@ -92,7 +92,7 @@ npm run docs
 ```
 
 O `npm test` confere o guia:
-- os exemplos com o comentário `<!-- gerar: … -->` ou `<!-- conferir -->` precisam rodar sem erro e sem aviso;
+- os exemplos com o comentário `<!-- gerar: … -->` ou `<!-- conferir -->` precisam rodar sem erro e sem aviso, também os do `--check` (uma forma fora do `canvas`, escondida, menor que o bloco, o texto sem contraste); um exemplo que mostra um aviso de propósito leva `<!-- aviso: um pedaço do aviso -->`, e o aviso precisa sair;
 - a referência (capítulo 20) precisa ter todo comando e toda opção que o Weasel aceita; as funções (20) e a linha de comando (21) também;
 - os atalhos (capítulo 24) precisam estar iguais à lista do editor;
 - todo link de um capítulo para outro precisa levar a um título que existe.

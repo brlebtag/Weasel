@@ -146,6 +146,7 @@ A linha `canvas` vem no começo do arquivo e diz o tamanho da folha, de 1 a 4096
 O que passa da borda da folha é cortado. Aqui, a lua está em `400,60`, mas a folha só tem 240 de largura:
 
 <!-- gerar: img/01_folha.png -->
+<!-- aviso: "lua" fica fora do canvas -->
 ```weasel
 canvas 240 120 bg=#1d2140
 ellipse lua 400,60 30 c=#f4f1de

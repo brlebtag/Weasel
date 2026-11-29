@@ -1,0 +1,6 @@
+o aviso esperado: nenhum problema
+um aviso a mais: [l5] aviso: o pé afunda no chão
+a marca sem o aviso: [bloco] o aviso esperado "o pé afunda" não saiu
+um erro com a marca: [l3] erro: esperado o tamanho | [bloco] o aviso esperado "esperado o tamanho" não saiu
+a marca vazia: [l1] aviso: qualquer aviso | [bloco] a marca <!-- aviso: … --> está sem o texto do aviso
+sem marca e sem aviso: nenhum problema

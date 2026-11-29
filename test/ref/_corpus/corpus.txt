@@ -4,7 +4,7 @@ test/casos/naoaparece/principal.weasel:5: aviso: a forma "vidro" (as 2 cópias) 
 2 desenhos (2 casos de teste)
 0 erros; 2 avisos: 0 da linguagem, 1 fora do canvas, 1 escondida, 0 menores que o bloco, 0 de texto sem contraste
 --only 01-primeiros: saída 0
-docs/guia/01-primeiros-passos.md:151: aviso: a forma "lua" fica fora do canvas: não aparece na imagem. Confira a posição: o canvas vai de 0,0 a 240,120
+docs/guia/01-primeiros-passos.md:152: aviso: a forma "lua" fica fora do canvas: não aparece na imagem. Confira a posição: o canvas vai de 0,0 a 240,120
 10 desenhos (10 exemplos do guia)
 0 erros; 1 aviso: 0 da linguagem, 1 fora do canvas, 0 escondidas, 0 menores que o bloco, 0 de texto sem contraste
 --only ponto --each test/corpus_medida.js: saída 0
