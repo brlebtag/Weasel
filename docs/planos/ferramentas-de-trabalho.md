@@ -1,6 +1,6 @@
 # Ferramentas de trabalho: mudar e conferir o Weasel com menos improviso
 
-**Situação:** proposta de 29/11/2026. Veio da pergunta "durante as implementações, encontrou mais coisas para implementar para tornar o weasel mais próximo de um harness para você?", feita depois dos planos [Conferir o desenho](conferir-o-desenho.md) e [Três vistas com arte traçada](proposta-melhorias-weasel-vistas.md). **A etapa 1 (`npm run versao`) saiu na 1.92.1**, no mesmo dia: veja [como ficou](#como-ficou-a-etapa-1-1921-29112026). Depois, você pediu para fazer todas as etapas, com um commit e um envio para cada versão; as perguntas abertas ficaram com as recomendações, e cada "Como ficou" diz o que foi escolhido. **A etapa 2 (`npm run corpus`) saiu na 1.92.2**, **a etapa 3 (o aviso esperado no guia) na 1.92.3** e **a etapa 4 (`--diff … --frames`) na 1.93.0**: veja como ficaram a [etapa 2](#como-ficou-a-etapa-2-1922-29112026), a [etapa 3](#como-ficou-a-etapa-3-1923-29112026) e a [etapa 4](#como-ficou-a-etapa-4-1930-29112026).
+**Situação:** proposta de 29/11/2026. Veio da pergunta "durante as implementações, encontrou mais coisas para implementar para tornar o weasel mais próximo de um harness para você?", feita depois dos planos [Conferir o desenho](conferir-o-desenho.md) e [Três vistas com arte traçada](proposta-melhorias-weasel-vistas.md). **A etapa 1 (`npm run versao`) saiu na 1.92.1**, no mesmo dia: veja [como ficou](#como-ficou-a-etapa-1-1921-29112026). Depois, você pediu para fazer todas as etapas, com um commit e um envio para cada versão; as perguntas abertas ficaram com as recomendações, e cada "Como ficou" diz o que foi escolhido. **A etapa 2 (`npm run corpus`) saiu na 1.92.2**, **a etapa 3 (o aviso esperado no guia) na 1.92.3**, **a etapa 4 (`--diff … --frames`) na 1.93.0** e **a etapa 5 (o editor num estado certo) na 1.94.0**: veja como ficaram a [etapa 2](#como-ficou-a-etapa-2-1922-29112026), a [etapa 3](#como-ficou-a-etapa-3-1923-29112026), a [etapa 4](#como-ficou-a-etapa-4-1930-29112026) e a [etapa 5](#como-ficou-a-etapa-5-1940-29112026). **O plano está completo.**
 
 ## O problema
 
@@ -111,7 +111,7 @@ http://localhost:5317/?abrir=vistas_chao.weasel&anim=andar&frame=2&view=right
 | 2 | `npm run corpus`: **feita** | 1.92.2 |
 | 3 | `<!-- aviso: … -->` no guia, com os avisos do `--check`; o andar que afunda volta para o capítulo 17: **feita** | 1.92.3 |
 | 4 | `--diff … --frames`, também com um GIF: **feita** | 1.93.0 |
-| 5 | o editor aberto num estado certo, e o `W.app.state()` | 1.94.0 |
+| 5 | o editor aberto num estado certo, e o `W.app.state()`: **feita** | 1.94.0 |
 
 Por que essa ordem:
 - **1 primeiro:** é a menor, e cada etapa seguinte já a usa.
@@ -169,6 +169,17 @@ O item 4, com as perguntas 5 e 6 respondidas pela recomendação: uma imagem por
 - **Para o que existe, nada muda:** sem `--frames`, o `--diff` continua comparando um quadro. A única mensagem que mudou é a de `use --diff sozinho`, que não cita mais o `--frames`. Um `.gif` sem `--frames`, `--frame` com `--frames` e uma imagem com `--frames` dão erro, dizendo o que fazer.
 - **Testes e guia:** o caso `_diferenca` ganhou o `--frames` contra a cópia, contra o GIF de antes (igual e mudado, com as imagens gravadas) e os três erros. O guia: "Uma animação inteira" no capítulo 22 e a tabela "Opções que só valem juntas"; a ajuda da linha de comando, o README (o uso e a estrutura do projeto) e a skill `weasel`.
 
+## Como ficou a etapa 5 (1.94.0, 29/11/2026)
+
+O item 5, com a pergunta 7 respondida pela recomendação: só no modo pasta.
+
+- **O endereço:** no modo pasta (`npm run web -- --dir pasta`), junto com o `?abrir=`, `anim=`, `frame=`, `view=` e `variant=` põem o player ali, parado (`urlState`, em `js/app.js`). Nas três vistas, `anim=` é o nome sem a direção e `view=` a direção; um nome com a direção também vale. Só muda o que se vê: o código fica como está.
+- **O que não existe** (uma animação, um quadro fora da animação, uma vista num arquivo sem três vistas, uma variante) vira um aviso embaixo do desenho, dizendo cada um, e o resto vale.
+- **`Weasel.app.state()`:** o arquivo, a animação (e a base, nas três vistas), o quadro, a vista, a variante, a linha do cursor e se o player está tocando. `Weasel.app.urlState('?anim=…')` aplica um endereço sem recarregar a página.
+- **Conferido no navegador,** com `npm run web -- --dir test/casos`: `?abrir=vistas_chao.weasel&anim=andar&frame=2&view=right` abre o andar de lado, parado no quadro 2 (o player mostra "3 / 8"), e o `state()` diz o mesmo; `?abrir=ponto/ponto.weasel&variant=noite&anim=anda&frame=3` abre a variante e o quadro; um endereço com quatro pedidos errados mostra os quatro no aviso; nenhum erro no console.
+- **O que mudou em relação ao planejado:** o `expr=` ficou de fora. O editor não tem um seletor de expressão no player (a expressão aparece pelas `key` e pelo `at` do filme), então não há o que o endereço escolher.
+- **Testes e guia:** os testes não abrem o editor, como antes; a conferência foi no navegador. O guia: "Abrir num quadro certo" no capítulo 23; o README e a skill `weasel` (como ver um quadro no editor e ler o `state()`).
+
 ## Para decidir
 
 1. **Decidido em 29/11/2026, como recomendado:** os scripts de trabalho ficam na pasta nova `tools/`.
@@ -177,5 +188,5 @@ O item 4, com as perguntas 5 e 6 respondidas pela recomendação: uma imagem por
 4. **Decidido em 29/11/2026, como recomendado:** o conferidor do guia olha também os avisos do `--check`, e os 2 exemplos de hoje ganharam a marca.
 5. **Decidido em 29/11/2026, como recomendado:** com `-o`, o `--diff --frames` grava uma imagem por quadro que mudou.
 6. **Decidido em 29/11/2026, como recomendado:** o `--diff` com um GIF entrou na etapa 4.
-7. **O endereço do editor:** só no modo pasta (recomendado, onde o `?abrir=` já existe), ou também com os arquivos guardados no navegador?
+7. **Decidido em 29/11/2026, como recomendado:** o endereço vale no modo pasta, junto com o `?abrir=`.
 8. **Decidido em 29/11/2026, como recomendado:** as etapas 1 a 3 saem como 1.92.x.

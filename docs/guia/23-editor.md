@@ -553,6 +553,22 @@ npm run web -- --dir vitoriano
 
 O botão de **galeria**, na barra dos arquivos, abre a página `/galeria`: as peças exportadas da pasta (`assets/`, ver o [`weasel build`](22-linha-de-comando.md#um-pacote-de-peças-weasel-build)) em grade, por pasta, com o tamanho de cada uma. Ela se atualiza sozinha a cada exportação, marca de laranja o que mudou, e tem o fundo (escuro, claro, branco ou xadrez), o zoom e os pixels nítidos para conferir. Um clique numa peça abre o arquivo dela no editor.
 
+### Abrir num quadro certo: o endereço
+
+No modo pasta, o endereço do editor escolhe o arquivo e o que o player mostra:
+
+```
+http://localhost:5317/?abrir=heroi.weasel&anim=walk&frame=3&view=right&variant=noite
+```
+
+- `abrir=` é o caminho do arquivo dentro da pasta (`src/icones/cruz.weasel`); a galeria abre assim.
+- `anim=` é a animação, e `frame=` o quadro (contado do 0, como na `key`): o player abre ali, parado. Nas [três vistas](17-jogo-tres-vistas.md), `anim=` é o nome sem a direção (`walk`), e `view=` escolhe a vista (`down`, `right`, `up`, as diagonais, `left`).
+- `variant=` escolhe a variante.
+- Só muda o que se vê: o código fica como está.
+- O que não existe no arquivo (uma animação, um quadro, uma vista, uma variante) aparece num aviso embaixo do desenho, e o resto vale.
+
+Serve para mandar a alguém "olhe este quadro", e para conferir uma mudança sempre no mesmo lugar.
+
 ## Variantes
 
 - O seletor de variante fica na barra da vista do desenho. Ele mostra a versão escolhida da `variant` ([capítulo 6](06-componentes.md#variantes-variant)), sem mudar o código.

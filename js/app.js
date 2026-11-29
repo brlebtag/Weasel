@@ -6129,6 +6129,33 @@
     editor.setValue(st.files.get(name) || '', true);
     saveWorkspace();
   }
+  // ?abrir=arquivo&anim=walk&frame=3&view=right&variant=noite (no modo pasta, junto com o ?abrir=): o player abre ali,
+  // parado. Só muda o que se vê: o código fica como está, e o Ctrl+Z não ganha nada. Nas três vistas, anim= é o nome
+  // sem a direção (walk) e view= a direção (down, right, up, as diagonais, left); um nome com a direção também vale.
+  function urlState(q) {
+    const variant = q.get('variant'), anim = q.get('anim'), frame = q.get('frame'), view = q.get('view'), bad = [];
+    reparse();
+    if (variant !== null) {
+      if (st.model.variants.includes(variant)) { st.variant = variant; fillVariantSelect(); reparse(); } else bad.push(`variant=${variant} (o arquivo não tem essa variante)`);
+    }
+    if (view !== null && !viewsOf()) bad.push(`view=${view} (o arquivo não tem três vistas)`);
+    else if (view !== null && !W.views.VIEWS.includes(view)) bad.push(`view=${view} (use ${W.views.VIEWS.join(', ')})`);
+    else if (view !== null) st.vdir = view;
+    if (anim !== null) {
+      if (isGroup(anim)) { const r = animFor(anim, st.vdir); st.anim = r.name; st.vflip = r.flip ? r.name : ''; } else if (st.model.animMap.has(anim)) { st.anim = anim; st.vflip = ''; } else bad.push(`anim=${anim} (o arquivo não tem essa animação)`);
+    }
+    const a = currentAnim();
+    if (frame !== null) {
+      const n = Math.round(Number(frame));
+      if (!a) bad.push(`frame=${frame} (precisa de anim=)`);
+      else if (!Number.isFinite(n) || n < 0 || n >= a.frames) bad.push(`frame=${frame} (${a.name} vai de 0 a ${a.frames - 1})`);
+      else st.frame = n;
+    }
+    st.playing = false;
+    fillAnimSelect();
+    draw();
+    if (bad.length) hint(`O endereço pediu o que não existe: ${bad.join('; ')}.`, 6000);
+  }
   function uniqueName(base) {
     if (!st.files.has(base)) return base;
     const stem = base.replace(/\.weasel$/, '');
@@ -6594,6 +6621,7 @@
     const want = new URLSearchParams(location.search).get('abrir'), saved = store.get('weasel.dir.' + info.name);
     const keys = [...st.files.keys()].sort();
     openFile(st.files.has(want) ? want : st.files.has(saved) ? saved : keys.find((k) => !/(^|\/)tema\.weasel$/.test(k)) || keys[0]);
+    if (st.files.has(want)) urlState(new URLSearchParams(location.search));
     const ev = new EventSource('/__dir/events');
     ev.onmessage = (e) => { let d = null; try { d = JSON.parse(e.data); } catch (er) { return; } dirChanged(d.path, d.gone); };
   }
@@ -6612,6 +6640,10 @@
   // o que a casca (js/ui-shell.js: menus, barra de ferramentas, vistas) usa daqui
   W.app = {
     st, editor, draw, reparse, parseFor, hint,
+    // o que o editor mostra agora (para conferir sem olhar a tela): o arquivo, a animação (e a base, nas três vistas), o
+    // quadro, a vista, a variante e a linha do cursor
+    state: () => { const a = currentAnim(), V = viewsOf(); return { file: st.current, anim: st.anim || null, base: (a && groupOf(a)) || null, frame: st.frame, view: V ? st.vdir || V.main : null, variant: st.variant || null, line: st.caret.line + 1, playing: !!st.playing }; },
+    urlState: (q) => urlState(new URLSearchParams(q)),
     on: (k, f) => { (listeners[k] = listeners[k] || []).push(f); },
     isFilm, defPreview: () => !!pvModel(),
     setTool, setLayout, cycleLayout, toggleRulers, toggleHelp, toggleKeys,

@@ -43,7 +43,7 @@ npm run web
 
 Depois abra <http://localhost:5317> (o endereço aparece no terminal e dá para clicar). Também mostra o endereço em IPv4 (`127.0.0.1`) e o da rede, para abrir no celular; `npm run web -- --port 8080` usa outra porta. Os arquivos ficam guardados por endereço: `localhost` e `127.0.0.1` não veem os mesmos.
 
-**Uma pasta do computador:** `npm run web -- --dir vitoriano` abre os `.weasel` dessa pasta no lugar dos guardados no navegador. O editor grava no disco a cada mudança, recarrega o que outro programa grava lá (o Claude, o `weasel build`) e acha o `include` pelo caminho, como a linha de comando. Em `/galeria`, as peças exportadas da pasta, que se atualizam sozinhas ([guia, cap. 23](docs/guia/23-editor.md#uma-pasta-do-computador)). Gravar só vale do próprio computador.
+**Uma pasta do computador:** `npm run web -- --dir vitoriano` abre os `.weasel` dessa pasta no lugar dos guardados no navegador. O editor grava no disco a cada mudança, recarrega o que outro programa grava lá (o Claude, o `weasel build`) e acha o `include` pelo caminho, como a linha de comando. Em `/galeria`, as peças exportadas da pasta, que se atualizam sozinhas ([guia, cap. 23](docs/guia/23-editor.md#uma-pasta-do-computador)). O endereço abre um quadro certo: `?abrir=heroi.weasel&anim=walk&frame=3&view=right&variant=noite`. Gravar só vale do próprio computador.
 
 **Opção 3 — na internet, pelo GitHub Pages.** Abra <https://brlebtag.github.io/Weasel/>. É o mesmo `index.html` deste repositório, servido pelo GitHub: não tem servidor nem banco de dados por trás, tudo roda no seu navegador.
 
