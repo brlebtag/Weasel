@@ -14,7 +14,7 @@ Antes de fazer qualquer item, a proposta é explicada de novo, e o trabalho só 
 
 | Plano | Em uma frase | Situação |
 |---|---|---|
-| [Ferramentas de trabalho](ferramentas-de-trabalho.md) | o que tira o improviso do trabalho no Weasel: a versão de uma vez (`npm run versao`), medir em todos os desenhos (`npm run corpus`), o aviso esperado no guia, o `--diff` numa animação inteira e o editor aberto num estado certo | proposta de 29/11/2026; etapa 1 (`npm run versao`, e o `npm test` conferindo as versões) na 1.92.1, no mesmo dia; você pediu para fazer todas, com as recomendações: etapa 2 (`npm run corpus`, 626 desenhos em 3,8 s) na 1.92.2; etapa 3 (`<!-- aviso: … -->` no guia, com os avisos do `--check`) na 1.92.3 |
+| [Ferramentas de trabalho](ferramentas-de-trabalho.md) | o que tira o improviso do trabalho no Weasel: a versão de uma vez (`npm run versao`), medir em todos os desenhos (`npm run corpus`), o aviso esperado no guia, o `--diff` numa animação inteira e o editor aberto num estado certo | proposta de 29/11/2026; etapa 1 (`npm run versao`, e o `npm test` conferindo as versões) na 1.92.1, no mesmo dia; você pediu para fazer todas, com as recomendações: etapa 2 (`npm run corpus`, 626 desenhos em 3,8 s) na 1.92.2; etapa 3 (`<!-- aviso: … -->` no guia, com os avisos do `--check`) na 1.92.3; etapa 4 (`--diff … --frames`, também contra um GIF) na 1.93.0 |
 | [Bocas por texto](bocas-por-texto.md) | você digita uma frase, em português ou inglês, e o personagem fala (pedido do seu irmão, para o storyboard) | proposta de 12/11/2026, ampliada para inglês em 13/11; esperando você ler o capítulo de filme |
 | [Limpeza da linguagem](limpeza-da-linguagem.md) | tirar o `finish inner=`, trocar nomes que confundem, componentes isolados | esperando você |
 

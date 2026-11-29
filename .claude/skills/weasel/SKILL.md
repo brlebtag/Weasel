@@ -21,6 +21,7 @@ node cli/weasel.js peca.weasel --info                  # camadas, componentes, v
 node cli/weasel.js peca.weasel --at 31,12              # quais linhas pintam esse ponto, a de cima primeiro
 node cli/weasel.js peca.weasel --grid -s 4 -o regua.png # a régua do arquivo por cima, para ler as posições
 node cli/weasel.js peca.weasel --diff antes.weasel      # o que mudou desde a cópia, e a caixa onde
+node cli/weasel.js heroi.weasel --diff antes.gif -a walk --frames   # os quadros do andar que mudaram
 ```
 
 - Depois de renderizar, **leia o PNG** com a ferramenta Read: ela mostra a imagem. Nunca diga que uma peça está pronta sem ter olhado.

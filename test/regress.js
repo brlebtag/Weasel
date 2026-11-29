@@ -1108,6 +1108,16 @@ async function diffCase() {
     await check('_diferenca', 'mudou.png', 'png', c);
   }
   for (const args of [[file, '--diff', 'nao_existe.weasel'], [file, '--diff', 'package.json'], [file, '--diff', other, '-o', rel(path.join(dir, 'x.svg'))], [file, '--diff', other, '--contact'], [file, '--diff', other, '--variant', 'all'], ['-e', 'film fps=12 dur=1s', '--diff', other]]) run(args);
+  // --frames (1.93.0): a animação inteira contra a cópia, contra o GIF de antes (o mesmo e o da cópia) e os erros
+  const gif = rel(path.join(dir, 'antes.gif'));
+  run([file, '--diff', other, '-a', 'anda', '--frames']);
+  run([file, '-a', 'anda', '--quiet', '-o', gif]);
+  run([file, '--diff', gif, '-a', 'anda', '--frames']);
+  run([other, '--diff', gif, '-a', 'anda', '--frames', '-o', rel(path.join(dir, 'quadro.png'))]);
+  lines.push(`imagens gravadas: ${fs.readdirSync(dir).filter((f) => /^quadro_\d+\.png$/.test(f)).sort().join(', ')}`);
+  run([file, '--diff', gif]);
+  run([file, '--diff', gif, '-a', 'anda', '--frames', '--frame', '1']);
+  run([file, '--diff', png, '-a', 'anda', '--frames']);
   await check('_diferenca', 'diferenca.txt', 'text', lines.join('\n') + '\n');
 }
 

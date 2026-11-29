@@ -1,6 +1,6 @@
 # Ferramentas de trabalho: mudar e conferir o Weasel com menos improviso
 
-**Situação:** proposta de 29/11/2026. Veio da pergunta "durante as implementações, encontrou mais coisas para implementar para tornar o weasel mais próximo de um harness para você?", feita depois dos planos [Conferir o desenho](conferir-o-desenho.md) e [Três vistas com arte traçada](proposta-melhorias-weasel-vistas.md). **A etapa 1 (`npm run versao`) saiu na 1.92.1**, no mesmo dia: veja [como ficou](#como-ficou-a-etapa-1-1921-29112026). Depois, você pediu para fazer todas as etapas, com um commit e um envio para cada versão; as perguntas abertas ficaram com as recomendações, e cada "Como ficou" diz o que foi escolhido. **A etapa 2 (`npm run corpus`) saiu na 1.92.2** e **a etapa 3 (o aviso esperado no guia) na 1.92.3**: veja como ficaram a [etapa 2](#como-ficou-a-etapa-2-1922-29112026) e a [etapa 3](#como-ficou-a-etapa-3-1923-29112026).
+**Situação:** proposta de 29/11/2026. Veio da pergunta "durante as implementações, encontrou mais coisas para implementar para tornar o weasel mais próximo de um harness para você?", feita depois dos planos [Conferir o desenho](conferir-o-desenho.md) e [Três vistas com arte traçada](proposta-melhorias-weasel-vistas.md). **A etapa 1 (`npm run versao`) saiu na 1.92.1**, no mesmo dia: veja [como ficou](#como-ficou-a-etapa-1-1921-29112026). Depois, você pediu para fazer todas as etapas, com um commit e um envio para cada versão; as perguntas abertas ficaram com as recomendações, e cada "Como ficou" diz o que foi escolhido. **A etapa 2 (`npm run corpus`) saiu na 1.92.2**, **a etapa 3 (o aviso esperado no guia) na 1.92.3** e **a etapa 4 (`--diff … --frames`) na 1.93.0**: veja como ficaram a [etapa 2](#como-ficou-a-etapa-2-1922-29112026), a [etapa 3](#como-ficou-a-etapa-3-1923-29112026) e a [etapa 4](#como-ficou-a-etapa-4-1930-29112026).
 
 ## O problema
 
@@ -110,7 +110,7 @@ http://localhost:5317/?abrir=vistas_chao.weasel&anim=andar&frame=2&view=right
 | 1 | `npm run versao` e a conferência no `npm test`: **feita** | 1.92.1 |
 | 2 | `npm run corpus`: **feita** | 1.92.2 |
 | 3 | `<!-- aviso: … -->` no guia, com os avisos do `--check`; o andar que afunda volta para o capítulo 17: **feita** | 1.92.3 |
-| 4 | `--diff … --frames`, também com um GIF | 1.93.0 |
+| 4 | `--diff … --frames`, também com um GIF: **feita** | 1.93.0 |
 | 5 | o editor aberto num estado certo, e o `W.app.state()` | 1.94.0 |
 
 Por que essa ordem:
@@ -158,13 +158,24 @@ O item 2, com as perguntas 3 e 4 respondidas pela recomendação: só a marca de
 - **O tempo:** o `npm test` ficou uns 3 s mais lento no guia, como o plano previa.
 - **Testes e guia:** o caso `_guia_avisos` (o aviso esperado, um a mais, a marca sem o aviso, um erro com a marca, a marca vazia, sem marca nem aviso). O README do guia e o `CLAUDE.md` ensinam a marca; o `gerar.js` também, no comentário do começo.
 
+## Como ficou a etapa 4 (1.93.0, 29/11/2026)
+
+O item 4, com as perguntas 5 e 6 respondidas pela recomendação: uma imagem por quadro, e o GIF junto.
+
+- **`--diff outro -a anim --frames`** compara todos os quadros da animação (sem `-a`, a primeira) e diz quantos mudaram e, para cada um, quantos pontos, a caixa (nas coordenadas do arquivo) e a maior diferença. Sem diferença, `nada mudou nos N quadros`. Com `-o`, uma imagem por quadro que mudou (`mudou_003.png`), também com `--grid`.
+- **Contra outro `.weasel`:** quadro a quadro, com as mesmas opções. Com outro número de quadros, compara os primeiros e avisa.
+- **Contra um `.gif`:** o desenho é gravado como o `-o x.gif` gravaria, os dois GIFs são lidos (`cli/gifread.js`, o leitor do rascunho, sem dependências) e cada quadro de agora é comparado com o que o GIF de antes mostrava no mesmo momento. Com outra duração, avisa.
+- **O que mudou em relação ao planejado:** no GIF, **uma diferença de até 8 em cada cor não conta**. O GIF tem uma paleta só, de 256 cores, para todos os quadros: quando uns quadros mudam, as cores dos outros mudam um pouco. No teste, um quadro que não mudou aparecia com 595 pontos diferentes, em no máximo 4; com a folga, o GIF e o `.weasel` dizem os mesmos quadros, com as mesmas caixas. A resposta diz que a folga existe.
+- **Para o que existe, nada muda:** sem `--frames`, o `--diff` continua comparando um quadro. A única mensagem que mudou é a de `use --diff sozinho`, que não cita mais o `--frames`. Um `.gif` sem `--frames`, `--frame` com `--frames` e uma imagem com `--frames` dão erro, dizendo o que fazer.
+- **Testes e guia:** o caso `_diferenca` ganhou o `--frames` contra a cópia, contra o GIF de antes (igual e mudado, com as imagens gravadas) e os três erros. O guia: "Uma animação inteira" no capítulo 22 e a tabela "Opções que só valem juntas"; a ajuda da linha de comando, o README (o uso e a estrutura do projeto) e a skill `weasel`.
+
 ## Para decidir
 
 1. **Decidido em 29/11/2026, como recomendado:** os scripts de trabalho ficam na pasta nova `tools/`.
 2. **Decidido em 29/11/2026, como recomendado:** o `npm test` confere que as versões batem.
 3. **Decidido em 29/11/2026, como recomendado:** só a marca `<!-- aviso: … -->`; um erro nunca é esperado.
 4. **Decidido em 29/11/2026, como recomendado:** o conferidor do guia olha também os avisos do `--check`, e os 2 exemplos de hoje ganharam a marca.
-5. **`--diff --frames` com `-o`:** uma imagem por quadro que mudou (recomendado, como o `--frames`), ou uma folha só, como o `--contact`?
-6. **`--diff` com um GIF:** entra na etapa 4 (recomendado: foi o que faltou nos GIFs do guia), ou fica para depois?
+5. **Decidido em 29/11/2026, como recomendado:** com `-o`, o `--diff --frames` grava uma imagem por quadro que mudou.
+6. **Decidido em 29/11/2026, como recomendado:** o `--diff` com um GIF entrou na etapa 4.
 7. **O endereço do editor:** só no modo pasta (recomendado, onde o `?abrir=` já existe), ou também com os arquivos guardados no navegador?
 8. **Decidido em 29/11/2026, como recomendado:** as etapas 1 a 3 saem como 1.92.x.

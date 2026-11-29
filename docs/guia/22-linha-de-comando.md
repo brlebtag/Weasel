@@ -347,9 +347,26 @@ node cli/weasel.js botao.weasel --diff antes.weasel -s 4 --grid -o mudou.png
 - Sem diferença, a resposta é `nada mudou`, e nenhuma imagem é gravada.
 - Compare com um PNG, não com um JPG: o JPG muda um pouco todos os pontos.
 
+**Uma animação inteira:** com `--frames`, o `--diff` compara todos os quadros da animação e diz quais mudaram:
+
+```bash
+node cli/weasel.js walk.weasel --diff antes.weasel -a walk --frames
+```
+
+```
+walk.weasel contra antes.weasel (walk): 3 de 8 quadros mudaram
+  quadro 3: 212 ponto(s) (1,4%), na caixa 18,6 a 40,20; maior diferença 96
+  quadro 5: 40 ponto(s) (0,3%), na caixa 30,8 a 36,14; maior diferença 12
+  quadro 6: 198 ponto(s) (1,3%), na caixa 18,6 a 40,22; maior diferença 90
+```
+
+- Sem `-a`, vale a primeira animação. Com `-o`, sai uma imagem para cada quadro que mudou (`mudou_003.png`, `mudou_005.png`…).
+- O outro lado pode ser outro `.weasel` ou **um GIF** que já existe: `--diff antes.gif -a walk --frames`. O desenho é gravado como o `-o walk.gif` gravaria, e cada quadro é comparado com o que o GIF de antes mostrava no mesmo momento. Uma diferença de até 8 em cada cor não conta: o GIF tem só 256 cores, e elas mudam um pouco quando outros quadros mudam.
+- Uma imagem (`.png`) tem um quadro só: com ela, use `--frame`.
+
 | Opção | O que faz | Valores | Padrão |
 |---|---|---|---|
-| `--diff` | o desenho contra outra versão: quantos pontos mudaram, a caixa onde estão e a maior diferença de cor; com `-o`, a imagem da diferença | um `.weasel` ou uma imagem (`.png`, `.jpg`, `.webp`) | — |
+| `--diff` | o desenho contra outra versão: quantos pontos mudaram, a caixa onde estão e a maior diferença de cor; com `-o`, a imagem da diferença. Com `--frames`, todos os quadros da animação | um `.weasel` ou uma imagem (`.png`, `.jpg`, `.webp`); com `--frames`, um `.weasel` ou um `.gif` | — |
 
 ## Uma imagem
 
@@ -1017,7 +1034,7 @@ Algumas opções só fazem sentido com um formato ou com um tipo de arquivo. For
 | `--contact` | PNG e JPG de um desenho com animações, ou de um filme | erro: `--contact sai em png ou jpg`; junto com `--trajectory`: `use --contact ou --trajectory, não os dois`; com `--frames`: `use --contact ou --frames, não os dois` |
 | `--compare` | PNG e JPG de um desenho com camadas `view=`, sem `-a` | erro: `--compare sai em png ou jpg`; junto com `--contact` ou `--trajectory`: `use --compare sozinho (sem --contact nem --trajectory)`; com `-a`: `--compare compara as vistas paradas, sem -a` |
 | `--grid` | PNG e JPG de um desenho (também com `--frames`) | erro: `--grid sai em png ou jpg`; com `--contact`, `--compare` ou `--trajectory`: `use --grid na imagem de um quadro (sem --contact, --compare nem --trajectory)`; com `--vary`, erro; num filme: `--grid vale para desenhos (num filme, confira o ator no arquivo dele)` |
-| `--diff` | desenhos; a imagem da diferença sai em PNG ou JPG | noutro formato, erro: `--diff grava a diferença em png ou jpg`; com `--frames`, `--contact`, `--compare`, `--trajectory` ou `--vary`, erro; com `--variant all` ou `--expr all`: `--diff compara uma imagem de cada vez: --variant nome e --expr nome`; num filme, erro |
+| `--diff` | desenhos; a imagem da diferença sai em PNG ou JPG; com `--frames`, contra um `.weasel` ou um `.gif` | noutro formato, erro: `--diff grava a diferença em png ou jpg`; com `--contact`, `--compare`, `--trajectory` ou `--vary`, erro; com `--variant all` ou `--expr all`: `--diff compara uma imagem de cada vez: --variant nome e --expr nome`; um `.gif` sem `--frames`, `--frame` com `--frames` e uma imagem com `--frames`, erro; num filme, erro |
 | `--at` | desenhos (com `-a`, `--frame`, `--variant` e `--expr`) | num filme, erro: `--at vale para desenhos; num filme, confira o ator no arquivo dele`; com `--variant all` ou `--expr all`, erro |
 | `--contact=N` | filmes | num desenho, erro: `--contact=N (o intervalo) vale para filmes; num desenho, a folha tem todos os quadros` |
 | `--sticker` | WebP de um desenho | erro: `--sticker vale para webp` |
@@ -1053,7 +1070,7 @@ Algumas opções só fazem sentido com um formato ou com um tipo de arquivo. For
 - `-a` escolhe a animação, `-s` a escala, `-t` o fundo transparente e `--trim` o recorte.
 - Vídeo precisa do ffmpeg; num filme, `--shot`, `--from` e `--to` escolhem o pedaço.
 - `--check` e `--info` conferem sem salvar, e `--watch` salva de novo a cada mudança.
-- `--at x,y` diz quais formas pintam um ponto, com o arquivo e a linha de cada uma, `--grid` põe a régua do arquivo na imagem, e `--diff antes.weasel` mostra o que mudou e onde.
+- `--at x,y` diz quais formas pintam um ponto, com o arquivo e a linha de cada uma, `--grid` põe a régua do arquivo na imagem, e `--diff antes.weasel` mostra o que mudou e onde (com `--frames`, em cada quadro da animação).
 - `--bg` troca o fundo, `--art` o estilo e `--expr` a expressão, sem mexer no arquivo; `--set` troca um `let`, e `--vary` faz uma folha de opções.
 - `weasel build pasta` exporta um pacote de peças (`src/` → `assets/`), com as linhas `export`, o relatório e a folha.
 - Uma imagem no lugar do `.weasel` (`node cli/weasel.js raposa.png`) vira um `.weasel` traçado.

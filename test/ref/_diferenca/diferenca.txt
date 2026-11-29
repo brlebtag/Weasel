@@ -19,8 +19,34 @@ weasel: --diff "package.json": compare com um .weasel ou com uma imagem (.png, .
 test/casos/ponto/ponto.weasel --diff test/out/_dif/ponto.weasel -o test/out/_dif/x.svg: saída 2
 weasel: --diff grava a diferença em png ou jpg
 test/casos/ponto/ponto.weasel --diff test/out/_dif/ponto.weasel --contact: saída 2
-weasel: use --diff sozinho (sem --frames, --contact, --compare nem --trajectory)
+weasel: use --diff sozinho (sem --contact, --compare nem --trajectory)
 test/casos/ponto/ponto.weasel --diff test/out/_dif/ponto.weasel --variant all: saída 2
 weasel: --diff compara uma imagem de cada vez: --variant nome e --expr nome
 -e film fps=12 dur=1s --diff test/out/_dif/ponto.weasel: saída 2
 weasel: --diff vale para desenhos (num filme, grave um quadro com --time e -o quadro.png, e compare as imagens)
+test/casos/ponto/ponto.weasel --diff test/out/_dif/ponto.weasel -a anda --frames: saída 0
+test/casos/ponto/ponto.weasel contra test/out/_dif/ponto.weasel (anda): 4 de 4 quadros mudaram
+  quadro 0: 417 ponto(s) (4,3%), na caixa 3,3 a 117,57; maior diferença 221
+  quadro 1: 417 ponto(s) (4,3%), na caixa 3,3 a 117,57; maior diferença 221
+  quadro 2: 417 ponto(s) (4,3%), na caixa 3,3 a 117,57; maior diferença 221
+  quadro 3: 417 ponto(s) (4,3%), na caixa 3,3 a 117,57; maior diferença 221
+test/casos/ponto/ponto.weasel -a anda --quiet -o test/out/_dif/antes.gif: saída 0
+test/casos/ponto/ponto.weasel --diff test/out/_dif/antes.gif -a anda --frames: saída 0
+test/casos/ponto/ponto.weasel contra test/out/_dif/antes.gif (anda): nada mudou nos 4 quadros
+test/out/_dif/ponto.weasel --diff test/out/_dif/antes.gif -a anda --frames -o test/out/_dif/quadro.png: saída 0
+test/out/_dif/ponto.weasel contra test/out/_dif/antes.gif (anda): 4 de 4 quadros mudaram (no GIF, uma diferença de até 8 em cada cor não conta: é da paleta de 256 cores)
+  quadro 0: 393 ponto(s) (4,1%), na caixa 3,3 a 117,57; maior diferença 221
+  quadro 1: 393 ponto(s) (4,1%), na caixa 3,3 a 117,57; maior diferença 221
+  quadro 2: 393 ponto(s) (4,1%), na caixa 3,3 a 117,57; maior diferença 221
+  quadro 3: 393 ponto(s) (4,1%), na caixa 3,3 a 117,57; maior diferença 221
+salvo 120×80
+salvo 120×80
+salvo 120×80
+salvo 120×80
+imagens gravadas: quadro_000.png, quadro_001.png, quadro_002.png, quadro_003.png
+test/casos/ponto/ponto.weasel --diff test/out/_dif/antes.gif: saída 2
+weasel: --diff "test/out/_dif/antes.gif": um GIF tem quadros; compare a animação inteira com -a nome --frames
+test/casos/ponto/ponto.weasel --diff test/out/_dif/antes.gif -a anda --frames --frame 1: saída 2
+weasel: use --frame (um quadro) ou --frames (todos), não os dois
+test/casos/ponto/ponto.weasel --diff test/out/_dif/antes.png -a anda --frames: saída 2
+weasel: --diff "test/out/_dif/antes.png" com --frames: compare com um .weasel ou com um .gif (uma imagem tem um quadro só: use --frame)

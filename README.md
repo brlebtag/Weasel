@@ -107,6 +107,7 @@ O formato sai da extensão de `-o` (`.png`, `.jpg`, `.gif`, `.webp`, `.svg`, `.t
 | Achar a linha que pinta um ponto da imagem (ou as formas numa caixa) | `node cli/weasel.js meu.weasel --at 120,48` (ou `--at 100,40..140,60`) |
 | A imagem com a régua do arquivo (as coordenadas do `--at`) | `node cli/weasel.js meu.weasel --grid -s 4 -o regua.png` |
 | O que mudou desde outra versão (outro `.weasel` ou uma imagem) | `node cli/weasel.js meu.weasel --diff antes.weasel -o mudou.png` |
+| Os quadros de uma animação que mudaram (contra outro `.weasel` ou um GIF) | `node cli/weasel.js meu.weasel --diff antes.gif -a walk --frames` |
 | A interface de um pacote conferida no Godot 4 (a foto e o estilo de cada controle) | `node cli/weasel.js build pacote --godot-check --godot C:/Godot` |
 | Menos pontos num desenho vetorizado (grava `vetorizado_simple.weasel`) | `node cli/weasel.js vetorizado.weasel --simplify 1.5` |
 | Traçar uma imagem: vira um desenho `.weasel` (formas, cores e degradês da imagem) | `node cli/weasel.js imagem.png -o desenho.weasel` |
@@ -731,6 +732,7 @@ cli/media.js        acha e lê os sons (audio) para a linha de comando
 cli/web.js          servidor local do editor (npm run web), só com o Node; com --dir, a pasta e a galeria
 cli/godot-check.js  o weasel build --godot-check: o projeto do Godot que confere a interface
 cli/avisos.js       os avisos do que não aparece (o --check, o --info, o corpus e o conferidor do guia)
+cli/gifread.js      lê os quadros de um GIF, para o --diff … --frames
 .nojekyll           arquivo vazio: o GitHub Pages publica o editor como está, sem o Jekyll
 test/regress.js     testes de regressão; test/ref/ guarda as referências; test/casos/ tem um arquivo por função
 tools/versao.js     a versão nos três arquivos de uma vez (npm run versao 1.x.y); o npm test confere que batem

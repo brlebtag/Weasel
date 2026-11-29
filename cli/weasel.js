@@ -8,6 +8,7 @@ const { spawn } = require('child_process');
 const { W, loadImage, createCanvas } = require('./runtime');
 const GC = require('./godot-check');
 const { lookWarnings } = require('./avisos');
+const { decodeGif } = require('./gifread');
 const X = W.exporter;
 const V = require('./video');
 const { makeMediaResolver } = require('./media');
@@ -63,7 +64,8 @@ Saída:
       --guides            inclui as camadas "guide"
       --diff <arquivo>    o desenho contra outra versão (outro .weasel, com as mesmas opções, ou uma
                           imagem): quantos pontos mudaram e a caixa onde estão, nas coordenadas do
-                          arquivo; com -o, a imagem da diferença (o que mudou em vermelho)
+                          arquivo; com -o, a imagem da diferença (o que mudou em vermelho). Com
+                          --frames, todos os quadros da animação, contra um .weasel ou um .gif
       --grid[=passo]      png/jpg: a régua por cima do desenho, uma linha a cada 10 unidades do arquivo
                           (na pixel art, a cada bloco), mais forte a cada 5, com os números em cima e
                           à esquerda, fora do desenho (as coordenadas do --at)
@@ -207,6 +209,7 @@ Exemplos:
   weasel botao.weasel --at 31,12                   -> as linhas das formas nesse ponto
   weasel botao.weasel --grid -s 4 -o regua.png     -> a imagem com a régua do arquivo
   weasel botao.weasel --diff antes.weasel -o mudou.png  -> o que mudou, em vermelho
+  weasel heroi.weasel --diff antes.gif -a walk --frames  -> os quadros do andar que mudaram
   weasel botao.weasel --art "pixel size=2" -t -o botao_pixel.png
   weasel botao.weasel -o ui/botao.tres             -> botao.png, botao.tres, botao_hover.png…
   weasel build vitoriano                            -> vitoriano/assets/…, _folha.png e _tema.tres
@@ -1044,42 +1047,33 @@ async function run(o) {
 // --diff: o desenho (com as opções do comando) contra outra versão: outro .weasel, desenhado com as mesmas opções, ou
 // uma imagem que já existe. Diz quantos pontos mudaram e a caixa onde estão, nas coordenadas do arquivo; com -o, grava a
 // imagem da diferença (os pontos que mudaram em vermelho; com --grid, com a régua). Sem diferença, não grava nada.
+// Com --frames, compara todos os quadros da animação, contra outro .weasel ou contra um .gif (diffFrames).
 async function diffReport(model, o, format, source) {
   if (model.film) usage('--diff vale para desenhos (num filme, grave um quadro com --time e -o quadro.png, e compare as imagens)');
   if (o.variant === 'all' || o.expr === 'all') usage('--diff compara uma imagem de cada vez: --variant nome e --expr nome');
-  if (o.frames || o.contact || o.compare || o.trajectory) usage('use --diff sozinho (sem --frames, --contact, --compare nem --trajectory)');
+  if (o.contact || o.compare || o.trajectory) usage('use --diff sozinho (sem --contact, --compare nem --trajectory)');
   if (o.out && format !== 'png' && format !== 'jpg') usage('--diff grava a diferença em png ou jpg');
   if (o.variant && !model.variants.includes(o.variant)) usage(`variante "${o.variant}" não existe${model.variants.length ? ` (tem: ${model.variants.join(', ')})` : ''}`);
+  const other = o.diff, ext = path.extname(other).toLowerCase();
+  if (!fs.existsSync(other)) usage(`--diff: não achei "${other}"`);
+  if (o.frames) return diffFrames(model, o, format, source, other, ext);
   const anim = pickAnim(model, o.anim, false);
   if (!anim && o.frameSet) usage('--frame precisa de --anim');
   if (anim && o.frame >= model.animMap.get(anim).frames) usage(`--frame ${o.frame} não existe em "${anim}" (quadros 0 a ${model.animMap.get(anim).frames - 1})`);
   const rect = o.trim ? X.contentRect(model, [anim || null], o.margin) : { x: 0, y: 0, w: model.canvas.w, h: model.canvas.h };
   const opts = { scale: o.scale, transparent: o.transparent && format !== 'jpg', rect, guides: o.guides, joints: o.joints, refs: o.refImages || null, format: 'png', expr: o.expr || null };
   const mine = X.imageCanvas(model, anim, o.frame, opts);
-  const other = o.diff, ext = path.extname(other).toLowerCase();
-  if (!fs.existsSync(other)) usage(`--diff: não achei "${other}"`);
   let theirs;
   if (ext === '.weasel') {
-    // o outro desenho, com as mesmas opções (o include a partir da pasta dele)
-    let src = fs.readFileSync(other, 'utf8').replace(/^﻿/, '');
-    if (o.art) src += `${/\n$/.test(src) || !src ? '' : '\n'}art ${o.art}\n`;
-    const src2 = { src, name: other, base: path.basename(other).replace(/\.[^.]+$/, ''), dir: path.dirname(path.resolve(other)) };
-    const res2 = makeResolver(src2, new Set());
-    const m2 = W.lang.parse(src, { file: path.basename(other), resolve: res2, media: res2.media, image: (file) => fs.existsSync(path.resolve(src2.dir, file)), variant: o.variant || null, artLast: !!o.art, set: o.sets });
-    if (o.bg && o.bg !== 'none') m2.canvas.bg = o.bg;
-    const bad = m2.errors.filter((e) => e.level === 'error').length;
-    if (bad && !o.quiet) console.error(paint('33', 'aviso') + `: ${other} tem ${bad} erro(s); as linhas com erro ficam de fora, como no --force`);
-    if (m2.film) usage(`--diff: "${other}" é um filme; compare com outro desenho`);
-    if (anim && !m2.animMap.has(anim)) usage(`--diff: a animação "${anim}" não existe em "${other}"`);
-    if (o.variant && !m2.variants.includes(o.variant)) usage(`--diff: a variante "${o.variant}" não existe em "${other}"`);
-    if (o.expr && !m2.exprs.has(o.expr)) usage(`--diff: a expressão "${o.expr}" não existe em "${other}"`);
+    const m2 = diffOther(other, o, anim);
     theirs = X.imageCanvas(m2, anim, Math.min(o.frame, anim ? m2.animMap.get(anim).frames - 1 : 0), opts);
   } else if (['.png', '.jpg', '.jpeg', '.webp'].includes(ext)) {
     let img;
     try { img = await loadImage(fs.readFileSync(other)); } catch (e) { throw new Fail(`--diff: não consegui ler a imagem "${other}"`, 2); }
     theirs = createCanvas(img.width, img.height);
     theirs.getContext('2d').drawImage(img, 0, 0);
-  } else usage(`--diff "${other}": compare com um .weasel ou com uma imagem (.png, .jpg, .webp)`);
+  } else if (ext === '.gif') usage(`--diff "${other}": um GIF tem quadros; compare a animação inteira com -a nome --frames`);
+  else usage(`--diff "${other}": compare com um .weasel ou com uma imagem (.png, .jpg, .webp)`);
   const when = [anim ? `${anim}, quadro ${o.frame}` : 'a pose parada'];
   if (o.variant) when.push(`variante ${o.variant}`);
   if (o.expr) when.push(`expressão ${o.expr}`);
@@ -1094,14 +1088,94 @@ async function diffReport(model, o, format, source) {
     console.log(`${head}: nada mudou (os ${w}×${h} pontos são iguais)${o.out ? '; a imagem não foi gravada' : ''}`);
     return;
   }
+  console.log(`${head}: ${diffSay(D, w, h, rect, 'long')}`);
+  if (o.out) diffSave(D, o.out, o, format, rect, model);
+}
+// o outro .weasel do --diff, lido com as mesmas opções (o include a partir da pasta dele)
+function diffOther(other, o, anim) {
+  let src = fs.readFileSync(other, 'utf8').replace(/^﻿/, '');
+  if (o.art) src += `${/\n$/.test(src) || !src ? '' : '\n'}art ${o.art}\n`;
+  const src2 = { src, name: other, base: path.basename(other).replace(/\.[^.]+$/, ''), dir: path.dirname(path.resolve(other)) };
+  const res2 = makeResolver(src2, new Set());
+  const m2 = W.lang.parse(src, { file: path.basename(other), resolve: res2, media: res2.media, image: (file) => fs.existsSync(path.resolve(src2.dir, file)), variant: o.variant || null, artLast: !!o.art, set: o.sets });
+  if (o.bg && o.bg !== 'none') m2.canvas.bg = o.bg;
+  const bad = m2.errors.filter((e) => e.level === 'error').length;
+  if (bad && !o.quiet) console.error(paint('33', 'aviso') + `: ${other} tem ${bad} erro(s); as linhas com erro ficam de fora, como no --force`);
+  if (m2.film) usage(`--diff: "${other}" é um filme; compare com outro desenho`);
+  if (anim && !m2.animMap.has(anim)) usage(`--diff: a animação "${anim}" não existe em "${other}"`);
+  if (o.variant && !m2.variants.includes(o.variant)) usage(`--diff: a variante "${o.variant}" não existe em "${other}"`);
+  if (o.expr && !m2.exprs.has(o.expr)) usage(`--diff: a expressão "${o.expr}" não existe em "${other}"`);
+  return m2;
+}
+// quantos pontos mudaram e onde: a caixa nas coordenadas do arquivo (rect: o pedaço do arquivo que a imagem mostra)
+function diffSay(D, w, h, rect, style) {
   const k = w / rect.w, fx = (v) => String(Math.round((rect.x + v / k) * 10) / 10), fy = (v) => String(Math.round((rect.y + v / k) * 10) / 10);
   const part = D.changed / (w * h), pct = (part * 100).toFixed(part < 0.001 ? 3 : 1).replace('.', ',');
-  const b = D.box;
-  console.log(`${head}: ${D.changed} ponto(s) mudaram (${pct}% da imagem), todos na caixa ${fx(b.x0)},${fy(b.y0)} a ${fx(b.x1 + 1)},${fy(b.y1 + 1)} do arquivo; maior diferença de cor: ${D.worst} (de 255)`);
-  if (!o.out) return;
+  const b = D.box, box = `${fx(b.x0)},${fy(b.y0)} a ${fx(b.x1 + 1)},${fy(b.y1 + 1)}`;
+  return style === 'long'
+    ? `${D.changed} ponto(s) mudaram (${pct}% da imagem), todos na caixa ${box} do arquivo; maior diferença de cor: ${D.worst} (de 255)`
+    : `${D.changed} ponto(s) (${pct}%), na caixa ${box}; maior diferença ${D.worst}`;
+}
+// a imagem da diferença (com --grid, com a régua)
+function diffSave(D, file, o, format, rect, model) {
   let cv = D.canvas;
   if (o.grid !== null) cv = X.gridCanvas(cv, rect, o.grid !== true ? o.grid : model.art && model.art.style === 'pixel' ? model.art.size : 10).canvas;
-  save(o.out, format === 'jpg' ? cv.toBuffer('image/jpeg', o.quality / 100) : cv.toBuffer('image/png'), `${cv.width}×${cv.height}`, o.quiet);
+  save(file, format === 'jpg' ? cv.toBuffer('image/jpeg', o.quality / 100) : cv.toBuffer('image/png'), `${cv.width}×${cv.height}`, o.quiet);
+}
+// --diff … --frames: todos os quadros da animação (-a, ou a primeira). Contra outro .weasel, quadro a quadro; contra um
+// .gif, o desenho é gravado como o -o x.gif gravaria (com as 256 cores do GIF), e os quadros são comparados pelo tempo
+// (cada quadro de agora contra o que o GIF de antes mostrava naquele momento), com uma folga de 8 por cor, porque a
+// paleta do GIF muda um pouco quando outros quadros mudam. Com -o, uma imagem por quadro que mudou.
+async function diffFrames(model, o, format, source, other, ext) {
+  if (o.frameSet) usage('use --frame (um quadro) ou --frames (todos), não os dois');
+  const anim = pickAnim(model, o.anim, true), N = model.animMap.get(anim).frames;
+  const rect = o.trim ? X.contentRect(model, [anim], o.margin) : { x: 0, y: 0, w: model.canvas.w, h: model.canvas.h };
+  const when = [anim];
+  if (o.variant) when.push(`variante ${o.variant}`);
+  if (o.expr) when.push(`expressão ${o.expr}`);
+  const head = `${source.name} contra ${other} (${when.join(', ')})`, pairs = [], notes = [];
+  let w, h;
+  if (ext === '.weasel') {
+    const m2 = diffOther(other, o, anim), N2 = m2.animMap.get(anim).frames;
+    if (N2 !== N) notes.push(`${anim} tem ${N} quadros agora e ${N2} em ${other}: comparei os ${Math.min(N, N2)} primeiros`);
+    const opts = { scale: o.scale, transparent: o.transparent && format !== 'jpg', rect, guides: o.guides, joints: o.joints, refs: o.refImages || null, format: 'png', expr: o.expr || null };
+    for (let f = 0; f < Math.min(N, N2); f++) {
+      const a = X.imageCanvas(model, anim, f, opts), b = X.imageCanvas(m2, anim, f, opts);
+      if (a.width !== b.width || a.height !== b.height) { console.log(`${head}: o tamanho mudou, ${b.width}×${b.height} → ${a.width}×${a.height} (o canvas, o -s ou o --trim são outros?)`); return; }
+      w = a.width; h = a.height;
+      pairs.push({ f, mine: a.getContext('2d').getImageData(0, 0, w, h).data, theirs: b.getContext('2d').getImageData(0, 0, w, h).data });
+    }
+  } else if (ext === '.gif') {
+    if (o.expr) usage('--diff com um .gif: o GIF sai sem expressão; tire o --expr');
+    let theirs;
+    try { theirs = decodeGif(fs.readFileSync(other)); } catch (e) { throw new Fail(`--diff: não consegui ler o GIF "${other}" (${e.message})`, 2); }
+    const r = await X.gifBytes(model, anim, { scale: o.scale, transparent: o.transparent, trim: o.trim, margin: o.margin, dither: o.dither, speed: o.speed, guides: o.guides, joints: o.joints, refs: o.refImages || null });
+    const mine = decodeGif(Buffer.from(r.bytes));
+    if (mine.width !== theirs.width || mine.height !== theirs.height) { console.log(`${head}: o tamanho mudou, ${theirs.width}×${theirs.height} → ${mine.width}×${mine.height} (o canvas, o -s ou o --trim são outros?)`); return; }
+    w = mine.width; h = mine.height;
+    const span = (g) => g.frames.reduce((s, x) => s + Math.max(1, x.delay), 0);
+    if (span(mine) !== span(theirs)) notes.push(`o GIF de agora dura ${(span(mine) / 100).toFixed(2).replace('.', ',')} s e o de ${other}, ${(span(theirs) / 100).toFixed(2).replace('.', ',')} s: comparei cada quadro com o que o GIF mostrava no mesmo momento`);
+    let t = 0;
+    mine.frames.forEach((fr, f) => {
+      // o quadro do outro GIF na tela no meio deste quadro
+      const mid = t + Math.max(1, fr.delay) / 2;
+      let acc = 0, j = 0;
+      while (j < theirs.frames.length - 1 && acc + Math.max(1, theirs.frames[j].delay) <= mid) { acc += Math.max(1, theirs.frames[j].delay); j++; }
+      pairs.push({ f, mine: fr.data, theirs: theirs.frames[j].data });
+      t += Math.max(1, fr.delay);
+    });
+  } else usage(`--diff "${other}" com --frames: compare com um .weasel ou com um .gif (uma imagem tem um quadro só: use --frame)`);
+  for (const n of notes) if (!o.quiet) console.error(paint('33', 'aviso') + `: ${n}`);
+  // no GIF, as 256 cores mudam um pouco quando outros quadros mudam (a paleta é uma só): até 8 por cor não conta
+  const tol = ext === '.gif' ? 8 : 0, changed = [];
+  for (const p of pairs) {
+    const D = X.diffImages(p.theirs, p.mine, w, h, tol);
+    if (D.changed) changed.push({ f: p.f, D });
+  }
+  if (!changed.length) { console.log(`${head}: nada mudou nos ${pairs.length} quadros${o.out ? '; nenhuma imagem foi gravada' : ''}`); return; }
+  console.log(`${head}: ${changed.length} de ${pairs.length} quadros mudaram${tol ? ` (no GIF, uma diferença de até ${tol} em cada cor não conta: é da paleta de 256 cores)` : ''}`);
+  for (const c of changed) console.log(`  quadro ${c.f}: ${diffSay(c.D, w, h, rect, 'short')}`);
+  if (o.out) for (const c of changed) diffSave(c.D, withSuffix(o.out, '_' + String(c.f).padStart(3, '0')), o, format, rect, model);
 }
 
 // --at: as formas que pintam um ponto (ou que tocam uma caixa), da de cima para a de baixo, com o arquivo e a linha de
