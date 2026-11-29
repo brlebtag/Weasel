@@ -730,13 +730,15 @@ cli/film-worker.js  thread que renderiza quadros de um filme
 cli/media.js        acha e lê os sons (audio) para a linha de comando
 cli/web.js          servidor local do editor (npm run web), só com o Node; com --dir, a pasta e a galeria
 cli/godot-check.js  o weasel build --godot-check: o projeto do Godot que confere a interface
+cli/avisos.js       os avisos do que não aparece (o --check, o --info, o corpus e o conferidor do guia)
 .nojekyll           arquivo vazio: o GitHub Pages publica o editor como está, sem o Jekyll
 test/regress.js     testes de regressão; test/ref/ guarda as referências; test/casos/ tem um arquivo por função
 tools/versao.js     a versão nos três arquivos de uma vez (npm run versao 1.x.y); o npm test confere que batem
+tools/corpus.js     o --check em todos os desenhos do repositório, com o tempo (npm run corpus); --each mede um protótipo
 exemplos/           os exemplos do menu como arquivos .weasel
 docs/               imagens deste README, geradas pela linha de comando
 docs/logo.weasel    o logo, desenhado no próprio Weasel (logo.svg, logo.png e icone.png saem dele)
-docs/guia/          guia da linguagem: capítulos com exemplos; gerar.js faz as imagens (npm run docs)
+docs/guia/          guia da linguagem: capítulos com exemplos; gerar.js faz as imagens (npm run docs), blocos.js acha os exemplos
 referencia/         capturas do vídeo e transcrição do código mostrado
 ```
 

@@ -1,0 +1,22 @@
+--only naoaparece: saída 0
+test/casos/naoaparece/principal.weasel:3: aviso: pecas.weasel:2: a forma "placa" fica fora do canvas: não aparece na imagem. Confira a posição: o canvas vai de 0,0 a 120,80
+test/casos/naoaparece/principal.weasel:5: aviso: a forma "vidro" (as 2 cópias) fica escondida inteira atrás de "predio" (linha 9): não aparece. Escreva a forma depois dela (a linha de baixo pinta por cima), ou numa camada de cima
+2 desenhos (2 casos de teste)
+0 erros; 2 avisos: 0 da linguagem, 1 fora do canvas, 1 escondida, 0 menores que o bloco, 0 de texto sem contraste
+--only 01-primeiros: saída 0
+docs/guia/01-primeiros-passos.md:151: aviso: a forma "lua" fica fora do canvas: não aparece na imagem. Confira a posição: o canvas vai de 0,0 a 240,120
+10 desenhos (10 exemplos do guia)
+0 erros; 1 aviso: 0 da linguagem, 1 fora do canvas, 0 escondidas, 0 menores que o bloco, 0 de texto sem contraste
+--only ponto --each test/corpus_medida.js: saída 0
+test/casos/ponto/ponto.weasel: 8 formas, 4 camadas
+test/casos/ponto/tema.weasel: 0 formas, 0 camadas
+2 desenhos (2 casos de teste)
+0 erros; 0 avisos: 0 da linguagem, 0 fora do canvas, 0 escondidas, 0 menores que o bloco, 0 de texto sem contraste
+a medida: formas 8 · camadas 4
+--only ponto --quiet: saída 0
+2 desenhos (2 casos de teste)
+0 erros; 0 avisos: 0 da linguagem, 0 fora do canvas, 0 escondidas, 0 menores que o bloco, 0 de texto sem contraste
+--only nada_com_esse_nome: saída 2
+corpus: nenhum desenho com "nada_com_esse_nome" no nome
+--each nao_existe.js: saída 2
+corpus: não achei "nao_existe.js"

@@ -1,6 +1,6 @@
 # Ferramentas de trabalho: mudar e conferir o Weasel com menos improviso
 
-**Situação:** proposta de 29/11/2026. Veio da pergunta "durante as implementações, encontrou mais coisas para implementar para tornar o weasel mais próximo de um harness para você?", feita depois dos planos [Conferir o desenho](conferir-o-desenho.md) e [Três vistas com arte traçada](proposta-melhorias-weasel-vistas.md). **A etapa 1 (`npm run versao`) saiu na 1.92.1**, no mesmo dia: veja [como ficou](#como-ficou-a-etapa-1-1921-29112026). As outras esperam, cada uma, o seu "pode fazer".
+**Situação:** proposta de 29/11/2026. Veio da pergunta "durante as implementações, encontrou mais coisas para implementar para tornar o weasel mais próximo de um harness para você?", feita depois dos planos [Conferir o desenho](conferir-o-desenho.md) e [Três vistas com arte traçada](proposta-melhorias-weasel-vistas.md). **A etapa 1 (`npm run versao`) saiu na 1.92.1**, no mesmo dia: veja [como ficou](#como-ficou-a-etapa-1-1921-29112026). Depois, você pediu para fazer todas as etapas, com um commit e um envio para cada versão; as perguntas abertas ficaram com as recomendações, e cada "Como ficou" diz o que foi escolhido. **A etapa 2 (`npm run corpus`) saiu na 1.92.2**: veja [como ficou](#como-ficou-a-etapa-2-1922-29112026).
 
 ## O problema
 
@@ -108,7 +108,7 @@ http://localhost:5317/?abrir=vistas_chao.weasel&anim=andar&frame=2&view=right
 | Etapa | O quê | Versão |
 |---|---|---|
 | 1 | `npm run versao` e a conferência no `npm test`: **feita** | 1.92.1 |
-| 2 | `npm run corpus` | 1.92.2 |
+| 2 | `npm run corpus`: **feita** | 1.92.2 |
 | 3 | `<!-- aviso: … -->` no guia, com os avisos do `--check`; o andar que afunda volta para o capítulo 17 | 1.92.3 |
 | 4 | `--diff … --frames`, também com um GIF | 1.93.0 |
 | 5 | o editor aberto num estado certo, e o `W.app.state()` | 1.94.0 |
@@ -135,6 +135,18 @@ O item 1, com as perguntas 1, 2 e 8 respondidas pela recomendação: a pasta `to
 - **O que mudou em relação ao planejado:** o `--force`, que o plano não tinha. Sem ele, uma troca pela metade (o caso que deu origem ao item) só se consertaria à mão.
 - **De passagem:** a "Estrutura do projeto" do README não tinha o `cli/godot-check.js`, da 1.91.0; ganhou a linha junto com a do `tools/versao.js`.
 - **Testes e guia:** o caso `_versao` (conferir, trocar, a versão pela metade com o `--check`, a recusa e o `--force`, a mesma versão, a menor, a que não é versão, sem a versão e sem o `index.html`; a versão da dependência no lock não muda). O `CLAUDE.md` e o README (a estrutura e os testes) ensinam o comando. O guia não muda: ele é de quem desenha, e o comando é de quem muda o Weasel.
+
+## Como ficou a etapa 2 (1.92.2, 29/11/2026)
+
+O item 3 do plano (a ordem sugerida o pôs como etapa 2).
+
+- **`tools/corpus.js`** (`npm run corpus`) roda o `--check` em todos os desenhos do repositório: os 17 exemplos, os 114 arquivos dos casos de teste (com as subpastas, como os pacotes e os `include`) e os 495 exemplos do guia (os blocos com as marcas; um `<!-- arquivo: … -->` vale para os exemplos seguintes do capítulo, como no `npm run docs`). Mostra os erros e os avisos de cada um, com o arquivo e a linha (no guia, a linha do capítulo), e o resumo: quantos desenhos, o tempo, o mais lento e os avisos por tipo.
+- **Hoje:** 626 desenhos em 3,8 s (o mais lento, a cidade do capítulo 6, 157 ms); 1 erro e 17 avisos, todos de propósito: o erro e quase todos os avisos são dos casos de teste que conferem as mensagens, e os do guia são a lua do capítulo 1 e o sol do capítulo 25.
+- **`--each medida.js`:** um arquivo com `module.exports = (d) => …`, chamado em cada desenho com o modelo, o código, o `parse` (para as variantes) e os avisos; ele devolve as linhas a mostrar e, se quiser, números para somar no fim. `test/corpus_medida.js` é um exemplo (quantas formas e camadas).
+- **`--only texto`** escolhe os desenhos pelo nome; **`--quiet`** mostra só o resumo; **`--no-time`** tira os tempos (os testes usam).
+- **Dividido com o resto:** o jeito de achar os exemplos do guia (`blocks` e `resolver`) foi do `docs/guia/gerar.js` para `docs/guia/blocos.js`, e os avisos do que não aparece (`lookWarnings`) foram do `cli/weasel.js` para `cli/avisos.js`, com o tipo de cada aviso (`fora`, `escondida`, `pequena`, `contraste`). A linha de comando e o guia saem iguais.
+- **O que mudou em relação ao planejado:** no guia, o corpus não confere as imagens guia (`ref`), como o `npm run docs` não confere; nos arquivos, confere, como a linha de comando. A primeira rodada achou um aviso falso por isso (`não achei a imagem "rascunho.png"`, num exemplo da referência).
+- **Testes:** o caso `_corpus` (`--only` em três grupos, a medida com a soma, o `--quiet` e os dois erros). O `CLAUDE.md` (no protótipo, com medidas) e o README (a estrutura do projeto) ensinam o comando.
 
 ## Para decidir
 

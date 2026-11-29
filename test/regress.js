@@ -1220,6 +1220,24 @@ async function versionCase() {
   await check('_versao', 'versao.txt', 'text', lines.join('\n') + '\n');
 }
 
+// npm run corpus (tools/corpus.js, 1.92.2): só alguns desenhos (--only), sem os tempos: os avisos com a linha certa (de
+// um arquivo, de um include e de um exemplo do guia), a medida de test/corpus_medida.js com a soma, e os erros.
+async function corpusCase() {
+  console.log(paint('1', '_corpus'));
+  const lines = [];
+  const run = (a) => {
+    const r = spawnSync(process.execPath, [path.join(ROOT, 'tools', 'corpus.js'), ...a, '--no-time'], { encoding: 'utf8', cwd: ROOT });
+    lines.push(`${a.join(' ')}: saída ${r.status}`, ...(r.stdout + r.stderr).split(/\r?\n/).filter(Boolean));
+  };
+  run(['--only', 'naoaparece']);
+  run(['--only', '01-primeiros']);
+  run(['--only', 'ponto', '--each', 'test/corpus_medida.js']);
+  run(['--only', 'ponto', '--quiet']);
+  run(['--only', 'nada_com_esse_nome']);
+  run(['--each', 'nao_existe.js']);
+  await check('_corpus', 'corpus.txt', 'text', lines.join('\n') + '\n');
+}
+
 // anim … from= to=: as peças de transição da sprite sheet (test/casos/transicao_pecas.weasel). Confere os erros
 // e avisos, que as animações de antes saem iguais com e sem transições, as peças (nomes, de onde partem, o peso,
 // a animação que vale para only=), o once com every= e o Godot (sem loop; com esqueleto, espelhadas).
@@ -1811,6 +1829,7 @@ async function main() {
   if (!only.length || only.some((o) => '_naoaparece'.includes(o))) await unseenCase();
   if (!only.length || only.some((o) => '_godot_conferir'.includes(o))) await godotCheckCase();
   if (!only.length || only.some((o) => '_versao'.includes(o))) await versionCase();
+  if (!only.length || only.some((o) => '_corpus'.includes(o))) await corpusCase();
   if (!only.length || only.some((o) => '_tracado'.includes(o))) await traceCase();
   const secs = ((Date.now() - t0) / 1000).toFixed(1);
   console.log('');

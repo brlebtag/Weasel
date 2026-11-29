@@ -17,6 +17,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const { blocks, resolver } = require('./blocos');
 const { spawnSync } = require('child_process');
 const { W } = require('../../cli/runtime');
 const { makeMediaResolver } = require('../../cli/media');
@@ -84,34 +85,7 @@ if (!only.length || only.some((o) => KEYS_MD.includes(o))) {
   if (CHECK) { if (now !== page) { keysBad++; console.log(`${KEYS_MD}: a página está velha (rode npm run docs)`); } } else if (now !== page) fs.writeFileSync(file, page);
 }
 
-// Os blocos de cada capítulo, com as ordens que vêm antes deles.
-function blocks(file) {
-  const text = fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
-  const out = [];
-  const re = /((?:<!--\s*(?:gerar|conferir|arquivo)\b[^>]*-->\s*\n)+)```weasel\n([\s\S]*?)\n```/g;
-  let m;
-  while ((m = re.exec(text))) {
-    const jobs = [...m[1].matchAll(/<!--\s*(gerar|conferir|arquivo)\b:?\s*([^>]*?)\s*-->/g)].map((d) => ({ kind: d[1], rest: d[2] }));
-    const line = text.slice(0, m.index + m[1].length).split('\n').length + 1;
-    out.push({ code: m[2], line, jobs, text });
-  }
-  return out;
-}
-
-function resolver(dir) {
-  const dirs = new Map();
-  return (name, from) => {
-    const p = path.resolve(dirs.get(from) || dir, name);
-    try {
-      const t = fs.readFileSync(p, 'utf8').replace(/^﻿/, '');
-      dirs.set(name, path.dirname(p));
-      return t;
-    } catch (e) {
-      return null;
-    }
-  };
-}
-
+// Os blocos de cada capítulo, com as ordens que vêm antes deles: o blocks e o resolver estão em blocos.js.
 const files = fs.readdirSync(GUIA).filter((f) => /\.md$/.test(f)).sort().filter((f) => !only.length || only.some((o) => f.includes(o)));
 let bad = keysBad, made = 0, checked = 0;
 const used = new Set();
