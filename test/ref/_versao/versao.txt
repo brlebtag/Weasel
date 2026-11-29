@@ -1,0 +1,29 @@
+conferir: saída 0
+versão 1.2.3: package.json, package-lock.json (2) e index.html (3 ?v=) batem
+trocar: saída 0
+package.json: 1.2.3 → 1.3.0
+package-lock.json: 1.2.3 → 1.3.0 (2)
+index.html: 1.2.3 → 1.3.0 (3 ?v=)
+conferir de novo: saída 0
+versão 1.3.0: package.json, package-lock.json (2) e index.html (3 ?v=) batem
+a dependência do lock ficou: 1.0.11
+pela metade: conferir: saída 1
+versao: as versões não batem: package.json em 1.3.1, package-lock.json em 1.3.0; index.html com 2 de 3 ?v= em 1.3.0. Para acertar: npm run versao 1.3.1 -- --force
+pela metade: trocar: saída 1
+versao: as versões não batem (package.json em 1.3.1, package-lock.json em 1.3.0; index.html com 2 de 3 ?v= em 1.3.0), e nada mudou. Para trocar todas: npm run versao 1.3.1 -- --force
+pela metade: --force: saída 0
+package.json: já estava em 1.3.1
+package-lock.json: 1.3.0 → 1.3.1 (2)
+index.html: 1.3.1 e 1.3.0 → 1.3.1 (3 ?v=)
+depois do --force: saída 0
+versão 1.3.1: package.json, package-lock.json (2) e index.html (3 ?v=) batem
+a mesma: saída 0
+versão 1.3.1: já está nos três (package.json, package-lock.json (2) e index.html (3 ?v=))
+menor: saída 1
+versao: 1.2.0 é menor que a versão de agora (1.3.1), e nada mudou. Para voltar mesmo: npm run versao 1.2.0 -- --force
+não é versão: saída 2
+versao: "1.4" não é uma versão: use três números, como 1.93.0
+sem a versão: saída 2
+versao: diga a versão nova: npm run versao 1.93.0 (ou --check, para só conferir)
+sem o index.html: saída 2
+versao: não achei index.html em <pasta> (rode da pasta do Weasel, ou use --dir)

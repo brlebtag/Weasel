@@ -1,6 +1,6 @@
 # Ferramentas de trabalho: mudar e conferir o Weasel com menos improviso
 
-**Situação:** proposta de 29/11/2026. Veio da pergunta "durante as implementações, encontrou mais coisas para implementar para tornar o weasel mais próximo de um harness para você?", feita depois dos planos [Conferir o desenho](conferir-o-desenho.md) e [Três vistas com arte traçada](proposta-melhorias-weasel-vistas.md). Nada foi feito ainda. Cada etapa espera o seu "pode fazer".
+**Situação:** proposta de 29/11/2026. Veio da pergunta "durante as implementações, encontrou mais coisas para implementar para tornar o weasel mais próximo de um harness para você?", feita depois dos planos [Conferir o desenho](conferir-o-desenho.md) e [Três vistas com arte traçada](proposta-melhorias-weasel-vistas.md). **A etapa 1 (`npm run versao`) saiu na 1.92.1**, no mesmo dia: veja [como ficou](#como-ficou-a-etapa-1-1921-29112026). As outras esperam, cada uma, o seu "pode fazer".
 
 ## O problema
 
@@ -107,7 +107,7 @@ http://localhost:5317/?abrir=vistas_chao.weasel&anim=andar&frame=2&view=right
 
 | Etapa | O quê | Versão |
 |---|---|---|
-| 1 | `npm run versao` e a conferência no `npm test` | 1.92.1 |
+| 1 | `npm run versao` e a conferência no `npm test`: **feita** | 1.92.1 |
 | 2 | `npm run corpus` | 1.92.2 |
 | 3 | `<!-- aviso: … -->` no guia, com os avisos do `--check`; o andar que afunda volta para o capítulo 17 | 1.92.3 |
 | 4 | `--diff … --frames`, também com um GIF | 1.93.0 |
@@ -123,13 +123,26 @@ Por que essa ordem:
 - **Testes do editor num navegador automático:** precisariam de uma dependência (um navegador por fora), e o editor não ganha dependências. O endereço da etapa 5 e o `W.app.state()` deixam a conferência no navegador do app mais firme, sem isso.
 - **O `--info` em JSON:** continua de fora, como no plano [Conferir o desenho](conferir-o-desenho.md).
 
+## Como ficou a etapa 1 (1.92.1, 29/11/2026)
+
+O item 1, com as perguntas 1, 2 e 8 respondidas pela recomendação: a pasta `tools/`, a conferência no `npm test` e a versão 1.92.x.
+
+- **`tools/versao.js`** (`npm run versao 1.92.1`): acha a versão no `package.json`, nas duas linhas do `package-lock.json` (no começo e no pacote `""`; as versões das dependências ficam como estão) e em todos os `?v=` do `index.html`, e troca as três de uma vez. Diz o que mudou em cada arquivo, ou que ele já estava na versão nova.
+- **Ele recusa,** sem mudar nada e dizendo o que fazer: os três arquivos em versões diferentes (diz qual está em qual), uma versão menor que a de agora e um texto que não é versão (três números). **`--force`** troca mesmo assim, para consertar uma troca que parou no meio.
+- **`--check`** só confere. O `npm test` roda primeiro `node tools/versao.js --check`: uma versão pela metade para o teste com a mensagem `as versões não batem: …` e o comando que acerta.
+- **`--dir pasta`:** outra pasta do Weasel; os testes usam uma cópia de mentira dos três arquivos.
+- **Esta versão foi trocada pelo comando novo** (`npm run versao 1.92.1`).
+- **O que mudou em relação ao planejado:** o `--force`, que o plano não tinha. Sem ele, uma troca pela metade (o caso que deu origem ao item) só se consertaria à mão.
+- **De passagem:** a "Estrutura do projeto" do README não tinha o `cli/godot-check.js`, da 1.91.0; ganhou a linha junto com a do `tools/versao.js`.
+- **Testes e guia:** o caso `_versao` (conferir, trocar, a versão pela metade com o `--check`, a recusa e o `--force`, a mesma versão, a menor, a que não é versão, sem a versão e sem o `index.html`; a versão da dependência no lock não muda). O `CLAUDE.md` e o README (a estrutura e os testes) ensinam o comando. O guia não muda: ele é de quem desenha, e o comando é de quem muda o Weasel.
+
 ## Para decidir
 
-1. **Onde ficam os scripts de trabalho** (`versao.js`, `corpus.js`): numa pasta nova `tools/` (recomendado, com uma linha na "Estrutura do projeto" do README), ou em `test/`?
-2. **A conferência das versões no `npm test`:** entra (recomendado), ou fica só no `npm run versao`?
+1. **Decidido em 29/11/2026, como recomendado:** os scripts de trabalho ficam na pasta nova `tools/`.
+2. **Decidido em 29/11/2026, como recomendado:** o `npm test` confere que as versões batem.
 3. **A marca do guia:** só `<!-- aviso: … -->` (recomendado), ou também `<!-- erro: … -->` para um exemplo que mostra um erro de propósito?
 4. **O conferidor do guia olha os avisos do `--check`** (o que não aparece), com os 2 exemplos de hoje marcados (recomendado), ou só os avisos da linguagem?
 5. **`--diff --frames` com `-o`:** uma imagem por quadro que mudou (recomendado, como o `--frames`), ou uma folha só, como o `--contact`?
 6. **`--diff` com um GIF:** entra na etapa 4 (recomendado: foi o que faltou nos GIFs do guia), ou fica para depois?
 7. **O endereço do editor:** só no modo pasta (recomendado, onde o `?abrir=` já existe), ou também com os arquivos guardados no navegador?
-8. **As versões:** as etapas 1 a 3 como 1.92.x (recomendado: não mudam o que o Weasel faz), ou uma versão nova cada?
+8. **Decidido em 29/11/2026, como recomendado:** as etapas 1 a 3 saem como 1.92.x.

@@ -688,7 +688,7 @@ Os mesmos exemplos estão em [`exemplos/`](exemplos/) como arquivos `.weasel`.
 
 ## Testes
 
-`npm test` renderiza todos os exemplos e compara com as referências guardadas em [`test/ref/`](test/ref/): a pose, cada variante, um quadro do meio de cada animação, a sprite sheet de todas as animações com o JSON, o `.tres` do Godot, o SVG, a ordem da pintura, o resumo do `--info` e o codificador de GIF. Os arquivos de [`test/casos/`](test/casos/) testam uma função nova cada (pontos de encaixe, peças das variantes, ordem de pintura, desenhar aos poucos, transições, o esqueleto do Godot, expressões e marcadores, e as formas que dobram, caminhos, animações combinadas, morph e repeat), com o SVG do meio de cada animação. No filme, confere a linha do tempo de 6 em 6 quadros (onde está cada ator, que quadro da animação toca, para onde a câmera olha), alguns quadros prontos, os sons, bocas e legendas, o EDL e o FCPXML para o editor de vídeo e o desenho da linha do tempo do editor.
+`npm test` confere primeiro que a versão é a mesma no `package.json`, no `package-lock.json` e nos `?v=` do `index.html` (`npm run versao 1.x.y` troca os três de uma vez). Depois, renderiza todos os exemplos e compara com as referências guardadas em [`test/ref/`](test/ref/): a pose, cada variante, um quadro do meio de cada animação, a sprite sheet de todas as animações com o JSON, o `.tres` do Godot, o SVG, a ordem da pintura, o resumo do `--info` e o codificador de GIF. Os arquivos de [`test/casos/`](test/casos/) testam uma função nova cada (pontos de encaixe, peças das variantes, ordem de pintura, desenhar aos poucos, transições, o esqueleto do Godot, expressões e marcadores, e as formas que dobram, caminhos, animações combinadas, morph e repeat), com o SVG do meio de cada animação. No filme, confere a linha do tempo de 6 em 6 quadros (onde está cada ator, que quadro da animação toca, para onde a câmera olha), alguns quadros prontos, os sons, bocas e legendas, o EDL e o FCPXML para o editor de vídeo e o desenho da linha do tempo do editor.
 
 As referências dos desenhos foram gravadas antes de o filme existir, então o teste mostra que os desenhos e as exportações de jogo continuam iguais. Quando algo muda, o teste diz o que foi e grava a saída nova em `test/out/`, com uma imagem dos pixels diferentes em vermelho. Se a mudança foi de propósito, `npm run test:update` regrava as referências; `node test/regress.js coruja` roda só os casos com esse nome.
 
@@ -729,8 +729,10 @@ cli/video.js        filme na linha de comando: ffmpeg, sequência, GIF, render e
 cli/film-worker.js  thread que renderiza quadros de um filme
 cli/media.js        acha e lê os sons (audio) para a linha de comando
 cli/web.js          servidor local do editor (npm run web), só com o Node; com --dir, a pasta e a galeria
+cli/godot-check.js  o weasel build --godot-check: o projeto do Godot que confere a interface
 .nojekyll           arquivo vazio: o GitHub Pages publica o editor como está, sem o Jekyll
 test/regress.js     testes de regressão; test/ref/ guarda as referências; test/casos/ tem um arquivo por função
+tools/versao.js     a versão nos três arquivos de uma vez (npm run versao 1.x.y); o npm test confere que batem
 exemplos/           os exemplos do menu como arquivos .weasel
 docs/               imagens deste README, geradas pela linha de comando
 docs/logo.weasel    o logo, desenhado no próprio Weasel (logo.svg, logo.png e icone.png saem dele)

@@ -9,7 +9,7 @@ Para **desenhar** num `.weasel` (peças, ícones, interface, pacotes de assets),
 - **Toda ideia nova vira um plano** em [`docs/planos/`](docs/planos/README.md): o que muda no Weasel, o que muda no jogo, as recomendações e o que falta decidir. O plano ganha uma linha em "Ainda abertos" no README da pasta.
 - **Nada começa sem o "pode fazer" do usuário.** A proposta é explicada de novo antes, e cada etapa de um plano espera o seu próprio "pode fazer".
 - **Primeiro um protótipo, com medidas**, quando a ideia é incerta (fora do repositório ou em `.claude/`, que o git ignora, menos as skills). O resultado volta para o plano.
-- **Cada etapa é uma versão:** `package.json`, `package-lock.json` e os `?v=` do `index.html` mudam juntos. O commit é `Weasel 1.x.y: o que mudou`, com o detalhe no corpo; um plano novo é `Planos: nome do plano`. No fim do plano, a seção "Como ficou" conta o que foi feito e o que mudou em relação ao planejado.
+- **Cada etapa é uma versão:** `package.json`, `package-lock.json` e os `?v=` do `index.html` mudam juntos: `npm run versao 1.x.y` troca os três, e o `npm test` confere que eles batem. O commit é `Weasel 1.x.y: o que mudou`, com o detalhe no corpo; um plano novo é `Planos: nome do plano`. No fim do plano, a seção "Como ficou" conta o que foi feito e o que mudou em relação ao planejado.
 - **O guia acompanha cada mudança:** o capítulo que ensina, a referência (`docs/guia/20-referencia.md`), a ajuda da linha de comando, a ajuda F1 do editor e o README.
 
 ## Regras do código

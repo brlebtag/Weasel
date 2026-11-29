@@ -1184,6 +1184,42 @@ async function godotCheckCase() {
   await check('_godot_conferir', 'godot_conferir.txt', 'text', lines.join('\n') + '\n');
 }
 
+// npm run versao (tools/versao.js, 1.92.1), numa cópia de mentira dos três arquivos: conferir, trocar, a versão pela
+// metade (o --check pega, a troca recusa, o --force conserta), a versão menor e a que não é versão.
+async function versionCase() {
+  console.log(paint('1', '_versao'));
+  const dir = path.join(OUT, '_versao');
+  fs.rmSync(dir, { recursive: true, force: true });
+  fs.mkdirSync(dir, { recursive: true });
+  const write = (pkg, lock, html) => {
+    fs.writeFileSync(path.join(dir, 'package.json'), `{\n  "name": "weasel",\n  "version": "${pkg}",\n  "dependencies": {\n    "@napi-rs/canvas": "1.0.11"\n  }\n}\n`);
+    fs.writeFileSync(path.join(dir, 'package-lock.json'), `{\n  "name": "weasel",\n  "version": "${lock[0]}",\n  "lockfileVersion": 3,\n  "packages": {\n    "": {\n      "name": "weasel",\n      "version": "${lock[1]}"\n    },\n    "node_modules/@napi-rs/canvas": {\n      "version": "1.0.11"\n    }\n  }\n}\n`);
+    fs.writeFileSync(path.join(dir, 'index.html'), html.map((v, i) => `<script src="js/f${i}.js?v=${v}"></script>`).join('\n') + '\n');
+  };
+  const lines = [];
+  const run = (what, a) => {
+    const r = spawnSync(process.execPath, [path.join(ROOT, 'tools', 'versao.js'), ...a, '--dir', dir], { encoding: 'utf8' });
+    lines.push(`${what}: saída ${r.status}`, ...(r.stdout + r.stderr).split(/\r?\n/).filter(Boolean).map((l) => l.split(dir).join('<pasta>')));
+  };
+  write('1.2.3', ['1.2.3', '1.2.3'], ['1.2.3', '1.2.3', '1.2.3']);
+  run('conferir', ['--check']);
+  run('trocar', ['1.3.0']);
+  run('conferir de novo', ['--check']);
+  lines.push(`a dependência do lock ficou: ${/"node_modules\/@napi-rs\/canvas": \{\s*"version": "1\.0\.11"/.test(fs.readFileSync(path.join(dir, 'package-lock.json'), 'utf8')) ? '1.0.11' : 'MUDOU'}`);
+  write('1.3.1', ['1.3.0', '1.3.0'], ['1.3.1', '1.3.0', '1.3.0']);
+  run('pela metade: conferir', ['--check']);
+  run('pela metade: trocar', ['1.3.1']);
+  run('pela metade: --force', ['1.3.1', '--force']);
+  run('depois do --force', ['--check']);
+  run('a mesma', ['1.3.1']);
+  run('menor', ['1.2.0']);
+  run('não é versão', ['1.4']);
+  run('sem a versão', []);
+  fs.rmSync(path.join(dir, 'index.html'));
+  run('sem o index.html', ['--check']);
+  await check('_versao', 'versao.txt', 'text', lines.join('\n') + '\n');
+}
+
 // anim … from= to=: as peças de transição da sprite sheet (test/casos/transicao_pecas.weasel). Confere os erros
 // e avisos, que as animações de antes saem iguais com e sem transições, as peças (nomes, de onde partem, o peso,
 // a animação que vale para only=), o once com every= e o Godot (sem loop; com esqueleto, espelhadas).
@@ -1774,6 +1810,7 @@ async function main() {
   if (!only.length || only.some((o) => '_diferenca'.includes(o))) await diffCase();
   if (!only.length || only.some((o) => '_naoaparece'.includes(o))) await unseenCase();
   if (!only.length || only.some((o) => '_godot_conferir'.includes(o))) await godotCheckCase();
+  if (!only.length || only.some((o) => '_versao'.includes(o))) await versionCase();
   if (!only.length || only.some((o) => '_tracado'.includes(o))) await traceCase();
   const secs = ((Date.now() - t0) / 1000).toFixed(1);
   console.log('');
