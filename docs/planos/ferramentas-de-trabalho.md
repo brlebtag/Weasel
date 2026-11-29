@@ -1,0 +1,135 @@
+# Ferramentas de trabalho: mudar e conferir o Weasel com menos improviso
+
+**Situação:** proposta de 29/11/2026. Veio da pergunta "durante as implementações, encontrou mais coisas para implementar para tornar o weasel mais próximo de um harness para você?", feita depois dos planos [Conferir o desenho](conferir-o-desenho.md) e [Três vistas com arte traçada](proposta-melhorias-weasel-vistas.md). Nada foi feito ainda. Cada etapa espera o seu "pode fazer".
+
+## O problema
+
+Nas etapas de 28 e 29/11/2026, o Claude teve de escrever ferramentas por fora, na pasta de rascunho da sessão, ou contornar um limite. Cada vez, o trabalho funcionou, mas com mais risco ou mais tempo:
+
+- **A versão.** Cada etapa muda o `package.json`, o `package-lock.json` (em dois lugares) e os 47 `?v=` do `index.html`. Um script de rascunho (`versao.js`) fazia isso; numa das vezes, ele parou no meio: o `package.json` e o `package-lock.json` mudaram, e o `index.html` não.
+- **O aviso no guia.** Um exemplo do guia não pode dar aviso: o conferidor conta qualquer aviso como problema. Na etapa E das três vistas, o andar que afunda (o exemplo do problema) saiu do exemplo e ficou só no texto.
+- **O editor no navegador.** Para conferir o player, os cliques na lista de animações não pegaram; a animação foi escolhida pelo seletor por fora, e as formas foram achadas varrendo a tela com o `hitsAt`.
+- **Animações inteiras.** O `--diff` compara um quadro. Para provar que os GIFs do guia tinham os mesmos quadros, foi preciso escrever um leitor de GIF (`gifcmp.js`, umas 70 linhas, sem dependências).
+- **Medir em todos os desenhos.** O protótipo dos avisos do que não aparece rodou num script de rascunho (`medir.js`) nos exemplos, nos casos de teste e nos exemplos do guia. Foi ele que mostrou 166 avisos, quase todos falsos, na primeira versão, e 2 certos na segunda. Um protótipo novo teria de escrever de novo a mesma coisa.
+
+Os três rascunhos (`versao.js`, `gifcmp.js` e `medir.js`) estão na pasta de rascunho da sessão, que pode ser apagada; cada etapa refaz o que precisar no repositório.
+
+## O que já existe (e fica como está)
+
+- `npm test`, `npm run test:update` e `node test/regress.js nome` (só os casos com esse nome); `npm run docs` e o filtro dele (`node docs/guia/gerar.js 17-jogo`).
+- No guia, as marcas `<!-- gerar: … -->`, `<!-- conferir -->` e `<!-- arquivo: … -->` antes de um exemplo.
+- No modo pasta (`npm run web -- --dir pasta`), o endereço `?abrir=caminho.weasel` abre um arquivo (a galeria usa).
+- O `--diff` de um quadro (1.89.0), o `--check` com os avisos do que não aparece (1.90.0).
+
+## As propostas
+
+### 1. A versão de uma vez: `npm run versao`
+
+```
+npm run versao 1.93.0
+```
+
+```
+package.json: 1.92.0 → 1.93.0
+package-lock.json: 1.92.0 → 1.93.0 (2)
+index.html: 1.92.0 → 1.93.0 (47 ?v=)
+```
+
+- Confere antes de mudar: os três arquivos têm de estar na mesma versão, e todos os `?v=` do `index.html` iguais. Senão, não muda nada e diz qual arquivo está diferente.
+- A versão nova tem de ter três números (`1.93.0`).
+- **No `npm test`:** uma conferência curta de que as três versões batem. Um commit com a versão pela metade não passa.
+
+### 2. Um aviso esperado no guia: `<!-- aviso: … -->`
+
+```
+<!-- gerar: img/17_chao.png --contact --guides -s 0.7 -->
+<!-- aviso: o pé afunda no chão -->
+```
+
+- O exemplo pode dar o aviso que contém aquele texto, e só ele. Um aviso a mais é problema, como hoje. Uma marca sem o aviso também é problema: o guia não promete um aviso que não sai.
+- **Os avisos do que não aparece também:** o conferidor passa a olhar, além dos avisos da linguagem, os do `--check` (fora do `canvas`, escondida, menor que o bloco). Nos exemplos do guia de hoje, saem 2, os dois de propósito: a lua do capítulo 1 e o sol do capítulo 25. Eles ganham a marca, e um exemplo novo com uma forma escondida sem querer é pego. O custo: uns 3 s a mais no `npm test` (o tempo medido do protótipo, nos 535 desenhos).
+- **Depois:** o andar que afunda volta para o exemplo do capítulo 17, e o capítulo 25 mostra o aviso do `--check` junto com o exemplo errado.
+
+### 3. Medir em todos os desenhos: `npm run corpus`
+
+```
+npm run corpus
+```
+
+```
+536 desenhos (os exemplos, os casos de teste e os exemplos do guia), 3,2 s; o mais lento: 06-componentes.md:602, 151 ms
+avisos: 2 (fora do canvas 1, escondida 1)
+  01-primeiros-passos.md:149: a forma "lua" fica fora do canvas…
+  25-problemas.md:299: a forma "sol" fica escondida inteira atrás de "ceu"…
+```
+
+- Roda o `--check` em todos os desenhos do repositório: os exemplos, os casos de teste e os exemplos do guia (com os arquivos das marcas `arquivo:`, como o `npm run docs`). Os filmes ficam de fora das contas que não valem para eles.
+- **`npm run corpus -- --each medida.js`:** para um protótipo, um arquivo que devolve, para cada desenho, as linhas a mostrar (e o que somar). É o `medir.js` dos avisos, sem precisar escrevê-lo de novo.
+- **Como:** o jeito de achar os exemplos do guia (o `blocks` do `docs/guia/gerar.js`) passa para um arquivo que o `gerar.js` e o `corpus` usam.
+
+### 4. O que mudou numa animação: `--diff … --frames`
+
+```
+weasel walk.weasel --diff antes.weasel -a walk --frames
+```
+
+```
+walk.weasel contra antes.weasel (walk): 3 de 8 quadros mudaram
+  quadro 3: 212 pontos, na caixa 18,6 a 40,20; maior diferença 96
+  quadro 5: 40 pontos, na caixa 30,8 a 36,14; maior diferença 12
+  quadro 6: 198 pontos, na caixa 18,6 a 40,22; maior diferença 90
+```
+
+- Com `--frames`, o `--diff` compara todos os quadros da animação e diz quais mudaram. Hoje, `--diff` com `--frames` dá erro, e sem `--frames` continua comparando um quadro: nada muda para o que existe.
+- Com `-o`, uma imagem por quadro que mudou (`mudou_003.png`, como o `--frames` faz).
+- **Um GIF do outro lado:** `--diff antes.gif -a walk --frames` lê os quadros do GIF (o leitor do rascunho vai para a linha de comando, sem dependências) e compara pelo tempo, como o teste dos GIFs do guia fez.
+
+### 5. O editor aberto num estado certo
+
+```
+npm run web -- --dir test/casos
+http://localhost:5317/?abrir=vistas_chao.weasel&anim=andar&frame=2&view=right
+```
+
+- O `?abrir=` do modo pasta ganha `anim=`, `frame=` e `view=` (a direção do player nas três vistas), e também `variant=` e `expr=`. O editor abre o arquivo e põe o player ali, parado.
+- Só muda o que se vê: o código não muda, e o Ctrl+Z não ganha nada.
+- **`W.app.state()`:** o arquivo, a animação, o quadro, a vista e a linha do cursor, para o Claude ler no navegador sem olhar a tela.
+- Serve também para você: um endereço que mostra "este quadro, desta animação" a quem abrir a mesma pasta.
+
+## No Weasel e no jogo
+
+- **Weasel:** as propostas 1, 2 e 3 são do trabalho no repositório (o `npm test`, o guia e as medidas); nenhuma muda o que o Weasel desenha. A 4 é uma combinação nova de opções, que hoje dá erro. A 5 é um endereço novo do editor, que só muda o que se vê.
+- **Jogo:** nada muda.
+- **A skill `weasel`:** a 4 entra no ciclo de conferir (mexi numa animação: só esses quadros mudaram?). O `CLAUDE.md` ganha o `npm run versao` e o `npm run corpus` na parte "Como o trabalho anda".
+- **O guia:** a 4 no capítulo 22 e a 5 no capítulo 23 (o modo pasta); a 2 muda o jeito de escrever o guia (o README do guia, se ele explicar as marcas).
+
+## Ordem sugerida
+
+| Etapa | O quê | Versão |
+|---|---|---|
+| 1 | `npm run versao` e a conferência no `npm test` | 1.92.1 |
+| 2 | `npm run corpus` | 1.92.2 |
+| 3 | `<!-- aviso: … -->` no guia, com os avisos do `--check`; o andar que afunda volta para o capítulo 17 | 1.92.3 |
+| 4 | `--diff … --frames`, também com um GIF | 1.93.0 |
+| 5 | o editor aberto num estado certo, e o `W.app.state()` | 1.94.0 |
+
+Por que essa ordem:
+- **1 primeiro:** é a menor, e cada etapa seguinte já a usa.
+- **2 antes de 3:** o corpus divide com o guia o jeito de achar os exemplos, e a etapa 3 usa os avisos do `--check` nos exemplos do guia, que o corpus já roda.
+- **4 e 5 por último:** são as que mudam o que você usa (uma opção da linha de comando e um endereço do editor); as outras são do trabalho no repositório.
+
+## O que ficou de fora
+
+- **Testes do editor num navegador automático:** precisariam de uma dependência (um navegador por fora), e o editor não ganha dependências. O endereço da etapa 5 e o `W.app.state()` deixam a conferência no navegador do app mais firme, sem isso.
+- **O `--info` em JSON:** continua de fora, como no plano [Conferir o desenho](conferir-o-desenho.md).
+
+## Para decidir
+
+1. **Onde ficam os scripts de trabalho** (`versao.js`, `corpus.js`): numa pasta nova `tools/` (recomendado, com uma linha na "Estrutura do projeto" do README), ou em `test/`?
+2. **A conferência das versões no `npm test`:** entra (recomendado), ou fica só no `npm run versao`?
+3. **A marca do guia:** só `<!-- aviso: … -->` (recomendado), ou também `<!-- erro: … -->` para um exemplo que mostra um erro de propósito?
+4. **O conferidor do guia olha os avisos do `--check`** (o que não aparece), com os 2 exemplos de hoje marcados (recomendado), ou só os avisos da linguagem?
+5. **`--diff --frames` com `-o`:** uma imagem por quadro que mudou (recomendado, como o `--frames`), ou uma folha só, como o `--contact`?
+6. **`--diff` com um GIF:** entra na etapa 4 (recomendado: foi o que faltou nos GIFs do guia), ou fica para depois?
+7. **O endereço do editor:** só no modo pasta (recomendado, onde o `?abrir=` já existe), ou também com os arquivos guardados no navegador?
+8. **As versões:** as etapas 1 a 3 como 1.92.x (recomendado: não mudam o que o Weasel faz), ou uma versão nova cada?
