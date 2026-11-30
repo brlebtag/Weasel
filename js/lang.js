@@ -1480,17 +1480,24 @@
         if (a.key !== 'show' && a.key !== 'hide' && !m.palette.has(a.key)) bad(v.st, a, `"${a.key}" não está na palette: a variante só troca cores que a palette já tem`, 'warn');
       }
     }
-    // variante escolhida: troca valores da palette antes de qualquer cor ser usada
-    for (const v of variantStmts) {
-      if (v.name !== opts.variant) continue;
+    // variante escolhida: troca valores da palette antes de qualquer cor ser usada. Com a+b (docs/planos/
+    // variantes-no-jogo.md, etapa 3), as variantes entram na ordem escrita: as cores se somam, e quando duas trocam a
+    // mesma cor por valores diferentes, vale a da última (com um aviso); o show= e o hide= também se somam, mais abaixo
+    const chosen = opts.variant ? String(opts.variant).split('+').filter(Boolean) : [];
+    const chosenStmts = chosen.map((n) => variantStmts.find((v) => v.name === n)).filter(Boolean);
+    const setBy = new Map();
+    for (const v of chosenStmts) {
       for (const a of v.st.attrs.values()) {
         if (a.key === 'show' || a.key === 'hide') continue;
         const val = paletteValue(v.st, a);
-        if (val !== undefined) m.palette.set(a.key, val);
+        if (val === undefined) continue;
+        const was = setBy.get(a.key);
+        if (was && was.v !== v && JSON.stringify(was.val) !== JSON.stringify(val)) bad(v.st, a, `na soma ${chosen.join('+')}, ${was.v.name} e ${v.name} trocam a cor "${a.key}": vale a de ${v.name}, a última`, 'warn');
+        setBy.set(a.key, { v, val });
+        m.palette.set(a.key, val);
       }
-      m.variant = v.name;
     }
-    if (opts.variant && !m.variant) m.variant = null;
+    m.variant = chosenStmts.length && chosenStmts.length === chosen.length ? chosen.join('+') : null;
 
     // gradientes
     for (const st of gradientStmts) {
@@ -2562,15 +2569,21 @@
     // mostra, e o que a variante esconde continua contando (js/views.js)
     for (const x of ownHidden) x.ownHidden = true;
     const variantShown = new Set(variantStmts.flatMap((v) => (v.st.attrs.has('show') ? v.st.attrs.get('show').text.split(',') : [])));
-    // variante com show= e hide=: peças (formas ou camadas) que aparecem ou somem nessa versão
+    // variante com show= e hide=: peças (formas ou camadas) que aparecem ou somem nessa versão (com a+b, na ordem
+    // escrita: a última que fala de uma peça vale)
     for (const v of variantStmts) {
+      for (const k of ['show', 'hide']) {
+        const a = v.st.attrs.get(k);
+        if (!a) continue;
+        for (const n of a.text.split(',').filter(Boolean)) if (!m.layerMap.get(n) && !m.named.get(n)) bad(v.st, a, `${k}: "${n}" não é forma nem camada`, 'warn');
+      }
+    }
+    for (const v of chosenStmts) {
       for (const k of ['show', 'hide']) {
         const a = v.st.attrs.get(k);
         if (!a) continue;
         for (const n of a.text.split(',').filter(Boolean)) {
           const ly = m.layerMap.get(n), els = m.named.get(n);
-          if (!ly && !els) { bad(v.st, a, `${k}: "${n}" não é forma nem camada`, 'warn'); continue; }
-          if (v.name !== opts.variant) continue;
           if (ly) ly.hidden = k === 'hide';
           if (els) for (const e of els) e.hidden = k === 'hide';
         }
@@ -3266,7 +3279,9 @@
     function variantOf(st, a, ac) {
       const v = a.text === 'none' ? '' : a.text;
       if (!ac.model) return null;
-      if (v && !ac.model.variants.includes(v)) { bad(st, a, `o ator "${ac.name}" não tem a variante "${v}"${ac.model.variants.length ? ` (tem: ${ac.model.variants.join(', ')})` : ''}`); return null; }
+      // a soma a+b (variantes-no-jogo.md, etapa 3): cada parte precisa existir
+      const miss = v ? v.split('+').find((x) => !ac.model.variants.includes(x)) : undefined;
+      if (v && miss !== undefined) { bad(st, a, `o ator "${ac.name}" não tem a variante "${miss}"${ac.model.variants.length ? ` (tem: ${ac.model.variants.join(', ')})` : ''}`); return null; }
       if (!ac.models.has(v)) ac.models.set(v, loadSub(st, { from: a.vfrom, to: a.to }, ac.file, v, false));
       return v;
     }
@@ -3805,9 +3820,8 @@
       instantiate(def, layer, ctx, 0, false);
       sink = null;
       for (const el of pv.elements) linkEl(el, pv.named);
-      // a variante escolhida também mostra e esconde as peças do def
-      for (const v of variantStmts) {
-        if (v.name !== opts.variant) continue;
+      // a variante escolhida também mostra e esconde as peças do def (com a+b, na ordem escrita)
+      for (const v of chosenStmts) {
         for (const k of ['show', 'hide']) {
           const a = v.st.attrs.get(k);
           if (a) for (const n of a.text.split(',')) for (const e of pv.named.get(n) || []) e.hidden = k === 'hide';

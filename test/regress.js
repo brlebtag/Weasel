@@ -529,6 +529,14 @@ async function overlayCase() {
   await check('_adesivo', 'boneco.tscn', 'text', scene);
   run([rel(file), '--overlay', '--variant', 'noite', '-f', 'sheet', '-o', rel(path.join(dir, 'folha', 'boneco.png'))]);
   lines.push(`arquivos da folha: ${fs.readdirSync(path.join(dir, 'folha')).sort().join(', ')}`);
+  // 1.103.0 (variantes-no-jogo.md, etapa 3): a soma de variantes (a+b, na ordem) e o adesivo da combinação
+  const sum = (v) => load(file, v);
+  const hid = (m, n) => m.elements.filter((e) => e.name === n).every((e) => e.hidden);
+  lines.push('', `armado+apagada: o escudo ${hid(sum('armado+apagada'), 'escudoF') ? 'escondido' : 'aparece'}, o brilho ${hid(sum('armado+apagada'), 'brilho') ? 'escondido' : 'aparece'}; apagada+armado igual: ${hid(sum('apagada+armado'), 'brilho') && !hid(sum('apagada+armado'), 'escudoF')}; noite+armado: roupa ${sum('noite+armado').palette.get('roupa')}, model.variant ${sum('noite+armado').variant}`);
+  fs.writeFileSync(path.join(dir, 'conflito.weasel'), fs.readFileSync(file, 'utf8') + 'variant dia roupa=#7aa0d0\n');
+  lines.push(`noite+dia (as duas trocam a roupa): ${W.lang.parse(fs.readFileSync(path.join(dir, 'conflito.weasel'), 'utf8'), { file: 'x', variant: 'noite+dia' }).errors.filter((e) => /na soma/.test(e.msg)).map((e) => e.msg).join(' | ')}; a roupa fica ${W.lang.parse(fs.readFileSync(path.join(dir, 'conflito.weasel'), 'utf8'), { file: 'x', variant: 'noite+dia' }).palette.get('roupa')}`);
+  run([rel(file), '--overlay', '--variant', 'armado+noite', '-o', rel(path.join(dir, 'soma', 'boneco.tscn'))]);
+  run([rel(file), '--variant', 'armado+sumiu', '-o', 'x.png']);
   for (const args of [[rel(file), '--overlay', '-o', 'x.gif'], [rel(file), '--overlay', '--rig', '-o', 'x.tscn'], [rel(file), '--overlay', '--variant', 'dia', '-o', 'x.png'], ['test/casos/vistas_chao.weasel', '--overlay', '-o', 'x.tscn']]) run(args);
   await check('_adesivo', 'adesivo.txt', 'text', lines.join('\n') + '\n');
 }

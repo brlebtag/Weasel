@@ -1,6 +1,6 @@
 # Variantes no jogo: o que o soldado achou depois do adesivo
 
-**Situação:** proposta de 30/11/2026. **O item 1 (o defeito) saiu na 1.101.1** e **a etapa 2 (a conta base + adesivo e a mensagem do resto) na 1.102.0**, no mesmo dia: veja como ficaram o [item 1](#como-ficou-o-item-1-11011-30112026) e a [etapa 2](#como-ficou-a-etapa-2-11020-30112026). Os outros esperam você.
+**Situação:** proposta de 30/11/2026. **O item 1 (o defeito) saiu na 1.101.1**, **a etapa 2 (a conta base + adesivo e a mensagem do resto) na 1.102.0** e **a etapa 3 (`--variant a+b` e o aviso dos adesivos que se sobrepõem) na 1.103.0**, no mesmo dia: veja como ficaram o [item 1](#como-ficou-o-item-1-11011-30112026), a [etapa 2](#como-ficou-a-etapa-2-11020-30112026) e a [etapa 3](#como-ficou-a-etapa-3-11030-30112026). Os outros esperam você.
 
 **Origem:** escrito pelo Claude no projeto ZombieEscapeRoom, ao passar o soldado para as versões 1.94.1 a 1.101.0 (o plano [Personagem com equipamento](personagem-com-equipamento.md)). As armas passaram a começar escondidas (a `key` as mostra), as sombras foram recortadas em cada parte (`clip=` na forma), e os 7 estágios da evolução saíram como adesivos (`--overlay`), conferidos no Godot 4.7.2. Funcionou, mas no caminho apareceram um resto do defeito da etapa 1, dois limites do adesivo e três conferências que o Claude teve de fazer com scripts por fora. Este plano ainda não entrou no índice (`README.md`).
 
@@ -85,7 +85,7 @@ O soldado foi reescrito com o `clip=` na forma (1.96.0): saíram 31 linhas, e a 
 |---|---|---|
 | 1 | o escondido de um `def` e a forma escondida solta (o defeito) | ainda muda imagens de hoje |
 | 2 | a conta base + adesivo e a mensagem do resto (**feita**, 1.102.0) | pequena, e diz quando o adesivo não serve |
-| 3 | `--variant a+b` e o aviso dos adesivos que se sobrepõem | conferir as combinações que o jogo usa |
+| 3 | `--variant a+b` e o aviso dos adesivos que se sobrepõem (**feita**, 1.103.0) | conferir as combinações que o jogo usa |
 | 4 | `variant … sheet` com `--overlay` | tira o arquivo à parte |
 | 5 | `--diff` entre duas folhas PNG | conferir exportações de fora |
 | 6 | `godot-check` | a maior, e precisa do Godot instalado |
@@ -108,8 +108,17 @@ O soldado foi reescrito com o `clip=` na forma (1.96.0): saíram 31 linhas, e a 
 - **O que mudou nas saídas:** as mensagens do `--overlay`; os adesivos do teste mudaram porque o boneco ganhou o brilho (o recorte ficou maior).
 - **O que ficou para a etapa 4:** fazer alguma coisa quando o adesivo não serve (a variante sair como folha inteira, `variant … sheet`). Por enquanto, o aviso manda exportar a variante à parte.
 
+## Como ficou a etapa 3 (1.103.0, 30/11/2026)
+
+- **A soma:** `--variant estagio4_gas+apagada` aplica as variantes na ordem escrita ([js/lang.js](../../js/lang.js)). As cores se somam; uma cor que as duas trocam por valores diferentes fica com a da última, com um aviso (`na soma noite+dia, noite e dia trocam a cor "roupa": vale a de dia, a última`). O `show=` e o `hide=` se juntam, na ordem (o que a última diz de uma peça vale), também dentro dos componentes. Vale no PNG, no `--compare`, no `--contact`, no `--diff`, no `--overlay` e no `variant=` do `actor` (o filme). Uma parte que não existe dá erro com o nome dela.
+- **O adesivo da combinação:** `--overlay --variant armado+noite` faz o adesivo da soma contra a base; na cena, o nó `Adesivo_armado+noite`, que o `variante("armado+noite", true)` liga. Conferido no Godot 4.7.2: o nome com `+` vale, e o nó carrega e liga.
+- **O aviso dos adesivos que se sobrepõem:** depois de gravar os adesivos, o `--overlay` conta, para cada par, os pontos que os dois mudam, por animação, e escreve um aviso só, com cada par que se cruza (`armado e noite: 428 pontos, em golpe_down`) e o conserto (o adesivo da combinação). Um bloco só, porque pares que o jogo nunca liga juntos (dois estágios) também se cruzam.
+- **O que mudou em relação ao planejado:** nada no jeito; a regra da cor que vem da última foi a recomendada.
+- **O teste** (`_adesivo`): a soma (o escudo aparece e o brilho some em `armado+apagada`, nas duas ordens), o aviso da cor, o adesivo da combinação pela linha de comando, a variante que falta e o aviso dos adesivos que se cruzam.
+- **O guia:** o capítulo 16 (o aviso e o adesivo da combinação), o 22 (o `--variant a+b`), a referência (`variant`), a ajuda da linha de comando e a skill `weasel`.
+
 ## Para decidir
 
 1. **No item 2, a folha inteira escolhida no arquivo (`sheet`) ou o adesivo que apaga (a máscara e um material no Godot)?** Recomendação: a folha inteira primeiro, porque não pede nada novo no Godot.
-2. **No item 3, a soma das variantes com `+`:** quando duas variantes trocam a mesma cor, vale a última? Recomendação: sim, com um aviso.
+2. **Decidido em 30/11/2026, como recomendado:** na soma, a cor que as duas trocam é a da última, com um aviso.
 3. **No item 4, o `godot-check`:** um comando do Weasel, que precisa saber onde está o Godot, ou um script `.gd` que o Weasel exporta junto da cena, para rodar com `godot --headless -s`? Recomendação: o script exportado, porque não prende o Weasel a um Godot instalado.

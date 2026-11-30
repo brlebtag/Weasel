@@ -1307,6 +1307,7 @@ ellipse estrela 240,40 4 c=#ffffff hidden
 - Sem escolher a versão, nenhuma vale. Na linha de comando, `--variant all` exporta todas.
 - Um nome que não está na `palette` dá aviso e vira um nome novo: um erro de digitação (`variant noite cue=#000`) aparece no `--check`.
 - Linhas `variant` com o mesmo nome se somam.
+- Duas variantes ao mesmo tempo: `--variant estagio2+apagada` (e `variant=estagio2+apagada` no `actor`) aplica as duas, na ordem escrita. O `show=` e o `hide=` se juntam (o que a última diz de uma peça vale), e uma cor que as duas trocam por valores diferentes fica com a da última, com um aviso.
 - A variante troca a `palette` antes de qualquer cor ser usada: chega aos gradientes, aos padrões, ao fundo, às luzes e às formas. Mas não chega às cores do `art` (`paper=`, `c=`, `inks=`).
 - Uma cópia (`variant noite sombra=ceu`) pega o valor final de `ceu`, com todas as linhas `palette`.
 - No `show=` e no `hide=`, um nome que não existe dá aviso. Um nome que é forma e camada troca as duas. Eles valem também dentro dos componentes.

@@ -735,7 +735,8 @@ $AnimationPlayer.variante("armado", false)  # some
 - O recorte é o de todas as versões juntas, para tudo caber na mesma grade. `--variant nome` faz só o adesivo daquela variante.
 
 **Cuidado:**
-- Dois adesivos que mudam os mesmos pontos (a máscara e o elmo, os dois na cabeça) não se somam certo: cada um foi feito contra a base sozinha. Para a combinação, faça uma variante dela (`variant elmo_mascara show=elmo,mascara`), que ganha o adesivo dela.
+- Dois adesivos que mudam os mesmos pontos (a máscara e o elmo, os dois na cabeça) não se somam certo: cada um foi feito contra a base sozinha. O `--overlay` avisa, num bloco só, cada par que se cruza, com quantos pontos e em que animações. Os que o jogo nunca liga juntos (dois estágios) podem ficar como estão. Para uma combinação que o jogo liga junto, faça o adesivo dela: `--overlay --variant elmo+mascara` sai com o nó `Adesivo_elmo+mascara`, que o jogo liga no lugar dos dois (`variante("elmo+mascara", true)`).
+- Para **ver** duas variantes juntas, sem exportar: `--variant elmo+mascara` vale no PNG, no `--compare`, no `--contact` e no `--diff`.
 - **O adesivo só pinta por cima: ele não apaga.** Uma variante que esconde alguma coisa que passa do corpo (a lanterna apagada, sem o brilho em volta da lente) não sai certa como adesivo: o brilho da base continua lá. O `--overlay` confere cada adesivo (ele pinta o adesivo por cima da base, em números, e compara com a variante) e diz na linha dele: `por cima da base, dá a variante`, ou quantos pontos ficam diferentes. Quando não dá, sai um aviso com o quanto sobra e o que fazer:
 
   ```

@@ -416,7 +416,7 @@ Um SVG da coruja e um de cada variante de cor: `coruja.svg`, `coruja_neve.svg` e
 | `-t`, `--transparent` | fundo transparente, no lugar do `bg=` do `canvas` | — | desligada |
 | `--trim` | recorta a imagem em volta do desenho, deixando uma margem | `--trim`; ou com a margem: `--trim=20` ou `--trim 20`, de 0 a 1000 pixels do desenho | desligada; a margem, 8 |
 | `-q`, `--quality` | a qualidade do JPG: mais alta, melhor e maior | de 1 a 100 | 92 |
-| `--variant` | as cores de uma variante | o nome de uma `variant`; ou `all`: o desenho normal e um arquivo para cada variante | o desenho normal |
+| `--variant` | as cores de uma variante | o nome de uma `variant`; `a+b`: as duas somadas, na ordem (o `show=` e o `hide=` se juntam; a cor que as duas trocam é a da última, com um aviso); ou `all`: o desenho normal e um arquivo para cada variante | o desenho normal |
 | `--guides` | inclui as camadas `guide` | — | desligada: as camadas `guide` não saem |
 | `--joints` | as juntas dos ossos, para conferir os pivôs: uma bolinha em cada uma e um traço até a do pai. Nas [três vistas](17-jogo-tres-vistas.md#quando-as-vistas-não-batem-sidexy-e-backxy), a junta de cada vista (em azul, a desenhada: `side=x,y` ou `back=x,y`) | — | desligada |
 | `--refs` | desenha as imagens guia (`ref`) por baixo, para conferir o traço | — | desligada |
@@ -513,7 +513,7 @@ Uma linha por animação.
 | `-t`, `--transparent` | fundo transparente | — | desligada |
 | `-s`, `--scale` | a escala | de 0.05 a 16 | 1 |
 | `--normal` | salva também o normal map, na mesma arrumação (`sprites_normal.png`) | — | desligada |
-| `--variant` | uma variante; `all` = uma folha para cada | o nome de uma `variant`, ou `all` | o desenho normal |
+| `--variant` | uma variante; `all` = uma folha para cada | o nome de uma `variant`, a soma `a+b`, ou `all` | o desenho normal |
 | `--overlay` | a folha sem variante e, para cada variante, um adesivo: a folha na mesma grade, só com os pontos que ela muda (também na cena do Godot por quadros: `-o x.tscn`). Com `--variant nome`, só o adesivo dela | — | desligada |
 
 - `--cols` só vale com `--layout grid`.

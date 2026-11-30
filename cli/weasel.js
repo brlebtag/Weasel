@@ -40,7 +40,8 @@ Saída:
                           -a "idle walk*3 jump" (na ordem; *3 repete 3 vezes)
       --frame <n>         quadro do png/jpg/svg (o mesmo número usado em key; começa em 0)
       --frames            png/jpg/svg: salva todos os quadros, um arquivo por quadro
-      --variant <nome>    variante de cores; "all" exporta todas (sufixo _variante)
+      --variant <nome>    variante de cores; "all" exporta todas (sufixo _variante); a+b soma as variantes,
+                          na ordem (o show= e o hide= se juntam, e a cor trocada pelas duas é a da última)
       --overlay           folha (sheet, png) e Godot por quadros (tscn, godot): a versão sem variante
                           inteira e, de cada variante, um adesivo na mesma grade, só com os pontos que
                           ela muda (sufixo _variante); na cena, o nó Adesivo_variante, que o ajudante
@@ -598,6 +599,9 @@ function checkOut(out, format, film) {
 
 // os arquivos de um pacote (imagens com canvas, textos com text): as imagens comprimem juntas, cada uma numa thread
 // do libuv (encode, os mesmos bytes do toBuffer)
+// --variant a+b (a soma das variantes, na ordem): a primeira parte que o desenho não tem, ou null
+const missingVariant = (m, v) => String(v).split('+').find((x) => !x || !m.variants.includes(x)) || null;
+
 const encodeAll = (files) => Promise.all(files.map((f) => (f.canvas ? f.canvas.encode('png') : Buffer.from(f.text))));
 // saveLog: a lista onde o weasel build anota cada arquivo salvo (null fora do build)
 let saveLog = null;
@@ -670,7 +674,7 @@ async function varySheet(o, model, parse, source) {
   if (o.diff !== null) usage('use --vary sem --diff');
   const axes = o.vary.map((v) => (v.name === 'variant' ? { name: 'variant', values: v.values[0] === 'all' ? [null, ...model.variants] : v.values } : v));
   for (const ax of axes) {
-    if (ax.name === 'variant') { for (const x of ax.values) if (x && !model.variants.includes(x)) usage(`variante "${x}" não existe${model.variants.length ? ` (tem: ${model.variants.join(', ')})` : ''}`); }
+    if (ax.name === 'variant') { for (const x of ax.values) if (x && missingVariant(model, x) !== null) usage(`variante "${missingVariant(model, x)}" não existe${model.variants.length ? ` (tem: ${model.variants.join(', ')})` : ''}`); }
     else if (!model.letNames.has(ax.name) && !o.quiet) console.error(paint('33', 'aviso') + `: --vary ${ax.name}: o arquivo não tem let ${ax.name}, então as opções saem iguais`);
   }
   const cols = axes[0].values, rows = axes[1] ? axes[1].values : [undefined];
@@ -1020,7 +1024,7 @@ async function run(o) {
     console.error(`weasel: ${nErr} erro(s); nada foi exportado (use --force para exportar ignorando as linhas com erro).`);
     return { code: 1, watched };
   }
-  if (o.variant && o.variant !== 'all' && !model.variants.includes(o.variant)) usage(`variante "${o.variant}" não existe${model.variants.length ? ` (tem: ${model.variants.join(', ')})` : ''}`);
+  if (o.variant && o.variant !== 'all' && missingVariant(model, o.variant) !== null) usage(`variante "${missingVariant(model, o.variant)}" não existe${model.variants.length ? ` (tem: ${model.variants.join(', ')})` : ''}`);
   if (o.vary.length) { await varySheet(o, model, parse, source); return { code: 0, watched }; }
 
   let format = o.format || formatFromOut(o.out) || (model.film ? (o.frameSet || o.time !== null || o.contact ? 'png' : 'mp4') : 'png');
@@ -1084,7 +1088,7 @@ async function diffReport(model, o, format, source) {
   if (o.variant === 'all' || o.expr === 'all') usage('--diff compara uma imagem de cada vez: --variant nome e --expr nome');
   if (o.contact || o.compare || o.trajectory) usage('use --diff sozinho (sem --contact, --compare nem --trajectory)');
   if (o.out && format !== 'png' && format !== 'jpg') usage('--diff grava a diferença em png ou jpg');
-  if (o.variant && !model.variants.includes(o.variant)) usage(`variante "${o.variant}" não existe${model.variants.length ? ` (tem: ${model.variants.join(', ')})` : ''}`);
+  if (o.variant && missingVariant(model, o.variant) !== null) usage(`variante "${missingVariant(model, o.variant)}" não existe${model.variants.length ? ` (tem: ${model.variants.join(', ')})` : ''}`);
   const other = o.diff, ext = path.extname(other).toLowerCase();
   if (!fs.existsSync(other)) usage(`--diff: não achei "${other}"`);
   // --frames sem -a, contra um .weasel: todas as animações (um .gif guarda uma só: vale a do -a, ou a primeira)
@@ -1136,7 +1140,7 @@ function diffOther(other, o, anim) {
   if (bad && !o.quiet) console.error(paint('33', 'aviso') + `: ${other} tem ${bad} erro(s); as linhas com erro ficam de fora, como no --force`);
   if (m2.film) usage(`--diff: "${other}" é um filme; compare com outro desenho`);
   if (anim && !m2.animMap.has(anim)) usage(`--diff: a animação "${anim}" não existe em "${other}"`);
-  if (o.variant && !m2.variants.includes(o.variant)) usage(`--diff: a variante "${o.variant}" não existe em "${other}"`);
+  if (o.variant && missingVariant(m2, o.variant) !== null) usage(`--diff: a variante "${missingVariant(m2, o.variant)}" não existe em "${other}"`);
   if (o.expr && !m2.exprs.has(o.expr)) usage(`--diff: a expressão "${o.expr}" não existe em "${other}"`);
   return m2;
 }
@@ -1274,7 +1278,7 @@ function atReport(model, o) {
   const S = W.scene;
   if (model.film) usage('--at vale para desenhos; num filme, confira o ator no arquivo dele');
   if (o.variant === 'all') usage('--at olha uma variante de cada vez: --variant nome');
-  if (o.variant && !model.variants.includes(o.variant)) usage(`variante "${o.variant}" não existe${model.variants.length ? ` (tem: ${model.variants.join(', ')})` : ''}`);
+  if (o.variant && missingVariant(model, o.variant) !== null) usage(`variante "${missingVariant(model, o.variant)}" não existe${model.variants.length ? ` (tem: ${model.variants.join(', ')})` : ''}`);
   if (o.expr === 'all') usage('--at olha uma expressão de cada vez: --expr nome');
   const anim = pickAnim(model, o.anim, false);
   if (!anim && o.frameSet) usage('--frame precisa de --anim');
@@ -1365,7 +1369,7 @@ async function overlayExport(o, format, source, parse) {
   if (!['tscn', 'godot', 'sheet', 'png'].includes(format)) usage('--overlay sai na folha (-f sheet, ou -o x.png) e no Godot (-o x.tscn, ou -f godot)');
   const base = parse(null);
   if (!base.variants.length) usage('--overlay precisa de variantes (variant): o adesivo é o que cada uma muda');
-  if (o.variant && o.variant !== 'all' && !base.variants.includes(o.variant)) usage(`variante "${o.variant}" não existe (tem: ${base.variants.join(', ')})`);
+  if (o.variant && o.variant !== 'all' && missingVariant(base, o.variant) !== null) usage(`variante "${missingVariant(base, o.variant)}" não existe (tem: ${base.variants.join(', ')})`);
   if (format === 'tscn' && (o.rig === true || (o.rig !== false && base.godot && base.godot.rig === 'bones'))) usage('--overlay vale na cena por quadros; com esqueleto (rig=bones), use --no-rig');
   if (base.tileset) usage('--overlay não vale num tileset');
   if (format === 'png' && o.frames) usage('use --overlay ou --frames, não os dois');
@@ -1387,6 +1391,30 @@ async function overlayExport(o, format, source, parse) {
   // a linha de cada adesivo e a conferência (X.overlayCanvas): por cima da base, ele dá a variante? Quando não dá (a
   // variante apaga alguma coisa da base), um aviso à parte diz quanto sobra e o que fazer
   const say = (r, v, ov) => `${r.canvas.width}×${r.canvas.height}, adesivo da variante ${v}: ${ov.changed} pontos mudam; ${ov.off ? `por cima da base, ${ov.off} ficam diferentes da variante` : 'por cima da base, dá a variante'}`;
+  // os adesivos que mudam os mesmos pontos: ligados juntos, não se somam certo (cada um foi feito contra a base
+  // sozinha). Um aviso só, com cada par, quantos pontos e em que animações (as que o jogo nunca liga juntas, como dois
+  // estágios, podem ficar como estão)
+  const made = [];
+  const overlaps = (list, sheet) => {
+    if (list.length < 2 || o.quiet) return;
+    const w = sheet.canvas.width, h = sheet.canvas.height;
+    const A = list.map((x) => { const d = x.canvas.getContext('2d').getImageData(0, 0, w, h).data, a = new Uint8Array(w * h); for (let i = 0; i < a.length; i++) a[i] = d[i * 4 + 3] > 0 ? 1 : 0; return a; });
+    const rows = [];
+    for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
+      let n = 0;
+      const by = new Map();
+      for (const c of sheet.cells) {
+        let k = 0;
+        for (let y = c.y; y < c.y + sheet.fh; y++) for (let x = c.x; x < c.x + sheet.fw; x++) { const p = y * w + x; if (A[i][p] && A[j][p]) k++; }
+        if (k) { n += k; by.set(c.name || 'pose', (by.get(c.name || 'pose') || 0) + k); }
+      }
+      if (n) rows.push(`  ${list[i].name} e ${list[j].name}: ${n} pontos, em ${[...by.keys()].slice(0, 4).join(', ')}${by.size > 4 ? ` e mais ${by.size - 4}` : ''}`);
+    }
+    if (!rows.length) return;
+    console.error(paint('33', 'aviso') + ': estes adesivos mudam os mesmos pontos; ligados juntos no jogo, não se somam certo (cada um foi feito contra a base sozinha):');
+    for (const l of rows) console.error(l);
+    console.error('  para uma combinação que o jogo liga junto, faça o adesivo dela: --overlay --variant a+b (ou uma variante com as duas)');
+  };
   const check = (v, ov) => {
     if (!ov.off || o.quiet) return;
     console.error(paint('33', 'aviso') + `: o adesivo da variante ${v} não dá a variante por cima da base: ${ov.off} pontos ficam diferentes (até ${ov.worst} de 255${ov.extra > 2 ? `; até ${ov.extra} de transparência a mais, onde a variante apaga alguma coisa da base, e o adesivo só pinta por cima` : ''}). Para ela, use a folha inteira: --variant ${v}, sem --overlay`);
@@ -1406,8 +1434,10 @@ async function overlayExport(o, format, source, parse) {
       const r = pv.sheet, ov = X.overlayCanvas(pkg.sheet.canvas, r.canvas);
       save(path.join(dir, `${b}_${v.name}.png`), await ov.canvas.encode('png'), say(r, v.name, ov), o.quiet);
       check(v.name, ov);
+      made.push({ name: v.name, canvas: ov.canvas });
       save(path.join(dir, `${b}_${v.name}.tres`), Buffer.from(pv.files.find((f) => f.name.endsWith('.tres')).text), `SpriteFrames do adesivo ${v.name}`, o.quiet);
     }
+    overlaps(made, pkg.sheet);
     return;
   }
   // a folha (PNG + JSON) ou o Godot (PNG + .tres): a da base e um adesivo por variante, com o mesmo JSON (a grade)
@@ -1427,8 +1457,10 @@ async function overlayExport(o, format, source, parse) {
     const ov = X.overlayCanvas(r.canvas, rv.canvas);
     save(path.join(path.dirname(pngFile), name), await ov.canvas.encode('png'), say(rv, v.name, ov), o.quiet);
     check(v.name, ov);
+    made.push({ name: v.name, canvas: ov.canvas });
     if (format === 'godot') save(path.join(path.dirname(pngFile), name.replace(/\.png$/i, '.tres')), Buffer.from(X.godotText(v.model, rv, name)), `SpriteFrames do adesivo ${v.name}`, o.quiet);
   }
+  overlaps(made, r);
 }
 
 // --move dx,dy: o desenho inteiro dx pixels para a direita e dy para baixo, num .weasel novo (js/move.js). O canvas não

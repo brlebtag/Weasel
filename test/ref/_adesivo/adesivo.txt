@@ -15,6 +15,10 @@ salvo SpriteFrames do adesivo noite
 salvo 362×278, adesivo da variante apagada: 3543 pontos mudam; por cima da base, 2417 ficam diferentes da variante
 salvo SpriteFrames do adesivo apagada
 aviso: o adesivo da variante apagada não dá a variante por cima da base: 2417 pontos ficam diferentes (até 200 de 255; até 144 de transparência a mais, onde a variante apaga alguma coisa da base, e o adesivo só pinta por cima). Para ela, use a folha inteira: --variant apagada, sem --overlay
+aviso: estes adesivos mudam os mesmos pontos; ligados juntos no jogo, não se somam certo (cada um foi feito contra a base sozinha):
+  armado e noite: 428 pontos, em golpe_down
+  noite e apagada: 629 pontos, em golpe_down
+  para uma combinação que o jogo liga junto, faça o adesivo dela: --overlay --variant a+b (ou uma variante com as duas)
 na cena: 3 nós Adesivo_, 4 pistas Adesivo_armado:frame, 3 escondidos
 
 DIR/boneco.weasel --overlay --variant noite -f sheet -o test/out/_adesivo/folha/boneco.png: saída 0
@@ -22,6 +26,21 @@ salvo 490×338, 12 quadros de 120×110 (sem variante)
 salvo JSON (TexturePacker/Phaser), o mesmo para os adesivos
 salvo 490×338, adesivo da variante noite: 16886 pontos mudam; por cima da base, dá a variante
 arquivos da folha: boneco.json, boneco.png, boneco_noite.png
+
+armado+apagada: o escudo aparece, o brilho escondido; apagada+armado igual: true; noite+armado: roupa #2a3550, model.variant noite+armado
+noite+dia (as duas trocam a roupa): na soma noite+dia, noite e dia trocam a cor "roupa": vale a de dia, a última; a roupa fica #7aa0d0
+
+DIR/boneco.weasel --overlay --variant armado+noite -o test/out/_adesivo/soma/boneco.tscn: saída 0
+salvo 362×278, 12 quadros de 88×90
+salvo 362×278, normal map
+salvo SpriteFrames do Godot 4
+salvo cena do Godot 4, com 1 adesivo (Adesivo_armado+noite)
+salvo ajudante do AnimationPlayer
+salvo 362×278, adesivo da variante armado+noite: 17998 pontos mudam; por cima da base, dá a variante
+salvo SpriteFrames do adesivo armado+noite
+
+DIR/boneco.weasel --variant armado+sumiu -o x.png: saída 2
+weasel: variante "sumiu" não existe (tem: armado, noite, apagada)
 
 DIR/boneco.weasel --overlay -o x.gif: saída 2
 weasel: --overlay sai na folha (-f sheet, ou -o x.png) e no Godot (-o x.tscn, ou -f godot)
