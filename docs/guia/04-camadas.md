@@ -385,6 +385,45 @@ layer contorno
 - A camada do `inkon=` precisa existir no arquivo, mesmo vazia. Senão é erro: `camada "contorno" não existe`.
 - Com a camada do `inkon=` **antes** da forma, o contorno fica só por fora: o preenchimento cobre a metade de dentro. É outro jeito de fazer o contorno só por fora do [capítulo 3](03-cores.md#contorno-só-por-fora).
 
+### Recortar numa forma, na mesma camada: `clip=` na forma
+
+O `clip=` da camada e o `inkon=` pedem três camadas: a bola, a sombra e o contorno. Quando a sombra é de uma peça só, dá para escrever tudo na mesma camada: ponha `clip=` **na forma** da sombra.
+
+<!-- gerar: img/04_clip_forma.png -->
+```weasel
+canvas 440 220 bg=#f4efe6
+palette ink=#2b2a33 line=8 bola=#ff6b4a sombra=#c8402c brilho=#ffc2ad
+
+layer bolas
+ellipse semClip 110,110 80 c=bola ink=line
+ellipse s1 150,150 90 c=sombra
+ellipse b1 80,80 26,16 rot=-30 c=brilho
+
+ellipse comClip 330,110 80 c=bola ink=line
+ellipse s2 370,150 90 c=sombra clip=comClip
+ellipse b2 300,80 26,16 rot=-30 c=brilho clip=comClip
+```
+
+![À esquerda, a sombra vaza e cobre o contorno da bola; à direita, com clip= na forma, a sombra e o brilho ficam dentro da bola e o contorno fica inteiro por cima](img/04_clip_forma.png)
+
+- À esquerda, a sombra `s1` vaza para fora da bola e cobre o contorno.
+- À direita, `s2` e `b2` têm `clip=comClip`. Elas aparecem só dentro da bola `comClip`, e o contorno da bola vai **por cima** das duas, inteiro.
+- A bola, a sombra e o brilho ficam na mesma camada, numa ordem só. Isso importa nas [três vistas](17-jogo-tres-vistas.md), onde a ordem das peças só troca dentro de uma camada.
+- Um furo da base (`cut=`) continua furo: a sombra também não passa por ele.
+- A sombra aparece e some junto com a base: com a base `hidden`, ou com `show=0` numa `key`, a sombra some também.
+
+**Experimente:** apague o `clip=comClip` da linha `s2`. A sombra da direita vaza como a da esquerda.
+
+| Opção | O que faz | Valores | Se não escrever |
+|---|---|---|---|
+| `clip=` (na forma) | pinta a forma só por dentro de outra forma fechada da mesma camada, e o contorno da outra vai por cima | o nome de uma forma fechada (`shape`, `ellipse` ou `rect`) | a forma é pintada inteira |
+
+**Cuidado:**
+- A base precisa estar na mesma camada. Numa camada diferente, o Weasel avisa e a forma é pintada inteira: para recortar uma camada inteira, use `layer … clip=`.
+- Uma forma recortada não pode ser base de outra (um recorte de um recorte avisa). Recorte todas na mesma base.
+- Nas três vistas, ponha a base e as formas recortadas nela no mesmo osso. Em ossos diferentes, o Weasel avisa.
+- A forma recortada é pintada logo depois da base, onde quer que a linha dela esteja na camada. Com várias, vale a ordem do arquivo.
+
 ## Recortar por fora: `cut=`
 
 ```

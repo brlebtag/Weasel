@@ -159,7 +159,8 @@
       const lp = pz.lprops.get(layer.name) || NOPROPS;
       if (lp.show === 0 || layer.opacity * (lp.opacity !== undefined ? lp.opacity : 1) <= 0.02) return;
       if (sel && sel.items && !sel.items.has(it)) return;
-      if (el.hidden || el.emit || el.type === 'emitter' || el.type === 'text') return;
+      // a forma recortada noutra (clip= na forma) é sombreado, como a camada com clip=: não faz relevo
+      if (el.hidden || el.clipBase || el.emit || el.type === 'emitter' || el.type === 'text') return;
       const pr = pz.props.get(el.id) || NOPROPS;
       if (pr.show === 0 || el.opacity * (pr.opacity !== undefined ? pr.opacity : 1) <= 0.02 || (pr.draw !== undefined && pr.draw <= 0.02)) return;
       const g = S.geometry(model, pz, el);

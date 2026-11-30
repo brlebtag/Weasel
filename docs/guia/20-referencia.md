@@ -1644,6 +1644,7 @@ ellipse vidro 250,60 24 c=#ffffff opacity=0.4
 | `join=` | o canto do contorno (e da `line`): `round` redondo, `miter` vivo, `bevel` cortado. Com `weight=`, o canto fica redondo (aviso). Vale em: `shape`, `rect`, `line`. | `round`, `miter` ou `bevel` | `round` | não |
 | `cloth=` | a forma balança como um tecido. Vale em: `shape`, `stroke`, `line`, `ellipse`, `rect` (no `text`, não muda nada, e avisa). | o nome de um [`cloth`](#cloth) | nenhum | não |
 | `cut=a,b,…` | abre buracos com o formato de outras formas; o contorno também passa pela borda dos buracos. Vale em: `shape`, `ellipse`, `rect` (o `stroke`, a `line` e o `text` aceitam, mas não recortam). | nomes de formas fechadas, separados por vírgula | nenhum | não |
+| `clip=` | pinta a forma só por dentro de outra forma fechada da mesma camada (a base); o contorno da base vai por cima, e a forma aparece e some com ela. Vale em: todas, menos `emitter`. | o nome de uma forma fechada (`shape`, `ellipse` ou `rect`) da mesma camada | a forma é pintada inteira | não |
 | `mirror=forma@x` | esta linha vira uma cópia de outra forma, refletida num espelho. Vale em: todas, menos `emitter`. | o nome de uma forma do mesmo comando, mais `@` e um número (espelho em pé nesse x), `@y` e um número (espelho deitado nesse y, como `@y300`) ou nada (espelho em pé no meio do `canvas`) | — | não |
 | `emit=cor,força` | a forma brilha: um halo da cor em volta, e ela deixa de receber luz. Vale em: todas. | cor: uma cor `#hex`; força: de 0 a 10 (fora disso, corta, com um aviso) | força 1 | não |
 | `z=` | a distância da tela: positivo é mais perto, negativo mais longe. Vale em: todas. | qualquer número, em pixels | 0 | `key` e `at` |
@@ -1668,9 +1669,10 @@ A [`key`](#key) muda as formas numa animação; o [`at`](#at) só muda as formas
 - O verso do `back=` sem `hidden` avisa: ele apareceria também sozinho.
 - `bones=` precisa de dois ossos ou mais (com um, avisa: use `bone=`). Não junta com `cloth=` nem com pontos `@osso` (aviso).
 - No `cut=`, a forma que recorta precisa ser fechada (`shape`, `ellipse` ou `rect`): um nome de camada dá erro. Todas as formas com aquele nome abrem buraco, e buracos que se cruzam viram um só.
+- No `clip=` da forma, a base precisa ser fechada e estar na mesma camada (noutra camada, avisa e não recorta: use `layer … clip=`). A forma recortada é pintada logo depois da base, e o contorno da base por cima; os furos do `cut=` da base continuam furos. Com várias formas com o nome da base (um `repeat`), vale a da mesma cópia, a última antes da linha. Um recorte de um recorte avisa, e nas três vistas a base e a forma recortada precisam do mesmo osso (aviso).
 - No `mirror=`, a forma copiada precisa ter nome e ser do mesmo comando. A cópia leva as opções dela; as que você escrever na linha do `mirror=` trocam essas. Os pontos escritos na linha do `mirror=` são ignorados (aviso).
 
-**Para aprender:** [O que vale em toda forma](02-formas.md#o-que-vale-em-toda-forma), [contorno](03-cores.md#o-contorno-ink-e-inkc), [buracos com `cut=`](04-camadas.md#recortar-por-fora-cut), [`inkon=`](04-camadas.md#o-contorno-por-cima-inkon), [`emit=`](10-luz.md#coisas-que-brilham-emit), [`bones=`](08-ossos.md#formas-que-dobram-bones), [`cloth=`](08-ossos.md#tecido-cloth), [`mirror=`](06-componentes.md#espelho-de-uma-forma-mirror), [2.5D nas formas](14-profundidade.md#os-três-eixos-e-os-dois-giros), [`thick=` e `back=`](14-profundidade.md#uma-carta-que-vira-back), [`billboard`](14-profundidade.md#de-pé-ou-deitado-billboard).
+**Para aprender:** [O que vale em toda forma](02-formas.md#o-que-vale-em-toda-forma), [contorno](03-cores.md#o-contorno-ink-e-inkc), [buracos com `cut=`](04-camadas.md#recortar-por-fora-cut), [`clip=` na forma](04-camadas.md#recortar-numa-forma-na-mesma-camada-clip-na-forma), [`inkon=`](04-camadas.md#o-contorno-por-cima-inkon), [`emit=`](10-luz.md#coisas-que-brilham-emit), [`bones=`](08-ossos.md#formas-que-dobram-bones), [`cloth=`](08-ossos.md#tecido-cloth), [`mirror=`](06-componentes.md#espelho-de-uma-forma-mirror), [2.5D nas formas](14-profundidade.md#os-três-eixos-e-os-dois-giros), [`thick=` e `back=`](14-profundidade.md#uma-carta-que-vira-back), [`billboard`](14-profundidade.md#de-pé-ou-deitado-billboard).
 
 ### `shape`
 
@@ -1694,7 +1696,7 @@ shape estrela c=#ffd34d : 230,20! 242,52! 276,52! 248,72! 258,104! 230,84! 202,1
 | os pontos (depois do `:`) | o contorno da forma | 3 ou mais pontos: `x,y` (liso), `x,y!` (canto), `x,y~dx,dy` (com alça), `x,y~ax,ay~bx,by` (alça quebrada), `x,y@osso` ou `x,y@osso:peso` (preso a um osso; peso de 0 a 1), em pixels | obrigatório | não |
 | `smooth=` | quanto os pontos lisos arredondam a curva | de 0 a 2 (0: retas entre os pontos; 2: bem redondo) | 1 | não |
 
-Também aceita as [opções de todas as formas](#opções-de-todas-as-formas): `c=` `opacity=` `ink=` `inkc=` `weight=` `inkon=` `bone=` `bones=` `cloth=` `cut=` `mirror=` `emit=` `z=` `yaw=` `pitch=` `persp=` `thick=` `thickc=` `back=` `hidden` `lock` `billboard` `rough=` `boil=` `join=`
+Também aceita as [opções de todas as formas](#opções-de-todas-as-formas): `c=` `opacity=` `ink=` `inkc=` `weight=` `inkon=` `bone=` `bones=` `cloth=` `cut=` `clip=` `mirror=` `emit=` `z=` `yaw=` `pitch=` `persp=` `thick=` `thickc=` `back=` `hidden` `lock` `billboard` `rough=` `boil=` `join=`
 
 **Cuidado:**
 - Sem `c=` e sem `ink=`, a forma sai pintada na cor `ink` da `palette`. Com `ink=` e sem `c=`, ela fica vazia: só o contorno aparece.
@@ -1738,7 +1740,7 @@ stroke raio c=#ff6b4a w=6 cap=square : 180,20 230,60! 200,60! 260,100
 | `target=` | a ponta do membro vai até o pivô desse osso (um braço que alcança) | o nome de um `bone` | — | não |
 | `bend=` | para que lado e quanto o membro dobra: o sinal escolhe o lado; de 0 a 1, quanto dobra | de −3 a 3 (acima de 1, ou abaixo de −1, dobra igual a 1 ou −1) | 1 | não |
 
-Também aceita as [opções de todas as formas](#opções-de-todas-as-formas): `c=` `opacity=` `bone=` `bones=` `cloth=` `cut=` `mirror=` `emit=` `z=` `yaw=` `pitch=` `persp=` `hidden` `lock` `billboard` `rough=` `boil=`
+Também aceita as [opções de todas as formas](#opções-de-todas-as-formas): `c=` `opacity=` `bone=` `bones=` `cloth=` `cut=` `clip=` `mirror=` `emit=` `z=` `yaw=` `pitch=` `persp=` `hidden` `lock` `billboard` `rough=` `boil=`
 
 **Cuidado:**
 - Sem `c=`, o traço sai na cor `ink` da `palette`.
@@ -1773,7 +1775,7 @@ line regua c=#e8443a w=2 dash=8,5 : 170,50 280,50
 | `w=` | a grossura da linha | uma espessura, em pixels | 1 | `key` |
 | `dash=traço,vão,…` | tracejado: o comprimento de cada traço e de cada vão | de 1 a 8 números, 0 ou mais, em pixels; com um número ímpar deles, a lista se repete; `dash=0` (só zeros) desliga | sem tracejado | não |
 
-Também aceita as [opções de todas as formas](#opções-de-todas-as-formas): `c=` `opacity=` `bone=` `bones=` `cloth=` `cut=` `mirror=` `emit=` `z=` `yaw=` `pitch=` `persp=` `hidden` `lock` `billboard` `rough=` `boil=` `join=`
+Também aceita as [opções de todas as formas](#opções-de-todas-as-formas): `c=` `opacity=` `bone=` `bones=` `cloth=` `cut=` `clip=` `mirror=` `emit=` `z=` `yaw=` `pitch=` `persp=` `hidden` `lock` `billboard` `rough=` `boil=` `join=`
 
 **Cuidado:**
 - Sem `c=`, a linha sai na cor `ink` da `palette`.
@@ -1807,7 +1809,7 @@ ellipse ovo 200,60 70,35 c=#4a90d9 ink=3 rot=20
 | o raio | a distância do centro à borda; com dois números, o da largura e o da altura | um ou dois números, em pixels (negativo desenha como positivo; 0 não aparece) | obrigatório | não |
 | `rot=` | gira em volta do centro | qualquer número, em graus (positivo: sentido do relógio) | 0 | não |
 
-Também aceita as [opções de todas as formas](#opções-de-todas-as-formas): `c=` `opacity=` `ink=` `inkc=` `weight=` `inkon=` `bone=` `bones=` `cloth=` `cut=` `mirror=` `emit=` `z=` `yaw=` `pitch=` `persp=` `thick=` `thickc=` `back=` `hidden` `lock` `billboard` `rough=` `boil=`
+Também aceita as [opções de todas as formas](#opções-de-todas-as-formas): `c=` `opacity=` `ink=` `inkc=` `weight=` `inkon=` `bone=` `bones=` `cloth=` `cut=` `clip=` `mirror=` `emit=` `z=` `yaw=` `pitch=` `persp=` `thick=` `thickc=` `back=` `hidden` `lock` `billboard` `rough=` `boil=`
 
 **Cuidado:**
 - Sem `c=` e sem `ink=`, a elipse sai pintada na cor `ink` da `palette`. Com `ink=` e sem `c=`, ela fica vazia: só o contorno aparece.
@@ -1840,7 +1842,7 @@ rect cartao 170,30 100,60 r=16 rot=15 c=#ffb000
 | `corner=` | o jeito dos cantos do `r=`: `round` redondo (para fora), `notch` mordido (um quarto de círculo para dentro, o canto das molduras), `chamfer` cortado reto | `round`, `notch` ou `chamfer` | `round` | não |
 | `rot=` | gira em volta do meio do retângulo | qualquer número, em graus (positivo: sentido do relógio) | 0 | não |
 
-Também aceita as [opções de todas as formas](#opções-de-todas-as-formas): `c=` `opacity=` `ink=` `inkc=` `weight=` `inkon=` `bone=` `bones=` `cloth=` `cut=` `mirror=` `emit=` `z=` `yaw=` `pitch=` `persp=` `thick=` `thickc=` `back=` `hidden` `lock` `billboard` `rough=` `boil=` `join=`
+Também aceita as [opções de todas as formas](#opções-de-todas-as-formas): `c=` `opacity=` `ink=` `inkc=` `weight=` `inkon=` `bone=` `bones=` `cloth=` `cut=` `clip=` `mirror=` `emit=` `z=` `yaw=` `pitch=` `persp=` `thick=` `thickc=` `back=` `hidden` `lock` `billboard` `rough=` `boil=` `join=`
 
 **Cuidado:**
 - Sem `c=` e sem `ink=`, o retângulo sai pintado na cor `ink` da `palette`. Com `ink=` e sem `c=`, ele fica vazio: só o contorno aparece.
@@ -1876,7 +1878,7 @@ text legenda 150,95 "um texto centrado" size=18 align=center italic
 | `bold` | letras em negrito | — | desligado | não |
 | `italic` | letras inclinadas (itálico) | — | desligado | não |
 
-Também aceita as [opções de todas as formas](#opções-de-todas-as-formas): `c=` `opacity=` `ink=` `inkc=` `bone=` `bones=` `cloth=` `cut=` `mirror=` `emit=` `z=` `yaw=` `pitch=` `persp=` `hidden` `lock` `billboard`. No `text`, `bones=` avisa e não vale; `cloth=` e `cut=` são aceitos, mas não fazem nada.
+Também aceita as [opções de todas as formas](#opções-de-todas-as-formas): `c=` `opacity=` `ink=` `inkc=` `bone=` `bones=` `cloth=` `cut=` `clip=` `mirror=` `emit=` `z=` `yaw=` `pitch=` `persp=` `hidden` `lock` `billboard`. No `text`, `bones=` avisa e não vale; `cloth=` e `cut=` são aceitos, mas não fazem nada.
 
 **Cuidado:**
 - Sem `c=`, as letras saem na cor `ink` da `palette`, mesmo com `ink=`. Para letras vazadas, escreva `c=none`.

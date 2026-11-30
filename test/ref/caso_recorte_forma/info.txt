@@ -1,0 +1,17 @@
+canvas   120 × 110, fundo #eef0e6
+camadas  2
+  frente           8 item(ns)  view=down
+  lado             4 item(ns)  view=right
+formas   12 (2 ocultas)
+ossos    corpo, braco←corpo, escudo←corpo
+vistas   down, right (principal: down), câmera tilt=30 (o que vai para a frente desce 0.5 px por px)
+  profundidade corpo -2.9 (lado) · braco 5.9 (lado) · escudo -4 (side=)
+  grossura     corpo 55.4/26.1 · braco 16.4/17.3 · escudo 19.1/19.1  [de lado a lado / de frente para trás]
+  aponta       corpo (as peças, de frente e de lado) · braco (tip=) · escudo (as peças)
+  pelas peças  right: corpo -5.7  [sem side=x,y: onde a junta cairia pelas peças, contra a da down; confira com --compare]
+  pé no chão   golpe: 0 0 0 0 0 0
+  geradas      golpe → golpe_down, golpe_right
+animações 2
+  golpe_down     6 quadros, 8 fps, once, gerada de golpe, anima escudoF.show
+  golpe_right    6 quadros, 8 fps, once, gerada de golpe, anima escudoF.show
+godot    character, raiz 60,100, esqueleto (Bone2D)

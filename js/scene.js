@@ -2847,11 +2847,18 @@
       if (lp && (lp.show === 0 || lp.opacity === 0)) continue;
       let items = orderItems(layer.items, pose);
       if (layer.zsort && model.has3d) items = zSort(model, pose, items);
+      // clip= na forma: as formas recortadas contam logo depois da base (onde são pintadas), e só quando ela aparece
+      const shown = (el) => { const pr = propsOf(pose, el); return !((el.hidden && !pr.reveal) || pr.show === 0 || pr.opacity === 0); };
       for (const it of items) {
-        const el = it.el, pr = propsOf(pose, el);
-        if ((el.hidden && !pr.reveal) || pr.show === 0 || pr.opacity === 0) continue;
+        const el = it.el;
+        if (el.clipBase || !shown(el)) continue;
         const g = geometry(model, pose, el);
         if (g.segs.length) fn(el, g, layer, it.part);
+        if (el.clipKids && it.part !== 'ink') for (const k of el.clipKids) {
+          if (!shown(k)) continue;
+          const gk = geometry(model, pose, k);
+          if (gk.segs.length) fn(k, gk, layer, undefined);
+        }
       }
     }
   }
@@ -2866,6 +2873,8 @@
     ctx.lineCap = 'round';
     const slack = (opts && opts.slack) || 0, hits = [];
     eachShown(model, pose, opts, (el, g, layer, part) => {
+      // a forma recortada noutra (clip= na forma) só existe por dentro da base
+      if (el.clipBase && !ctx.isPointInPath(pathOf(geometry(model, pose, el.clipBase)), x, y)) return;
       const path = pathOf(g), open = el.type === 'stroke' || el.type === 'line';
       ctx.lineWidth = (open ? el.w || 1 : el.ink || 0) + slack;
       const inFill = !open && part !== 'ink' && ctx.isPointInPath(path, x, y);
@@ -2969,7 +2978,7 @@
       const c = G.parseHex(el.fill), pr = propsOf(pose, el), lp = pose.lprops.get(layer.name) || {};
       if (!c || c[3] < 1 || (el.opacity !== undefined && el.opacity < 1) || (pr.opacity !== undefined && pr.opacity < 1)) return false;
       if (layer.opacity < 1 || (lp.opacity !== undefined && lp.opacity < 1) || (layer.blend && layer.blend !== 'source-over')) return false;
-      return !(layer.clip || layer.cut || (el.cuts && el.cuts.length) || (el.cutNames && el.cutNames.length));
+      return !(layer.clip || layer.cut || el.clipBase || (el.cuts && el.cuts.length) || (el.cutNames && el.cutNames.length));
     };
     const idc = document.createElement('canvas');
     idc.width = W0;
@@ -3080,10 +3089,32 @@
     const L = lit ? R : null;
     drawRun(ctx, items, alpha, null, 0, {
       el: (it) => it.el,
-      draw: (c, it, a) => drawItem(c, R.model, pose, it.el, it.part, layer, a, L, flat),
+      draw: (c, it, a) => { if (!drawClipped(c, R.model, pose, it, layer, a, L, flat)) drawItem(c, R.model, pose, it.el, it.part, layer, a, L, flat); },
       box: (run, m) => (FILM ? paintBox(R.model, pose, run, m) : null),
     });
     ctx.restore();
+  }
+  // clip= na forma (js/lang.js, linkClip): a forma recortada não se pinta no lugar dela; a base pinta o preenchimento,
+  // depois as formas recortadas nela, só por dentro (sem os buracos do cut= da base), e o contorno por cima. Elas
+  // aparecem e somem com a base (hidden, show=). Devolve false quando o item não é nenhuma das duas.
+  function drawClipped(c, model, pose, it, layer, a, L, flat) {
+    const el = it.el;
+    if (el.clipBase) return true;
+    if (!el.clipKids || it.part === 'ink') return false;
+    drawItem(c, model, pose, el, 'fill', layer, a, L, flat);
+    const pr = propsOf(pose, el);
+    if (!((el.hidden && !pr.reveal) || pr.show === 0)) {
+      const g = geometry(model, pose, el);
+      if (g.segs.length) {
+        c.save();
+        c.clip(pathOf(g));
+        if (el.cuts) clipOutEach(c, model, pose, el.cuts);
+        for (const k of el.clipKids) drawItem(c, model, pose, k, undefined, layer, a, L, flat);
+        c.restore();
+      }
+    }
+    if (it.part !== 'fill') drawItem(c, model, pose, el, 'ink', layer, a, L, flat);
+    return true;
   }
 
   // A transparência de uma cópia (use … opacity=) vale para ela inteira, como numa camada: as formas seguidas da

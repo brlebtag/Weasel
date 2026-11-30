@@ -236,7 +236,7 @@ Num desenho 2D, a ordem das peças é a ordem das linhas. Nas vistas, a ordem mu
 Algumas peças nunca trocam:
 
 - as do mesmo osso e as sem osso ficam na ordem do desenho;
-- uma peça só troca com as da **mesma camada**. Por isso, o mais simples é desenhar cada vista numa camada só.
+- uma peça só troca com as da **mesma camada**. Por isso, o mais simples é desenhar cada vista numa camada só. A sombra e o brilho de uma peça também cabem nela: ponha `clip=` na forma da sombra ([capítulo 4](04-camadas.md#recortar-numa-forma-na-mesma-camada-clip-na-forma)), e ela fica por dentro da peça, com o contorno por cima, e anda junto com ela.
 
 O `--info` diz, em `ordem troca`, em quantos quadros a ordem muda e quem passa na frente de quem, em que quadros (`capa na frente de bracoE (0–2, 6–7)`).
 
@@ -1566,7 +1566,7 @@ As vistas são um jeito de **desenhar menos**, não um 3D completo. Estes são o
 | Limite | O que acontece | O que fazer |
 |---|---|---|
 | O `ik` não é resolvido nas outras vistas | um aviso; a perna com `ik` só fica certa na vista principal | gire os ossos com `pitch=` (como no homem) |
-| A ordem só troca dentro de uma camada | uma peça de outra camada fica sempre na frente (ou atrás) | desenhe cada vista numa camada só |
+| A ordem só troca dentro de uma camada | uma peça de outra camada fica sempre na frente (ou atrás) | desenhe cada vista numa camada só; a sombra de cada peça, com `clip=` na forma |
 | Uma peça fica inteira na frente ou inteira atrás | não dá para a metade de uma peça passar na frente de outra | divida a peça em duas, em ossos diferentes |
 | O `mix=` não sai em cada vista | `mix=walk,attack` dá erro: a `walk` não existe mais | escreva uma por vista: `anim walk_atk_right mix=walk_right,attack_right` |
 | Numa animação escrita à mão numa vista, o 3D não vale | `osso.z=`, `osso.pitch=` e `osso.yaw=` em `anim walk_up` só avisam | escreva o 3D na animação sem direção no nome |

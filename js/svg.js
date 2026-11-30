@@ -354,13 +354,30 @@
       return fid;
     }
 
+    // clip= na forma (como drawClipped em js/scene.js): a base pinta o preenchimento, as formas recortadas nela (só por
+    // dentro, sem os buracos do cut= da base) e o contorno por cima; a forma recortada não se pinta no lugar dela
+    function clipped(it, layer, P, lit) {
+      const el = it.el;
+      if (el.clipBase) return '';
+      if (!el.clipKids || it.part === 'ink') return item(el, it.part, layer, 1, P, lit);
+      let out = item(el, 'fill', layer, 1, P, lit);
+      const pr = S.propsOf(P, el);
+      if (!((el.hidden && !pr.reveal) || pr.show === 0)) {
+        let kids = el.clipKids.map((k) => item(k, undefined, layer, 1, P, lit)).join('');
+        if (kids && el.cuts) kids = `<g mask="url(#${maskOut(el.cuts.map((h) => elPath(h, P)))})">${kids}</g>`;
+        if (kids) out += `<g clip-path="url(#${clipDef([el], P)})">${kids}</g>`;
+      }
+      if (it.part !== 'fill') out += item(el, 'ink', layer, 1, P, lit);
+      return out;
+    }
+
     function layerBody(layer, items, P, lit) {
       items = S.orderItems(items, P);
       if (layer.zsort && model.has3d) items = S.zSort(model, P, items);
       let attrs = '';
       if (layer.clip) attrs += ` clip-path="url(#${clipDef(S.clipEls(model, layer.clip), P)})"`;
       if (layer.cut) attrs += ` mask="url(#${maskOut(S.clipEls(model, layer.cut).filter((e) => e.closed).map((e) => elPath(e, P)), S.moldHoles(model, layer.cut).map((h) => elPath(h, P)))})"`;
-      let inner = grouped(items, (it) => it.el, (it) => item(it.el, it.part, layer, 1, P, lit));
+      let inner = grouped(items, (it) => it.el, (it) => clipped(it, layer, P, lit));
       // os buracos do molde do clip= continuam buracos
       const holes = layer.clip ? S.moldHoles(model, layer.clip) : [];
       if (inner && holes.length) inner = `<g mask="url(#${maskOut(holes.map((h) => elPath(h, P)))})">${inner}</g>`;

@@ -21,7 +21,7 @@
   const VISEMES = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'X'];
   const DRAWABLE = new Set(['shape', 'stroke', 'line', 'ellipse', 'rect', 'text', 'emitter']);
   const CLOSED = new Set(['shape', 'ellipse', 'rect']);
-  const COMMON = ['c', 'bone', 'bones', 'cloth', 'opacity', 'mirror', 'cut', 'emit'];
+  const COMMON = ['c', 'bone', 'bones', 'cloth', 'opacity', 'mirror', 'cut', 'clip', 'emit'];
   const OUTLINE = ['ink', 'inkc', 'weight', 'inkon'];
   // 2.5D: profundidade, giro 3D e perspectiva (todas as formas); espessura e verso (formas fechadas)
   const DEPTH = ['z', 'yaw', 'pitch', 'persp'];
@@ -1803,6 +1803,9 @@
       // leva a transparência dela, e a forma pinta só com a da própria linha (el.own)
       if (ctx.grp) { el.grp = ctx.grp; el.own = own; }
       if (A.has('cut')) { el.cutNames = A.get('cut').text.split(',').filter(Boolean); el.cutAt = { st, a: A.get('cut') }; }
+      // clip= na forma: ela é pintada só por dentro de outra forma fechada da mesma camada (a base), e o contorno da
+      // base vai por cima (a ligação com a base fica para o passo 3, em linkEl)
+      if (A.has('clip')) el.clipAt = { st, a: A.get('clip') };
       // o furo (cut=) só vale nas formas fechadas; no traço, na linha e no texto, não fazia nada calado
       if (A.has('cut') && (st.cmd === 'stroke' || st.cmd === 'line' || st.cmd === 'text')) bad(st, A.get('cut'), `cut= vale só nas formas fechadas (shape, ellipse e rect); ${st.cmd === 'line' ? 'na' : 'no'} ${st.cmd}, não faz nada`, 'warn');
       if (A.has('emit')) {
@@ -2357,7 +2360,29 @@
       }
     }
     for (const el of m.elements) linkEl(el, m.named);
+    for (const el of m.elements) linkClip(el, m.named);
     // cut=, back= e as pernas: dependem das outras formas já lidas (named: as da cena ou as da prévia de um def)
+    // clip=base na forma: a base (uma forma fechada da mesma camada) pinta o preenchimento, depois as formas recortadas
+    // nela (só por dentro, na ordem do arquivo) e o contorno por cima. Com várias formas com o nome da base (um repeat),
+    // vale a da mesma cópia, a última antes desta linha.
+    function linkClip(el, named) {
+      if (!el.clipAt) return;
+      const { st, a } = el.clipAt, n = a.text;
+      const list = named.get(n), mine = list ? list.filter((c) => c.inst === el.inst && c !== el) : [];
+      const cs = mine.length ? mine : (list || []).filter((c) => c !== el);
+      if (!list) { bad(st, a, `clip: forma "${n}" não existe`); return; }
+      if (!cs.length) { bad(st, a, 'clip: a forma não pode recortar a si mesma'); return; }
+      const before = cs.filter((c) => c.id < el.id), b = before.length ? before[before.length - 1] : cs[0];
+      if (!b.closed) { bad(st, a, `clip: "${n}" precisa ser uma forma fechada (shape, ellipse ou rect)`); return; }
+      if (el.type === 'emitter') { bad(st, a, 'clip= não vale no emitter: as partículas saem do lugar dele', 'warn'); return; }
+      if (b.layer !== el.layer) { bad(st, a, `clip: "${n}" está em outra camada; a forma recortada fica na mesma camada da base (para recortar a camada inteira, use layer … clip=${n})`, 'warn'); return; }
+      if (b.clipAt) { bad(st, a, `clip: "${n}" já é recortada em outra forma; um recorte de um recorte não vale (recorte as duas na mesma base)`, 'warn'); return; }
+      if (el.clipKidsAt) { bad(st, a, 'clip: esta forma é a base de outras; ela não pode ser recortada também (recorte todas na mesma base)', 'warn'); return; }
+      if (viewsOn && el.layer.view && b.bone !== el.bone) bad(st, a, `clip: "${n}" está em outro osso (${b.bone || 'nenhum'}); nas três vistas, a forma recortada vai junto com a base na ordem das peças: ponha as duas no mesmo osso`, 'warn');
+      el.clipBase = b;
+      (b.clipKids || (b.clipKids = [])).push(el);
+      b.clipKidsAt = true;
+    }
     function linkEl(el, named) {
       if (el.cutNames) {
         el.cuts = [];

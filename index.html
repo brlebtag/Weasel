@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="64x64" href="docs/icone.png">
 <!-- o tema (Exibir › Tema) antes de pintar, para não piscar; a troca fica em js/ui-theme.js -->
 <script>try{var p=localStorage.getItem('weasel.theme');document.documentElement.dataset.theme=p==='dark'||(p==='system'&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'}catch(e){document.documentElement.dataset.theme='light'}</script>
-<link rel="stylesheet" href="css/style.css?v=1.95.0">
+<link rel="stylesheet" href="css/style.css?v=1.96.0">
 </head>
 <body>
 <header class="top">
@@ -153,7 +153,7 @@
       <tr><td><code>… rough=força,tamanho boil= join=</code></td><td>Nas formas: a borda tremida, como feita à mão (<code>boil=2</code>: de novo a cada 2 quadros; também na <code>layer</code>), e o canto do contorno (<code>join=miter</code> vivo, <code>bevel</code> cortado).</td></tr>
       <tr><td><code>text nome x,y "texto" size= font= align= rot= [bold] [italic]</code></td><td>Texto. <code>ink=</code> faz contorno em volta das letras.</td></tr>
     </table>
-    <p>Todas as formas aceitam <code>bone=</code>, <code>cloth=</code>, <code>opacity=</code>, <code>cut=forma</code> (abre um buraco com o formato da outra) e as opções <code>hidden</code> (não aparece, mas serve de molde para <code>clip</code>, <code>cut</code> e morph) e <code>lock</code> (só no editor: o desenho não deixa escolher nem arrastar).</p>
+    <p>Todas as formas aceitam <code>bone=</code>, <code>cloth=</code>, <code>opacity=</code>, <code>cut=forma</code> (abre um buraco com o formato da outra), <code>clip=forma</code> (pinta só por dentro de outra forma fechada da mesma camada, com o contorno dela por cima: a sombra e o brilho de uma peça) e as opções <code>hidden</code> (não aparece, mas serve de molde para <code>clip</code>, <code>cut</code> e morph) e <code>lock</code> (só no editor: o desenho não deixa escolher nem arrastar).</p>
     <p><code>shape asaD mirror=asaE@400</code> copia <i>asaE</i> espelhada na linha x=400 (<code>@y300</code> espelha na horizontal). Atributos escritos na linha substituem os da original, como <code>bone=</code>.</p>
 
     <h3>Componentes</h3>
@@ -431,51 +431,51 @@ at 3s heroi.pos=1400,900 camera.pos=1300,540 ease=out</pre>
   </div>
 </dialog>
 
-<script src="js/geom.js?v=1.95.0"></script>
-<script src="js/lang.js?v=1.95.0"></script>
-<script src="js/views.js?v=1.95.0"></script>
-<script src="js/simplify.js?v=1.95.0"></script>
-<script src="js/trace.js?v=1.95.0"></script>
-<script src="js/pathops.js?v=1.95.0"></script>
-<script src="js/art.js?v=1.95.0"></script>
-<script src="js/scene.js?v=1.95.0"></script>
-<script src="js/film.js?v=1.95.0"></script>
-<script src="js/audio.js?v=1.95.0"></script>
-<script src="js/nle.js?v=1.95.0"></script>
-<script src="js/webm.js?v=1.95.0"></script>
-<script src="js/svg.js?v=1.95.0"></script>
-<script src="js/gif.js?v=1.95.0"></script>
-<script src="js/webp.js?v=1.95.0"></script>
-<script src="js/mp4.js?v=1.95.0"></script>
-<script src="js/zip.js?v=1.95.0"></script>
-<script src="js/normal.js?v=1.95.0"></script>
-<script src="js/export.js?v=1.95.0"></script>
-<script src="js/godot.js?v=1.95.0"></script>
-<script src="js/rig.js?v=1.95.0"></script>
-<script src="js/editor.js?v=1.95.0"></script>
-<script src="js/examples.js?v=1.95.0"></script>
-<script src="js/ui-theme.js?v=1.95.0"></script>
-<script src="js/timeline.js?v=1.95.0"></script>
-<script src="js/keys.js?v=1.95.0"></script>
-<script src="js/app.js?v=1.95.0"></script>
-<script src="js/ui-menu.js?v=1.95.0"></script>
-<script src="js/ui-shell.js?v=1.95.0"></script>
-<script src="js/ui-3d.js?v=1.95.0"></script>
-<script src="js/ui-compare.js?v=1.95.0"></script>
-<script src="js/ui-props.js?v=1.95.0"></script>
-<script src="js/ui-select.js?v=1.95.0"></script>
-<script src="js/ui-draw.js?v=1.95.0"></script>
-<script src="js/ui-pen.js?v=1.95.0"></script>
-<script src="js/ui-pencil.js?v=1.95.0"></script>
-<script src="js/ui-trace.js?v=1.95.0"></script>
-<script src="js/ui-paths.js?v=1.95.0"></script>
-<script src="js/ui-cut.js?v=1.95.0"></script>
-<script src="js/ui-layers.js?v=1.95.0"></script>
-<script src="js/ui-symbols.js?v=1.95.0"></script>
-<script src="js/ui-bones.js?v=1.95.0"></script>
-<script src="js/ui-anim.js?v=1.95.0"></script>
-<script src="js/ui-film.js?v=1.95.0"></script>
-<script src="js/ui-style.js?v=1.95.0"></script>
-<script src="js/ui-keys.js?v=1.95.0"></script>
+<script src="js/geom.js?v=1.96.0"></script>
+<script src="js/lang.js?v=1.96.0"></script>
+<script src="js/views.js?v=1.96.0"></script>
+<script src="js/simplify.js?v=1.96.0"></script>
+<script src="js/trace.js?v=1.96.0"></script>
+<script src="js/pathops.js?v=1.96.0"></script>
+<script src="js/art.js?v=1.96.0"></script>
+<script src="js/scene.js?v=1.96.0"></script>
+<script src="js/film.js?v=1.96.0"></script>
+<script src="js/audio.js?v=1.96.0"></script>
+<script src="js/nle.js?v=1.96.0"></script>
+<script src="js/webm.js?v=1.96.0"></script>
+<script src="js/svg.js?v=1.96.0"></script>
+<script src="js/gif.js?v=1.96.0"></script>
+<script src="js/webp.js?v=1.96.0"></script>
+<script src="js/mp4.js?v=1.96.0"></script>
+<script src="js/zip.js?v=1.96.0"></script>
+<script src="js/normal.js?v=1.96.0"></script>
+<script src="js/export.js?v=1.96.0"></script>
+<script src="js/godot.js?v=1.96.0"></script>
+<script src="js/rig.js?v=1.96.0"></script>
+<script src="js/editor.js?v=1.96.0"></script>
+<script src="js/examples.js?v=1.96.0"></script>
+<script src="js/ui-theme.js?v=1.96.0"></script>
+<script src="js/timeline.js?v=1.96.0"></script>
+<script src="js/keys.js?v=1.96.0"></script>
+<script src="js/app.js?v=1.96.0"></script>
+<script src="js/ui-menu.js?v=1.96.0"></script>
+<script src="js/ui-shell.js?v=1.96.0"></script>
+<script src="js/ui-3d.js?v=1.96.0"></script>
+<script src="js/ui-compare.js?v=1.96.0"></script>
+<script src="js/ui-props.js?v=1.96.0"></script>
+<script src="js/ui-select.js?v=1.96.0"></script>
+<script src="js/ui-draw.js?v=1.96.0"></script>
+<script src="js/ui-pen.js?v=1.96.0"></script>
+<script src="js/ui-pencil.js?v=1.96.0"></script>
+<script src="js/ui-trace.js?v=1.96.0"></script>
+<script src="js/ui-paths.js?v=1.96.0"></script>
+<script src="js/ui-cut.js?v=1.96.0"></script>
+<script src="js/ui-layers.js?v=1.96.0"></script>
+<script src="js/ui-symbols.js?v=1.96.0"></script>
+<script src="js/ui-bones.js?v=1.96.0"></script>
+<script src="js/ui-anim.js?v=1.96.0"></script>
+<script src="js/ui-film.js?v=1.96.0"></script>
+<script src="js/ui-style.js?v=1.96.0"></script>
+<script src="js/ui-keys.js?v=1.96.0"></script>
 </body>
 </html>

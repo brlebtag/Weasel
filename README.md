@@ -304,7 +304,7 @@ ellipse reflexo 218,156 22,14 rot=-30 c=#ffc2ad
 | `rect nome x,y l,a r= rot= corner=` | Retângulo com cantos arredondados; `corner=notch` morde os cantos para dentro e `corner=chamfer` corta reto (o tamanho é o `r=`). |
 | `text nome x,y "texto" size= font= align= rot= [bold] [italic]` | Texto; `ink=` contorna as letras. |
 
-Todas as formas aceitam `rough=força,tamanho` (a borda tremida, como feita à mão; `boil=2` sorteia de novo a cada 2 quadros; também na `layer`, para as formas dela), `join=miter|bevel` (o canto do contorno e da `line`: vivo ou cortado, no lugar do redondo), `bone=`, `cloth=`, `opacity=`, `cut=forma` (abre um buraco com o formato de outra forma, com contorno; vale toda forma com esse nome) e a opção `hidden` (a forma não aparece, mas serve de molde para `clip`, `cut` e morph; num filme, `at … forma.show=1` mostra).
+Todas as formas aceitam `rough=força,tamanho` (a borda tremida, como feita à mão; `boil=2` sorteia de novo a cada 2 quadros; também na `layer`, para as formas dela), `join=miter|bevel` (o canto do contorno e da `line`: vivo ou cortado, no lugar do redondo), `bone=`, `cloth=`, `opacity=`, `cut=forma` (abre um buraco com o formato de outra forma, com contorno; vale toda forma com esse nome), `clip=forma` (pinta só por dentro de outra forma fechada da mesma camada, e o contorno dela vai por cima: a sombra e o brilho de uma peça sem outra camada) e a opção `hidden` (a forma não aparece, mas serve de molde para `clip`, `cut` e morph; num filme, `at … forma.show=1` mostra).
 
 **Espelho:** `shape asaD mirror=asaE@400` copia a forma *asaE* refletida na linha x=400 (`@y300` reflete na horizontal; sem `@`, usa o meio do canvas). O que for escrito na linha substitui o da original — por exemplo, `bone=asaD`.
 

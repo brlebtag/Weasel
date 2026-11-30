@@ -1,6 +1,6 @@
 # Personagem com equipamento: o que o soldado pediu
 
-**Situação:** proposta de 30/11/2026. **A etapa 1 (o que está escondido não muda o resto) saiu na 1.94.1** e **a etapa 2 (a `key` mostra a peça escondida) na 1.95.0**, no mesmo dia: veja como ficaram a [etapa 1](#como-ficou-a-etapa-1-1941-30112026) e a [etapa 2](#como-ficou-a-etapa-2-1950-30112026). As outras esperam você.
+**Situação:** proposta de 30/11/2026. **A etapa 1 (o que está escondido não muda o resto) saiu na 1.94.1**, **a etapa 2 (a `key` mostra a peça escondida) na 1.95.0** e **a etapa 3 (`clip=` na forma) na 1.96.0**, no mesmo dia: veja como ficaram a [etapa 1](#como-ficou-a-etapa-1-1941-30112026), a [etapa 2](#como-ficou-a-etapa-2-1950-30112026) e a [etapa 3](#como-ficou-a-etapa-3-1960-30112026). As outras esperam você.
 
 **Origem:** oito sugestões que vieram de outro projeto, onde o Claude desenhou um soldado em três vistas, com quatro estágios de evolução, armas que aparecem só em algumas animações, máscara e lanterna. Cada uma é algo que deu atrito ali. Elas foram conferidas no código e no guia antes de virar este plano: uma é um defeito (a etapa 1), e as outras não existem ainda nem estão em outro plano. O `shorten=` por osso e o `--diff --frames`, que também apareceram lá, já existem.
 
@@ -139,7 +139,7 @@ layer costas view=up mirror=frente swap=D,E hide=rosto,rasgo
 |---|---|---|
 | 1 | o que está escondido não muda o resto (o defeito): **feita** | 1.94.1 |
 | 2 | a `key` mostra a peça escondida: **feita** | 1.95.0 |
-| 3 | `clip=` na forma, com o contorno da base por cima | 1.96.0 |
+| 3 | `clip=` na forma, com o contorno da base por cima: **feita** | 1.96.0 |
 | 4 | o `--diff --frames` de todas as animações e a folha das variantes | 1.97.0 |
 | 5 | `--move` | 1.98.0 |
 | 6 | o equipamento em folhas à parte (protótipo antes) | depois do protótipo |
@@ -180,10 +180,21 @@ Por que essa ordem:
 - **O teste:** o caso `test/casos/mostrar_escondida.weasel` (um clarão escondido na mão e uma fumaça numa camada escondida, em duas vistas, com `rig=bones`): a folha, os SVG, a cena do Godot com a trilha `visible` e a pose parada sem as duas peças.
 - **O guia:** o capítulo 9 ganhou "Peças que começam escondidas: `hidden` e `show=1`", com um exemplo e o GIF `09_escondida.gif`; o capítulo 25 trocou "A `key` de `show` não faz a forma aparecer" por "A forma escondida não aparece com `opacity`"; o 17, o 18, a referência, o README, a ajuda F1 e a skill `weasel` acompanham.
 
+## Como ficou a etapa 3 (1.96.0, 30/11/2026)
+
+- **A linha:** `shape bracoS c=sombra clip=braco : …` pinta a forma só por dentro de `braco`, uma forma fechada da mesma camada (a base). A base pinta o preenchimento, depois as formas recortadas nela (na ordem do arquivo) e o contorno por cima. Os furos do `cut=` da base continuam furos. Vale em todas as formas, menos o `emitter`.
+- **Como:** a forma recortada não se pinta no lugar dela: quem a pinta é a base ([js/scene.js](../../js/scene.js), `drawClipped`; [js/svg.js](../../js/svg.js), `clipped`, com um `clipPath`). Por isso, a base e as formas recortadas andam juntas em tudo o que trata a base como uma peça: a ordem que troca nas três vistas, as peças do Godot com `rig=bones`, a cópia transparente, o `hidden` e o `show=` (a sombra aparece e some com a base).
+- **O que mudou em relação ao planejado:** a forma recortada é pintada logo depois da base, onde quer que a linha dela esteja na camada, e não no lugar da linha. Isso deixa a base e a sombra sempre juntas na ordem, sem precisar de uma regra para quem fica entre as duas.
+- **O resto do Weasel:** o `--at` e o `--check` veem a forma recortada logo depois da base, e só por dentro dela (o `--at` fora da base não a acha; ela não conta como cobrindo outras). No normal map, ela não faz relevo, como a camada com `clip=`. Os estilos de `art` (conferidos o `pixel`, o `toon`, o `engraving` e o `comic`) recortam do mesmo jeito.
+- **Os avisos:** a base que não existe, que é a própria forma ou que não é fechada (erro); numa outra camada, um recorte de um recorte, no `emitter` e, nas três vistas, num osso diferente do da base (aviso).
+- **O que mudou nas saídas:** nada; o `clip=` na forma é novo.
+- **O teste:** `test/casos/recorte_forma.weasel`, um boneco em duas vistas com `rig=bones`: o tronco com um furo e a sombra recortada, o braço com sombra e brilho que gira em 3D, e um escudo escondido que aparece no golpe com a sombra dele.
+- **O guia:** o capítulo 4 ganhou "Recortar numa forma, na mesma camada: `clip=` na forma", com a imagem `04_clip_forma.png`; o 17, a referência, o README, a ajuda F1 e a skill `weasel` acompanham.
+
 ## Para decidir
 
 1. **Decidido em 30/11/2026, como recomendado:** a etapa 1 foi tratada como defeito. Nenhum desenho do repositório mudou (nenhum tem uma camada `hidden` com `view=`).
 2. **Decidido em 30/11/2026, como recomendado:** a `key` mostra a peça escondida; nenhuma palavra nova na `anim`.
-3. **Na etapa 3, o contorno da base vai sempre por cima das formas recortadas nela, ou só com uma palavra?** Recomendação: sempre. O `clip=` na forma é novo, então nenhum desenho de hoje muda, e é quase sempre o que se quer.
+3. **Decidido em 30/11/2026, como recomendado:** o contorno da base vai sempre por cima das formas recortadas nela.
 4. **Na etapa 6, o que fazer com os quadros em que a ordem não cabe em duas folhas?** Recomendação: decidir depois do protótipo, com a medida na mão.
 5. **Na etapa 7, o nome da opção na linha `views`.** Recomendação: decidir depois do protótipo, se ele mostrar que vale.
