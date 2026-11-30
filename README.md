@@ -111,6 +111,7 @@ O formato sai da extensão de `-o` (`.png`, `.jpg`, `.gif`, `.webp`, `.svg`, `.t
 | Mover o desenho no papel (um `.weasel` novo; depois, aumente o `canvas`) | `node cli/weasel.js meu.weasel --move 0,40 -o meu_alto.weasel` |
 | Todas as animações que mudaram, com os quadros e a caixa de cada uma | `node cli/weasel.js meu.weasel --diff antes.weasel --frames` |
 | Todas as variantes numa folha só (uma linha por variante; também no `--compare`) | `node cli/weasel.js meu.weasel --contact --variant all -o folha.png` |
+| O equipamento e as outras versões como adesivo: a folha base e, de cada variante, só o que ela muda (no Godot, `variante("armado", true)`) | `node cli/weasel.js meu.weasel --overlay -o godot/meu.tscn` |
 | A interface de um pacote conferida no Godot 4 (a foto e o estilo de cada controle) | `node cli/weasel.js build pacote --godot-check --godot C:/Godot` |
 | Menos pontos num desenho vetorizado (grava `vetorizado_simple.weasel`) | `node cli/weasel.js vetorizado.weasel --simplify 1.5` |
 | Traçar uma imagem: vira um desenho `.weasel` (formas, cores e degradês da imagem) | `node cli/weasel.js imagem.png -o desenho.weasel` |

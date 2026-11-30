@@ -861,11 +861,44 @@
     return Object.assign(r, { png: await toBlob(r.canvas, 'image/png') });
   }
 
+  // O adesivo de uma variante (--overlay, docs/planos/personagem-com-equipamento.md, etapa 6): a folha da variante e a
+  // da base, na mesma grade; o adesivo guarda só os pontos que mudam (o resto, transparente), com a cor e a
+  // transparência que, pintadas por cima da base (source-over), dão a variante. Onde a variante é opaca, ou a base é
+  // vazia, é o ponto da variante. Onde as duas são meio transparentes (a borda sobre o fundo vazio), a conta acha a
+  // transparência a e a cor c com a + b·(1 − a) = v e c·a + base·b·(1 − a) = variante·v. Só não dá quando a variante é
+  // mais transparente que a base (ela esconde alguma coisa): aí vale o ponto da variante, e conta em inexact.
+  // Devolve { canvas, changed, inexact }.
+  function overlayCanvas(base, vari) {
+    const w = base.width, h = base.height;
+    const B = base.getContext('2d').getImageData(0, 0, w, h).data, V = vari.getContext('2d').getImageData(0, 0, w, h).data;
+    const out = document.createElement('canvas');
+    out.width = w;
+    out.height = h;
+    const ctx = out.getContext('2d'), img = ctx.createImageData(w, h), O = img.data;
+    let changed = 0, inexact = 0;
+    for (let i = 0; i < V.length; i += 4) {
+      if (B[i] === V[i] && B[i + 1] === V[i + 1] && B[i + 2] === V[i + 2] && B[i + 3] === V[i + 3]) continue;
+      changed++;
+      const b = B[i + 3] / 255, v = V[i + 3] / 255;
+      if (V[i + 3] === 255 || B[i + 3] === 0 || v <= b) {
+        if (v <= b && V[i + 3] !== 255 && B[i + 3] !== 0) inexact++;
+        O[i] = V[i]; O[i + 1] = V[i + 1]; O[i + 2] = V[i + 2]; O[i + 3] = V[i + 3];
+        continue;
+      }
+      const a = (v - b) / (1 - b);
+      for (let k = 0; k < 3; k++) O[i + k] = Math.max(0, Math.min(255, Math.round((V[i + k] * v - B[i + k] * b * (1 - a)) / a)));
+      O[i + 3] = Math.round(a * 255);
+    }
+    ctx.putImageData(img, 0, 0);
+    return { canvas: out, changed, inexact };
+  }
+
   function sheetCanvas(model, names, o) {
     const list = names.length ? names : [null];
     // art pixel … small: a folha sai com 1 pixel por bloco, e o recorte cai na grade do pixel art
     if (W.art && W.art.small(model)) o = Object.assign({}, o, { scale: W.art.smallScale(model, o.scale) });
-    const rect0 = o.trim ? contentRect(model, list, o.margin, o.progress) : fullRect(model);
+    // o.rect: um recorte dado (o adesivo, --overlay: a base e as variantes na mesma grade)
+    const rect0 = o.rect || (o.trim ? contentRect(model, list, o.margin, o.progress) : fullRect(model));
     const rect = W.art ? W.art.snapRect(model, rect0) : rect0;
     const fw = Math.max(1, Math.round(rect.w * o.scale)), fh = Math.max(1, Math.round(rect.h * o.scale));
     const pad = o.padding || 0;
@@ -1541,5 +1574,5 @@
     return out;
   }
 
-  W.exporter = { imageCanvas, gridCanvas, diffImages, trajectoryCanvas, contactCanvas, uiContactCanvas, compareCanvas, stackCanvas, cmp: { color: cmpColor, num: cmpNum, off: cmpOff, colors: CMP }, filmContactCanvas, contactTime, svgText, gifBytes, webpBytes, videoFrames, frameList, parseSeq, isSeq, sheetCanvas, godotText, image, gif, sheet, contentRect, buildFiles, exportJob, download, setupDialog, BUILD, ALL, SEQ, solidBg, artTarget, artThumb };
+  W.exporter = { imageCanvas, gridCanvas, diffImages, overlayCanvas, trajectoryCanvas, contactCanvas, uiContactCanvas, compareCanvas, stackCanvas, cmp: { color: cmpColor, num: cmpNum, off: cmpOff, colors: CMP }, filmContactCanvas, contactTime, svgText, gifBytes, webpBytes, videoFrames, frameList, parseSeq, isSeq, sheetCanvas, godotText, image, gif, sheet, contentRect, buildFiles, exportJob, download, setupDialog, BUILD, ALL, SEQ, solidBg, artTarget, artThumb };
 })(window.Weasel = window.Weasel || {});

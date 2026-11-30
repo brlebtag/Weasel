@@ -514,6 +514,7 @@ Uma linha por animação.
 | `-s`, `--scale` | a escala | de 0.05 a 16 | 1 |
 | `--normal` | salva também o normal map, na mesma arrumação (`sprites_normal.png`) | — | desligada |
 | `--variant` | uma variante; `all` = uma folha para cada | o nome de uma `variant`, ou `all` | o desenho normal |
+| `--overlay` | a folha sem variante e, para cada variante, um adesivo: a folha na mesma grade, só com os pontos que ela muda (também na cena do Godot por quadros: `-o x.tscn`). Com `--variant nome`, só o adesivo dela | — | desligada |
 
 - `--cols` só vale com `--layout grid`.
 - Uma sequência (`-a "idle walk"`) não vale aqui: escolha `all` ou uma animação.

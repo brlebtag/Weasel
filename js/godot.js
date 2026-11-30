@@ -215,6 +215,10 @@
 
     const blocks = [];
     const ext = [`[ext_resource type="SpriteFrames" path="${o.framesPath}" id="1_frames"]`, `[ext_resource type="Script" path="${o.scriptPath}" id="2_script"]`];
+    // o adesivo de cada variante (--overlay): um AnimatedSprite2D escondido por cima do Sprite, com as mesmas pistas
+    const overlays = (o.overlays || []).map((v, k) => ({ node: `Adesivo_${v.name}`, id: `${3 + k}_adesivo`, path: v.framesPath }));
+    for (const v of overlays) ext.push(`[ext_resource type="SpriteFrames" path="${v.path}" id="${v.id}"]`);
+    const sprites = ['Sprite', ...overlays.map((v) => v.node)];
     for (const b of boxes) {
       const lines = [];
       if (b.shape === 'rect') lines.push(`[sub_resource type="RectangleShape2D" id="${b.res}"]`, `size = ${vec([b.w * s, b.h * s])}`);
@@ -236,9 +240,11 @@
     };
     if (first) {
       animBlock('Animation_RESET', 'RESET', 0.001, false, 0.001, (add) => {
-        add((i) => valueTrack(i, 'Sprite:animation', [[0, sname(first.anim.name)]]));
-        add((i) => valueTrack(i, 'Sprite:frame', [[0, '0']]));
-        if (flips) { add((i) => valueTrack(i, 'Sprite:flip_h', [[0, 'false']])); add((i) => valueTrack(i, 'Sprite:offset', [[0, vec(off)]])); }
+        for (const sp of sprites) {
+          add((i) => valueTrack(i, `${sp}:animation`, [[0, sname(first.anim.name)]]));
+          add((i) => valueTrack(i, `${sp}:frame`, [[0, '0']]));
+          if (flips) { add((i) => valueTrack(i, `${sp}:flip_h`, [[0, 'false']])); add((i) => valueTrack(i, `${sp}:offset`, [[0, vec(off)]])); }
+        }
         boxes.forEach((b, k) => {
           if (b.movePos) { add((i) => valueTrack(i, `${b.path}:position`, [[0, rest[k].pos]])); add((i) => valueTrack(i, `${b.path}:rotation`, [[0, rest[k].rot]])); }
           if (b.moveOn) add((i) => valueTrack(i, `${b.path}:disabled`, [[0, rest[k].off]]));
@@ -255,9 +261,11 @@
       // pula), com o valor do último quadro
       const vt = (i, path, keys) => valueTrack(i, path, a.blendOf && keys.length ? keys.concat([[a.frames * dt - 0.0001, keys[keys.length - 1][1]]]) : keys);
       animBlock(`Animation_${n}`, p.name, a.frames * dt, a.loop, dt, (add) => {
-        add((i) => vt(i, 'Sprite:animation', [[0, sname(a.name)]]));
-        add((i) => vt(i, 'Sprite:frame', rows.map((_, f) => [f * dt, String(f)])));
-        if (flips) { add((i) => vt(i, 'Sprite:flip_h', [[0, p.flip ? 'true' : 'false']])); add((i) => vt(i, 'Sprite:offset', [[0, vec(p.flip ? offFlip : off)]])); }
+        for (const sp of sprites) {
+          add((i) => vt(i, `${sp}:animation`, [[0, sname(a.name)]]));
+          add((i) => vt(i, `${sp}:frame`, rows.map((_, f) => [f * dt, String(f)])));
+          if (flips) { add((i) => vt(i, `${sp}:flip_h`, [[0, p.flip ? 'true' : 'false']])); add((i) => vt(i, `${sp}:offset`, [[0, vec(p.flip ? offFlip : off)]])); }
+        }
         boxes.forEach((b, k) => {
           if (b.movePos) {
             add((i) => vt(i, `${b.path}:position`, changes(rows.map((row) => row[k].pos), dt)));
@@ -284,6 +292,7 @@
     // pixel art (art pixel): o Godot desenha sem suavizar (nearest), senão os pixels borram
     if (W.art && W.art.crisp(model)) sprite.push('texture_filter = 1');
     nodes.push(sprite.join('\n'));
+    for (const v of overlays) nodes.push([`[node name="${v.node}" type="AnimatedSprite2D" parent="."]`, `sprite_frames = ExtResource("${v.id}")`, ...sprite.slice(2), 'visible = false'].join('\n'));
     const boxNode = (b, k) => {
       const lines = [`[node name="${b.node}" type="CollisionShape2D" parent="${b.parent}"]`, `position = ${rest[k].pos}`];
       if (rest[k].rot !== '0') lines.push(`rotation = ${rest[k].rot}`);
@@ -315,7 +324,7 @@
     if (trans) player.push(trans);
     nodes.push(player.join('\n'));
 
-    return [`[gd_scene load_steps=${blocks.length + 3} format=3]`, ext.join('\n'), ...blocks, ...nodes].join('\n\n') + '\n';
+    return [`[gd_scene load_steps=${blocks.length + 3 + overlays.length} format=3]`, ext.join('\n'), ...blocks, ...nodes].join('\n\n') + '\n';
   }
 
   // Ajudante do AnimationPlayer (o mesmo para todos os personagens).
@@ -490,6 +499,19 @@ func mostrar_quadro(acao: String, quadro: int, dir := Vector2.ZERO) -> void:
 	play(nome, 0.0)
 	seek((clampi(quadro, 0, n - 1) + 0.5) / fps(nome), true)
 	pause()
+
+
+## Liga ou desliga uma variante exportada com --overlay: o adesivo dela (o nó Adesivo_nome, por cima do
+## Sprite) aparece ou some, e toca junto com ele. variante("armado", true) liga; variante("armado") só diz
+## se está ligada. Devolve false quando a cena não tem esse adesivo.
+func variante(nome: String, ligada = null) -> bool:
+	var raiz := get_node_or_null(root_node)
+	var no: CanvasItem = raiz.get_node_or_null("Adesivo_" + nome) if raiz else null
+	if no == null:
+		return false
+	if ligada != null:
+		no.visible = bool(ligada)
+	return no.visible
 
 
 ## A Animation de "acao" (com a direção, como tocar()); "" é a que está tocando ou parada.
@@ -704,13 +726,13 @@ func _weasel_eventos(nomes: Array) -> void:
     }
     const names = o.names || (model.anims.length ? model.anims.map((a) => a.name) : [null]);
     // o.progress(fase, i, n): a barra da janela de exportar
-    const r = X.sheetCanvas(model, names, { scale: o.scale, transparent: true, trim: o.trim !== false, margin: o.margin !== undefined ? o.margin : 8, layout: o.layout || 'grid', cols: o.cols || 0, padding: o.padding !== undefined ? o.padding : 2, imageName: `${base}.png`, progress: o.progress });
+    const r = X.sheetCanvas(model, names, { scale: o.scale, transparent: true, trim: o.trim !== false, margin: o.margin !== undefined ? o.margin : 8, layout: o.layout || 'grid', cols: o.cols || 0, padding: o.padding !== undefined ? o.padding : 2, imageName: `${base}.png`, progress: o.progress, rect: o.rect || null });
     files.push({ name: `${base}.png`, canvas: r.canvas });
     let normalPath = null;
     if (o.normal) { normalPath = `${base}_normal.png`; files.push({ name: normalPath, canvas: W.normal.sheet(model, r, { strength, progress: o.progress }) }); }
     files.push({ name: `${base}.tres`, text: spriteFramesText(model, r, `${base}.png`, normalPath) });
     if (o.scene !== false) {
-      files.push({ name: `${base}.tscn`, text: sceneText(model, r, { framesPath: `${base}.tres`, scriptPath: 'weasel_anim.gd', name: o.name || (model.godot && model.godot.name) || pascal(base), mirror: o.mirror }) });
+      files.push({ name: `${base}.tscn`, text: sceneText(model, r, { framesPath: `${base}.tres`, scriptPath: 'weasel_anim.gd', name: o.name || (model.godot && model.godot.name) || pascal(base), mirror: o.mirror, overlays: o.overlays }) });
       files.push({ name: 'weasel_anim.gd', text: SCRIPT });
     }
     const mirrored = o.scene === false ? [] : playerAnims(model, o.mirror !== false).filter((p) => p.flip && names.includes(p.anim.name)).map((p) => p.name);

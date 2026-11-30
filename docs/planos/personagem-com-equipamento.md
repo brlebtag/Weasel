@@ -1,6 +1,6 @@
 # Personagem com equipamento: o que o soldado pediu
 
-**Situação:** proposta de 30/11/2026. **A etapa 1 (o que está escondido não muda o resto) saiu na 1.94.1**, **a etapa 2 (a `key` mostra a peça escondida) na 1.95.0**, **a etapa 3 (`clip=` na forma) na 1.96.0**, **a etapa 4 (conferir tudo de uma vez) na 1.97.0** e **a etapa 5 (`--move`) na 1.98.0**, no mesmo dia: veja como ficaram a [etapa 1](#como-ficou-a-etapa-1-1941-30112026), a [etapa 2](#como-ficou-a-etapa-2-1950-30112026), a [etapa 3](#como-ficou-a-etapa-3-1960-30112026), a [etapa 4](#como-ficou-a-etapa-4-1970-30112026) e a [etapa 5](#como-ficou-a-etapa-5-1980-30112026). As outras esperam você.
+**Situação:** proposta de 30/11/2026. **A etapa 1 (o que está escondido não muda o resto) saiu na 1.94.1**, **a etapa 2 (a `key` mostra a peça escondida) na 1.95.0**, **a etapa 3 (`clip=` na forma) na 1.96.0**, **a etapa 4 (conferir tudo de uma vez) na 1.97.0**, **a etapa 5 (`--move`) na 1.98.0** e **a etapa 6 (o adesivo, `--overlay`) na 1.99.0**, no mesmo dia: veja como ficaram a [etapa 1](#como-ficou-a-etapa-1-1941-30112026), a [etapa 2](#como-ficou-a-etapa-2-1950-30112026), a [etapa 3](#como-ficou-a-etapa-3-1960-30112026), a [etapa 4](#como-ficou-a-etapa-4-1970-30112026), a [etapa 5](#como-ficou-a-etapa-5-1980-30112026) e a [etapa 6](#como-ficou-a-etapa-6-1990-30112026). As outras esperam você.
 
 **Origem:** oito sugestões que vieram de outro projeto, onde o Claude desenhou um soldado em três vistas, com quatro estágios de evolução, armas que aparecem só em algumas animações, máscara e lanterna. Cada uma é algo que deu atrito ali. Elas foram conferidas no código e no guia antes de virar este plano: uma é um defeito (a etapa 1), e as outras não existem ainda nem estão em outro plano. O `shorten=` por osso e o `--diff --frames`, que também apareceram lá, já existem.
 
@@ -107,6 +107,58 @@ Hoje, cada variante é uma folha inteira. A proposta é que uma variante que só
 - **O que não cabe em duas folhas:** um braço que passa na frente da arma no meio do golpe. O protótipo mede quantas vezes isso acontece no soldado e no guarda. Se for raro, esses quadros saem com o personagem inteiro (o que já existe hoje). Se for comum, a ideia volta para cá.
 - **Uma variante que só troca cores** (a lanterna apagada) não precisa de outra folha. Mas há um problema: no vetor, a borda de cada forma mistura a cor com a do lado. Um shader que troca uma cor exata deixa uma franja na borda. Na pixel art isso funciona; no vetor, o protótipo precisa medir a franja antes. Se ela aparecer, essas variantes continuam saindo como folha inteira.
 
+#### O protótipo (30/11/2026): duas folhas não servem; uma folha da diferença serve
+
+Os scripts estão em `.claude/prototipos/etapa6/` (fora do git). Sem o soldado aqui, o equipamento foi o dos personagens de `exemplos/`: a espada e o escudo do herói, a lança e a capa do guarda, a espada do furão; e, para a armadura, uma cópia cinza da primeira peça de cada braço e perna (como uma ombreira e uma joelheira), logo depois dela, no herói e no homem. Todas as animações geradas, todos os quadros.
+
+**Duas folhas (atrás e na frente do corpo):** em cada quadro, cada peça do equipamento foi para a folha que erra menos. Um quadro "não cabe" quando alguma peça erra mais de 4 pontos nas duas.
+
+| Equipamento | Quadros que não cabem |
+|---|---|
+| herói, espada e escudo | 98 de 132 |
+| guarda, lança | 119 de 120 |
+| guarda, capa | 28 de 120 (só as de costas) |
+| furão, espada | 44 de 66 |
+| herói, armadura nos braços e pernas | 132 de 132 |
+| homem, armadura nos braços e pernas | 46 de 48 |
+
+Não é o golpe que atrapalha: é segurar. A lâmina fica por cima da túnica, e a mão por cima do cabo; a ombreira, por cima da manga e por baixo da mão. A peça fica **entre** duas peças do corpo, até parada. Então a ideia das duas folhas não serve.
+
+**Uma folha da diferença:** a folha da variante guarda só os pontos em que ela muda a folha base (o resto, transparente), na mesma grade de quadros. No Godot, um segundo `Sprite2D` com o mesmo quadro, por cima da base; esconder o sprite tira a variante. Assim não importa quem fica na frente de quem: a diferença já vem pintada certa.
+
+| Variante | Erro montada por cima da base | Folha inteira | Folha da diferença |
+|---|---|---|---|
+| herói com espada e escudo | 868 pontos em 132 quadros (0,026%), o pior 64 de 255 | 559 KB | 164 KB |
+| guarda com a lança | 1120 pontos em 120 quadros (0,024%), o pior 62 de 255 | 621 KB | 133 KB |
+| guarda, só a cor da capa | 1 ponto | 626 KB | 132 KB |
+| guarda em pixel art, só a cor da capa | 0 | 58 KB | 26 KB |
+
+- O erro fica só na borda, onde a base e a variante são meio transparentes no mesmo ponto (o contorno sobre o fundo vazio). Dá para zerar quase todo com a conta certa da transparência (a diferença com a transparência que, por cima da base, dá a variante); só não dá onde a variante é mais transparente que a base (uma variante que esconde uma peça).
+- A folha da diferença tem de 21% a 46% do tamanho da folha inteira. Com os 16 casos do soldado (4 estágios, a máscara, a lanterna), seriam umas 16 folhas de 0,5 a 1 MB em vez de 2,2 MB, e o mesmo número de sprites por cima.
+- **A troca de cor por shader** erra mais: no vetor, 0,95% dos pontos (a franja na borda); e, na pixel art, 0,49%, porque trocar a cor também muda a regra dos blocos (na capa azul-escura, 64 pontos de contorno viraram capa num quadro). A folha da diferença cobre a troca de cor sem erro, então o shader fica de fora.
+- **O que não vale:** duas diferenças que mudam o mesmo ponto (um estágio e a máscara, os dois na cabeça) não se somam certo: cada uma foi feita contra a base sozinha. Para elas, a combinação precisa da folha dela (a diferença da combinação contra a base), ou da folha inteira.
+
+**Separar o corpo em mais folhas** resolve só um quadro: a ordem muda com o movimento (o braço vai para trás do corpo no golpe, a vista de costas inverte tudo), e cada caso pede um corte novo. No fim, cada parte do corpo vira uma imagem, e o Godot troca a ordem delas a cada quadro. Isso é o `godot rig=bones`, que já existe.
+
+#### O caminho do esqueleto (`rig=bones`), medido no Godot 4.7.2 (30/11/2026)
+
+O herói de `exemplos/heroi3d.weasel` com `rig=bones`, a espada e o escudo com `hidden` e a variante `armado` que os mostra. As duas cenas (sem e com as armas) foram abertas no Godot 4.7.2; um script parou cada animação no começo de cada quadro e tirou a foto, e cada foto foi comparada com o quadro do Weasel (os scripts estão em `.claude/prototipos/etapa6/esqueleto/`).
+
+- **A ordem sai certa** em 131 de 132 quadros, com e sem as armas: a espada entre a túnica e a mão, o escudo atrás do braço quando ele vira. O que sobra é borda de um pixel (as peças giradas caem meio pixel para o lado), de 20 a 130 pontos num quadro de 25.600.
+- **Um quadro erra de verdade:** o `attack_up`, quadro 5. No Godot, o braço da espada aparece na frente das costas; no Weasel, atrás. Erra igual sem as armas: é um defeito que o `rig=bones` já tinha, não do equipamento. Precisa de conserto nos dois caminhos que usam o esqueleto.
+- **Um cuidado na conferência:** o `mostrar_quadro()` do ajudante para no meio do quadro; com ele, as peças ficam entre um quadro e o outro, e quase todo quadro parece errado. Conferir pelo começo do quadro (`seek(quadro / fps)`).
+
+| | Sem as armas | Com as armas | Por variante a mais |
+|---|---|---|---|
+| Folha de quadros (como hoje) | 469 KB | 564 KB (outra folha inteira) | 564 KB |
+| Folha de quadros com o adesivo | 469 KB | + 163 KB de adesivo | 163 KB |
+| Esqueleto: as imagens das peças | 29 KB | 35 KB | 6 KB |
+| Esqueleto: a cena (`.tscn`, texto) | 912 KB (92 KB compactada) | 1060 KB (105 KB compactada) | 148 KB (13 KB compactada) |
+
+- No esqueleto, as imagens são pequenas, e o peso fica na cena (as `key` de cada osso em cada quadro, em texto). Compactada, como o Godot guarda no jogo, ela tem um décimo disso.
+- **O que falta no Weasel para o esqueleto:** hoje, a cena sai com uma variante só (a do `--variant`). Para o equipamento, ela teria de sair com as peças de **todas** as variantes, escondidas, e um jeito de ligar cada variante no jogo (no ajudante, algo como `variante("armado", true)`). A troca de cor (a lanterna) viraria outra imagem só das peças que mudam de cor, ligada do mesmo jeito.
+- **Os limites do esqueleto** valem também aqui: a troca de forma e os estilos de `art` saem quadro a quadro, e o jogo usa a cena com o `Skeleton2D`, não a folha.
+
 ### 7. O `yaw` na vista de lado
 
 Para fechar as duas mãos na frente do corpo, de lado, uma mão subia e a outra descia. Com a câmera inclinada, isso é certo no começo: a mão de perto vai para longe da câmera, e a de longe vem para perto. O erro é outro: a conta parte do desenho de lado, que é chapado (as duas mãos na mesma altura). Por isso, no fim, quando as duas estão no meio, elas não ficam na mesma altura.
@@ -142,7 +194,7 @@ layer costas view=up mirror=frente swap=D,E hide=rosto,rasgo
 | 3 | `clip=` na forma, com o contorno da base por cima: **feita** | 1.96.0 |
 | 4 | o `--diff --frames` de todas as animações e a folha das variantes: **feita** | 1.97.0 |
 | 5 | `--move`: **feita** | 1.98.0 |
-| 6 | o equipamento em folhas à parte (protótipo antes) | depois do protótipo |
+| 6 | o equipamento como adesivo (`--overlay`), depois do protótipo: **feita** | 1.99.0 |
 | 7 | o `yaw` de lado (protótipo antes) | depois do protótipo |
 | 8 | `mirror=` na camada | por último |
 
@@ -212,10 +264,21 @@ Por que essa ordem:
 - **O teste:** `_mover` em `test/regress.js`: a conferência acima, as linhas que mudam em casos escolhidos (contas, `def`, `repeat`, ossos, jogo, luz, camadas, `gradient`, `mirror=`) e as mensagens e os erros da linha de comando.
 - **O guia:** o capítulo 22 ganhou "Mover o desenho no papel: `--move`"; a ajuda da linha de comando, o README e a skill `weasel` acompanham.
 
+## Como ficou a etapa 6 (1.99.0, 30/11/2026)
+
+- **A linha:** `weasel boneco.weasel --overlay -o godot/boneco.tscn` grava a cena por quadros do desenho sem variante e, de cada variante, um adesivo (`boneco_armado.png` e o `.tres` dele). Com `-f sheet` (ou `-o boneco.png`), a folha, o JSON (o mesmo para todos) e um adesivo por variante; com `-f godot`, cada um com o `.tres`. `--variant nome` faz só o adesivo daquela variante. Sem `--overlay`, nada muda: `--variant all` continua gravando uma folha inteira por variante.
+- **O adesivo** ([js/export.js](../../js/export.js), `overlayCanvas`) guarda só os pontos que a variante muda, com a cor e a transparência que, pintadas por cima da base, dão a variante; onde as duas são meio transparentes, a conta da transparência (a do protótipo deixava a borda errada). O recorte junta o de todas as versões, para a grade ser a mesma ([cli/weasel.js](../../cli/weasel.js), `overlayExport`).
+- **Na cena** ([js/godot.js](../../js/godot.js)): um `AnimatedSprite2D` escondido para cada variante (`Adesivo_armado`), com as mesmas pistas do `Sprite` (a animação, o quadro e, no lado espelhado, o `flip_h` e o `offset`), então ele toca junto sem nenhum código. O ajudante (`weasel_anim.gd`) ganhou `variante("armado", true)`, que liga, e `variante("armado")`, que diz se está ligada; ele é o mesmo arquivo para todas as cenas, então ganhou a função em todas.
+- **Conferido no Godot 4.7.2:** o herói de `exemplos/heroi3d.weasel` com a espada e o escudo como variante, 132 quadros, cada um parado pelo `mostrar_quadro()` e fotografado com o adesivo desligado e ligado. Desligado, difere do Weasel em 6 pontos ao todo; ligado, em 9 (a maior diferença, 52 de 255, numa borda). O `variante()` respondeu certo, também para uma variante que não existe.
+- **O que mudou em relação ao planejado:** no lugar de duas folhas (atrás e na frente do corpo), que o protótipo mostrou não servirem, uma folha da diferença por variante; e a troca de cor também vira adesivo, sem o shader.
+- **O que mudou nas saídas:** só o `weasel_anim.gd`, com a função nova (a referência `_godot/weasel_anim.gd` foi regravada).
+- **O teste:** `_adesivo` em `test/regress.js`: o boneco do `recorte_forma` com uma variante que mostra o escudo e outra que só troca cores. Por cima da base, o adesivo dá a variante ponto a ponto (o pior ponto, 1 de 255); a cena com os nós e as pistas, a folha e os erros (sem variantes, com `rig=bones`, um formato que não vale, uma variante que não existe) ficam no texto; a cena e os dois adesivos, como referência.
+- **O guia:** o capítulo 16 ganhou "Equipamento e outras versões no jogo: o adesivo (`--overlay`)"; o capítulo 22, a ajuda da linha de comando, o README e a skill `weasel` acompanham.
+
 ## Para decidir
 
 1. **Decidido em 30/11/2026, como recomendado:** a etapa 1 foi tratada como defeito. Nenhum desenho do repositório mudou (nenhum tem uma camada `hidden` com `view=`).
 2. **Decidido em 30/11/2026, como recomendado:** a `key` mostra a peça escondida; nenhuma palavra nova na `anim`.
 3. **Decidido em 30/11/2026, como recomendado:** o contorno da base vai sempre por cima das formas recortadas nela.
-4. **Na etapa 6, o que fazer com os quadros em que a ordem não cabe em duas folhas?** Recomendação: decidir depois do protótipo, com a medida na mão.
+4. **Na etapa 6, o que fazer com os quadros em que a ordem não cabe em duas folhas?** O protótipo mediu: quase nenhum quadro cabe (veja [o protótipo](#o-protótipo-30112026-duas-folhas-não-servem-uma-folha-da-diferença-serve)). Os dois caminhos que funcionam foram medidos ([o esqueleto](#o-caminho-do-esqueleto-rigbones-medido-no-godot-472-30112026)): **a folha da diferença** (o adesivo), para um jogo que usa a folha de quadros, e **o esqueleto com todas as variantes numa cena**, para um jogo que usa o `rig=bones`. **Decidido em 30/11/2026:** o adesivo, como recomendado. O esqueleto com todas as variantes fica para quando o jogo passar para ele, e o defeito do `attack_up` no `rig=bones` é consertado à parte.
 5. **Na etapa 7, o nome da opção na linha `views`.** Recomendação: decidir depois do protótipo, se ele mostrar que vale.

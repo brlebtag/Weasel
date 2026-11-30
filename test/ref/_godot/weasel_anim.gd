@@ -171,6 +171,19 @@ func mostrar_quadro(acao: String, quadro: int, dir := Vector2.ZERO) -> void:
 	pause()
 
 
+## Liga ou desliga uma variante exportada com --overlay: o adesivo dela (o nó Adesivo_nome, por cima do
+## Sprite) aparece ou some, e toca junto com ele. variante("armado", true) liga; variante("armado") só diz
+## se está ligada. Devolve false quando a cena não tem esse adesivo.
+func variante(nome: String, ligada = null) -> bool:
+	var raiz := get_node_or_null(root_node)
+	var no: CanvasItem = raiz.get_node_or_null("Adesivo_" + nome) if raiz else null
+	if no == null:
+		return false
+	if ligada != null:
+		no.visible = bool(ligada)
+	return no.visible
+
+
 ## A Animation de "acao" (com a direção, como tocar()); "" é a que está tocando ou parada.
 func _animacao(acao: String) -> Animation:
 	var nome := acao

@@ -1,0 +1,35 @@
+armado: o adesivo muda 1540 pontos (0 sem conta exata); por cima da base, 0 pontos saem diferentes da variante (mais de 2 de 255), o pior 1
+noite: o adesivo muda 16889 pontos (12 sem conta exata); por cima da base, 0 pontos saem diferentes da variante (mais de 2 de 255), o pior 1
+
+DIR/boneco.weasel --overlay -o test/out/_adesivo/cena/boneco.tscn: saída 0
+salvo 294×266, 12 quadros de 71×86
+salvo 294×266, normal map
+salvo SpriteFrames do Godot 4
+salvo cena do Godot 4, com 2 adesivos (Adesivo_armado, Adesivo_noite)
+salvo ajudante do AnimationPlayer
+salvo 294×266, adesivo da variante armado: 1540 pontos mudam
+salvo SpriteFrames do adesivo armado
+salvo 294×266, adesivo da variante noite: 16889 pontos mudam (em 12, na borda, a variante fica mais transparente que a base, e o adesivo não tem como apagar: ali vale o ponto da variante)
+salvo SpriteFrames do adesivo noite
+na cena: 2 nós Adesivo_, 4 pistas Adesivo_armado:frame, 2 escondidos
+
+DIR/boneco.weasel --overlay --variant noite -f sheet -o test/out/_adesivo/folha/boneco.png: saída 0
+salvo 490×338, 12 quadros de 120×110 (sem variante)
+salvo JSON (TexturePacker/Phaser), o mesmo para os adesivos
+salvo 490×338, adesivo da variante noite: 16889 pontos mudam
+arquivos da folha: boneco.json, boneco.png, boneco_noite.png
+
+DIR/boneco.weasel --overlay -o x.gif: saída 2
+weasel: --overlay sai na folha (-f sheet, ou -o x.png) e no Godot (-o x.tscn, ou -f godot)
+
+DIR/boneco.weasel --overlay --rig -o x.tscn: saída 2
+weasel: --overlay vale na cena por quadros; com esqueleto (rig=bones), use --no-rig
+
+DIR/boneco.weasel --overlay --variant dia -o x.png: saída 2
+weasel: variante "dia" não existe (tem: armado, noite)
+
+test/casos/vistas_chao.weasel --overlay -o x.tscn: saída 2
+test/casos/vistas_chao.weasel:23:1: aviso: copiado, quadros 0, 1, 2, 3, 4, 5, 6, 7: o pé afunda no chão (até 8 px)
+  23 | anim copiado frames=8 fps=12
+     | ^^^^
+weasel: --overlay precisa de variantes (variant): o adesivo é o que cada uma muda

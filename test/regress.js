@@ -479,6 +479,57 @@ async function exprCase() {
   await check('_contas', 'contas.txt', 'text', lines.join('\n') + '\n');
 }
 
+// --overlay (1.99.0): o adesivo de cada variante. O boneco do recorte_forma ganha duas variantes: armado (mostra o
+// escudo, que tem hidden e fica entre peças do corpo) e noite (só troca cores). (1) A conta: em cada variante, o
+// adesivo pintado por cima da folha base (source-over, em números) dá a folha da variante, ponto a ponto; (2) a
+// linha de comando: a cena do Godot com os nós Adesivo_ e as pistas deles, a folha e os erros; (3) a cena e o
+// adesivo do armado ficam como referência. Conferido também no Godot 4.7.2 (fora do npm test): veja o plano.
+async function overlayCase() {
+  console.log(paint('1', '_adesivo'));
+  const lines = [], dir = path.join(OUT, '_adesivo');
+  fs.mkdirSync(dir, { recursive: true });
+  const file = path.join(dir, 'boneco.weasel');
+  fs.writeFileSync(file, fs.readFileSync(path.join(CASES, 'recorte_forma.weasel'), 'utf8').replace('godot root=60,100 rig=bones', 'godot root=60,100') + 'variant armado show=escudoF\nvariant noite roupa=#2a3550 roupaS=#1c2540 pele=#a08070\n');
+  const base = load(file), names = base.anims.map((a) => a.name);
+  const models = [base, load(file, 'armado'), load(file, 'noite')];
+  let rect = null;
+  for (const m of models) {
+    const r = X.contentRect(m, names, 8);
+    if (!rect) { rect = r; continue; }
+    const x1 = Math.max(rect.x + rect.w, r.x + r.w), y1 = Math.max(rect.y + rect.h, r.y + r.h);
+    rect = { x: Math.min(rect.x, r.x), y: Math.min(rect.y, r.y) };
+    rect.w = x1 - rect.x; rect.h = y1 - rect.y;
+  }
+  const opts = { scale: 1, transparent: true, trim: true, margin: 8, layout: 'grid', cols: 0, padding: 2, rect };
+  const rb = X.sheetCanvas(base, names, opts), B = rb.canvas.getContext('2d').getImageData(0, 0, rb.canvas.width, rb.canvas.height).data;
+  for (const v of ['armado', 'noite']) {
+    const rv = X.sheetCanvas(load(file, v), names, opts), ov = X.overlayCanvas(rb.canvas, rv.canvas);
+    const Vd = rv.canvas.getContext('2d').getImageData(0, 0, rv.canvas.width, rv.canvas.height).data, O = ov.canvas.getContext('2d').getImageData(0, 0, rv.canvas.width, rv.canvas.height).data;
+    let off = 0, worst = 0;
+    for (let i = 0; i < Vd.length; i += 4) {
+      const a = O[i + 3] / 255, b = B[i + 3] / 255, oa = a + b * (1 - a);
+      let e = Math.abs(oa * 255 - Vd[i + 3]);
+      for (let k = 0; k < 3; k++) if (Vd[i + 3]) { const c = oa ? (O[i + k] * a + B[i + k] * b * (1 - a)) / oa : 0; e = Math.max(e, Math.abs(c - Vd[i + k])); }
+      if (e > 2) off++;
+      if (e > worst) worst = e;
+    }
+    lines.push(`${v}: o adesivo muda ${ov.changed} pontos (${ov.inexact} sem conta exata); por cima da base, ${off} pontos saem diferentes da variante (mais de 2 de 255), o pior ${Math.round(worst)}`);
+    await check('_adesivo', `adesivo_${v}.png`, 'png', ov.canvas);
+  }
+  // (2) a linha de comando
+  const env = Object.assign({}, process.env, { NO_COLOR: '1' }), rel = (p) => path.relative(ROOT, p).split(path.sep).join('/');
+  const say = (r) => (r.stdout + r.stderr).split(/\r?\n/).filter((l) => l && !/^Use "weasel/.test(l)).map((l) => l.replace(/^salvo \S+\s+/, 'salvo ').replace(/ · \d+(\.\d+)? (KB|MB)$/, ''));
+  const run = (args) => { const r = spawnSync(process.execPath, [CLI, ...args], { encoding: 'utf8', env, cwd: ROOT }); lines.push('', `${args.join(' ').replace(rel(dir), 'DIR')}: saída ${r.status}`, ...say(r)); return r; };
+  run([rel(file), '--overlay', '-o', rel(path.join(dir, 'cena', 'boneco.tscn'))]);
+  const scene = fs.readFileSync(path.join(dir, 'cena', 'boneco.tscn'), 'utf8');
+  lines.push(`na cena: ${(scene.match(/\[node name="Adesivo_/g) || []).length} nós Adesivo_, ${(scene.match(/Adesivo_armado:frame/g) || []).length} pistas Adesivo_armado:frame, ${(scene.match(/visible = false/g) || []).length} escondidos`);
+  await check('_adesivo', 'boneco.tscn', 'text', scene);
+  run([rel(file), '--overlay', '--variant', 'noite', '-f', 'sheet', '-o', rel(path.join(dir, 'folha', 'boneco.png'))]);
+  lines.push(`arquivos da folha: ${fs.readdirSync(path.join(dir, 'folha')).sort().join(', ')}`);
+  for (const args of [[rel(file), '--overlay', '-o', 'x.gif'], [rel(file), '--overlay', '--rig', '-o', 'x.tscn'], [rel(file), '--overlay', '--variant', 'dia', '-o', 'x.png'], ['test/casos/vistas_chao.weasel', '--overlay', '-o', 'x.tscn']]) run(args);
+  await check('_adesivo', 'adesivo.txt', 'text', lines.join('\n') + '\n');
+}
+
 // --move dx,dy (1.98.0, js/move.js): (1) em todos os exemplos e casos de teste (menos os filmes e os com erro), o
 // desenho movido 17,40 num canvas 17,40 maior é o de antes, deslocado: a pose parada e o meio de até 6 animações, pixel
 // a pixel (só conta uma diferença de cor acima de 100; o serrilhado das bordas fica de fora). Os que mudam são os
@@ -1975,6 +2026,7 @@ async function main() {
   if (!only.length || only.some((o) => '_interface'.includes(o))) await uiCase();
   if (!only.length || only.some((o) => '_simplificar'.includes(o))) await simplifyCase();
   if (!only.length || only.some((o) => '_mover'.includes(o))) await moveCase();
+  if (!only.length || only.some((o) => '_adesivo'.includes(o))) await overlayCase();
   if (!only.length || only.some((o) => '_caminhos'.includes(o))) await pathsCase();
   if (!only.length || only.some((o) => '_avisos'.includes(o))) await warnCase();
   if (!only.length || only.some((o) => '_ponto'.includes(o))) await atCase();

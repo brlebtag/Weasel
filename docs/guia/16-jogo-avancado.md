@@ -634,6 +634,7 @@ A folha sai em PNG, mais um JSON no formato do TexturePacker e do Phaser: a posi
 | `--cols n` | colunas da grade | automático |
 | `--padding n` | o espaço entre os quadros, de 0 a 1000 pixels | 2 |
 | `--variant all` | uma folha para cada variante de cor | a cor normal |
+| `--overlay` | a folha sem variante e um adesivo por variante, só com o que ela muda ([abaixo](#equipamento-e-outras-versões-no-jogo-o-adesivo---overlay)) | uma folha inteira por variante |
 
 `-f godot` num personagem (sem o `.tscn`) salva só a folha e o `.tres` das animações, sem a cena; `--normal` acrescenta o normal map. A lista completa está na [linha de comando](22-linha-de-comando.md).
 
@@ -680,6 +681,64 @@ Repare:
 | `unit=` | quantos pixels valem uma unidade | de 1 a 100000 | 100 |
 | `root=` | o pivô | dois números | o meio da base do `canvas` |
 | `collider=` | o colisor: largura e altura, e o centro para o lado e para cima | de 2 a 4 números, em unidades (os que faltam valem 0) | sem colisor |
+
+## Equipamento e outras versões no jogo: o adesivo (`--overlay`)
+
+Um personagem com várias versões (com e sem a espada, com a armadura, à noite) sai, com `--variant all`, numa folha inteira por versão: o personagem desenhado de novo em cada uma. Com `--overlay`, a versão sem variante sai inteira, e cada variante sai como um **adesivo**: uma folha na mesma grade, só com os pontos que ela muda, e o resto transparente. No jogo, o adesivo vai por cima da folha base, no mesmo quadro.
+
+<!-- conferir -->
+```weasel
+canvas 120 110 bg=#eef0e6
+palette ink=#2a1d16 line=2.5 pele=#e8b48c roupa=#4a7ab0 roupaS=#35597f metal=#b9c1cc
+godot root=60,100
+bone corpo pivot=60,100
+bone braco parent=corpo pivot=74,50
+
+rect tronco 44,30 32,66 r=8 c=roupa ink=line bone=corpo
+shape troncoS c=roupaS clip=tronco bone=corpo : 62,24 90,24 90,100 54,100
+# o escudo fica entre o tronco e o braço: só aparece na variante armado
+ellipse escudo 76,62 12,16 c=metal ink=line hidden bone=braco
+rect mao 70,46 9,36 r=4 c=pele ink=line bone=braco
+
+anim golpe frames=6 fps=8 once
+key 0 braco=0,0,0
+key 2 braco=0,0,-50
+key 4 braco=0,0,-20
+
+variant armado show=escudo
+variant noite roupa=#2a3550 roupaS=#1c2540 pele=#a08070
+```
+
+```bash
+node cli/weasel.js boneco.weasel --overlay -o godot/boneco.tscn
+```
+
+```
+salvo godot\boneco.png  236×178, 6 quadros de 76×86 · 8 KB
+salvo godot\boneco.tscn  cena do Godot 4, com 2 adesivos (Adesivo_armado, Adesivo_noite) · 5 KB
+salvo godot\boneco_armado.png  236×178, adesivo da variante armado: 2494 pontos mudam · 7 KB
+salvo godot\boneco_noite.png  236×178, adesivo da variante noite: 12315 pontos mudam (em 16, na borda, …) · 5 KB
+```
+
+No Godot, a cena traz o `Sprite` e um `AnimatedSprite2D` escondido para cada variante (`Adesivo_armado`, `Adesivo_noite`), que toca junto com ele. Para ligar uma variante, use o ajudante:
+
+```gdscript
+$AnimationPlayer.variante("armado", true)   # o escudo aparece
+$AnimationPlayer.variante("armado", false)  # some
+```
+
+- **Quem fica na frente de quem já vem certo.** O escudo fica entre o tronco e o braço, e o braço que gira passa na frente dele. O adesivo é recortado do desenho pronto, quadro a quadro: não importa a ordem das peças. Por isso não dá para fazer com uma folha "atrás do corpo" e outra "na frente": quase toda peça que o personagem segura ou veste fica entre duas peças dele.
+- **A troca de cor também vira adesivo** (a variante `noite`), sem shader: um shader que troca uma cor pela outra deixa uma franja na borda, onde o Weasel mistura as cores.
+- **A conta da borda:** onde a base e a variante são meio transparentes (o contorno sobre o fundo vazio), o adesivo leva a transparência que, por cima da base, dá exatamente a variante. Conferido no Godot 4.7.2: o herói de `exemplos/heroi3d.weasel` com a espada e o escudo, em 132 quadros, difere do Weasel em 9 pontos, todos de borda.
+- **O tamanho:** cada adesivo é uma fração da folha inteira. No herói, a folha tem 469 KB e o adesivo da espada e do escudo, 163 KB.
+- **Na folha** (`-f sheet`, ou `-o boneco.png`), saem `boneco.png`, `boneco.json` (o mesmo para os adesivos) e `boneco_armado.png`, `boneco_noite.png`. Com `-f godot`, cada um ganha o `.tres` dele.
+- O recorte é o de todas as versões juntas, para tudo caber na mesma grade. `--variant nome` faz só o adesivo daquela variante.
+
+**Cuidado:**
+- Dois adesivos que mudam os mesmos pontos (a máscara e o elmo, os dois na cabeça) não se somam certo: cada um foi feito contra a base sozinha. Para a combinação, faça uma variante dela (`variant elmo_mascara show=elmo,mascara`), que ganha o adesivo dela.
+- Onde a variante fica mais transparente que a base (ela esconde uma peça), o adesivo não tem como apagar: ali vale o ponto da variante, e a resposta diz quantos.
+- O adesivo não tem normal map: a luz 2D do Godot usa o da base.
+- `--overlay` vale na cena por quadros. Com `rig=bones`, é erro: use `--no-rig`.
 
 ## Opções dos recursos avançados
 
