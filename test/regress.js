@@ -1496,6 +1496,42 @@ async function turnCase() {
   await check('_virada', 'virada.txt', 'text', lines.join('\n') + '\n');
 }
 
+// views lateral=flat (1.100.0): o herói de exemplos/heroi3d.weasel ganha a mira (os dois braços para a frente e para o
+// meio, até as mãos se encontrarem). A distância de altura entre as mãos em cada vista, com lateral=tilt (a conta de
+// sempre) e com lateral=flat; sem a palavra, igual a lateral=tilt (nada muda); de frente e de costas, as duas contas
+// dão o mesmo, quadro a quadro; e a folha da mira com lateral=flat, como referência.
+async function lateralCase() {
+  console.log(paint('1', '_vistas_lateral'));
+  const lines = [];
+  const src = fs.readFileSync(path.join(EX, 'heroi3d.weasel'), 'utf8').replace(/\r\n/g, '\n') + '\nanim mira frames=4 fps=8 once\nkey 0 bracoD.pitch=0 bracoE.pitch=0\nkey 3 bracoD.pitch=80 bracoD.yaw=50 bracoE.pitch=80 bracoE.yaw=-50\n';
+  const parse = (mode) => W.lang.parse(mode ? src.replace('views tilt=30', `views tilt=30 lateral=${mode}`) : src, { file: 'heroi3d.weasel' });
+  const S = W.scene, M = W.geom.M, models = { sem: parse(null), tilt: parse('tilt'), flat: parse('flat') };
+  for (const k of ['tilt', 'flat']) {
+    const m = models[k], out = [];
+    for (const L of m.layers.filter((l) => l.view)) {
+      const pose = S.makePose(m, `mira_${L.view}`, 3);
+      const hand = (b) => { const el = L.items.map((it) => it.el).find((e) => e.bone === b && /^mao/.test(e.name || '')); if (!el) return M.apply(pose.bones.get(b), 81, 112); const g = S.segsBox(S.geometry(m, pose, el).segs); return [g.x + g.w / 2, g.y + g.h / 2]; };
+      const d = hand('bracoD'), e = hand('bracoE');
+      out.push(`${L.view} ${(Math.round(Math.abs(d[1] - e[1]) * 10) / 10).toFixed(1)}`);
+    }
+    lines.push(`lateral=${k}: a diferença de altura entre as mãos na mira: ${out.join(' · ')}`);
+  }
+  lines.push(`avisos: ${[...models.sem.errors, ...models.flat.errors].map((e) => e.msg).join(' | ') || 'nenhum'}`);
+  const px = (m, a, f) => X.imageCanvas(m, a, f, {}).getContext('2d').getImageData(0, 0, 160, 160).data;
+  const same = (a, b) => { for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false; return true; };
+  let semIgual = 0, frenteIgual = 0, total = 0, frente = 0;
+  for (const an of models.sem.anims) for (let f = 0; f < an.frames; f++) {
+    total++;
+    if (same(px(models.sem, an.name, f), px(models.tilt, an.name, f))) semIgual++;
+    if (/_(down|up)$/.test(an.name)) { frente++; if (same(px(models.tilt, an.name, f), px(models.flat, an.name, f))) frenteIgual++; }
+  }
+  lines.push(`sem a palavra, igual a lateral=tilt: ${semIgual} de ${total} quadros; de frente e de costas, lateral=flat igual a lateral=tilt: ${frenteIgual} de ${frente} quadros`);
+  lines.push(`--info: ${(spawnSync(process.execPath, [CLI, '-e', 'canvas 40 40;views lateral=flat;layer a view=down;bone b pivot=20,30;rect r 10,10 20,20 bone=b', '--info'], { encoding: 'utf8' }).stdout.split(/\r?\n/).find((l) => l.startsWith('vistas')) || '?')}`);
+  lines.push(`lateral= errado: ${W.lang.parse('canvas 40 40\nviews lateral=torto\nlayer a view=down\nrect r 0,0 5,5', { file: 'x' }).errors.map((e) => `${e.level}: ${e.msg}`).join(' | ')}`);
+  await check('_vistas_lateral', 'lateral.txt', 'text', lines.join('\n') + '\n');
+  await check('_vistas_lateral', 'mira_flat.png', 'png', X.sheetCanvas(models.flat, models.flat.anims.filter((a) => a.viewOf === 'mira').map((a) => a.name), { scale: 1, transparent: false, trim: true, margin: 6, layout: 'grid', cols: 0, padding: 2 }).canvas);
+}
+
 // Uma camada hidden nas três vistas (o que só uma variante mostra, como a armadura) não muda o desenho base: as medidas
 // das vistas (a profundidade, a grossura, para onde o osso aponta, o chão, a ordem que troca) e todos os quadros das
 // animações geradas saem iguais aos do guarda sem a camada (exemplos/guarda3d.weasel), e a cabeça com turns não ganha
@@ -2019,6 +2055,7 @@ async function main() {
   if (!only.length || only.some((o) => '_giro'.includes(o))) await spinCase();
   if (!only.length || only.some((o) => '_vistas'.includes(o))) await viewsCase();
   if (!only.length || only.some((o) => '_vistas_escondida'.includes(o))) await hiddenViewCase();
+  if (!only.length || only.some((o) => '_vistas_lateral'.includes(o))) await lateralCase();
   if (!only.length || only.some((o) => '_velocidade'.includes(o))) await speedCase();
   if (!only.length || only.some((o) => '_conferencia'.includes(o))) await contactCase();
   if (!only.length || only.some((o) => '_pacote'.includes(o))) await packCase();

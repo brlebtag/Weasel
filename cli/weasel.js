@@ -533,7 +533,7 @@ function info(m, scale) {
 // no chão em cada quadro (px acima do chão; negativo é afundando), as animações geradas e onde a ordem troca
 function viewsInfo(V) {
   const n = (v) => { const s = String(Math.round(v * 10) / 10); return s === '-0' ? '0' : s; }, pad = ''.padEnd(2);
-  const out = [`vistas   ${V.drawn.join(', ')} (principal: ${V.main}), câmera tilt=${V.tilt} (o que vai para a frente desce ${n(V.K)} px por px)`];
+  const out = [`vistas   ${V.drawn.join(', ')} (principal: ${V.main}), câmera tilt=${V.tilt} (o que vai para a frente desce ${n(V.K)} px por px${V.lateral === 'flat' ? '; lateral=flat: o que anda de lado a lado não desce' : ''})`];
   out.push(`${pad}profundidade ${[...V.depth].map(([b, d]) => `${b} ${n(d.z !== undefined ? d.z : d.lat - V.rootX)} (${d.from})`).join(' · ')}${V.main === 'right' ? '  [de lado a lado, pelo lat=]' : ''}`);
   for (const [v, a] of Object.entries(V.angles)) out.push(`${pad}${v.padEnd(12)} ${n(a.deg)}° ${v.startsWith('down') ? 'da frente' : 'das costas'}, ${a.from === 'medido' ? `medido (${a.n} ossos, erro médio ${n(a.err)} px)` : a.from === 'angle=' ? 'pelo angle=' : 'o padrão (não deu para medir)'}`);
   out.push(`${pad}grossura     ${[...V.thick].map(([b, t]) => `${b} ${n(2 * t[0])}/${n(2 * t[1])}`).join(' · ')}  [de lado a lado / de frente para trás]`);

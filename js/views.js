@@ -137,9 +137,10 @@
       return;
     }
     const tilt = m.viewsSpec ? m.viewsSpec.tilt : 30, K = Math.sin(tilt * D2R);
+    const FLAT = !!(m.viewsSpec && m.viewsSpec.lateral === 'flat');
     const rootX = m.godot && m.godot.root ? m.godot.root[0] : m.canvas.w / 2;
     const bones = [...m.bones.values()];
-    const V = { drawn, main, tilt, K, rootX, depth: new Map(), angles: {}, thick: new Map(), gens: [], ground: new Map(), groundFix: new Map(), swaps: [], off: new Map(), xf: new Map(), aim: new Map(), turned: [], joints: [], dj: new Map() };
+    const V = { drawn, main, tilt, K, lateral: FLAT ? 'flat' : 'tilt', rootX, depth: new Map(), angles: {}, thick: new Map(), gens: [], ground: new Map(), groundFix: new Map(), swaps: [], off: new Map(), xf: new Map(), aim: new Map(), turned: [], joints: [], dj: new Map() };
     m.views = V;
 
     // as formas de cada vista (as das camadas view=), na ordem do arquivo; as escondidas (os buracos de um cut=) e as
@@ -388,16 +389,22 @@
     }
 
     // ---------- projeção numa vista ----------
+    // dep: o quanto o ponto está para o lado da câmera nesta vista (decide quem fica na frente). lift: o que a câmera
+    // inclinada (tilt) faz descer na tela. Com views lateral=tilt (o padrão), é o próprio dep; com lateral=flat, só o
+    // andar para a frente (z), nunca o de lado a lado: o desenho de cada vista é chapado, e duas peças que se juntam
+    // (as mãos na frente do corpo) terminam na mesma altura em todas as vistas (etapa 7 de
+    // docs/planos/personagem-com-equipamento.md). De frente e de costas, as duas contas dão o mesmo.
     function proj(v) {
       const phi = ang[v] * D2R, c = Math.cos(phi), s = Math.sin(phi);
       const dep = (p) => -(p[0] - rootX) * s + p[2] * c, depV = (w) => -w[0] * s + w[2] * c;
+      const lift = FLAT ? (p) => p[2] * c : dep, liftV = FLAT ? (w) => w[2] * c : depV;
       return {
-        c, s, dep,
-        pt: (p, depRest) => [rootX + (p[0] - rootX) * c + p[2] * s, p[1] + K * (dep(p) - depRest)],
+        c, s, dep, lift,
+        pt: (p, liftRest) => [rootX + (p[0] - rootX) * c + p[2] * s, p[1] + K * (lift(p) - liftRest)],
         restXY: (P) => [rootX + (P[0] - rootX) * c + P[2] * s, P[1]],
         // uma direção na tela: parada (como desenhada) e girada (w; o que ela andou para a frente desce na tela)
         vec0: (u) => [u[0] * c + u[2] * s, u[1]],
-        vec: (w, u) => [w[0] * c + w[2] * s, w[1] + K * (depV(w) - depV(u))],
+        vec: (w, u) => [w[0] * c + w[2] * s, w[1] + K * (liftV(w) - liftV(u))],
       };
     }
     const PR = new Map(drawn.map((v) => [v, proj(v)]));
@@ -423,7 +430,7 @@
           q = dj;
         }
         xy.set(b.name, q);
-        dp.set(b.name, pr.dep(P));
+        dp.set(b.name, pr.lift(P));
         off.set(b.name, [q[0] - b.pivot[0], q[1] - b.pivot[1]]);
       }
       REST_XY.set(v, xy);

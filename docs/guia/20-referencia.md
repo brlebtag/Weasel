@@ -2870,7 +2870,7 @@ rect corpo 2,2 92,36 r=10 corner=notch c=fundo inkc=ouro ink=3
 A câmera das três vistas. Com camadas `layer … view=`, o personagem é desenhado de frente, de lado e de costas com os mesmos ossos, cada animação é escrita uma vez (sem direção no nome), e o Weasel gera uma animação para cada vista desenhada: `walk` vira `walk_down`, `walk_right`, `walk_up`. A linha `views` diz o quanto a câmera do jogo olha de cima; sem ela, vale 30 graus.
 
 ```
-views [tilt=graus]
+views [tilt=graus] [lateral=tilt|flat]
 ```
 
 <!-- conferir -->
@@ -2897,6 +2897,7 @@ key 4 pe=0,-4 pe.z=12
 | Opção | O que faz | Valores | Padrão | Anima? |
 |---|---|---|---|---|
 | `tilt=` | quantos graus a câmera olha de cima: o que anda para a frente (`osso.z=`) desce na tela de frente (`sin(tilt)` pixels por pixel) e sobe na de costas | de 0 a 80 (fora disso, corta, com um aviso); `0` é a câmera de lado, de um jogo de plataforma | 30 | não |
+| `lateral=` | o que a câmera inclinada faz descer nas vistas de lado e nas diagonais: `tilt`, o que vem para perto da câmera (lá, também o de lado a lado); `flat`, só o que anda para a frente. Com `flat`, duas peças que se juntam (as mãos na frente do corpo) ficam na mesma altura em todas as vistas; de frente e de costas, as duas dão o mesmo | `tilt` ou `flat` (outra palavra dá erro) | `tilt` | não |
 
 **O que vem junto com as vistas** (nas outras fichas):
 

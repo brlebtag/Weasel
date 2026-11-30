@@ -1,0 +1,6 @@
+lateral=tilt: a diferença de altura entre as mãos na mira: down 0.7 · right 15.9 · up 0.1 · left 16.5 · down_right 8.5 · down_left 9.0
+lateral=flat: a diferença de altura entre as mãos na mira: down 0.7 · right 0.1 · up 0.1 · left 1.3 · down_right 0.1 · down_left 0.1
+avisos: nenhum
+sem a palavra, igual a lateral=tilt: 156 de 156 quadros; de frente e de costas, lateral=flat igual a lateral=tilt: 52 de 52 quadros
+--info: vistas   down (principal: down), câmera tilt=30 (o que vai para a frente desce 0.5 px por px; lateral=flat: o que anda de lado a lado não desce)
+lateral= errado: error: lateral= aceita tilt (a conta de sempre) ou flat (só o andar para a frente desce na tela), não "torto" | warn: sem uma vista de lado (view=right ou view=left), a profundidade de todos os ossos fica 0: osso.z= ainda anda para a frente, mas a ordem só troca com o que anda (side= no osso dá a profundidade)

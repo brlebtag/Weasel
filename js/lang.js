@@ -36,7 +36,7 @@
     layer: ['clip', 'cut', 'rough', 'boil', 'only', 'view', 'angle', 'opacity', 'blend', 'blur', 'glow', 'shadow', 'tint', 'brightness', 'saturate', 'contrast', 'hue', 'trail', 'cast', 'from', 'rim', 'shade', 'depth', 'yaw', 'pitch', 'persp', 'pivot', 'horizon', 'iso'],
     bone: ['parent', 'pivot', 'sway', 'bob', 'jitter', 'spring', 'path', 'turn', 'yaw', 'pitch', 'persp', 'round', 'side', 'lat', 'tip', 'shorten', 'back'],
     // três vistas (docs/planos/tres-vistas.md): tilt= é o ângulo da câmera do jogo, em graus
-    views: ['tilt'],
+    views: ['tilt', 'lateral'],
     cloth: ['pivot', 'tension', 'bone', 'swing', 'drag'],
     ik: ['bones', 'foot', 'target', 'bend'],
     anim: ['frames', 'fps', 'mix', 'bones', 'feet', 'from', 'to', 'every', 'pairs', 'born', 'ground'],
@@ -1214,6 +1214,8 @@
           // views tilt=30: a câmera do jogo (o que vai para a frente desce sin(tilt) px na tela por px)
           if (m.viewsSpec) { err(st.line, 'já existe uma linha views (vale a primeira)', st.cmdTok.from, st.cmdTok.to, 'warn'); break; }
           m.viewsSpec = { tilt: A.has('tilt') ? number(st, A.get('tilt'), 30, 0, 80) : 30, line: st.line };
+          // lateral=flat: a câmera inclinada só faz descer o que anda para a frente, nunca o de lado a lado (js/views.js)
+          if (A.has('lateral')) { const a = A.get('lateral'); if (a.text === 'flat' || a.text === 'tilt') m.viewsSpec.lateral = a.text; else bad(st, a, `lateral= aceita tilt (a conta de sempre) ou flat (só o andar para a frente desce na tela), não "${a.text}"`); }
           for (const f of st.pos) err(st.line, `opção desconhecida "${f.text}" (use views tilt=graus)`, f.from, f.to, 'warn');
           info(st);
           break;

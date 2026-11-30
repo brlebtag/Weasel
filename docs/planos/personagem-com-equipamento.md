@@ -1,6 +1,6 @@
 # Personagem com equipamento: o que o soldado pediu
 
-**Situação:** proposta de 30/11/2026. **A etapa 1 (o que está escondido não muda o resto) saiu na 1.94.1**, **a etapa 2 (a `key` mostra a peça escondida) na 1.95.0**, **a etapa 3 (`clip=` na forma) na 1.96.0**, **a etapa 4 (conferir tudo de uma vez) na 1.97.0**, **a etapa 5 (`--move`) na 1.98.0** e **a etapa 6 (o adesivo, `--overlay`) na 1.99.0**, no mesmo dia: veja como ficaram a [etapa 1](#como-ficou-a-etapa-1-1941-30112026), a [etapa 2](#como-ficou-a-etapa-2-1950-30112026), a [etapa 3](#como-ficou-a-etapa-3-1960-30112026), a [etapa 4](#como-ficou-a-etapa-4-1970-30112026), a [etapa 5](#como-ficou-a-etapa-5-1980-30112026) e a [etapa 6](#como-ficou-a-etapa-6-1990-30112026). As outras esperam você.
+**Situação:** proposta de 30/11/2026. **A etapa 1 (o que está escondido não muda o resto) saiu na 1.94.1**, **a etapa 2 (a `key` mostra a peça escondida) na 1.95.0**, **a etapa 3 (`clip=` na forma) na 1.96.0**, **a etapa 4 (conferir tudo de uma vez) na 1.97.0**, **a etapa 5 (`--move`) na 1.98.0**, **a etapa 6 (o adesivo, `--overlay`) na 1.99.0** e **a etapa 7 (`views lateral=flat`) na 1.100.0**, no mesmo dia: veja como ficaram a [etapa 1](#como-ficou-a-etapa-1-1941-30112026), a [etapa 2](#como-ficou-a-etapa-2-1950-30112026), a [etapa 3](#como-ficou-a-etapa-3-1960-30112026), a [etapa 4](#como-ficou-a-etapa-4-1970-30112026), a [etapa 5](#como-ficou-a-etapa-5-1980-30112026), a [etapa 6](#como-ficou-a-etapa-6-1990-30112026) e a [etapa 7](#como-ficou-a-etapa-7-11000-30112026). A etapa 8 espera você.
 
 **Origem:** oito sugestões que vieram de outro projeto, onde o Claude desenhou um soldado em três vistas, com quatro estágios de evolução, armas que aparecem só em algumas animações, máscara e lanterna. Cada uma é algo que deu atrito ali. Elas foram conferidas no código e no guia antes de virar este plano: uma é um defeito (a etapa 1), e as outras não existem ainda nem estão em outro plano. O `shorten=` por osso e o `--diff --frames`, que também apareceram lá, já existem.
 
@@ -167,6 +167,24 @@ Para fechar as duas mãos na frente do corpo, de lado, uma mão subia e a outra 
 - **O problema:** isso muda as animações de hoje nas vistas de lado. Pela regra "para o que existe, nada muda", entra com uma opção nova na linha `views`, desligada por padrão.
 - **O protótipo:** mede a diferença no guarda, no herói e no homem, de lado, antes de decidir.
 
+#### O protótipo (30/11/2026): o tilt só deve contar o andar para a frente
+
+Os scripts estão em `.claude/prototipos/etapa7/` (fora do git): eles trocam a conta numa cópia do `js/views.js`, carregada só no script. Hoje, a altura de cada osso numa vista é `y + K·(dep − dep parado)`, com `K` o seno do `tilt` e `dep` o quanto o osso está para o lado da câmera naquela vista: de frente, o andar para a frente (`z`); de lado, o de lado a lado (`x`); nas diagonais, uma mistura.
+
+**O caso do soldado no herói:** uma animação `mira`, os dois braços para a frente (`pitch=80`) e para o meio (`yaw=50` e `-50`). De frente, as mãos se encontram (x=80 e 81). Medida a distância entre as duas mãos em cada vista:
+
+| Conta | De frente e de costas | Diagonais (3/4) | De lado |
+|---|---|---|---|
+| A, a de hoje | 0,7 px | 8,5 a 9 px | 16 px |
+| B, a ideia do plano (o lado a lado de verdade, o da frente, nas vistas de lado) | igual | igual | 1,9 px, mas a pose parada de lado sai do desenho |
+| C, sem tilt nas vistas de lado | igual | 8,5 a 9 px | 0,1 px |
+| **C+, o tilt só conta o andar para a frente (`z`), nunca o de lado a lado** | igual | **0,1 px** | **0,1 px** |
+
+- **A B perde:** ela muda quase todo quadro de lado, também a pose parada (no guarda, os 40 quadros de lado; no homem, até 3847 pontos por quadro), porque o desenho de lado é chapado e ela põe o braço de longe 7 px mais alto. O desenho deixaria de valer.
+- **A C+ resolve** a mira de lado e nas diagonais, e de frente e de costas a conta é a mesma de hoje (nada muda). O motivo: o desenho de cada vista é chapado, então ele não mostra o lado a lado; contar o lado a lado só na animação faz duas peças que se juntam terminarem em alturas diferentes.
+- **O que a C+ muda nas animações de hoje** (de lado e nas diagonais, uma diferença acima de 100 de cor): no herói, 20 de 88 quadros (o ataque, em que a espada passa de um lado ao outro: hoje ela sobe até a cabeça de lado, com a C+ fica na altura da mão); no homem, os 16 (o tronco torce a cada passo: os braços um pouco mais altos ou baixos, quase não se vê); no furão, 1 quadro (2 pontos); no guarda e no de plataforma, nada. A pose parada não muda em nenhum.
+- **O que se perde:** um osso que anda de lado a lado numa vista de lado não sobe nem desce mais com a câmera inclinada. Como o desenho de lado já não mostra isso parado, é o mesmo jeito chapado do resto do desenho.
+
 ### 8. As costas a partir da frente: `mirror=` na camada
 
 ```weasel
@@ -195,7 +213,7 @@ layer costas view=up mirror=frente swap=D,E hide=rosto,rasgo
 | 4 | o `--diff --frames` de todas as animações e a folha das variantes: **feita** | 1.97.0 |
 | 5 | `--move`: **feita** | 1.98.0 |
 | 6 | o equipamento como adesivo (`--overlay`), depois do protótipo: **feita** | 1.99.0 |
-| 7 | o `yaw` de lado (protótipo antes) | depois do protótipo |
+| 7 | o `yaw` de lado, depois do protótipo (`views lateral=flat`): **feita** | 1.100.0 |
 | 8 | `mirror=` na camada | por último |
 
 Por que essa ordem:
@@ -275,10 +293,21 @@ Por que essa ordem:
 - **O teste:** `_adesivo` em `test/regress.js`: o boneco do `recorte_forma` com uma variante que mostra o escudo e outra que só troca cores. Por cima da base, o adesivo dá a variante ponto a ponto (o pior ponto, 1 de 255); a cena com os nós e as pistas, a folha e os erros (sem variantes, com `rig=bones`, um formato que não vale, uma variante que não existe) ficam no texto; a cena e os dois adesivos, como referência.
 - **O guia:** o capítulo 16 ganhou "Equipamento e outras versões no jogo: o adesivo (`--overlay`)"; o capítulo 22, a ajuda da linha de comando, o README e a skill `weasel` acompanham.
 
+## Como ficou a etapa 7 (1.100.0, 30/11/2026)
+
+- **A linha:** `views tilt=30 lateral=flat`. Com ela, a câmera inclinada só faz descer na tela o que anda para a frente (o `z` do osso, girado pela vista), nunca o de lado a lado; sem ela (ou com `lateral=tilt`), a conta é a de sempre. Outra palavra no `lateral=` é erro.
+- **Como** ([js/views.js](../../js/views.js), `proj`): a altura de cada osso na vista passou a usar `lift`, e não `dep`. Com `lateral=tilt`, `lift` é o próprio `dep`; com `lateral=flat`, só o `z` girado pela vista. O `dep` continua decidindo quem fica na frente (a ordem das peças não muda com a opção).
+- **No herói, com a mira** (os dois braços para a frente e para o meio): a diferença de altura entre as mãos foi de 16 para 0,1 px de lado, de 9 para 0,1 nas diagonais, e ficou igual de frente e de costas (0,7 e 0,1).
+- **O `--info`** diz a opção na linha `vistas` (`lateral=flat: o que anda de lado a lado não desce`).
+- **O que mudou em relação ao planejado:** a conta não é a do plano (o lado a lado de verdade, o da frente, nas vistas de lado), que tirava a pose parada de lado do desenho; é a C+ do protótipo, que vale também nas diagonais.
+- **O que mudou nas saídas:** nada; sem a palavra, os 156 quadros do herói saem iguais.
+- **Um caso de teste que não deu:** um boneco pequeno, com os braços apontando reto para baixo, não reproduz o problema (as mãos se encontram com as duas contas). O teste ficou no herói (`_vistas_lateral` em `test/regress.js`): a distância entre as mãos em cada vista, com as duas contas; sem a palavra, igual à de sempre, quadro a quadro; de frente e de costas, as duas iguais; o `--info`; o erro; e a folha da mira com `lateral=flat`, como referência.
+- **O guia:** o capítulo 17 ganhou "As duas mãos que se juntam: `views lateral=flat`" e a linha na tabela das opções; a referência (`views`), a ajuda F1, o README e a skill `weasel` acompanham.
+
 ## Para decidir
 
 1. **Decidido em 30/11/2026, como recomendado:** a etapa 1 foi tratada como defeito. Nenhum desenho do repositório mudou (nenhum tem uma camada `hidden` com `view=`).
 2. **Decidido em 30/11/2026, como recomendado:** a `key` mostra a peça escondida; nenhuma palavra nova na `anim`.
 3. **Decidido em 30/11/2026, como recomendado:** o contorno da base vai sempre por cima das formas recortadas nela.
 4. **Na etapa 6, o que fazer com os quadros em que a ordem não cabe em duas folhas?** O protótipo mediu: quase nenhum quadro cabe (veja [o protótipo](#o-protótipo-30112026-duas-folhas-não-servem-uma-folha-da-diferença-serve)). Os dois caminhos que funcionam foram medidos ([o esqueleto](#o-caminho-do-esqueleto-rigbones-medido-no-godot-472-30112026)): **a folha da diferença** (o adesivo), para um jogo que usa a folha de quadros, e **o esqueleto com todas as variantes numa cena**, para um jogo que usa o `rig=bones`. **Decidido em 30/11/2026:** o adesivo, como recomendado. O esqueleto com todas as variantes fica para quando o jogo passar para ele. (O erro do `attack_up` no `rig=bones` era da conferência, não do Weasel: veja [o caminho do esqueleto](#o-caminho-do-esqueleto-rigbones-medido-no-godot-472-30112026).)
-5. **Na etapa 7, o nome da opção na linha `views`.** Recomendação: decidir depois do protótipo, se ele mostrar que vale.
+5. **Na etapa 7, a conta nova e o nome da opção na linha `views`.** O protótipo mediu (veja [o protótipo](#o-protótipo-30112026-o-tilt-só-deve-contar-o-andar-para-a-frente)): a conta é a C+ (o tilt só conta o andar para a frente). Ela muda as animações de hoje que giram em `yaw` de lado e nas diagonais, então entra com uma opção, desligada por padrão. **Decidido em 30/11/2026, como recomendado:** `views lateral=flat`, desligado por padrão (`lateral=tilt`, a conta de sempre).

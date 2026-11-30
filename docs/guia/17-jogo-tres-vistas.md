@@ -865,6 +865,28 @@ key 3 corpo.yaw=20 bracoD.pitch=80 bracoD.yaw=70
 - `corpo.yaw=` torce o corpo junto, como quem dá o golpe com o corpo inteiro.
 - Cada vista mostra o mesmo golpe de um jeito: de frente, a espada passa de um lado ao outro, na frente do corpo; de lado, ela vem de perto de quem olha e termina atrás do corpo. A ordem das peças acompanha: no `--info`, `ordem troca` aparece no golpe de quase todas as vistas.
 
+### As duas mãos que se juntam: `views lateral=flat`
+
+Com a câmera inclinada (`tilt=`), o que vem para perto da câmera desce na tela. Na vista de lado, "para perto" é o lado a lado: quando o herói junta as duas mãos na frente do corpo para mirar, a mão que vem do lado de longe desce, e a que vem do lado de perto sobe. Só que o desenho de lado é chapado: as duas mãos estão desenhadas na mesma altura. No fim, quando elas se encontram, uma ficou mais alta que a outra.
+
+```
+anim mira frames=4 fps=8 once
+key 0 bracoD.pitch=0 bracoE.pitch=0
+key 3 bracoD.pitch=80 bracoD.yaw=50 bracoE.pitch=80 bracoE.yaw=-50
+```
+
+No herói, com essa mira, as mãos terminam a 16 pixels uma da outra de lado e a 9 nas diagonais; de frente, juntas. Com `lateral=flat` na linha `views`, a câmera inclinada só faz descer o que anda **para a frente** (`osso.z=`, ou um giro que leva o osso para a frente), nunca o de lado a lado:
+
+```
+views tilt=30 lateral=flat
+```
+
+- As mãos se encontram em todas as vistas (a menos de 1,3 pixel), e a espada do golpe, de lado, fica na altura da mão em vez de subir até a cabeça.
+- De frente e de costas, nada muda: lá, "para perto" já é o andar para a frente.
+- A pose parada não muda: o desenho de cada vista continua valendo.
+- O que se perde: um osso que anda de lado a lado numa vista de lado não sobe nem desce com a câmera. O desenho de lado já não mostra isso parado; com `lateral=flat`, a animação também não.
+- Sem a palavra (ou com `lateral=tilt`), a conta é a de sempre. Ela muda as animações que giram com `yaw` de lado e nas diagonais, por isso não é o padrão: use `lateral=flat` num personagem novo, ou quando as mãos não se encontrarem.
+
 ### O lado esquerdo desenhado: `view=left`
 
 - Sem `view=left`, o Godot espelha o lado direito, e a espada passa para a outra mão. Com o lado esquerdo desenhado, **nada sai espelhado**: a espada fica sempre na mão direita.
@@ -1548,6 +1570,7 @@ Com o furão aberto (**Arquivo › Exemplos › Furão em três vistas**):
 |---|---|---|---|---|
 | `layer` | `view=`, `angle=` | a vista da camada e o ângulo da diagonal | `down`, `down_right`, `right`, `up_right`, `up`, `up_left`, `left`, `down_left`; 1 a 89 | sem vista; o ângulo medido |
 | `views` | `tilt=` | quantos graus a câmera olha de cima | 0 a 80 | 30 |
+| `views` | `lateral=` | `flat`: a câmera inclinada só faz descer o que anda para a frente, nunca o de lado a lado (as mãos que se juntam ficam na mesma altura em todas as vistas) | `tilt` ou `flat` | `tilt` |
 | `bone` | `side=x[,y]`, `lat=` | o x do osso de lado (e a altura da junta desenhada de lado); o x do osso de frente (jogo de plataforma) | números, em pixels | medidos no desenho; a junta, a da frente |
 | `bone` | `back=x,y` | a junta desenhada de costas | dois números, em pixels | a da frente, espelhada |
 | `bone` | `tip=x,y[,z]` | para onde o osso aponta | dois ou três números, em pixels | o filho, ou o centro das peças |
