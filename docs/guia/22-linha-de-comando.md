@@ -844,6 +844,38 @@ salvo chefe_menos.weasel  código simplificado · 11 KB
 - O `-o` precisa terminar em `.weasel` (`--simplify grava código: use -o arquivo.weasel`) e, sem `--force`, ser outro arquivo (`--simplify não grava em cima do arquivo de entrada: use outro nome no -o (ou --force)`).
 - O mesmo Simplificar existe no editor: [capítulo 23](23-editor.md#simplificar).
 
+## Mover o desenho no papel: `--move`
+
+Precisa de mais papel em cima? O `--move` grava um `.weasel` novo com o desenho inteiro andado `dx` pixels para a direita e `dy` para baixo. Depois, você aumenta o `canvas`.
+
+```bash
+node cli/weasel.js exemplos/guarda3d.weasel --move 0,40 -o guarda_alto.weasel
+```
+
+```
+69 linhas mudaram: o desenho andou 0,40; o canvas continua 160×240 (para aumentar o papel, mude a linha canvas)
+salvo guarda_alto.weasel  código movido · 8 KB
+```
+
+No arquivo novo, troque `canvas 160 240` por `canvas 160 280`: o guarda fica igual, com 40 pixels a mais em cima.
+
+**O que anda:** os pontos do `shape`, `stroke` e `line`; a posição do `ellipse`, `rect`, `text`, `emitter`, `use`, `ref`, `point`, `box` e da luz `point` e `spot`; os pontos do `gradient` sem `box`; o `pivot=` (`bone`, `cloth` e `layer`), o `root=` (`godot` e `unity`), o `tip=`, o `side=`, o `back=`, o `lat=` e o centro do `round=` do osso; o `hip=` e o `foot=` (`stroke` e `ik`); o espelho do `mirror=`; o `horizon=` e o `iso=` da camada.
+
+**O que fica:** o que é relativo. Os tamanhos e os raios, as alças das curvas (`~dx,dy`), os deslocamentos das `key`, a luz `dir`, o `gradient` com `box` e o que está dentro de um `def` (quem anda é o `use`). Numa camada `iso`, as formas estão no mapa, e quem anda é a origem (`iso=`).
+
+- **As contas:** um número vira o número mais o deslocamento (`50` → `90`). Uma `{conta}` ganha a soma no fim (`{cx+20}` → `{cx+20+40}`), e com um `? :` ou uma comparação, entre parênteses (`{(alto>0 ? 150 : 190)+40}`). Assim as cópias de um `repeat` andam todas, e nenhum `let` muda.
+- **A camada que gira em 3D** (`floor`, `yaw=`, `pitch=` ou uma `key` camada.yaw=) gira em volta do `pivot=`, e o chão vai até o `horizon=`. Sem eles na linha, o `--move` escreve os padrões, já andados, e a camada gira igual: `layer chao floor`, num canvas de 160×240, vira `layer chao floor horizon=112 pivot=80,280`. O mesmo com o `iso` sem origem: vira `iso=x,y`.
+- **O `include` não muda.** Se ele desenha alguma coisa fora de um `def`, a resposta avisa: `aviso: linha 30: o include "cavaleiro.weasel" desenha, e o que vem dele fica no lugar; mova lá também`. Um tema (só `palette`, `def`…) não avisa.
+- **O que fica preso ao papel muda um pouco**, e a resposta avisa: a textura dos `pattern` e dos estilos de `art` (a grade dela começa em `0,0`), e os blocos da pixel art. Na pixel art, mova de bloco em bloco: com `size=4`, `--move 8,-4` deixa os blocos iguais.
+- O que depende do tamanho do papel (a perspectiva 3D sem `persp=`, os efeitos de tela do `finish`) muda quando você aumenta o `canvas`, não com o `--move`.
+- Num filme e num `tileset`, é erro. Com erros no código, nada é gravado (`--force` grava assim mesmo).
+
+| Opção | O que faz | Valores | Padrão |
+|---|---|---|---|
+| `--move` | grava um `.weasel` novo com o desenho andado | `dx,dy`: dois números, em pixels (negativo: para a esquerda ou para cima), de −100000 a 100000 | — |
+| `-o`, `--out` | o arquivo novo | um nome terminado em `.weasel` | `arquivo_movido.weasel`, na pasta do arquivo de entrada; com `-e` ou `-`, o código sai no próprio terminal |
+| `--force` | grava mesmo com erros no código, e pode gravar por cima do arquivo de entrada | — | desligada |
+
 ## Traçar uma imagem
 
 Com uma imagem (`.png`, `.jpg`, `.jpeg` ou `.webp`) no lugar do `.weasel`, o Weasel **traça** a imagem e grava um `.weasel` novo, com as formas, as cores e os degradês dela. O [capítulo 2](02-formas.md#traçar-uma-imagem) mostra o que sai no arquivo.
@@ -1079,6 +1111,7 @@ Algumas opções só fazem sentido com um formato ou com um tipo de arquivo. For
 | `--no-sheet` | o `build` | ignorada |
 | `--vary` | PNG e JPG de um desenho | noutro formato, erro: `--vary sai em png ou jpg (uma folha com as opções)`; com `--frames`, `--contact`, `--trajectory` ou `--compare`, erro |
 | `--simplify` | um `-o` terminado em `.weasel` | erro: `--simplify grava código: use -o arquivo.weasel` |
+| `--move` | desenhos (não filmes nem `tileset`), com um `-o` terminado em `.weasel` | erro: `--move grava código: use -o arquivo.weasel`; com `--simplify` junto: `use --move ou --simplify, não os dois` |
 | `--colors`, `--tol`, `--blur` | uma imagem como entrada (`.png`, `.jpg`, `.jpeg`, `.webp`) | num `.weasel`, erro: `--colors vale para o traçado de uma imagem (a entrada .png, .jpg ou .webp)` |
 
 ## Resumo

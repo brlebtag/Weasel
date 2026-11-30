@@ -1,6 +1,6 @@
 # Personagem com equipamento: o que o soldado pediu
 
-**Situação:** proposta de 30/11/2026. **A etapa 1 (o que está escondido não muda o resto) saiu na 1.94.1**, **a etapa 2 (a `key` mostra a peça escondida) na 1.95.0**, **a etapa 3 (`clip=` na forma) na 1.96.0** e **a etapa 4 (conferir tudo de uma vez) na 1.97.0**, no mesmo dia: veja como ficaram a [etapa 1](#como-ficou-a-etapa-1-1941-30112026), a [etapa 2](#como-ficou-a-etapa-2-1950-30112026), a [etapa 3](#como-ficou-a-etapa-3-1960-30112026) e a [etapa 4](#como-ficou-a-etapa-4-1970-30112026). As outras esperam você.
+**Situação:** proposta de 30/11/2026. **A etapa 1 (o que está escondido não muda o resto) saiu na 1.94.1**, **a etapa 2 (a `key` mostra a peça escondida) na 1.95.0**, **a etapa 3 (`clip=` na forma) na 1.96.0**, **a etapa 4 (conferir tudo de uma vez) na 1.97.0** e **a etapa 5 (`--move`) na 1.98.0**, no mesmo dia: veja como ficaram a [etapa 1](#como-ficou-a-etapa-1-1941-30112026), a [etapa 2](#como-ficou-a-etapa-2-1950-30112026), a [etapa 3](#como-ficou-a-etapa-3-1960-30112026), a [etapa 4](#como-ficou-a-etapa-4-1970-30112026) e a [etapa 5](#como-ficou-a-etapa-5-1980-30112026). As outras esperam você.
 
 **Origem:** oito sugestões que vieram de outro projeto, onde o Claude desenhou um soldado em três vistas, com quatro estágios de evolução, armas que aparecem só em algumas animações, máscara e lanterna. Cada uma é algo que deu atrito ali. Elas foram conferidas no código e no guia antes de virar este plano: uma é um defeito (a etapa 1), e as outras não existem ainda nem estão em outro plano. O `shorten=` por osso e o `--diff --frames`, que também apareceram lá, já existem.
 
@@ -141,7 +141,7 @@ layer costas view=up mirror=frente swap=D,E hide=rosto,rasgo
 | 2 | a `key` mostra a peça escondida: **feita** | 1.95.0 |
 | 3 | `clip=` na forma, com o contorno da base por cima: **feita** | 1.96.0 |
 | 4 | o `--diff --frames` de todas as animações e a folha das variantes: **feita** | 1.97.0 |
-| 5 | `--move` | 1.98.0 |
+| 5 | `--move`: **feita** | 1.98.0 |
 | 6 | o equipamento em folhas à parte (protótipo antes) | depois do protótipo |
 | 7 | o `yaw` de lado (protótipo antes) | depois do protótipo |
 | 8 | `mirror=` na camada | por último |
@@ -198,6 +198,19 @@ Por que essa ordem:
 - **A folha das variantes:** com `--variant all`, o `--contact` põe todas as variantes numa folha só, uma linha por variante em cada animação (`golpe_down · noite`), no mesmo recorte (o de todas juntas) e na mesma escala; o `--compare` empilha uma folha de comparar vistas por variante, cada uma com o título (`variante: noite`). A variante sem nome se chama `normal`, como no `--vary`. Antes, as duas opções gravavam um arquivo por variante ([js/export.js](../../js/export.js), `contactCanvas` e `stackCanvas`).
 - **O teste:** o caso `_diferenca` ganhou o `--diff --frames` sem `-a` (com mudança, sem mudança, com `--variant` e `-o`, com uma animação a mais no outro arquivo e com `--frame`), e o `_conferencia` ganhou as duas folhas, do boneco do `recorte_forma` com duas variantes.
 - **O guia:** o capítulo 22, a ajuda da linha de comando, o README e a skill `weasel` acompanham.
+
+## Como ficou a etapa 5 (1.98.0, 30/11/2026)
+
+- **A linha:** `weasel soldado.weasel --move 0,40 -o soldado2.weasel` grava um `.weasel` novo com o desenho 40 pixels para baixo. O `canvas` não muda. Sem `-o`, grava `soldado_movido.weasel` ao lado; com `-e` ou `-`, o código sai no terminal, como o `--simplify` ([cli/weasel.js](../../cli/weasel.js), `moveFile`).
+- **Como:** [js/move.js](../../js/move.js) trabalha no texto, linha a linha (`W.lang.splitLine`), e só troca os números das posições: o número ganha o deslocamento, e a `{conta}` ganha a soma no fim (entre parênteses, com `? :` ou uma comparação). O que está num `def` e o que é relativo (os tamanhos, as alças, as `key`) fica.
+- **O que mudou em relação ao planejado:**
+  - Uma `{conta}` com `? :` ou uma comparação precisa de parênteses: `{alto>0 ? 150 : 190+40}` somaria só no 190. A conferência nos casos de teste achou isso no `contas.weasel`.
+  - **As camadas também andam.** Numa camada `iso`, as formas estão no mapa: quem anda é a origem (`iso=`, escrita quando falta). Numa camada que gira em 3D (`floor`, `yaw=`, `pitch=` ou uma `key` do giro), o `pivot=` e o `horizon=` entram escritos, já andados, quando faltam: o giro é em volta deles, e o padrão depende do papel. Isso não estava no plano.
+  - O `round=` do osso também tem um centro, que anda.
+  - **Avisos** do que não anda: o `include` que desenha alguma coisa fora de um `def` (um tema não avisa), a textura dos `pattern` e dos estilos de `art` e os blocos da pixel art (que ficam presos ao papel, em `0,0`).
+- **A conferência:** em todos os exemplos e casos de teste (menos os filmes e o `tileset`), o desenho movido 17,40 num `canvas` 17,40 maior é o de antes, deslocado, pixel a pixel, na pose parada e no meio de até 6 animações: 64 iguais. Os outros 29 são os presos ao papel (os estilos de `art`, as texturas, os efeitos de tela, a pixel art), o `noite.weasel` (o cavaleiro vem de um `include`) e dois com a perspectiva 3D padrão, que muda com o tamanho do papel.
+- **O teste:** `_mover` em `test/regress.js`: a conferência acima, as linhas que mudam em casos escolhidos (contas, `def`, `repeat`, ossos, jogo, luz, camadas, `gradient`, `mirror=`) e as mensagens e os erros da linha de comando.
+- **O guia:** o capítulo 22 ganhou "Mover o desenho no papel: `--move`"; a ajuda da linha de comando, o README e a skill `weasel` acompanham.
 
 ## Para decidir
 

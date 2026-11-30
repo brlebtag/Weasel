@@ -108,6 +108,7 @@ O formato sai da extensão de `-o` (`.png`, `.jpg`, `.gif`, `.webp`, `.svg`, `.t
 | A imagem com a régua do arquivo (as coordenadas do `--at`) | `node cli/weasel.js meu.weasel --grid -s 4 -o regua.png` |
 | O que mudou desde outra versão (outro `.weasel` ou uma imagem) | `node cli/weasel.js meu.weasel --diff antes.weasel -o mudou.png` |
 | Os quadros de uma animação que mudaram (contra outro `.weasel` ou um GIF) | `node cli/weasel.js meu.weasel --diff antes.gif -a walk --frames` |
+| Mover o desenho no papel (um `.weasel` novo; depois, aumente o `canvas`) | `node cli/weasel.js meu.weasel --move 0,40 -o meu_alto.weasel` |
 | Todas as animações que mudaram, com os quadros e a caixa de cada uma | `node cli/weasel.js meu.weasel --diff antes.weasel --frames` |
 | Todas as variantes numa folha só (uma linha por variante; também no `--compare`) | `node cli/weasel.js meu.weasel --contact --variant all -o folha.png` |
 | A interface de um pacote conferida no Godot 4 (a foto e o estilo de cada controle) | `node cli/weasel.js build pacote --godot-check --godot C:/Godot` |

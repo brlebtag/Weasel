@@ -76,6 +76,11 @@ Saída:
       --trajectory[=pontos]  png/jpg: a trajetória dos pés (anim feet=) em todos os quadros da
                           animação, numerada, por cima do personagem clarinho; =pe,mao segue
                           esses pontos
+      --move <dx,dy>      move o desenho no papel: grava um .weasel novo com tudo dx pixels para a
+                          direita e dy para baixo (os pontos, as posições, os ossos, o root=); o que
+                          é relativo (os tamanhos, as key, o que está num def) fica. Uma {conta}
+                          ganha a soma no fim. Grava arquivo_movido.weasel (ou o -o .weasel); o
+                          canvas não muda
       --simplify <tol>    tira pontos dos shape, stroke e line e grava um .weasel novo (o Simplificar
                           do editor): cada forma se afasta no máximo <tol> pixels da original;
                           cantos vivos ganham !. Grava arquivo_simple.weasel (ou o -o .weasel; com
@@ -206,6 +211,7 @@ Exemplos:
   weasel filme.weasel -o para_mandar.mp4 --small --burn-subs
   weasel filme.weasel -o render/filme.mov --shots --fcpxml --edl
   weasel vetorizado.weasel --simplify 1.5           -> vetorizado_simple.weasel
+  weasel soldado.weasel --move 0,40 -o soldado2.weasel  -> o desenho 40 pixels para baixo
   weasel goblin.weasel --expr all -t               -> goblin.png, goblin_feliz.png…
   weasel icone.weasel --bg 5a6070 -s 4 -o olhar.png
   weasel botao.weasel --at 31,12                   -> as linhas das formas nesse ponto
@@ -233,7 +239,7 @@ function parseArgs(argv) {
   const o = {
     input: null, code: null, out: null, format: null, anim: null, frame: 0, frameSet: false, frames: false, variant: null, scale: 1, transparent: false, trim: false, margin: 8, quality: 92,
     layout: 'grid', cols: 0, padding: 2, speed: 1, dither: false, guides: false, joints: false, watch: false, check: false, info: false, force: false, quiet: false,
-    simplify: null, colors: null, tol: null, blur: null, noBg: null, outScale: null, prefix: null, bone: null, bones: null, time: null, shot: null, shots: false, from: null, to: null, jobs: null, crf: null, small: false, ffmpeg: null, minLength: null, sticker: false,
+    simplify: null, move: null, colors: null, tol: null, blur: null, noBg: null, outScale: null, prefix: null, bone: null, bones: null, time: null, shot: null, shots: false, from: null, to: null, jobs: null, crf: null, small: false, ffmpeg: null, minLength: null, sticker: false,
     normal: null, mirror: true, audio: true, subs: 'srt', burnSubs: false, lang: null, edl: false, fcpxml: false, ext: 'mp4',
     bg: null, art: null, expr: null, sheet: true, sets: null, vary: [], at: null, grid: null, diff: null,
   };
@@ -341,6 +347,12 @@ function parseArgs(argv) {
       case '--contact': o.contact = inline || true; break;
       case '--compare': o.compare = inline !== undefined ? inline.split(',').filter(Boolean) : true; break;
       case '--simplify': o.simplify = num('--simplify', val(), 0.01, 1000); break;
+      case '--move': {
+        const v = val(), p = v.split(',');
+        if (p.length !== 2 || p.some((x) => x.trim() === '' || isNaN(Number(x)))) usage(`--move dx,dy: dois números separados por vírgula, como --move 0,40 (não "${v}")`);
+        o.move = p.map((x) => num('--move', x, -100000, 100000));
+        break;
+      }
       case '--colors': o.colors = Math.round(num('--colors', val(), 2, 256)); break;
       case '--tol': o.tol = num('--tol', val(), 0.05, 20); break;
       case '--blur': o.blur = num('--blur', val(), 0, 50); break;
@@ -570,7 +582,7 @@ const OUT_EXT = { png: ['.png'], jpg: ['.jpg', '.jpeg'], gif: ['.gif'], webp: ['
 function checkOut(out, format, film) {
   const ext = path.extname(out).toLowerCase(), base = path.basename(out, path.extname(out));
   if (!ext) usage(`falta a extensão no -o: ela escolhe o formato (ex.: -o ${base}.png)`);
-  if (ext === '.weasel') usage('-o com .weasel é para o --simplify (o código simplificado); para a imagem, use -o ' + base + '.png');
+  if (ext === '.weasel') usage('-o com .weasel é para o --simplify e o --move (o código novo); para a imagem, use -o ' + base + '.png');
   if (!formatFromOut(out)) usage(`extensão desconhecida "${ext}" no -o (use .png, .jpg, .gif, .webp, .svg, .txt, .json, .zip, .tres, .tscn, .mp4, .mov, .webm, .mkv, .wav, .edl ou .fcpxml)`);
   if (film && ['.tscn', '.tres', '.zip', '.json'].includes(ext)) usage(`-o ${base}${ext}: sprite sheet e Godot são para desenhos de jogo; um filme sai em vídeo (mp4, mov, webm), gif ou png`);
   const ok = OUT_EXT[format];
@@ -989,6 +1001,7 @@ async function run(o) {
   if ((o.check || o.info) && !model.film && !model.errors.some((e) => e.level === 'error')) model.errors.push(...lookWarnings(model, source.src, parse));
   const nErr = model.errors.filter((e) => e.level === 'error').length;
   report(model, source.src, source.name);
+  if (o.move !== null) return moveFile(o, source, nErr, model, (text) => W.lang.parse(text, { file: path.basename(source.name), resolve, media: resolve.media, image }), watched);
   if (o.simplify !== null) return simplifyFile(o, source, nErr, (text) => W.lang.parse(text, { file: path.basename(source.name), resolve, media: resolve.media, image }), watched);
 
   if (o.info) info(model, o.scale);
@@ -1331,6 +1344,43 @@ function simplifyFile(o, source, nErr, parseText, watched) {
   if (e2 > nErr) throw new Fail('o código simplificado ficou com erros; nada foi gravado (isto é um defeito do Weasel: avise)', 3);
   log(n ? `${n} forma${n > 1 ? 's' : ''}: ${before} → ${after} pontos (tolerância ${o.simplify} px)` : `nada para tirar com a tolerância ${o.simplify} px`);
   if (out) save(out, Buffer.from(text, 'utf8'), 'código simplificado', o.quiet);
+  else process.stdout.write(text);
+  return { code: 0, watched };
+}
+
+// --move dx,dy: o desenho inteiro dx pixels para a direita e dy para baixo, num .weasel novo (js/move.js). O canvas não
+// muda. Confere que o código novo não ganhou erros, e avisa do que não anda: o include que desenha (as formas dele
+// ficam no lugar) e o que fica preso ao papel (a textura dos pattern e dos estilos de art, a grade da pixel art).
+function moveFile(o, source, nErr, model, parseText, watched) {
+  if (o.simplify !== null) usage('use --move ou --simplify, não os dois');
+  if (model.film) usage('--move vale para desenhos; num filme, mude a posição dos atores (actor … x,y)');
+  if (model.tileset) usage('--move não vale num tileset: cada bloco já tem o lugar dele na grade');
+  if (nErr && !o.force) {
+    console.error(`weasel: ${nErr} erro(s); nada foi movido (corrija antes, ou use --force).`);
+    return { code: 1, watched };
+  }
+  const [dx, dy] = o.move;
+  const out = o.out || (o.input && o.input !== '-' ? path.join(path.dirname(o.input), source.base + '_movido.weasel') : null);
+  if (out && !/\.weasel$/i.test(out)) usage('--move grava código: use -o arquivo.weasel');
+  if (out && o.input && o.input !== '-' && path.resolve(out) === path.resolve(o.input) && !o.force) usage('--move não grava em cima do arquivo de entrada: use outro nome no -o (ou --force)');
+  const log = (t) => { if (!o.quiet) console.error(t); };
+  const r = W.move.text(source.src, dx, dy, model.canvas);
+  for (const w of r.warns) log(paint('33', `aviso: linha ${w.line + 1}: ${w.msg}`));
+  // o include que desenha alguma coisa fora de um def: o que vem dele não anda
+  const main = model.srcMain, L = model.srcLines || [];
+  for (const inc of r.includes) {
+    const from = (x) => { const q = L[x.line]; return q && q.file !== main && q.file.replace(/\\/g, '/').endsWith(inc.file.replace(/^\.\//, '')); };
+    const draws = model.elements.some((el) => el.use === undefined && !el.vclone && from(el)) || [...model.bones.values()].some(from);
+    if (draws) log(paint('33', `aviso: linha ${inc.line + 1}: o include "${inc.file}" desenha, e o que vem dele fica no lugar; mova lá também (weasel ${inc.file} --move ${dx},${dy})`));
+  }
+  if (model.art && model.art.style === 'pixel' && model.art.size > 1 && (dx % model.art.size || dy % model.art.size)) log(paint('33', `aviso: a pixel art tem blocos de ${model.art.size} pixels, presos ao papel: com um --move que não é de ${model.art.size} em ${model.art.size}, os blocos caem em outro lugar e o desenho muda um pouco`));
+  else if (model.art && model.art.style !== 'pixel') log(paint('33', `aviso: a textura do art ${model.art.style} fica presa ao papel: o desenho anda, e a textura muda um pouco por cima dele`));
+  if (model.patterns.size) log(paint('33', 'aviso: a textura dos pattern fica presa ao papel: as formas andam, e a textura dentro delas muda de lugar'));
+  const text = r.text;
+  const e2 = parseText(text).errors.filter((e) => e.level === 'error').length;
+  if (e2 > nErr) throw new Fail('o código movido ficou com erros; nada foi gravado (isto é um defeito do Weasel: avise)', 3);
+  log(`${r.lines} linha${r.lines === 1 ? '' : 's'} mudaram: o desenho andou ${dx},${dy}; o canvas continua ${model.canvas.w}×${model.canvas.h} (para aumentar o papel, mude a linha canvas)`);
+  if (out) save(out, Buffer.from(text, 'utf8'), 'código movido', o.quiet);
   else process.stdout.write(text);
   return { code: 0, watched };
 }

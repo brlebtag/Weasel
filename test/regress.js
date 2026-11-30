@@ -479,6 +479,66 @@ async function exprCase() {
   await check('_contas', 'contas.txt', 'text', lines.join('\n') + '\n');
 }
 
+// --move dx,dy (1.98.0, js/move.js): (1) em todos os exemplos e casos de teste (menos os filmes e os com erro), o
+// desenho movido 17,40 num canvas 17,40 maior é o de antes, deslocado: a pose parada e o meio de até 6 animações, pixel
+// a pixel (só conta uma diferença de cor acima de 100; o serrilhado das bordas fica de fora). Os que mudam são os
+// presos ao papel (estilos de art, pattern, efeitos de tela, a grade da pixel art), o include que desenha e a
+// perspectiva padrão, que depende do tamanho do papel; a lista fica no texto. (2) As linhas que mudam em casos
+// escolhidos (contas, iso, chão, pivô de camada, mirror=, round=) e (3) as mensagens e os erros da linha de comando.
+async function moveCase() {
+  console.log(paint('1', '_mover'));
+  const lines = [], DX = 17, DY = 40;
+  const files = [];
+  for (const d of [EX, CASES]) for (const f of fs.readdirSync(d).filter((x) => x.endsWith('.weasel')).sort()) files.push(path.join(d, f));
+  let same = 0;
+  for (const file of files) {
+    const m1 = load(file);
+    if (m1.film || m1.tileset || m1.errors.some((e) => e.level === 'error')) continue;
+    const src = fs.readFileSync(file, 'utf8').replace(/^﻿/, '');
+    const r = W.move.text(src, DX, DY, m1.canvas);
+    const big = r.text.replace(/^(\s*canvas\s+)(\d+)\s+(\d+)/m, (s, a, w, h) => `${a}${+w + DX} ${+h + DY}`);
+    const m2 = W.lang.parse(big, { file: path.basename(file), resolve: resolver(path.dirname(file)), media: makeMediaResolver(() => path.dirname(file)) });
+    const bad = m2.errors.filter((e) => e.level === 'error');
+    if (bad.length) { lines.push(`${path.basename(file)}: erro depois de mover: ${bad[0].msg}`); continue; }
+    const W0 = m1.canvas.w, H0 = m1.canvas.h;
+    let worst = 0, where = '';
+    for (const [a, f] of [[null, 0], ...m1.anims.slice(0, 6).map((x) => [x.name, Math.floor(x.frames / 2)])]) {
+      const d1 = X.imageCanvas(m1, a, f, {}).getContext('2d').getImageData(0, 0, W0, H0).data, d2 = X.imageCanvas(m2, a, f, {}).getContext('2d').getImageData(DX, DY, W0, H0).data;
+      let n = 0;
+      for (let i = 0; i < d1.length; i += 4) { let mm = 0; for (let k = 0; k < 4; k++) mm = Math.max(mm, Math.abs(d1[i + k] - d2[i + k])); if (mm > 100) n++; }
+      if (n > worst) { worst = n; where = a || 'pose'; }
+    }
+    if (!worst) same++;
+    else lines.push(`${path.relative(ROOT, file).split(path.sep).join('/')}: ${worst} pontos mudam (em ${where})`);
+  }
+  lines.push(`iguais, deslocados: ${same}`);
+  // (2) as linhas que mudam
+  const show = (what, src, dx, dy, canvas) => {
+    const r = W.move.text(src, dx, dy, canvas || { w: 200, h: 100 }), a = src.split('\n'), b = r.text.split('\n');
+    lines.push('', `${what} (--move ${dx},${dy}): ${r.lines} linha(s)`);
+    a.forEach((t, i) => { if (t !== b[i]) lines.push(`  - ${t}`, `  + ${b[i]}`); });
+    for (const w of r.warns) lines.push(`  aviso: linha ${w.line + 1}: ${w.msg}`);
+    for (const inc of r.includes) lines.push(`  include na linha ${inc.line + 1}: ${inc.file}`);
+  };
+  show('contas', 'let cx=10\nellipse a {cx+5},{cx*2} 4\nshape s : {alto>0 ? 1 : 2},3! 4,5~1,1 6,7@osso\nrect r -2.5,0.1 10,10\nuse canto {i*12},0 rot=30', 3, -0.2);
+  show('def, repeat e include', 'include "tema.weasel"\ndef canto\n  ellipse e 0,0 3\n  repeat k 0..2\n    rect r {k*4},0 2,2\n  end\nend\nrepeat i 0..3\nellipse b {i*10},5 2\nend\nkey 0 osso=5,5', 10, 0);
+  show('ossos, jogo e luz', 'bone b pivot=10,20 tip=10,40,5 side=12,18 back=10,19 lat=8 round=30,10,10\ncloth c pivot=1,2\ngodot root=50,90\nunity root=50,90 collider=10,10,2,2\nbox golpe hit circle 30,30 8\npoint mao 4,4 bone=b\nlight sol point 100,10\nlight lua dir -1,-1\nstroke perna w=3 limb hip=10,10 foot=chao,30 bones=a,b\nik k bones=a,b,c foot=5,5', 5, 7);
+  show('camadas', 'layer chao floor\nlayer chao2 floor pivot=100,100 horizon=20\nlayer gira yaw=30\nlayer roda\nlayer mapa iso\nrect m 0,0 10,10\nlayer mapa2 iso=50,10\nellipse e 3,3 2\nlayer cima\nellipse f 3,3 2\nkey 0 roda.pitch=20', 4, 6, { w: 200, h: 100 });
+  show('gradient e mirror', 'gradient g linear 0,0 100,0 : #000 #fff\ngradient h linear 0,0 0,1 box : #000 #fff\ngradient r radial 50,50 20 60,40 : #000 #fff\nshape asaD mirror=asaE@80\nshape asaB mirror=asaC@y30\nellipse olhoD mirror=olhoE\ntext t 1,2 "a,b" size=8', 10, 5, { w: 200, h: 100 });
+  // (3) a linha de comando
+  const env = Object.assign({}, process.env, { NO_COLOR: '1' }), dir = path.join(OUT, '_mover');
+  fs.mkdirSync(dir, { recursive: true });
+  const rel = (p) => path.relative(ROOT, p).split(path.sep).join('/');
+  const say = (r) => (r.stdout + r.stderr).split(/\r?\n/).filter((l) => l && !/^Use "weasel/.test(l)).map((l) => l.replace(/^salvo \S+\s+/, 'salvo ').replace(/ · \d+(\.\d+)? (KB|MB)$/, ''));
+  const run = (args) => { const r = spawnSync(process.execPath, [CLI, ...args], { encoding: 'utf8', env, cwd: ROOT }); lines.push('', `${args.join(' ')}: saída ${r.status}`, ...say(r)); return r; };
+  run(['exemplos/guarda3d.weasel', '--move', '0,40', '-o', rel(path.join(dir, 'guarda.weasel'))]);
+  run(['exemplos/noite.weasel', '--move', '10,10', '-o', rel(path.join(dir, 'noite.weasel'))]);
+  run(['test/casos/estilo_pixel.weasel', '--move', '3,0', '-o', rel(path.join(dir, 'pixel.weasel'))]);
+  run(['test/casos/estilo_pixel.weasel', '--move', '8,-4', '-o', rel(path.join(dir, 'pixel8.weasel'))]);
+  for (const args of [['exemplos/guarda3d.weasel', '--move', '40'], ['exemplos/guarda3d.weasel', '--move', '0,40', '-o', 'x.png'], ['exemplos/filme.weasel', '--move', '1,1'], ['test/casos/3d_tiles.weasel', '--move', '1,1'], ['exemplos/guarda3d.weasel', '--move', '1,1', '--simplify', '1'], ['exemplos/guarda3d.weasel', '--move', '1,1', '-o', 'exemplos/guarda3d.weasel']]) run(args);
+  await check('_mover', 'mover.txt', 'text', lines.join('\n') + '\n');
+}
+
 // o Simplificar (js/simplify.js; o menu Objeto › Caminho › Simplificar, o Lápis, o Pincel e o --simplify): a conta
 // de cada trecho é a mesma do geom.smoothSegs; formas com muitos pontos ficam com poucos e dentro da tolerância
 // (medida aqui, nos dois sentidos); os cantos ganham !; os pontos que ficam não mudam (com o @osso); à mão livre; e as
@@ -1914,6 +1974,7 @@ async function main() {
   if (!only.length || only.some((o) => '_opcoes'.includes(o))) await optionsCase();
   if (!only.length || only.some((o) => '_interface'.includes(o))) await uiCase();
   if (!only.length || only.some((o) => '_simplificar'.includes(o))) await simplifyCase();
+  if (!only.length || only.some((o) => '_mover'.includes(o))) await moveCase();
   if (!only.length || only.some((o) => '_caminhos'.includes(o))) await pathsCase();
   if (!only.length || only.some((o) => '_avisos'.includes(o))) await warnCase();
   if (!only.length || only.some((o) => '_ponto'.includes(o))) await atCase();

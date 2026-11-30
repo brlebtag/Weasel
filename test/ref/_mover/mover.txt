@@ -1,0 +1,132 @@
+exemplos/noite.weasel: 26568 pontos mudam (em dash)
+test/casos/3d_cabeca.weasel: 255 pontos mudam (em olha)
+test/casos/3d_giro.weasel: 10 pontos mudam (em gira)
+test/casos/efeitos_tela.weasel: 11993 pontos mudam (em pose)
+test/casos/estilo_ascii.weasel: 372 pontos mudam (em pose)
+test/casos/estilo_chalk.weasel: 104 pontos mudam (em gira)
+test/casos/estilo_comic.weasel: 246 pontos mudam (em gira)
+test/casos/estilo_comic_luz.weasel: 25 pontos mudam (em gira)
+test/casos/estilo_comic_old.weasel: 21374 pontos mudam (em gira)
+test/casos/estilo_comic_old_bw.weasel: 383 pontos mudam (em gira)
+test/casos/estilo_crayon.weasel: 191 pontos mudam (em gira)
+test/casos/estilo_engraving.weasel: 5413 pontos mudam (em gira)
+test/casos/estilo_glass.weasel: 1592 pontos mudam (em pose)
+test/casos/estilo_halftone.weasel: 9460 pontos mudam (em pose)
+test/casos/estilo_halftone_mono.weasel: 3473 pontos mudam (em gira)
+test/casos/estilo_knit.weasel: 2047 pontos mudam (em pose)
+test/casos/estilo_manga.weasel: 6667 pontos mudam (em gira)
+test/casos/estilo_mosaic.weasel: 2696 pontos mudam (em gira)
+test/casos/estilo_paleta.weasel: 130 pontos mudam (em pose)
+test/casos/estilo_pixel.weasel: 568 pontos mudam (em quica)
+test/casos/estilo_pixel_full.weasel: 832 pontos mudam (em pose)
+test/casos/estilo_pixel_transparente.weasel: 384 pontos mudam (em pose)
+test/casos/estilo_riso.weasel: 5686 pontos mudam (em pose)
+test/casos/estilo_riso_duas.weasel: 2700 pontos mudam (em pose)
+test/casos/estilo_stitch.weasel: 245 pontos mudam (em gira)
+test/casos/estilo_woodcut.weasel: 6474 pontos mudam (em pose)
+test/casos/interface_barra.weasel: 48 pontos mudam (em pose)
+test/casos/textura.weasel: 2091 pontos mudam (em pose)
+test/casos/textura_madeira.weasel: 4 pontos mudam (em pose)
+iguais, deslocados: 64
+
+contas (--move 3,-0.2): 4 linha(s)
+  - ellipse a {cx+5},{cx*2} 4
+  + ellipse a {cx+5+3},{cx*2-0.2} 4
+  - shape s : {alto>0 ? 1 : 2},3! 4,5~1,1 6,7@osso
+  + shape s : {(alto>0 ? 1 : 2)+3},2.8! 7,4.8~1,1 9,6.8@osso
+  - rect r -2.5,0.1 10,10
+  + rect r 0.5,-0.1 10,10
+  - use canto {i*12},0 rot=30
+  + use canto {i*12+3},-0.2 rot=30
+
+def, repeat e include (--move 10,0): 1 linha(s)
+  - ellipse b {i*10},5 2
+  + ellipse b {i*10+10},5 2
+  include na linha 1: tema.weasel
+
+ossos, jogo e luz (--move 5,7): 9 linha(s)
+  - bone b pivot=10,20 tip=10,40,5 side=12,18 back=10,19 lat=8 round=30,10,10
+  + bone b pivot=15,27 tip=15,47,5 side=17,25 back=15,26 lat=13 round=30,15,17
+  - cloth c pivot=1,2
+  + cloth c pivot=6,9
+  - godot root=50,90
+  + godot root=55,97
+  - unity root=50,90 collider=10,10,2,2
+  + unity root=55,97 collider=10,10,2,2
+  - box golpe hit circle 30,30 8
+  + box golpe hit circle 35,37 8
+  - point mao 4,4 bone=b
+  + point mao 9,11 bone=b
+  - light sol point 100,10
+  + light sol point 105,17
+  - stroke perna w=3 limb hip=10,10 foot=chao,30 bones=a,b
+  + stroke perna w=3 limb hip=15,17 foot=chao,35 bones=a,b
+  - ik k bones=a,b,c foot=5,5
+  + ik k bones=a,b,c foot=10,12
+
+camadas (--move 4,6): 7 linha(s)
+  - layer chao floor
+  + layer chao floor horizon=36 pivot=104,106
+  - layer chao2 floor pivot=100,100 horizon=20
+  + layer chao2 floor pivot=104,106 horizon=26
+  - layer gira yaw=30
+  + layer gira yaw=30 pivot=104,56
+  - layer roda
+  + layer roda pivot=104,56
+  - layer mapa iso
+  + layer mapa iso=104,6
+  - layer mapa2 iso=50,10
+  + layer mapa2 iso=54,16
+  - ellipse f 3,3 2
+  + ellipse f 7,9 2
+
+gradient e mirror (--move 10,5): 6 linha(s)
+  - gradient g linear 0,0 100,0 : #000 #fff
+  + gradient g linear 10,5 110,5 : #000 #fff
+  - gradient r radial 50,50 20 60,40 : #000 #fff
+  + gradient r radial 60,55 20 70,45 : #000 #fff
+  - shape asaD mirror=asaE@80
+  + shape asaD mirror=asaE@90
+  - shape asaB mirror=asaC@y30
+  + shape asaB mirror=asaC@y35
+  - ellipse olhoD mirror=olhoE
+  + ellipse olhoD mirror=olhoE@110
+  - text t 1,2 "a,b" size=8
+  + text t 11,7 "a,b" size=8
+
+exemplos/guarda3d.weasel --move 0,40 -o test/out/_mover/guarda.weasel: saída 0
+salvo código movido
+69 linhas mudaram: o desenho andou 0,40; o canvas continua 160×240 (para aumentar o papel, mude a linha canvas)
+
+exemplos/noite.weasel --move 10,10 -o test/out/_mover/noite.weasel: saída 0
+salvo código movido
+aviso: linha 30: o include "cavaleiro.weasel" desenha, e o que vem dele fica no lugar; mova lá também (weasel cavaleiro.weasel --move 10,10)
+aviso: a textura dos pattern fica presa ao papel: as formas andam, e a textura dentro delas muda de lugar
+20 linhas mudaram: o desenho andou 10,10; o canvas continua 800×640 (para aumentar o papel, mude a linha canvas)
+
+test/casos/estilo_pixel.weasel --move 3,0 -o test/out/_mover/pixel.weasel: saída 0
+salvo código movido
+aviso: a pixel art tem blocos de 4 pixels, presos ao papel: com um --move que não é de 4 em 4, os blocos caem em outro lugar e o desenho muda um pouco
+8 linhas mudaram: o desenho andou 3,0; o canvas continua 160×160 (para aumentar o papel, mude a linha canvas)
+
+test/casos/estilo_pixel.weasel --move 8,-4 -o test/out/_mover/pixel8.weasel: saída 0
+salvo código movido
+8 linhas mudaram: o desenho andou 8,-4; o canvas continua 160×160 (para aumentar o papel, mude a linha canvas)
+
+exemplos/guarda3d.weasel --move 40: saída 2
+weasel: --move dx,dy: dois números separados por vírgula, como --move 0,40 (não "40")
+
+exemplos/guarda3d.weasel --move 0,40 -o x.png: saída 2
+weasel: --move grava código: use -o arquivo.weasel
+
+exemplos/filme.weasel --move 1,1: saída 2
+weasel: --move vale para desenhos; num filme, mude a posição dos atores (actor … x,y)
+
+test/casos/3d_tiles.weasel --move 1,1: saída 2
+weasel: --move não vale num tileset: cada bloco já tem o lugar dele na grade
+
+exemplos/guarda3d.weasel --move 1,1 --simplify 1: saída 2
+weasel: use --move ou --simplify, não os dois
+
+exemplos/guarda3d.weasel --move 1,1 -o exemplos/guarda3d.weasel: saída 2
+weasel: --move não grava em cima do arquivo de entrada: use outro nome no -o (ou --force)

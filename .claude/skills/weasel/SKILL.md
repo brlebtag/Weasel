@@ -24,6 +24,7 @@ node cli/weasel.js peca.weasel --diff antes.weasel      # o que mudou desde a c�
 node cli/weasel.js heroi.weasel --diff antes.gif -a walk --frames   # os quadros do andar que mudaram
 node cli/weasel.js heroi.weasel --diff antes.weasel --frames     # todas as animações que mudaram, cada uma com a caixa
 node cli/weasel.js heroi.weasel --contact --variant all -o v.png  # todas as variantes numa folha (também --compare)
+node cli/weasel.js heroi.weasel --move 0,40 -o heroi2.weasel     # o desenho 40 px para baixo, num arquivo novo (depois, aumente o canvas)
 ```
 
 - Depois de renderizar, **leia o PNG** com a ferramenta Read: ela mostra a imagem. Nunca diga que uma peça está pronta sem ter olhado.
