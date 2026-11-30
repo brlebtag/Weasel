@@ -901,7 +901,10 @@ async function contactCase() {
   const say = (r) => (r.stdout + r.stderr).split(/\r?\n/).filter((l) => l && !/^Use "weasel/.test(l) && !/^\s/.test(l) && !/: aviso: /.test(l))
     .map((l) => l.replace(/^salvo \S+\s+/, 'salvo ').replace(/ · \d+(\.\d+)? (KB|MB)$/, ''));
   const lines = [];
-  for (const [name, args] of [['passada.png', [path.join(CASES, 'passada.weasel'), '--contact', '-s', '0.4']], ['filme.png', [path.join(EX, 'filme.weasel'), '--contact', '-s', '0.05']]]) {
+  // com --variant all (1.97.0): todas as variantes numa folha só, uma linha (ou uma faixa, no --compare) por variante
+  const vfile = path.join(OUT, '_conferencia_variantes.weasel');
+  fs.writeFileSync(vfile, fs.readFileSync(path.join(CASES, 'recorte_forma.weasel'), 'utf8') + 'variant noite roupa=#2a3550 pele=#a08070 show=escudoF\nvariant ferido pele=#e09090\n');
+  for (const [name, args] of [['passada.png', [path.join(CASES, 'passada.weasel'), '--contact', '-s', '0.4']], ['filme.png', [path.join(EX, 'filme.weasel'), '--contact', '-s', '0.05']], ['variantes.png', [vfile, '--contact', '--variant', 'all', '-s', '0.6']], ['comparar_variantes.png', [vfile, '--compare', '--variant', 'all', '-s', '1']]]) {
     const out = path.join(OUT, `_conferencia_${name}`);
     const r = spawnSync(process.execPath, [CLI, ...args, '-o', out], { encoding: 'utf8', env });
     lines.push(`${name}:`, ...say(r));
@@ -1118,6 +1121,16 @@ async function diffCase() {
   run([file, '--diff', gif]);
   run([file, '--diff', gif, '-a', 'anda', '--frames', '--frame', '1']);
   run([file, '--diff', png, '-a', 'anda', '--frames']);
+  // --frames sem -a (1.97.0): todas as animações; uma que só existe num dos dois arquivos vira aviso
+  run([file, '--diff', other, '--frames']);
+  run([file, '--diff', file, '--frames']);
+  run([file, '--diff', other, '--frames', '--variant', 'noite', '-o', rel(path.join(dir, 'todas.png'))]);
+  lines.push(`imagens gravadas: ${fs.readdirSync(dir).filter((f) => /^todas_/.test(f)).sort().join(', ')}`);
+  const mais = path.join(dir, 'mais.weasel');
+  fs.writeFileSync(mais, fs.readFileSync(path.join(CASES, 'ponto', 'ponto.weasel'), 'utf8') + '\nanim nova frames=2\n');
+  fs.copyFileSync(path.join(CASES, 'ponto', 'tema.weasel'), path.join(dir, 'tema.weasel'));
+  run([file, '--diff', rel(mais), '--frames']);
+  run([file, '--diff', other, '--frames', '--frame', '1']);
   await check('_diferenca', 'diferenca.txt', 'text', lines.join('\n') + '\n');
 }
 

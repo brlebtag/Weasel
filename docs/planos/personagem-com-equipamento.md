@@ -1,6 +1,6 @@
 # Personagem com equipamento: o que o soldado pediu
 
-**Situação:** proposta de 30/11/2026. **A etapa 1 (o que está escondido não muda o resto) saiu na 1.94.1**, **a etapa 2 (a `key` mostra a peça escondida) na 1.95.0** e **a etapa 3 (`clip=` na forma) na 1.96.0**, no mesmo dia: veja como ficaram a [etapa 1](#como-ficou-a-etapa-1-1941-30112026), a [etapa 2](#como-ficou-a-etapa-2-1950-30112026) e a [etapa 3](#como-ficou-a-etapa-3-1960-30112026). As outras esperam você.
+**Situação:** proposta de 30/11/2026. **A etapa 1 (o que está escondido não muda o resto) saiu na 1.94.1**, **a etapa 2 (a `key` mostra a peça escondida) na 1.95.0**, **a etapa 3 (`clip=` na forma) na 1.96.0** e **a etapa 4 (conferir tudo de uma vez) na 1.97.0**, no mesmo dia: veja como ficaram a [etapa 1](#como-ficou-a-etapa-1-1941-30112026), a [etapa 2](#como-ficou-a-etapa-2-1950-30112026), a [etapa 3](#como-ficou-a-etapa-3-1960-30112026) e a [etapa 4](#como-ficou-a-etapa-4-1970-30112026). As outras esperam você.
 
 **Origem:** oito sugestões que vieram de outro projeto, onde o Claude desenhou um soldado em três vistas, com quatro estágios de evolução, armas que aparecem só em algumas animações, máscara e lanterna. Cada uma é algo que deu atrito ali. Elas foram conferidas no código e no guia antes de virar este plano: uma é um defeito (a etapa 1), e as outras não existem ainda nem estão em outro plano. O `shorten=` por osso e o `--diff --frames`, que também apareceram lá, já existem.
 
@@ -140,7 +140,7 @@ layer costas view=up mirror=frente swap=D,E hide=rosto,rasgo
 | 1 | o que está escondido não muda o resto (o defeito): **feita** | 1.94.1 |
 | 2 | a `key` mostra a peça escondida: **feita** | 1.95.0 |
 | 3 | `clip=` na forma, com o contorno da base por cima: **feita** | 1.96.0 |
-| 4 | o `--diff --frames` de todas as animações e a folha das variantes | 1.97.0 |
+| 4 | o `--diff --frames` de todas as animações e a folha das variantes: **feita** | 1.97.0 |
 | 5 | `--move` | 1.98.0 |
 | 6 | o equipamento em folhas à parte (protótipo antes) | depois do protótipo |
 | 7 | o `yaw` de lado (protótipo antes) | depois do protótipo |
@@ -190,6 +190,14 @@ Por que essa ordem:
 - **O que mudou nas saídas:** nada; o `clip=` na forma é novo.
 - **O teste:** `test/casos/recorte_forma.weasel`, um boneco em duas vistas com `rig=bones`: o tronco com um furo e a sombra recortada, o braço com sombra e brilho que gira em 3D, e um escudo escondido que aparece no golpe com a sombra dele.
 - **O guia:** o capítulo 4 ganhou "Recortar numa forma, na mesma camada: `clip=` na forma", com a imagem `04_clip_forma.png`; o 17, a referência, o README, a ajuda F1 e a skill `weasel` acompanham.
+
+## Como ficou a etapa 4 (1.97.0, 30/11/2026)
+
+- **O `--diff outro.weasel --frames` sem `-a`** compara todas as animações, também as geradas das três vistas e as peças das transições, e escreve uma linha por animação que mudou: quantos quadros, quais (em trechos: `quadros 0–5`), a caixa de tudo o que mudou nela e a maior diferença. As animações que só existem num dos dois arquivos viram aviso (`… é nova`, `… sumiu`). Com `-o`, uma imagem por quadro que mudou, com o nome da animação (`mudou_walk_down_003.png`). Funciona com `--variant` e `--expr` ([cli/weasel.js](../../cli/weasel.js), `diffAll`).
+- **O que mudou em relação ao planejado:** até a 1.96.0, o `--diff … --frames` sem `-a` comparava só a primeira animação (estava no guia). Agora compara todas; com `-a`, fica como era. Contra um GIF, que guarda uma animação só, sem `-a` continua valendo a primeira.
+- **A folha das variantes:** com `--variant all`, o `--contact` põe todas as variantes numa folha só, uma linha por variante em cada animação (`golpe_down · noite`), no mesmo recorte (o de todas juntas) e na mesma escala; o `--compare` empilha uma folha de comparar vistas por variante, cada uma com o título (`variante: noite`). A variante sem nome se chama `normal`, como no `--vary`. Antes, as duas opções gravavam um arquivo por variante ([js/export.js](../../js/export.js), `contactCanvas` e `stackCanvas`).
+- **O teste:** o caso `_diferenca` ganhou o `--diff --frames` sem `-a` (com mudança, sem mudança, com `--variant` e `-o`, com uma animação a mais no outro arquivo e com `--frame`), e o `_conferencia` ganhou as duas folhas, do boneco do `recorte_forma` com duas variantes.
+- **O guia:** o capítulo 22, a ajuda da linha de comando, o README e a skill `weasel` acompanham.
 
 ## Para decidir
 

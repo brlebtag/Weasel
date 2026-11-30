@@ -316,13 +316,23 @@
 
   // A folha de conferência de um desenho: names = as animações, uma por linha. Todas com o mesmo recorte (para
   // comparar as posições), ampliadas até uns 160 px no lado maior; o.scale (-s) escolhe a escala. o.cols: padrão 12.
+  // o.variants ([{ name, model }], a linha de comando com --variant all): cada animação ganha uma linha por variante,
+  // uma embaixo da outra, no mesmo recorte e na mesma escala (o título diz a variante)
   function contactCanvas(model, names, o) {
-    const rect0 = contentRect(model, names, o.margin);
+    const vs = o.variants || [{ name: null, model }];
+    let rect0 = null;
+    for (const v of vs) {
+      const r = contentRect(v.model, names, o.margin);
+      if (!rect0) { rect0 = r; continue; }
+      const x1 = Math.max(rect0.x + rect0.w, r.x + r.w), y1 = Math.max(rect0.y + rect0.h, r.y + r.h);
+      rect0 = { x: Math.min(rect0.x, r.x), y: Math.min(rect0.y, r.y) };
+      rect0.w = x1 - rect0.x; rect0.h = y1 - rect0.y;
+    }
     const rect = W.art ? W.art.snapRect(model, rect0) : rect0;
     const z = o.scale || Math.max(0.1, Math.min(4, 160 / Math.max(rect.w, rect.h)));
     const feet = [];
     for (const name of names) { const g = S.gait(model, model.animMap.get(name)); if (g) for (const ft of g.feet) if (!feet.includes(ft.name)) feet.push(ft.name); }
-    const rows = names.map((name) => {
+    const rows = names.flatMap((name) => vs.map(({ name: vn, model }) => {
       const a = model.animMap.get(name), g = S.gait(model, a), slips = S.slipFrames(model, a);
       const cells = [];
       for (let f = 0; f < a.frames; f++) {
@@ -333,8 +343,8 @@
           feet: g ? g.feet.map((ft) => ({ c: CONTACT.feet[feet.indexOf(ft.name) % CONTACT.feet.length], on: ft.on[f], slip: slips.get(ft.name).has(f) })) : [],
         });
       }
-      return { title: name, info: `${a.frames} quadros, ${a.fps} fps${a.loop ? '' : ', once'}`, cells };
-    });
+      return { title: vn ? `${name} · ${vn}` : name, info: `${a.frames} quadros, ${a.fps} fps${a.loop ? '' : ', once'}`, cells };
+    }));
     return contactGrid(rows, { cols: o.cols || 12, feet });
   }
 
@@ -445,6 +455,30 @@
   // o quanto a junta sai: em y; de costas, o maior de y e x
   const cmpOff = (r) => Math.max(Math.abs(r.dy), Math.abs(r.dx));
   const cmpNum = (d) => { const r = Math.round(d * 2) / 2; return (r > 0 ? '+' : r < 0 ? '−' : '') + String(Math.abs(r)).replace('.', ','); };
+  // Várias folhas, uma embaixo da outra, cada uma com um título em cima (a linha de comando --compare --variant all:
+  // uma folha de comparar vistas por variante). list: [{ title, canvas }]
+  function stackCanvas(list) {
+    const font = 'bold 13px ui-monospace, Menlo, Consolas, monospace', band = 26, M = 10;
+    const width = Math.max(...list.map((x) => x.canvas.width)) + 2 * M, height = list.reduce((h, x) => h + band + x.canvas.height + M, M);
+    const out = document.createElement('canvas');
+    out.width = width;
+    out.height = height;
+    const ctx = out.getContext('2d');
+    ctx.fillStyle = CONTACT.bg;
+    ctx.fillRect(0, 0, width, height);
+    let y = M;
+    list.forEach((x, i) => {
+      if (i) { ctx.strokeStyle = CONTACT.line; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(M, y - M / 2 + 0.5); ctx.lineTo(width - M, y - M / 2 + 0.5); ctx.stroke(); }
+      ctx.fillStyle = CONTACT.ink;
+      ctx.font = font;
+      ctx.textBaseline = 'middle';
+      ctx.fillText(x.title, M, y + band / 2);
+      ctx.drawImage(x.canvas, M, y + band);
+      y += band + x.canvas.height + M;
+    });
+    return out;
+  }
+
   function compareCanvas(model, views, o) {
     const V = model.views, main = V.main, others = views.filter((v) => v !== main);
     const font = '12px ui-monospace, Menlo, Consolas, monospace', bold = 'bold 13px ui-monospace, Menlo, Consolas, monospace', small = '11px ui-monospace, Menlo, Consolas, monospace';
@@ -1507,5 +1541,5 @@
     return out;
   }
 
-  W.exporter = { imageCanvas, gridCanvas, diffImages, trajectoryCanvas, contactCanvas, uiContactCanvas, compareCanvas, cmp: { color: cmpColor, num: cmpNum, off: cmpOff, colors: CMP }, filmContactCanvas, contactTime, svgText, gifBytes, webpBytes, videoFrames, frameList, parseSeq, isSeq, sheetCanvas, godotText, image, gif, sheet, contentRect, buildFiles, exportJob, download, setupDialog, BUILD, ALL, SEQ, solidBg, artTarget, artThumb };
+  W.exporter = { imageCanvas, gridCanvas, diffImages, trajectoryCanvas, contactCanvas, uiContactCanvas, compareCanvas, stackCanvas, cmp: { color: cmpColor, num: cmpNum, off: cmpOff, colors: CMP }, filmContactCanvas, contactTime, svgText, gifBytes, webpBytes, videoFrames, frameList, parseSeq, isSeq, sheetCanvas, godotText, image, gif, sheet, contentRect, buildFiles, exportJob, download, setupDialog, BUILD, ALL, SEQ, solidBg, artTarget, artThumb };
 })(window.Weasel = window.Weasel || {});

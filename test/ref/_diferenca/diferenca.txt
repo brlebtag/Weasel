@@ -50,3 +50,21 @@ test/casos/ponto/ponto.weasel --diff test/out/_dif/antes.gif -a anda --frames --
 weasel: use --frame (um quadro) ou --frames (todos), não os dois
 test/casos/ponto/ponto.weasel --diff test/out/_dif/antes.png -a anda --frames: saída 2
 weasel: --diff "test/out/_dif/antes.png" com --frames: compare com um .weasel ou com um .gif (uma imagem tem um quadro só: use --frame)
+test/casos/ponto/ponto.weasel --diff test/out/_dif/ponto.weasel --frames: saída 0
+test/casos/ponto/ponto.weasel contra test/out/_dif/ponto.weasel: 1 de 1 animação mudou
+  anda: 4 de 4 quadros (quadros 0–3), na caixa 3,3 a 117,57; maior diferença 221
+test/casos/ponto/ponto.weasel --diff test/casos/ponto/ponto.weasel --frames: saída 0
+test/casos/ponto/ponto.weasel contra test/casos/ponto/ponto.weasel: nada mudou na animação (4 quadros)
+test/casos/ponto/ponto.weasel --diff test/out/_dif/ponto.weasel --frames --variant noite -o test/out/_dif/todas.png: saída 0
+test/casos/ponto/ponto.weasel contra test/out/_dif/ponto.weasel (variante noite): 1 de 1 animação mudou
+  anda: 4 de 4 quadros (quadros 0–3), na caixa 3,3 a 117,57; maior diferença 221
+salvo 120×80
+salvo 120×80
+salvo 120×80
+salvo 120×80
+imagens gravadas: todas_anda_000.png, todas_anda_001.png, todas_anda_002.png, todas_anda_003.png
+test/casos/ponto/ponto.weasel --diff test/out/_dif/mais.weasel --frames: saída 0
+test/casos/ponto/ponto.weasel contra test/out/_dif/mais.weasel: nada mudou na animação (4 quadros)
+aviso: nova sumiu: existe em test/out/_dif/mais.weasel e não existe agora
+test/casos/ponto/ponto.weasel --diff test/out/_dif/ponto.weasel --frames --frame 1: saída 2
+weasel: use --frame (um quadro) ou --frames (todos), não os dois

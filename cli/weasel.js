@@ -65,7 +65,8 @@ Saída:
       --diff <arquivo>    o desenho contra outra versão (outro .weasel, com as mesmas opções, ou uma
                           imagem): quantos pontos mudaram e a caixa onde estão, nas coordenadas do
                           arquivo; com -o, a imagem da diferença (o que mudou em vermelho). Com
-                          --frames, todos os quadros da animação, contra um .weasel ou um .gif
+                          --frames, todos os quadros da animação, contra um .weasel ou um .gif;
+                          sem -a, contra um .weasel, todas as animações, com um resumo de cada uma
       --grid[=passo]      png/jpg: a régua por cima do desenho, uma linha a cada 10 unidades do arquivo
                           (na pixel art, a cada bloco), mais forte a cada 5, com os números em cima e
                           à esquerda, fora do desenho (as coordenadas do --at)
@@ -83,11 +84,12 @@ Saída:
       --compare[=vistas]  png/jpg: as vistas paradas lado a lado, na mesma escala, com uma linha na
                           altura de cada junta da principal (e no alto e no chão) e o quanto cada
                           junta sai dela (três vistas); =down,right escolhe as vistas (a principal
-                          entra sempre)
+                          entra sempre); com --variant all, uma faixa por variante
       --contact           png/jpg: folha de conferência, para achar um quadro: os quadros em grade,
                           numerados, uma linha por animação (todas, ou -a "idle walk"), com os
                           eventos, os pés no chão (feet=) e o escorregão em vermelho; -s muda o
-                          tamanho, --cols a quebra das linhas (padrão 12)
+                          tamanho, --cols a quebra das linhas (padrão 12); com --variant all, uma
+                          linha por variante em cada animação
 
 Traçado de imagem (a entrada é uma imagem .png, .jpg ou .webp):
   -o desenho.weasel       o arquivo novo (padrão: imagem.weasel, ao lado da imagem; não grava em
@@ -708,14 +710,15 @@ async function exportModel(model, o, format, base, sfx) {
     for (const n of names) pickAnim(model, n, true);
     let cv;
     try {
-      cv = X.contactCanvas(model, names, { scale: o.scaleSet ? o.scale : null, margin: o.margin, cols: o.cols, guides: o.guides, joints: o.joints });
+      cv = X.contactCanvas(model, names, { scale: o.scaleSet ? o.scale : null, margin: o.margin, cols: o.cols, guides: o.guides, joints: o.joints, variants: o.variantModels || null });
     } catch (e) {
       if (!e.big) throw e;
       usage(`${e.message}: diminua a escala (-s), as colunas (--cols) ou escolha as animações (-a "idle walk")`);
     }
     const n = names.reduce((k, x) => k + model.animMap.get(x).frames, 0);
     const tag = all && names.length > 1 ? 'todas' : names.join('_');
-    save(named(o.out || `${base}_${tag}_conferencia.${format}`), format === 'jpg' ? cv.toBuffer('image/jpeg', o.quality) : cv.toBuffer('image/png'), `${cv.width}×${cv.height}, folha de conferência: ${n} quadros${names.length > 1 ? ` de ${names.length} animações` : ` de ${names[0]}`}`, o.quiet);
+    const vn = o.variantModels ? `, em ${o.variantModels.length} variantes (${o.variantModels.map((v) => v.name).join(', ')})` : '';
+    save(named(o.out || `${base}_${tag}_conferencia.${format}`), format === 'jpg' ? cv.toBuffer('image/jpeg', o.quality) : cv.toBuffer('image/png'), `${cv.width}×${cv.height}, folha de conferência: ${n} quadros${names.length > 1 ? ` de ${names.length} animações` : ` de ${names[0]}`}${vn}`, o.quiet);
     // os escorregões também no terminal, com os quadros
     if (!o.quiet) {
       for (const name of names) {
@@ -738,8 +741,9 @@ async function exportModel(model, o, format, base, sfx) {
     for (const v of want) if (!VW.drawn.includes(v)) usage(`a vista "${v}" não está desenhada (tem: ${VW.drawn.join(', ')})`);
     const views = [VW.main, ...new Set(want.filter((v) => v !== VW.main))];
     if (views.length < 2) usage(`--compare precisa de uma vista além da principal (${VW.main}); tem: ${VW.drawn.join(', ')}`);
-    const cv = X.compareCanvas(model, views, { scale: o.scaleSet ? o.scale : null });
-    save(named(o.out || `${base}_comparar.${format}`), format === 'jpg' ? cv.toBuffer('image/jpeg', o.quality) : cv.toBuffer('image/png'), `${cv.width}×${cv.height}, comparar vistas: ${views.join(', ')}`, o.quiet);
+    const one = (m) => X.compareCanvas(m, views, { scale: o.scaleSet ? o.scale : null });
+    const cv = o.variantModels ? X.stackCanvas(o.variantModels.map((v) => ({ title: `variante: ${v.name}`, canvas: one(v.model) }))) : one(model);
+    save(named(o.out || `${base}_comparar.${format}`), format === 'jpg' ? cv.toBuffer('image/jpeg', o.quality) : cv.toBuffer('image/png'), `${cv.width}×${cv.height}, comparar vistas: ${views.join(', ')}${o.variantModels ? `, em ${o.variantModels.length} variantes` : ''}`, o.quiet);
     return;
   }
 
@@ -1035,6 +1039,11 @@ async function run(o) {
   }
   if (o.variant === 'all') {
     if (!model.variants.length) usage('o desenho não tem variantes (variant)');
+    // --contact e --compare: todas as variantes numa folha só, uma embaixo da outra (normal é o desenho sem variante)
+    if (o.contact || o.compare) {
+      await exportModel(model, Object.assign({}, o, { variantModels: [{ name: 'normal', model }, ...model.variants.map((v) => ({ name: v, model: parse(v) }))] }), format, source.base, '');
+      return { code: 0, watched };
+    }
     await exportModel(model, o, format, source.base, '');
     for (const v of model.variants) await exportModel(parse(v), o, format, source.base, '_' + v);
   } else {
@@ -1056,6 +1065,8 @@ async function diffReport(model, o, format, source) {
   if (o.variant && !model.variants.includes(o.variant)) usage(`variante "${o.variant}" não existe${model.variants.length ? ` (tem: ${model.variants.join(', ')})` : ''}`);
   const other = o.diff, ext = path.extname(other).toLowerCase();
   if (!fs.existsSync(other)) usage(`--diff: não achei "${other}"`);
+  // --frames sem -a, contra um .weasel: todas as animações (um .gif guarda uma só: vale a do -a, ou a primeira)
+  if (o.frames && !o.anim && ext === '.weasel') return diffAll(model, o, format, source, other);
   if (o.frames) return diffFrames(model, o, format, source, other, ext);
   const anim = pickAnim(model, o.anim, false);
   if (!anim && o.frameSet) usage('--frame precisa de --anim');
@@ -1177,6 +1188,62 @@ async function diffFrames(model, o, format, source, other, ext) {
   for (const c of changed) console.log(`  quadro ${c.f}: ${diffSay(c.D, w, h, rect, 'short')}`);
   if (o.out) for (const c of changed) diffSave(c.D, withSuffix(o.out, '_' + String(c.f).padStart(3, '0')), o, format, rect, model);
 }
+
+// --diff outro.weasel --frames, sem -a: todas as animações (também as geradas das três vistas e as peças das
+// transições), quadro a quadro, contra as de mesmo nome no outro arquivo. Diz quantas mudaram e, de cada uma, os
+// quadros e a caixa de tudo o que mudou nela; as animações que só existem num dos dois arquivos viram aviso. Com -o,
+// uma imagem por quadro que mudou (mudou_walk_003.png).
+function diffAll(model, o, format, source, other) {
+  if (o.frameSet) usage('use --frame (um quadro) ou --frames (todos), não os dois');
+  if (!model.anims.length) usage('o desenho não tem animações (anim/key): sem --frames, o --diff compara a pose parada');
+  const m2 = diffOther(other, o, null), names = model.anims.map((a) => a.name);
+  const rect = o.trim ? X.contentRect(model, names, o.margin) : { x: 0, y: 0, w: model.canvas.w, h: model.canvas.h };
+  const when = [];
+  if (o.variant) when.push(`variante ${o.variant}`);
+  if (o.expr) when.push(`expressão ${o.expr}`);
+  const head = `${source.name} contra ${other}${when.length ? ` (${when.join(', ')})` : ''}`, notes = [], rows = [];
+  const opts = { scale: o.scale, transparent: o.transparent && format !== 'jpg', rect, guides: o.guides, joints: o.joints, refs: o.refImages || null, format: 'png', expr: o.expr || null };
+  let compared = 0, frames = 0, w, h;
+  for (const anim of names) {
+    if (!m2.animMap.has(anim)) { notes.push(`${anim} é nova: não existe em ${other}`); continue; }
+    const N = model.animMap.get(anim).frames, N2 = m2.animMap.get(anim).frames;
+    if (N2 !== N) notes.push(`${anim} tem ${N} quadros agora e ${N2} em ${other}: comparei os ${Math.min(N, N2)} primeiros`);
+    compared++;
+    const changed = [];
+    for (let f = 0; f < Math.min(N, N2); f++) {
+      const a = X.imageCanvas(model, anim, f, opts), b = X.imageCanvas(m2, anim, f, opts);
+      if (a.width !== b.width || a.height !== b.height) { console.log(`${head}: o tamanho mudou, ${b.width}×${b.height} → ${a.width}×${a.height} (o canvas, o -s ou o --trim são outros?)`); return; }
+      w = a.width; h = a.height;
+      frames++;
+      const D = X.diffImages(b.getContext('2d').getImageData(0, 0, w, h).data, a.getContext('2d').getImageData(0, 0, w, h).data, w, h, 0);
+      if (D.changed) changed.push({ f, D });
+    }
+    if (changed.length) rows.push({ anim, n: Math.min(N, N2), changed });
+  }
+  for (const a of m2.anims) if (!model.animMap.has(a.name)) notes.push(`${a.name} sumiu: existe em ${other} e não existe agora`);
+  for (const n of notes) if (!o.quiet) console.error(paint('33', 'aviso') + `: ${n}`);
+  if (!rows.length) { console.log(`${head}: nada mudou ${compared === 1 ? 'na animação' : `nas ${compared} animações`} (${frames} quadros)${o.out ? '; nenhuma imagem foi gravada' : ''}`); return; }
+  console.log(`${head}: ${rows.length} de ${compared} ${compared === 1 ? 'animação' : 'animações'} ${rows.length === 1 ? 'mudou' : 'mudaram'}`);
+  const k = w / rect.w, fx = (v) => String(Math.round((rect.x + v / k) * 10) / 10), fy = (v) => String(Math.round((rect.y + v / k) * 10) / 10);
+  for (const r of rows) {
+    const b = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
+    let worst = 0;
+    for (const { D } of r.changed) { b.x0 = Math.min(b.x0, D.box.x0); b.y0 = Math.min(b.y0, D.box.y0); b.x1 = Math.max(b.x1, D.box.x1); b.y1 = Math.max(b.y1, D.box.y1); worst = Math.max(worst, D.worst); }
+    console.log(`  ${r.anim}: ${r.changed.length} de ${r.n} quadros (${frameRuns(r.changed.map((c) => c.f))}), na caixa ${fx(b.x0)},${fy(b.y0)} a ${fx(b.x1 + 1)},${fy(b.y1 + 1)}; maior diferença ${worst}`);
+    if (o.out) for (const c of r.changed) diffSave(c.D, withSuffix(o.out, `_${r.anim}_${String(c.f).padStart(3, '0')}`), o, format, rect, model);
+  }
+}
+// os quadros em trechos: 0, 2, 5–7
+const frameRuns = (fs) => {
+  const out = [];
+  for (let i = 0; i < fs.length;) {
+    let j = i;
+    while (j + 1 < fs.length && fs[j + 1] === fs[j] + 1) j++;
+    out.push(j > i ? `${fs[i]}–${fs[j]}` : String(fs[i]));
+    i = j + 1;
+  }
+  return (fs.length > 1 ? 'quadros ' : 'quadro ') + out.join(', ');
+};
 
 // --at: as formas que pintam um ponto (ou que tocam uma caixa), da de cima para a de baixo, com o arquivo e a linha de
 // cada uma. A conta é a do clique do editor (W.scene.shapesAt e shapesIn), na pose pedida (-a e --frame, --expr; a

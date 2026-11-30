@@ -3,6 +3,10 @@ salvo 492×421, folha de conferência: 24 quadros de 4 animações
 aviso: escorrega_right: pe_d escorrega nos quadros 0, 5, 6, 7
 filme.png:
 salvo 729×368, folha de conferência: 21 quadros, um a cada 1s, 4 planos
+variantes.png:
+salvo 487×444, folha de conferência: 12 quadros de 2 animações, em 3 variantes (normal, noite, ferido)
+comparar_variantes.png:
+salvo 809×877, comparar vistas: down, right, em 3 variantes
 cavaleiro.weasel --contact=2: saída 2
 weasel: --contact=N (o intervalo) vale para filmes; num desenho, a folha tem todos os quadros
 cavaleiro.weasel --contact -f gif: saída 2

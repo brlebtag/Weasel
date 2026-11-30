@@ -360,13 +360,30 @@ walk.weasel contra antes.weasel (walk): 3 de 8 quadros mudaram
   quadro 6: 198 ponto(s) (1,3%), na caixa 18,6 a 40,22; maior diferença 90
 ```
 
-- Sem `-a`, vale a primeira animação. Com `-o`, sai uma imagem para cada quadro que mudou (`mudou_003.png`, `mudou_005.png`…).
+- Com `-o`, sai uma imagem para cada quadro que mudou (`mudou_003.png`, `mudou_005.png`…).
+
+**Todas as animações de uma vez:** sem `-a`, contra outro `.weasel`, o `--diff … --frames` compara todas as animações (também as que as [três vistas](17-jogo-tres-vistas.md) geram) e diz, de cada uma que mudou, os quadros e a caixa de tudo o que mudou nela:
+
+```bash
+node cli/weasel.js soldado.weasel --diff antes.weasel --frames
+```
+
+```
+soldado.weasel contra antes.weasel: 3 de 42 animações mudaram
+  walk_down: 2 de 8 quadros (quadros 3, 6), na caixa 40,60 a 88,110; maior diferença 96
+  atira_right: 6 de 6 quadros (quadros 0–5), na caixa 90,40 a 130,80; maior diferença 211
+  idle_up: 1 de 8 quadros (quadro 4), na caixa 60,30 a 70,40; maior diferença 12
+```
+
+- Uma animação que só existe num dos dois arquivos vira aviso: `aviso: atira é nova: não existe em antes.weasel` (ou `… sumiu`).
+- Com `-o`, uma imagem para cada quadro que mudou, com o nome da animação: `mudou_walk_down_003.png`.
+- Até a 1.96.0, sem `-a` valia só a primeira animação. Para comparar uma só, escreva o `-a`. Contra um GIF, que guarda uma animação só, sem `-a` continua valendo a primeira.
 - O outro lado pode ser outro `.weasel` ou **um GIF** que já existe: `--diff antes.gif -a walk --frames`. O desenho é gravado como o `-o walk.gif` gravaria, e cada quadro é comparado com o que o GIF de antes mostrava no mesmo momento. Uma diferença de até 8 em cada cor não conta: o GIF tem só 256 cores, e elas mudam um pouco quando outros quadros mudam.
 - Uma imagem (`.png`) tem um quadro só: com ela, use `--frame`.
 
 | Opção | O que faz | Valores | Padrão |
 |---|---|---|---|
-| `--diff` | o desenho contra outra versão: quantos pontos mudaram, a caixa onde estão e a maior diferença de cor; com `-o`, a imagem da diferença. Com `--frames`, todos os quadros da animação | um `.weasel` ou uma imagem (`.png`, `.jpg`, `.webp`); com `--frames`, um `.weasel` ou um `.gif` | — |
+| `--diff` | o desenho contra outra versão: quantos pontos mudaram, a caixa onde estão e a maior diferença de cor; com `-o`, a imagem da diferença. Com `--frames`, todos os quadros da animação (sem `-a`, de todas as animações) | um `.weasel` ou uma imagem (`.png`, `.jpg`, `.webp`); com `--frames`, um `.weasel` ou um `.gif` | — |
 
 ## Uma imagem
 
@@ -604,6 +621,7 @@ salvo folha.png  2086×1522, folha de conferência: 76 quadros de 6 animações 
 - Quando um pé escorrega, a resposta também diz em que quadros: `aviso: anda_right: pe_d escorrega nos quadros 5, 6`.
 - Num filme, a folha tem uma linha por plano ([abaixo](#a-folha-de-conferência-do-filme)).
 - O que cada marca quer dizer: [capítulo 15](15-jogo-personagem.md#a-folha-de-conferência---contact).
+- Com `--variant all`, todas as variantes entram numa folha só: cada animação ganha uma linha por variante (`walk · normal`, `walk · noite`…), uma embaixo da outra, no mesmo recorte e na mesma escala. Assim se veem os estágios de um personagem lado a lado.
 
 ### Comparar as vistas: `--compare`
 
@@ -625,6 +643,7 @@ salvo comparar.png  1112×568, comparar vistas: down, right · 121 KB
 - Com duas vistas, um terceiro painel mostra a segunda por cima da primeira, meio transparente (as costas, espelhadas).
 - Uma vista que não está desenhada dá erro: `a vista "frente" não está desenhada (tem: down, right, up)`. Sem nenhuma vista além da principal, também.
 - Num desenho sem camadas com `view=`, a resposta é `--compare compara as vistas: o desenho não tem camadas com view=`.
+- Com `--variant all`, uma folha só, com uma faixa por variante (`variante: normal`, `variante: noite`…), uma embaixo da outra.
 - Como ler a folha: [capítulo 17](17-jogo-tres-vistas.md#comparar-as-vistas---compare).
 
 ## Vídeo de um desenho
