@@ -16,6 +16,7 @@ Antes de fazer qualquer item, a proposta é explicada de novo, e o trabalho só 
 |---|---|---|
 | [Bocas por texto](bocas-por-texto.md) | você digita uma frase, em português ou inglês, e o personagem fala (pedido do seu irmão, para o storyboard) | proposta de 12/11/2026, ampliada para inglês em 13/11; esperando você ler o capítulo de filme |
 | [Limpeza da linguagem](limpeza-da-linguagem.md) | tirar o `finish inner=`, trocar nomes que confundem, componentes isolados | esperando você |
+| [Personagem com equipamento](personagem-com-equipamento.md) | o que o soldado pediu: o defeito da camada escondida nas vistas, a peça escondida que a animação mostra, `clip=` na forma, conferir todas as animações, `--move`, o equipamento em folhas à parte, o `yaw` de lado e as costas da frente | proposta de 30/11/2026; esperando você |
 
 ### Ordem sugerida para o editor (editor visual e ferramentas de desenho)
 

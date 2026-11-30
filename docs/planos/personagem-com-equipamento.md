@@ -1,0 +1,167 @@
+# Personagem com equipamento: o que o soldado pediu
+
+**Situação:** proposta de 30/11/2026, esperando você. Nada foi feito.
+
+**Origem:** oito sugestões que vieram de outro projeto, onde o Claude desenhou um soldado em três vistas, com quatro estágios de evolução, armas que aparecem só em algumas animações, máscara e lanterna. Cada uma é algo que deu atrito ali. Elas foram conferidas no código e no guia antes de virar este plano: uma é um defeito (a etapa 1), e as outras não existem ainda nem estão em outro plano. O `shorten=` por osso e o `--diff --frames`, que também apareceram lá, já existem.
+
+## O problema
+
+Um personagem de jogo raramente é um desenho só. Ele troca de arma, ganha uma armadura, acende uma lanterna. No soldado, isso deu cinco tipos de atrito:
+
+- **Linhas demais.** Nas três vistas, a ordem das peças só troca dentro de uma camada. A sombra recortada (`clip=`) e o contorno por cima (`inkon=`) pedem outra camada. Então cada parte foi desenhada três vezes: a cor, as sombras e o contorno de novo, por cima, com `c=none`. Isso é quase um terço das linhas do soldado.
+- **Peças que não sabem começar escondidas.** Numa animação, uma `key` não mostra uma forma `hidden`. Então a pistola, o clarão, o pé de cabra e a granada ficaram à vista por padrão, e as 14 animações repetem `pistola.show=0 clarao.show=0 pe_cabra.show=0 granada.show=0`. A pose parada e o `--compare` mostram todas as armas juntas.
+- **Um defeito.** As camadas da evolução, todas `hidden`, mudaram o soldado base: 1734 pixels em 10 animações, porque a ordem entre o braço e o tronco trocou em alguns quadros.
+- **Folhas grandes demais para o Godot.** Cada variante sai como uma folha inteira. Com 4 estágios, a máscara e a lanterna apagada, seriam 16 folhas de 2,2 MB.
+- **Trabalho feito por fora.** Um script para mover 190 linhas, outro para pôr os estágios lado a lado, e o `--diff` rodado 42 vezes, uma por animação.
+
+## O que já existe (e fica como está)
+
+- `clip=` e `cut=` na camada; `cut=` na forma; `inkon=` na forma (o contorno noutra camada).
+- `hidden` na forma e na camada; o `show=` e o `hide=` da `variant`; o `show=` da `key` (que não mostra o que é `hidden`, e avisa).
+- Por dentro, o `turns` já mostra numa animação uma cópia escondida: a pose dela tem um `reveal` (em `js/app.js` e `js/views.js`). A etapa 2 usa isso.
+- `mirror=forma@x` na forma; `use … flip=x` no componente.
+- `--simplify`, que regrava um `.weasel`; `--diff`, `--diff … -a walk --frames`, `--compare`, `--contact`, `--variant all`.
+
+## As propostas
+
+### 1. O que está escondido não muda o resto (o defeito)
+
+A conta das vistas mede a grossura de cada osso pelas peças dele. Ela já deixa de fora as formas `hidden` e as camadas `guide`, mas esquece as **camadas** `hidden` ([js/views.js:148](../../js/views.js)). A grossura decide quem passa na frente de quem, e por isso a ordem trocou no soldado.
+
+Repetido no furão de `exemplos/`: uma camada `layer extra view=down hidden` com uma luva no `bracoE` muda a grossura do braço de 14 para 9,7 no `--info`. No furão, a imagem não mudou, mas só por sorte.
+
+- **O conserto:** a peça de uma camada `hidden` também fica de fora da medida, como a de uma forma `hidden`.
+- **A regra, escrita no guia:** o que uma variante mostra não mexe no desenho base. As medidas das vistas vêm sempre do desenho sem variante.
+- **Conferir junto:** as outras contas das vistas (a profundidade, o pé no chão, a ordem que troca) com a mesma regra.
+- **O teste:** um caso em `test/casos/` com uma camada `hidden` que, sem o conserto, muda o `--info` e a imagem.
+
+Isso muda a imagem de um desenho que já tem camadas `hidden` nas vistas. Mas é a correção de um defeito: o guia já diz que o que está escondido não entra na medida. O `npm run corpus` mostra antes quantos desenhos do repositório mudam.
+
+### 2. Uma peça escondida que a animação mostra
+
+```weasel
+ellipse clarao 120,60 8 c=#ffe08a hidden bone=mao
+anim atira frames=6
+key 2 clarao.show=1
+key 3 clarao.show=0
+```
+
+- **A `key` com `show=1` mostra uma forma ou uma camada `hidden`**, só naquela animação. Hoje isso só avisa e não faz nada. Nenhum desenho depende disso, já que dá aviso (o `npm run corpus` confere).
+- **O resto fica como está:** a pose parada, o `--compare` e as outras animações não mostram a peça. Assim, só a animação que usa a arma escreve a arma.
+- **Nas três vistas:** a peça escondida entra nas animações geradas, como as cópias do `turns`.
+- **No Godot:** com `rig=frames`, nada muda (a peça aparece no quadro). Com `rig=bones`, a peça ganha a trilha `visible`, como as cópias do `turns`.
+- **Num filme:** o `at forma.show=1` já faz isso. Nada muda.
+
+### 3. Sombra por dentro, na mesma camada: `clip=` na forma
+
+```weasel
+layer frente view=down
+shape braco c=pele ink=line : …
+shape bracoSombra c=sombra clip=braco : …
+shape bracoBrilho c=brilho clip=braco : …
+```
+
+- **`clip=forma` na forma** pinta a forma só por dentro da outra. É o `clip=` da camada, numa forma só.
+- **O contorno da base vai por cima:** quando outras formas se recortam numa forma com contorno, o contorno dela é pintado depois delas. A sombra nunca cobre o contorno. Hoje isso pede uma terceira linha com `c=none`.
+- **Nas três vistas:** a base e as recortadas nela andam juntas, como uma peça só. Elas trocam de ordem juntas com as outras peças e ficam na mesma camada.
+- **Em todo lugar:** editor, PNG, SVG (com `clipPath`), GIF, sprite sheet, Godot, os estilos de `art`.
+- **O que não vale:** recortar numa forma de outro osso (aviso), e um recorte de um recorte (aviso). Os dois deixam a ordem difícil de seguir.
+
+No soldado, isso tira perto de um terço das linhas. No filme, vale do mesmo jeito.
+
+### 4. Conferir tudo de uma vez
+
+```
+weasel soldado.weasel --diff antes.weasel --frames
+```
+
+```
+soldado.weasel contra antes.weasel: 3 de 42 animações mudaram
+  walk_down: 2 de 8 quadros (o 3 e o 6), na caixa 40,60 a 88,110
+  atira_right: 6 de 6 quadros, na caixa 90,40 a 130,80
+  idle_up: 1 de 8 quadros (o 4), na caixa 60,30 a 70,40
+```
+
+- **O `--diff … --frames` sem `-a`** compara todas as animações e resume. Com `-a`, fica como hoje.
+- **A folha das variantes:** o `--compare` e o `--contact` com `--variant all` põem as variantes numa folha só, uma linha por variante. Assim se veem os quatro estágios lado a lado sem um script por fora.
+
+Isso continua o plano [Conferir o desenho](conferir-o-desenho.md).
+
+### 5. Mover o desenho no papel: `--move`
+
+```
+weasel soldado.weasel --move 0,40 -o soldado_movido.weasel
+```
+
+- Regrava o arquivo com tudo 40 pixels para baixo, como o `--simplify` regrava: os pontos, os centros, os `pivot=`, o `root=`, as caixas, os pontos do jogo, o espelho do `mirror=`.
+- **Não mexe no que é relativo:** os deslocamentos das `key`, o que está dentro de um `def` (o `use` é que anda) e os tamanhos.
+- **As contas:** um número escrito numa conta (`{cx+20}`) ganha a soma no fim (`{cx+20+40}`), e um `let` usado como posição não muda. Onde não dá para saber, o Weasel avisa com a linha.
+- **O papel:** `--move` não muda o `canvas`. Para aumentar o papel 40 pixels para cima, você muda o `canvas` e roda `--move 0,40`.
+- **A conferência:** o `--diff` do arquivo novo contra o velho, deslocado, tem de dar zero. O caso de teste faz isso.
+
+### 6. O equipamento em folhas à parte, para o Godot
+
+Hoje, cada variante é uma folha inteira. A proposta é que uma variante que só **acrescenta** peças (a armadura, a máscara) saia só com as peças dela, na mesma grade de quadros da folha base:
+
+- **Duas folhas por variante:** uma com o que fica atrás do corpo e outra com o que fica na frente. O Weasel já sabe a ordem em cada quadro. No Godot, o nó empilha três sprites, que tocam juntos.
+- **O que não cabe em duas folhas:** um braço que passa na frente da arma no meio do golpe. O protótipo mede quantas vezes isso acontece no soldado e no guarda. Se for raro, esses quadros saem com o personagem inteiro (o que já existe hoje). Se for comum, a ideia volta para cá.
+- **Uma variante que só troca cores** (a lanterna apagada) não precisa de outra folha. Mas há um problema: no vetor, a borda de cada forma mistura a cor com a do lado. Um shader que troca uma cor exata deixa uma franja na borda. Na pixel art isso funciona; no vetor, o protótipo precisa medir a franja antes. Se ela aparecer, essas variantes continuam saindo como folha inteira.
+
+### 7. O `yaw` na vista de lado
+
+Para fechar as duas mãos na frente do corpo, de lado, uma mão subia e a outra descia. Com a câmera inclinada, isso é certo no começo: a mão de perto vai para longe da câmera, e a de longe vem para perto. O erro é outro: a conta parte do desenho de lado, que é chapado (as duas mãos na mesma altura). Por isso, no fim, quando as duas estão no meio, elas não ficam na mesma altura.
+
+- **A ideia:** usar o x da frente (a distância de cada ombro até o meio) como a posição de lado a lado de cada osso, também na vista de lado.
+- **O problema:** isso muda as animações de hoje nas vistas de lado. Pela regra "para o que existe, nada muda", entra com uma opção nova na linha `views`, desligada por padrão.
+- **O protótipo:** mede a diferença no guarda, no herói e no homem, de lado, antes de decidir.
+
+### 8. As costas a partir da frente: `mirror=` na camada
+
+```weasel
+layer costas view=up mirror=frente swap=D,E hide=rosto,rasgo
+```
+
+- **A camada parte da frente espelhada**, com os ossos D e E trocados (`bracoD` vira `bracoE`). O que muda é escrito na própria camada: `hide=` tira peças, e as formas escritas nela entram por cima.
+- **O nome** segue o `mirror=` da forma. O `from=` da camada já existe (a sombra do `cast=`), por isso não serve.
+- **Hoje** isso já se faz com `use … flip=x bone=…` (o soldado fez assim). Esta proposta só deixa mais curto. Por isso ela vem por último.
+
+## No Weasel e no jogo
+
+- **Weasel:** a etapa 1 corrige um defeito. As outras são palavras novas (`clip=` na forma, `--move`, `mirror=` na camada), combinações que hoje só avisam (`show=1` numa peça escondida, `--diff --frames` sem `-a`) ou uma opção desligada (`views`). O que existe não muda.
+- **Jogo:** a 2 e a 6 mudam o que vai para o Godot: a trilha `visible` da peça escondida e as folhas do equipamento.
+- **Filme:** a 3 e a 5 valem igual no filme. As outras não mudam nada nele.
+- **A skill `weasel`:** a 2 e a 3 entram na "linguagem numa página" e nas armadilhas. A 4 e a 5 entram no ciclo de conferir.
+- **O guia:** a 1 nos limites do capítulo 17; a 2 nos capítulos 9 e 17; a 3 no capítulo 4; a 4 e a 5 no capítulo 22; a 6 no capítulo 15; a 7 e a 8 no capítulo 17. A referência, a ajuda F1 e o README acompanham.
+
+## Ordem sugerida
+
+| Etapa | O quê | Versão |
+|---|---|---|
+| 1 | o que está escondido não muda o resto (o defeito) | 1.94.1 |
+| 2 | a `key` mostra a peça escondida | 1.95.0 |
+| 3 | `clip=` na forma, com o contorno da base por cima | 1.96.0 |
+| 4 | o `--diff --frames` de todas as animações e a folha das variantes | 1.97.0 |
+| 5 | `--move` | 1.98.0 |
+| 6 | o equipamento em folhas à parte (protótipo antes) | depois do protótipo |
+| 7 | o `yaw` de lado (protótipo antes) | depois do protótipo |
+| 8 | `mirror=` na camada | por último |
+
+Por que essa ordem:
+- **1 primeiro:** é um defeito, e está mudando imagens de hoje.
+- **2 e 3 em seguida:** são as que mais tiram linhas de um personagem com equipamento. A 2 é pequena, porque o `reveal` já existe.
+- **4 e 5:** são ferramentas de conferir e de mexer. Elas não mudam nenhum desenho e ajudam nas etapas seguintes.
+- **6 e 7 só com protótipo:** as duas têm um ponto incerto (a ordem que não cabe em duas folhas, a franja da cor; a diferença nas animações de lado).
+- **8 por último:** já tem um jeito de fazer hoje.
+
+## O que ficou de fora
+
+- **Trocar a cor por shader numa folha de vetor sem medir a franja:** fica dentro do protótipo da etapa 6.
+- **Juntar a sombra e o contorno numa forma só** (uma forma com "sombra por dentro" automática): o `clip=` na forma resolve com regras que já existem, e a sombra continua sendo desenhada por você.
+
+## Para decidir
+
+1. **A etapa 1 muda imagens de desenhos que já têm camadas `hidden` nas vistas.** Recomendação: tratar como defeito e mudar (o guia já promete isso), depois de contar com o `npm run corpus` quantos desenhos mudam e dizer quais no commit.
+2. **Na etapa 2, a `key` mostra a peça escondida, ou uma palavra nova na `anim` (`anim atira show=clarao`)?** Recomendação: a `key`. Ela já existe, só não funciona com o que é `hidden`, e uma linha é suficiente para ligar e desligar.
+3. **Na etapa 3, o contorno da base vai sempre por cima das formas recortadas nela, ou só com uma palavra?** Recomendação: sempre. O `clip=` na forma é novo, então nenhum desenho de hoje muda, e é quase sempre o que se quer.
+4. **Na etapa 6, o que fazer com os quadros em que a ordem não cabe em duas folhas?** Recomendação: decidir depois do protótipo, com a medida na mão.
+5. **Na etapa 7, o nome da opção na linha `views`.** Recomendação: decidir depois do protótipo, se ele mostrar que vale.
