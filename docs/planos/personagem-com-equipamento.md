@@ -1,6 +1,6 @@
 # Personagem com equipamento: o que o soldado pediu
 
-**Situação:** proposta de 30/11/2026, esperando você. Nada foi feito.
+**Situação:** proposta de 30/11/2026. **A etapa 1 (o que está escondido não muda o resto) saiu na 1.94.1**, no mesmo dia: veja [como ficou](#como-ficou-a-etapa-1-1941-30112026). As outras esperam você.
 
 **Origem:** oito sugestões que vieram de outro projeto, onde o Claude desenhou um soldado em três vistas, com quatro estágios de evolução, armas que aparecem só em algumas animações, máscara e lanterna. Cada uma é algo que deu atrito ali. Elas foram conferidas no código e no guia antes de virar este plano: uma é um defeito (a etapa 1), e as outras não existem ainda nem estão em outro plano. O `shorten=` por osso e o `--diff --frames`, que também apareceram lá, já existem.
 
@@ -137,7 +137,7 @@ layer costas view=up mirror=frente swap=D,E hide=rosto,rasgo
 
 | Etapa | O quê | Versão |
 |---|---|---|
-| 1 | o que está escondido não muda o resto (o defeito) | 1.94.1 |
+| 1 | o que está escondido não muda o resto (o defeito): **feita** | 1.94.1 |
 | 2 | a `key` mostra a peça escondida | 1.95.0 |
 | 3 | `clip=` na forma, com o contorno da base por cima | 1.96.0 |
 | 4 | o `--diff --frames` de todas as animações e a folha das variantes | 1.97.0 |
@@ -158,9 +158,18 @@ Por que essa ordem:
 - **Trocar a cor por shader numa folha de vetor sem medir a franja:** fica dentro do protótipo da etapa 6.
 - **Juntar a sombra e o contorno numa forma só** (uma forma com "sombra por dentro" automática): o `clip=` na forma resolve com regras que já existem, e a sombra continua sendo desenhada por você.
 
+## Como ficou a etapa 1 (1.94.1, 30/11/2026)
+
+- **O conserto** ([js/views.js](../../js/views.js)): as peças de uma camada `hidden` ficam de fora de todas as contas das vistas, não só da grossura: a profundidade, para onde o osso aponta, o bastão de cada osso, o chão e a ordem que troca. O desenho base sai como se a camada não existisse.
+- **O que mudou em relação ao planejado:** o defeito era maior. Com a variante ligada, o Weasel tira o `hidden` antes de medir, então a variante `armado` media o soldado com a armadura. Agora as vistas olham o `hidden` escrito na própria linha (`ownHidden`, marcado em [js/lang.js](../../js/lang.js)), e não o da variante. Com ou sem a variante, as medidas são as do desenho base. O que a variante esconde (`hide=`) continua contando.
+- **O `turns` também:** as peças de uma camada escondida viravam cópias nas camadas que aparecem. Com a cabeça girada, a armadura aparecia sem a variante. Agora as camadas escondidas trocam de desenho só entre elas: o elmo de lado da armadura aparece quando a cabeça vira, e só com a variante.
+- **O teste** (`_vistas_escondida` em `test/regress.js`): o guarda com uma armadura em duas camadas escondidas (o ombro, o elmo de frente e de lado, uma bota abaixo do chão) e a variante `armado`. As medidas saem iguais às do guarda sem a armadura, com e sem a variante. Os 120 quadros das 12 animações saem iguais, pixel a pixel. Nenhuma cópia do `turns` vai para uma camada que aparece, e com a variante a armadura aparece em 80 quadros. Sem o conserto, o teste falha.
+- **O que mudou nas saídas:** nada. Nenhum desenho do repositório tem uma camada `hidden` com `view=`, e as referências ficaram iguais.
+- **O guia:** o capítulo 17 ganhou a seção "8. O que está escondido não conta", e a referência (`views`, "Como o Weasel faz") ganhou a regra e a linha do `turns`.
+
 ## Para decidir
 
-1. **A etapa 1 muda imagens de desenhos que já têm camadas `hidden` nas vistas.** Recomendação: tratar como defeito e mudar (o guia já promete isso), depois de contar com o `npm run corpus` quantos desenhos mudam e dizer quais no commit.
+1. **Decidido em 30/11/2026, como recomendado:** a etapa 1 foi tratada como defeito. Nenhum desenho do repositório mudou (nenhum tem uma camada `hidden` com `view=`).
 2. **Na etapa 2, a `key` mostra a peça escondida, ou uma palavra nova na `anim` (`anim atira show=clarao`)?** Recomendação: a `key`. Ela já existe, só não funciona com o que é `hidden`, e uma linha é suficiente para ligar e desligar.
 3. **Na etapa 3, o contorno da base vai sempre por cima das formas recortadas nela, ou só com uma palavra?** Recomendação: sempre. O `clip=` na forma é novo, então nenhum desenho de hoje muda, e é quase sempre o que se quer.
 4. **Na etapa 6, o que fazer com os quadros em que a ordem não cabe em duas folhas?** Recomendação: decidir depois do protótipo, com a medida na mão.

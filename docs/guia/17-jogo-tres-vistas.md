@@ -248,6 +248,14 @@ Um desenho chapado não mostra um osso girando em volta do próprio comprimento:
 
 O Weasel também confere se o pé não afunda. O chão é a altura do pé mais baixo no desenho parado, e só contam os ossos que tocam o chão parados (até 6 pixels acima dele): a espada que desce no golpe não é um pé. Em cada quadro da animação base, o `--info` diz quanto o pé mais baixo fica acima do chão. Abaixo de −1 pixel, o pé afundou, e o Weasel avisa. Com `ground` na `anim`, o Weasel acerta isso sozinho ([O pé no chão sozinho](#o-pé-no-chão-sozinho-ground)).
 
+### 8. O que está escondido não conta
+
+Todas essas medidas vêm do **desenho base**. Uma forma ou uma camada com `hidden` fica de fora delas, mesmo quando uma `variant` a mostra. Assim, uma armadura que só a variante `armado` mostra (`layer armadura view=down hidden` e `variant armado show=armadura`) não muda o personagem sem ela: nem a profundidade, nem a grossura, nem a ordem das peças, nem o chão. Com a variante, a armadura aparece em cima do mesmo movimento.
+
+Com `turns`, as peças de uma camada escondida trocam de desenho só com as de outras camadas escondidas: o elmo de lado da armadura aparece quando a cabeça vira, e só quando a variante mostra a armadura.
+
+O contrário também vale: o que uma variante esconde (`hide=`) continua contando nas medidas.
+
 ## Girar em 3D: `pitch=`, `yaw=`, `tip=` e `turns`
 
 O `osso.z=` só anda. Para **girar** um osso como em 3D (a espada que desce para a frente, a cabeça que olha para o lado), a `key` tem `osso.pitch=` e `osso.yaw=`, em graus. Cada vista mostra o giro como ele seria visto dali:

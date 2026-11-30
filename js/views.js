@@ -143,9 +143,11 @@
     m.views = V;
 
     // as formas de cada vista (as das camadas view=), na ordem do arquivo; as escondidas (os buracos de um cut=) e as
-    // das camadas guide não entram na medida da peça
+    // das camadas guide não entram na medida da peça. As de uma camada hidden (o que só uma variante mostra) ficam de
+    // fora de todas as contas: o desenho base sai como se a camada não existisse. Vale o hidden escrito na linha
+    // (ownHidden, de js/lang.js), não o da variante: com ou sem ela, as medidas são as do desenho base
     const pieces = new Map(drawn.map((v) => [v, []]));
-    for (const L of vl) for (const it of L.items) { const p = piece(it.el); if (p) { p.aside = !!(L.guide || it.el.hidden); pieces.get(L.view).push(p); } }
+    for (const L of vl) if (!L.ownHidden) for (const it of L.items) { const p = piece(it.el); if (p) { p.aside = !!(L.guide || it.el.ownHidden); pieces.get(L.view).push(p); } }
     const piecesOf = (v) => pieces.get(v) || [];
     // A peça de um osso numa vista: todas as formas dele juntas. A caixa é a união das caixas, e a grossura vai do
     // primeiro ao último cruzamento com qualquer forma (widthAcross). O centro é a média dos centros das formas, pesada
@@ -461,38 +463,42 @@
     const rigid = (el) => el.bone && !el.vclone && !el.bones && !el.limb && !el.pins && !el.cloth;
     for (const b of bones) {
       if (!b.turns) continue;
-      const ownIn = (v) => vl.filter((L) => L.view === v).flatMap((L) => L.items.filter((it) => it.el.bone === b.name && rigid(it.el)).map((it) => ({ L, it })));
-      for (const v of drawn) {
-        const own = ownIn(v);
-        if (!own.length) continue;
-        const Lv = own[own.length - 1].L, Pv = REST_XY.get(v).get(b.name), alts = [];
-        let at = Lv.items.indexOf(own[own.length - 1].it) + 1;
-        for (const c of cands) {
-          if (c.name === v) continue;
-          const src = ownIn(c.src);
-          if (!src.length) continue;
-          const Ps = REST_XY.get(c.src).get(b.name);
-          const T = c.mirror ? [-1, 0, 0, 1, Ps[0] + Pv[0], Pv[1] - Ps[1]] : [1, 0, 0, 1, Pv[0] - Ps[0], Pv[1] - Ps[1]];
-          const made = new Map(), els = [];
-          for (const { it } of src) {
-            let cl = made.get(it.el);
-            if (!cl) {
-              cl = Object.assign({}, it.el);
-              for (const k of Object.keys(cl)) if (k[0] === '_') delete cl[k];
-              cl.id = m.elements.length;
-              cl.xf = it.el.xf ? M.mul(T, it.el.xf) : T;
-              cl.layer = Lv;
-              cl.hidden = true;
-              cl.vclone = { of: it.el, view: c.name };
-              m.elements.push(cl);
-              made.set(it.el, cl);
-              els.push(cl);
+      // as camadas hidden (o que só uma variante mostra) trocam de desenho entre elas: uma peça escondida nunca vira
+      // cópia numa camada que aparece, e a camada da variante gira como as outras quando a variante a mostra
+      for (const hid of [false, true]) {
+        const ownIn = (v) => vl.filter((L) => L.view === v && !!L.ownHidden === hid).flatMap((L) => L.items.filter((it) => it.el.bone === b.name && rigid(it.el)).map((it) => ({ L, it })));
+        for (const v of drawn) {
+          const own = ownIn(v);
+          if (!own.length) continue;
+          const Lv = own[own.length - 1].L, Pv = REST_XY.get(v).get(b.name), alts = [];
+          let at = Lv.items.indexOf(own[own.length - 1].it) + 1;
+          for (const c of cands) {
+            if (c.name === v) continue;
+            const src = ownIn(c.src);
+            if (!src.length) continue;
+            const Ps = REST_XY.get(c.src).get(b.name);
+            const T = c.mirror ? [-1, 0, 0, 1, Ps[0] + Pv[0], Pv[1] - Ps[1]] : [1, 0, 0, 1, Pv[0] - Ps[0], Pv[1] - Ps[1]];
+            const made = new Map(), els = [];
+            for (const { it } of src) {
+              let cl = made.get(it.el);
+              if (!cl) {
+                cl = Object.assign({}, it.el);
+                for (const k of Object.keys(cl)) if (k[0] === '_') delete cl[k];
+                cl.id = m.elements.length;
+                cl.xf = it.el.xf ? M.mul(T, it.el.xf) : T;
+                cl.layer = Lv;
+                cl.hidden = true;
+                cl.vclone = { of: it.el, view: c.name };
+                m.elements.push(cl);
+                made.set(it.el, cl);
+                els.push(cl);
+              }
+              Lv.items.splice(at++, 0, { el: cl, part: it.part });
             }
-            Lv.items.splice(at++, 0, { el: cl, part: it.part });
+            alts.push({ cand: c, els });
           }
-          alts.push({ cand: c, els });
+          if (alts.length) TURN.get(v).push({ bone: b, own: own.map((o) => o.it.el).filter((el, i, a) => a.indexOf(el) === i), alts, ang: ang[v] });
         }
-        if (alts.length) TURN.get(v).push({ bone: b, own: own.map((o) => o.it.el).filter((el, i, a) => a.indexOf(el) === i), alts, ang: ang[v] });
       }
     }
     // o desenho que aparece num quadro: a vista mais perto do ângulo para onde a frente do osso aponta

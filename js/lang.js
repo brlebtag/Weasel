@@ -2482,6 +2482,9 @@
 
     // o hidden escrito na própria linha (antes das variantes mexerem) e as peças que alguma variante mostra
     const ownHidden = new Set([...m.elements.filter((e) => e.hidden), ...m.layers.filter((l) => l.hidden)]);
+    // as três vistas medem o desenho base: o que está escondido na própria linha fica de fora mesmo quando a variante o
+    // mostra, e o que a variante esconde continua contando (js/views.js)
+    for (const x of ownHidden) x.ownHidden = true;
     const variantShown = new Set(variantStmts.flatMap((v) => (v.st.attrs.has('show') ? v.st.attrs.get('show').text.split(',') : [])));
     // variante com show= e hide=: peças (formas ou camadas) que aparecem ou somem nessa versão
     for (const v of variantStmts) {

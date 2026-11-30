@@ -1372,6 +1372,56 @@ async function turnCase() {
   await check('_virada', 'virada.txt', 'text', lines.join('\n') + '\n');
 }
 
+// Uma camada hidden nas três vistas (o que só uma variante mostra, como a armadura) não muda o desenho base: as medidas
+// das vistas (a profundidade, a grossura, para onde o osso aponta, o chão, a ordem que troca) e todos os quadros das
+// animações geradas saem iguais aos do guarda sem a camada (exemplos/guarda3d.weasel), e a cabeça com turns não ganha
+// cópias da camada escondida numa camada que aparece. Com a variante que mostra a camada, ela aparece (etapa 1 de
+// docs/planos/personagem-com-equipamento.md).
+async function hiddenViewCase() {
+  console.log(paint('1', '_vistas_escondida'));
+  const lines = [];
+  const base = fs.readFileSync(path.join(EX, 'guarda3d.weasel'), 'utf8').replace(/\r\n/g, '\n');
+  const extra = [
+    '',
+    '# a armadura: só a variante armado mostra (as peças grandes mudariam a grossura, o chão e a ordem)',
+    'layer armadura view=down hidden',
+    'ellipse armOmbro 97,90 24,12 c=#888888 bone=bracoE',
+    'ellipse armElmo 80,60 30,16 c=#888888 bone=cabeca',
+    'ellipse armBota 73,214 16,8 c=#888888 bone=pernaD',
+    'layer armaduraL view=right hidden',
+    'ellipse armElmoL 84,60 30,16 c=#888888 bone=cabeca',
+    'variant armado show=armadura,armaduraL',
+  ].join('\n') + '\n';
+  const parse = (src, variant) => W.lang.parse(src, { file: 'guarda3d.weasel', variant: variant || null });
+  const mA = parse(base), mB = parse(base + extra), mV = parse(base + extra, 'armado');
+  const errs = (m) => m.errors.map((e) => `${e.level} linha ${e.line + 1}: ${e.msg}`).join(' | ') || 'nenhum';
+  lines.push(`avisos: sem a camada ${errs(mA)} · com a camada ${errs(mB)}`);
+  const map = (mp) => JSON.stringify([...mp]);
+  for (const [what, f] of [['profundidade', (m) => map(m.views.depth)], ['grossura', (m) => map(m.views.thick)], ['aponta', (m) => map(m.views.aim)], ['ordem troca', (m) => JSON.stringify(m.views.swaps)], ['chão', (m) => map(m.views.ground)]]) {
+    const cmp = (m) => (f(mA) === f(m) ? 'igual' : `MUDOU (${f(mA)} → ${f(m)})`);
+    lines.push(`${what}: com a camada ${cmp(mB)} · com a variante armado ${cmp(mV)}`);
+  }
+  const clones = (m) => m.elements.filter((e) => e.vclone && e.vclone.of.layer.ownHidden && !e.layer.ownHidden).map((e) => `${e.vclone.of.name} em ${e.layer.name}`);
+  const inHidden = mB.elements.filter((e) => e.vclone && e.layer.ownHidden).map((e) => `${e.vclone.of.name} em ${e.layer.name} (${e.vclone.view})`);
+  lines.push(`cópias do turns da camada escondida numa camada que aparece: ${clones(mB).join(', ') || 'nenhuma'}; com a variante: ${clones(mV).join(', ') || 'nenhuma'}`);
+  lines.push(`cópias do turns dentro das camadas escondidas: ${inHidden.join(', ') || 'nenhuma'}`);
+  const px = (m, a, f) => X.imageCanvas(m, a, f, {}).getContext('2d').getImageData(0, 0, 160, 240).data;
+  let frames = 0, changed = 0, shown = 0;
+  for (const an of mA.anims) {
+    if (!mB.anims.some((b) => b.name === an.name)) { lines.push(`a animação ${an.name} sumiu com a camada`); continue; }
+    for (let f = 0; f < an.frames; f++) {
+      const a = px(mA, an.name, f), b = px(mB, an.name, f), v = px(mV, an.name, f);
+      let same = true, other = false;
+      for (let i = 0; i < a.length; i++) { if (a[i] !== b[i]) same = false; if (a[i] !== v[i]) other = true; }
+      frames++;
+      if (!same) changed++;
+      if (other) shown++;
+    }
+  }
+  lines.push(`quadros das ${mA.anims.length} animações: ${changed} de ${frames} mudaram com a camada escondida; com a variante armado, a armadura aparece em ${shown}`);
+  await check('_vistas_escondida', 'escondida.txt', 'text', lines.join('\n') + '\n');
+}
+
 // Três vistas (js/views.js, etapa 1a de docs/planos/tres-vistas.md): (1) a vista principal de uma animação sem
 // osso.z= é a animação 2D de sempre, pixel a pixel (exemplos/furao3d.weasel contra o mesmo furão só com a frente e
 // only=); (2) com os dois lados desenhados, o Godot não espelha nada (test/casos/vistas.weasel), e com só o direito,
@@ -1844,6 +1894,7 @@ async function main() {
   if (!only.length || only.some((o) => '_metamorfose'.includes(o))) await morphCase();
   if (!only.length || only.some((o) => '_giro'.includes(o))) await spinCase();
   if (!only.length || only.some((o) => '_vistas'.includes(o))) await viewsCase();
+  if (!only.length || only.some((o) => '_vistas_escondida'.includes(o))) await hiddenViewCase();
   if (!only.length || only.some((o) => '_velocidade'.includes(o))) await speedCase();
   if (!only.length || only.some((o) => '_conferencia'.includes(o))) await contactCase();
   if (!only.length || only.some((o) => '_pacote'.includes(o))) await packCase();

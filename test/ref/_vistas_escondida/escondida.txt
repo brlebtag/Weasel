@@ -1,0 +1,9 @@
+avisos: sem a camada nenhum · com a camada nenhum
+profundidade: com a camada igual · com a variante armado igual
+grossura: com a camada igual · com a variante armado igual
+aponta: com a camada igual · com a variante armado igual
+ordem troca: com a camada igual · com a variante armado igual
+chão: com a camada igual · com a variante armado igual
+cópias do turns da camada escondida numa camada que aparece: nenhuma; com a variante: nenhuma
+cópias do turns dentro das camadas escondidas: armElmoL em armadura (right), armElmoL em armadura (left), armElmo em armaduraL (down), armElmoL em armaduraL (left)
+quadros das 12 animações: 0 de 120 mudaram com a camada escondida; com a variante armado, a armadura aparece em 80
