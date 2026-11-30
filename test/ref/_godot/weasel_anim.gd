@@ -166,6 +166,8 @@ func mostrar_quadro(acao: String, quadro: int, dir := Vector2.ZERO) -> void:
 	var n := quadros(nome)
 	if n <= 0:
 		return
+	# parar antes: o seek para trás, na animação que já está nela, deixa o Sprite no quadro seguinte ao pedido
+	stop()
 	play(nome, 0.0)
 	seek((clampi(quadro, 0, n - 1) + 0.5) / fps(nome), true)
 	pause()
