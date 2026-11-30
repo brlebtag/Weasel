@@ -393,7 +393,7 @@ at 1.2s placa.show=1
 - `placa` é uma camada com `hidden`: a camada inteira (o retângulo e o texto) aparece em 1,2 s.
 - Sem nenhum `show=1`, uma forma com `hidden` nunca aparece: ela só serve para outras formas usarem (em `cut=`, `clip=`…). Se um `at` muda a `opacity` ou o `draw` dela sem `show=1`, o Weasel avisa.
 - Também dá para fazer sem `hidden`: `at 0s nome.show=0` esconde no começo.
-- Isso vale para o filme. Numa animação (`key`), `hidden` quer dizer "nunca aparece" ([capítulo 9](09-animacao.md)).
+- Numa animação, é igual: `key … forma.show=1` mostra uma forma com `hidden` só naquela animação ([capítulo 9](09-animacao.md#peças-que-começam-escondidas-hidden-e-show1)).
 
 ### Camadas e formas do filme
 

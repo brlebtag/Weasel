@@ -256,6 +256,8 @@ Com `turns`, as peças de uma camada escondida trocam de desenho só com as de o
 
 O contrário também vale: o que uma variante esconde (`hide=`) continua contando nas medidas.
 
+Uma peça com `hidden` que uma animação mostra (`key 2 clarao.show=1`, no [capítulo 9](09-animacao.md#peças-que-começam-escondidas-hidden-e-show1)) aparece nos mesmos quadros em todas as animações geradas dessa animação, em cada vista onde ela foi desenhada. Ela também não entra nas medidas.
+
 ## Girar em 3D: `pitch=`, `yaw=`, `tip=` e `turns`
 
 O `osso.z=` só anda. Para **girar** um osso como em 3D (a espada que desce para a frente, a cabeça que olha para o lado), a `key` tem `osso.pitch=` e `osso.yaw=`, em graus. Cada vista mostra o giro como ele seria visto dali:

@@ -1,0 +1,25 @@
+canvas   120 × 100, fundo #eef0e6
+camadas  3
+  frente           3 item(ns)  view=down
+  lado             3 item(ns)  view=right
+  fumaca           1 item(ns)  hidden
+formas   7 (2 ocultas)
+ossos    corpo, braco←corpo
+vistas   down, right (principal: down), câmera tilt=30 (o que vai para a frente desce 0.5 px por px)
+  profundidade corpo 0 (lado) · braco 7 (lado)
+  grossura     corpo 30.9/20.3 · braco 6/3.4  [de lado a lado / de frente para trás]
+  aponta       corpo (filho braco) · braco (tip=)
+  pé no chão   parado: 0 0
+  pé no chão   atira: 0 0 0 0 0 0
+  pé no chão   brilha: 0 0 0 0
+  geradas      parado → parado_down, parado_right
+  geradas      atira → atira_down, atira_right
+  geradas      brilha → brilha_down, brilha_right
+animações 6
+  parado_down    2 quadros, 4 fps, gerada de parado
+  parado_right   2 quadros, 4 fps, gerada de parado
+  atira_down     6 quadros, 8 fps, once, gerada de atira, anima clarao.show fumaca.show
+  atira_right    6 quadros, 8 fps, once, gerada de atira, anima clarao.show fumaca.show
+  brilha_down    4 quadros, 8 fps, gerada de brilha, anima clarao.show
+  brilha_right   4 quadros, 8 fps, gerada de brilha, anima clarao.show
+godot    character, raiz 60,90, esqueleto (Bone2D)

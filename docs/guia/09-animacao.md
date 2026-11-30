@@ -55,7 +55,7 @@ Repare:
 - `brilho.opacity` acende o halo junto.
 - `clique.show=1` mostra o texto de uma vez no quadro 8, e `clique.show=0` esconde no 12. O `show` também aceita `on` e `off`, `sim` e `não`.
 - A `opacity` da `key` **multiplica** a `opacity=` da linha. Uma forma com `opacity=0` no código fica invisível para sempre. Para começar apagada, escreva `key 0 forma.opacity=0`.
-- Numa forma com `hidden`, a `key` não a faz aparecer (dá aviso). Para começar escondida, tire o `hidden` e escreva `key 0 forma.show=0`.
+- Uma forma com `hidden` começa escondida, e `show=1` a mostra só naquela animação. Veja [Peças que começam escondidas](#peças-que-começam-escondidas-hidden-e-show1).
 - Se várias formas têm o mesmo nome (as cópias de um componente, por exemplo), a `key` muda todas.
 - Na pose parada, valem os valores do código: o halo aparece, e o texto também.
 
@@ -92,6 +92,42 @@ key 24 caixa.inkc=ink bola.ink=2 fio.w=3
 - Uma grossura negativa vale 0.
 
 **Experimente:** na `key 12`, troque `fio.w=18` por `fio.w=1`. O traço afina em vez de engrossar.
+
+### Peças que começam escondidas: `hidden` e `show=1`
+
+Um personagem tem peças que só aparecem numa animação: o clarão do tiro, a fumaça, uma arma que ele saca. Ponha `hidden` nelas: a pose parada e as outras animações não as mostram. Na animação que precisa delas, `show=1` mostra, e `show=0` esconde de novo:
+
+<!-- gerar: img/09_escondida.gif -a atira -->
+```weasel
+canvas 300 160 bg=#f4efe6
+palette ink=#2b2a33
+
+bone braco pivot=110,80
+rect corpo 60,40 50,90 r=10 c=#4a90d9 ink=3
+rect cano 105,72 90,16 r=4 c=#6b6b78 ink=3 bone=braco
+ellipse clarao 212,80 18,13 c=#ffd34d ink=3 hidden bone=braco
+
+layer fumaca hidden
+ellipse nuvem1 236,58 14,10 c=#b8b8b8a0
+ellipse nuvem2 256,48 10,8 c=#b8b8b8a0
+
+anim atira frames=12 fps=12
+key 0 braco=0,0,0
+key 3 braco=0,0,-8 clarao.show=1 fumaca.show=1
+key 5 clarao.show=0
+key 8 braco=0,0,0 fumaca.show=0
+```
+
+![Um boneco azul com um cano cinza; o cano sobe, sai um clarão amarelo da ponta, e uma fumaça cinza fica no ar um pouco mais](img/09_escondida.gif)
+
+- `ellipse clarao … hidden`: a forma começa escondida. `clarao.show=1` mostra no quadro 3, e `clarao.show=0` esconde no 5.
+- `layer fumaca hidden`: vale também para uma camada inteira. `fumaca.show=1` mostra as duas nuvens juntas.
+- Numa animação sem loop (`once`), a peça fica escondida até a primeira `key` dela. Com loop, ela segue a última `key`, como as outras.
+- Na pose parada e nas animações sem `show=1`, as peças com `hidden` não aparecem. Assim, cada animação escreve só as peças que usa.
+- `opacity=` ou um efeito (`glow=`, `blur=`…) numa peça com `hidden` não a mostra: sem um `show=1` na mesma animação, o Weasel avisa.
+- Uma `variant … show=` mostra a peça em todas as animações daquela versão ([capítulo 6](06-componentes.md#trocar-peças-show-e-hide)).
+
+**Experimente:** troque `key 5 clarao.show=0` por `key 7 clarao.show=0`. O clarão fica aceso por mais tempo.
 
 ## Desenhar aos poucos: `.draw`
 

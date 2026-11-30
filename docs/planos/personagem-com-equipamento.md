@@ -1,6 +1,6 @@
 # Personagem com equipamento: o que o soldado pediu
 
-**Situação:** proposta de 30/11/2026. **A etapa 1 (o que está escondido não muda o resto) saiu na 1.94.1**, no mesmo dia: veja [como ficou](#como-ficou-a-etapa-1-1941-30112026). As outras esperam você.
+**Situação:** proposta de 30/11/2026. **A etapa 1 (o que está escondido não muda o resto) saiu na 1.94.1** e **a etapa 2 (a `key` mostra a peça escondida) na 1.95.0**, no mesmo dia: veja como ficaram a [etapa 1](#como-ficou-a-etapa-1-1941-30112026) e a [etapa 2](#como-ficou-a-etapa-2-1950-30112026). As outras esperam você.
 
 **Origem:** oito sugestões que vieram de outro projeto, onde o Claude desenhou um soldado em três vistas, com quatro estágios de evolução, armas que aparecem só em algumas animações, máscara e lanterna. Cada uma é algo que deu atrito ali. Elas foram conferidas no código e no guia antes de virar este plano: uma é um defeito (a etapa 1), e as outras não existem ainda nem estão em outro plano. O `shorten=` por osso e o `--diff --frames`, que também apareceram lá, já existem.
 
@@ -138,7 +138,7 @@ layer costas view=up mirror=frente swap=D,E hide=rosto,rasgo
 | Etapa | O quê | Versão |
 |---|---|---|
 | 1 | o que está escondido não muda o resto (o defeito): **feita** | 1.94.1 |
-| 2 | a `key` mostra a peça escondida | 1.95.0 |
+| 2 | a `key` mostra a peça escondida: **feita** | 1.95.0 |
 | 3 | `clip=` na forma, com o contorno da base por cima | 1.96.0 |
 | 4 | o `--diff --frames` de todas as animações e a folha das variantes | 1.97.0 |
 | 5 | `--move` | 1.98.0 |
@@ -167,10 +167,23 @@ Por que essa ordem:
 - **O que mudou nas saídas:** nada. Nenhum desenho do repositório tem uma camada `hidden` com `view=`, e as referências ficaram iguais.
 - **O guia:** o capítulo 17 ganhou a seção "8. O que está escondido não conta", e a referência (`views`, "Como o Weasel faz") ganhou a regra e a linha do `turns`.
 
+## Como ficou a etapa 2 (1.95.0, 30/11/2026)
+
+- **A linha:** `key 2 clarao.show=1` mostra uma forma com `hidden`, e `key 2 fumaca.show=1` uma camada com `hidden`, só naquela animação. `show=0` esconde de novo. A pose parada, o `--compare` e as outras animações não mostram a peça.
+- **Antes da primeira `key`:** numa animação sem loop, a peça fica escondida até a primeira `key` dela. Com loop, ela segue a última `key`, como as outras trilhas.
+- **Como:** a pose do quadro ganha o `reveal` (o mesmo das cópias do `turns` e do `at … show=1` do filme) na forma ou na camada ([js/scene.js](../../js/scene.js)). Numa transição ou numa mistura entre duas animações, o `reveal` troca de uma vez, junto com o `show`.
+- **O aviso:** o `show=1` numa peça escondida não avisa mais. O `opacity=` e os efeitos numa peça escondida avisam só quando a animação não tem um `show=1` para ela (`"bola" tem hidden e não aparece em surge: opacity= não muda isso…`).
+- **Nas três vistas:** as animações geradas levam a trilha do `show`, e a peça aparece nos mesmos quadros em cada vista onde foi desenhada.
+- **No Godot:** com `rig=frames`, nada muda (a peça está no quadro). Com `rig=bones`, a forma escondida vira uma peça com a trilha `visible`, e a camada escondida, uma peça quadro a quadro, desenhada só nos quadros em que aparece ([js/rig.js](../../js/rig.js)).
+- **O que mudou em relação ao planejado:** o SVG não mostrava nenhuma peça com `reveal`: nem esta, nem as cópias do `turns`, nem o `at … show=1` do filme ([js/svg.js](../../js/svg.js)). Agora mostra. Por isso, os 3 SVG do `look` do caso `vistas_giro` mudaram: antes, a cabeça sumia no quadro em que ela vira; agora o SVG bate com o PNG.
+- **O corpus:** nenhum desenho do repositório usava `show=1` numa peça escondida, e os avisos do `npm run corpus` ficaram iguais.
+- **O teste:** o caso `test/casos/mostrar_escondida.weasel` (um clarão escondido na mão e uma fumaça numa camada escondida, em duas vistas, com `rig=bones`): a folha, os SVG, a cena do Godot com a trilha `visible` e a pose parada sem as duas peças.
+- **O guia:** o capítulo 9 ganhou "Peças que começam escondidas: `hidden` e `show=1`", com um exemplo e o GIF `09_escondida.gif`; o capítulo 25 trocou "A `key` de `show` não faz a forma aparecer" por "A forma escondida não aparece com `opacity`"; o 17, o 18, a referência, o README, a ajuda F1 e a skill `weasel` acompanham.
+
 ## Para decidir
 
 1. **Decidido em 30/11/2026, como recomendado:** a etapa 1 foi tratada como defeito. Nenhum desenho do repositório mudou (nenhum tem uma camada `hidden` com `view=`).
-2. **Na etapa 2, a `key` mostra a peça escondida, ou uma palavra nova na `anim` (`anim atira show=clarao`)?** Recomendação: a `key`. Ela já existe, só não funciona com o que é `hidden`, e uma linha é suficiente para ligar e desligar.
+2. **Decidido em 30/11/2026, como recomendado:** a `key` mostra a peça escondida; nenhuma palavra nova na `anim`.
 3. **Na etapa 3, o contorno da base vai sempre por cima das formas recortadas nela, ou só com uma palavra?** Recomendação: sempre. O `clip=` na forma é novo, então nenhum desenho de hoje muda, e é quase sempre o que se quer.
 4. **Na etapa 6, o que fazer com os quadros em que a ordem não cabe em duas folhas?** Recomendação: decidir depois do protótipo, com a medida na mão.
 5. **Na etapa 7, o nome da opção na linha `views`.** Recomendação: decidir depois do protótipo, se ele mostrar que vale.

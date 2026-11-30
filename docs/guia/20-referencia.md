@@ -260,6 +260,7 @@ O `show=` (na `key` e no `at`) liga e desliga uma forma, uma camada ou uma caixa
 - Para ligar: `1`, `on`, `true` ou `sim`.
 - Para desligar: `0`, `off`, `false`, `nao` ou `não`.
 - Maiúsculas valem. Outra palavra dá o erro `show= aceita 1 ou 0`.
+- Uma forma ou camada com `hidden` começa escondida, e `show=1` a mostra (na `key`, só naquela animação).
 
 ### Curvas
 
@@ -1506,7 +1507,7 @@ rect tabua 190,15 90,40 r=4 c=#a0522d
 - Uma `layer` não pode ficar dentro de um `def` nem de um `group`.
 - `clip=` e `cut=` aceitam um nome só: `clip=a,b` dá erro. Um traço (`stroke`, `line`) não recorta: ele não tem lado de dentro (aviso).
 - Um nome do `only=` que não existe avisa.
-- Numa animação, uma `key` não mostra uma camada `hidden`. Num filme, `at camada.show=1` mostra uma camada `hidden` do próprio arquivo do filme.
+- Numa animação, `key … camada.show=1` mostra uma camada `hidden` só nessa animação; a pose parada e as outras animações não a mostram. Num filme, `at camada.show=1` mostra uma camada `hidden` do próprio arquivo do filme.
 
 **Para aprender:** [Camadas](04-camadas.md#o-que-é-uma-camada-layer), [recortar por dentro](04-camadas.md#recortar-por-dentro-clip) e [por fora](04-camadas.md#recortar-por-fora-cut), [`guide`](04-camadas.md#camada-de-construção-guide), [`hidden`](04-camadas.md#camada-escondida-hidden), [`only=`](09-animacao.md#camadas-que-só-aparecem-em-certas-animações-only).
 
@@ -1661,7 +1662,7 @@ A [`key`](#key) muda as formas numa animação; o [`at`](#at) só muda as formas
 **Cuidado:**
 - `hidden`, `lock`, `bold`, `italic` e `billboard` são palavras soltas: uma forma não pode ter um desses nomes.
 - O `opacity=` deixa a forma transparente de uma vez: por baixo do contorno não aparece o preenchimento. No `emitter` é diferente: cada partícula fica transparente sozinha, e onde elas se juntam a cor fica mais forte. Até a versão 1.67.9, a metade de dentro do contorno de uma forma transparente deixava ver o preenchimento.
-- Numa animação, uma forma `hidden` nunca aparece: uma `key` com `show=1` não muda isso (aviso). Num filme, `at forma.show=1` mostra.
+- Numa animação, `key … forma.show=1` mostra uma forma `hidden` só nessa animação (sem loop, ela fica escondida até a primeira `key` dela); a pose parada e as outras animações não a mostram. Num filme, `at forma.show=1` mostra.
 - `z=`, `thick=`, `back=` e `billboard` só mudam a imagem quando alguma coisa gira em 3D (o `yaw=` ou o `pitch=` da forma, de um osso ou da camada, o `floor` ou o `iso` da camada). O `z=` também decide a ordem do `zsort`.
 - O `thick=` não vale numa forma `billboard`.
 - O verso do `back=` sem `hidden` avisa: ele apareceria também sozinho.
@@ -2452,7 +2453,7 @@ Escreva o nome da forma, um ponto, a propriedade e o valor: `key 6 olho.opacity=
 | `pitch=` | o giro 3D para cima e para baixo, em volta do meio da forma | qualquer número, em graus | o `pitch=` da linha | aos poucos |
 | `z=` | a profundidade 2.5D | qualquer número, em pixels (positivo: mais perto) | o `z=` da linha | aos poucos |
 
-Numa forma com `hidden`, a `key` não a faz aparecer (dá aviso). Para começar escondida, tire o `hidden` e escreva `key 0 nome.show=0`.
+Numa forma ou camada com `hidden`, `show=1` a mostra nesta animação, e `show=0` a esconde de novo. Numa animação sem loop, ela fica escondida até a primeira `key` dela. O `opacity=` e os efeitos não a mostram: sem um `show=1` na animação, o Weasel avisa.
 
 **Para aprender:** [Animar formas](09-animacao.md#animar-formas-formapropriedadevalor), [Desenhar aos poucos](09-animacao.md#desenhar-aos-poucos-draw) e [Morph](09-animacao.md#morph-uma-forma-vira-outra).
 

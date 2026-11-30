@@ -1,0 +1,3 @@
+rect tronco @0.000 +0.592
+rect mao @0.592 +0.348
+total 0.940

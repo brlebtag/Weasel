@@ -100,7 +100,14 @@
     // art: cada peça é desenhada uma vez, parada, já no estilo
     if (model.art) notes.add(`com art ${model.art.style}, cada peça sai no estilo como na pose parada: a textura não ferve${model.art.style === 'pixel' ? ', e o pixel art perde a grade quando a peça gira (para pixel art que gira, use a folha de quadros: --no-rig)' : ''}`);
     const views = model.anims.some((a) => a.zorder);
-    return { kind, motion, fade, order, orderLayers, notes, views };
+    // o que tem hidden e alguma animação mostra (key … show=1): a forma vira uma peça com visible, e a camada entra
+    const shown = (tr) => tr.prop === 'show' && tr.keys.some((k) => k.v === 1);
+    const reveal = new Set(), revealL = new Set();
+    for (const an of model.anims) for (const tr of an.ptracks.values()) {
+      if (!shown(tr)) continue;
+      if (tr.kind === 'el') { for (const el of tr.targets) if (el.hidden) reveal.add(el); } else if (tr.kind === 'layer' && model.layerMap.get(tr.name) && model.layerMap.get(tr.name).hidden) revealL.add(tr.name);
+    }
+    return { kind, motion, fade, order, orderLayers, notes, views, reveal, revealL };
   }
 
   // Peças em ordem de pintura: itens seguidos que andam juntos (mesmo osso ou mesma pele, mesma visibilidade)
@@ -109,10 +116,10 @@
     const parts = [];
     let cur = null;
     for (const L of model.layers) {
-      if (L.hidden || L.guide) continue;
+      if ((L.hidden && !an.revealL.has(L.name)) || L.guide) continue;
       for (const it of L.items) {
         const el = it.el;
-        if (el.hidden && !el.vclone) continue;
+        if (el.hidden && !el.vclone && !an.reveal.has(el)) continue;
         const k = an.kind.get(el), only = L.only ? L.only.join(',') : '', lay = an.orderLayers.has(L.name) ? `|L${L.name}` : '';
         const bone = k === 'world' || k === 'skin' ? null : el.bone || null;
         let key;
@@ -135,6 +142,9 @@
     return parts;
   }
 
+  // as camadas de uma peça que aparecem nesta pose: uma camada com hidden, só quando a animação a mostra (reveal)
+  const shownLayers = (set, pose) => (set && [...set].some((L) => L.hidden) ? new Set([...set].filter((L) => !L.hidden || (pose.lprops.get(L.name) || {}).reveal)) : set);
+
   function render(model, pose, part, k, R) {
     const c = document.createElement('canvas');
     c.width = Math.max(1, Math.ceil(R.w * k));
@@ -143,13 +153,13 @@
     // estilo de arte (art): cada peça sai no estilo, na grade presa à origem do canvas
     if (model.art && W.art) {
       W.art.paint(x, [k, 0, 0, k, -R.x * k, -R.y * k], R, model.art, {
-        content: (y, m, pass) => { y.setTransform(m[0], m[1], m[2], m[3], m[4], m[5]); S.drawScene(y, model, pose, { background: false, glows: false, layers: part.layers, items: part.items, pass }); },
+        content: (y, m, pass) => { y.setTransform(m[0], m[1], m[2], m[3], m[4], m[5]); S.drawScene(y, model, pose, { background: false, glows: false, layers: shownLayers(part.layers, pose), items: part.items, pass }); },
         bg: null,
       }, { colors: () => W.art.colorsOf([model]), ink: model.palette.get('ink'), paper: W.art.paperOf(model), lit: !!S.sceneLights(model, pose), frame: pose.frame || 0 });
       return c;
     }
     x.setTransform(k, 0, 0, k, -R.x * k, -R.y * k);
-    S.drawScene(x, model, pose, { background: false, glows: false, layers: part.layers, items: part.items });
+    S.drawScene(x, model, pose, { background: false, glows: false, layers: shownLayers(part.layers, pose), items: part.items });
     return c;
   }
   // o retângulo com algum pixel visível (null = vazio)
@@ -243,7 +253,7 @@
     const addImg = (im, pose, part, b) => {
       if (withNormal) {
         const alpha = im.getContext('2d').getImageData(0, 0, im.width, im.height).data;
-        normals.push(W.normal.frame(model, pose, { rect: canvasRect(b), scale: k, strength, alpha, items: part.items, layers: part.layers }));
+        normals.push(W.normal.frame(model, pose, { rect: canvasRect(b), scale: k, strength, alpha, items: part.items, layers: shownLayers(part.layers, pose) }));
       }
       return imgs.push(im) - 1;
     };
@@ -252,7 +262,7 @@
     // a pose em que uma peça parada é desenhada: a de descanso (com opts.layers, o only= das camadas não esconde
     // nada); as cópias do turns (js/views.js), escondidas até a animação mostrar, à mostra
     const restFor = (part) => {
-      const cl = part.items ? [...part.items].filter((it) => it.el.vclone) : [];
+      const cl = part.items ? [...part.items].filter((it) => it.el.vclone || an.reveal.has(it.el)) : [];
       if (!cl.length) return rest;
       const props = new Map(rest.props || []);
       for (const it of cl) props.set(it.el.id, Object.assign({}, props.get(it.el.id) || {}, { reveal: 1 }));

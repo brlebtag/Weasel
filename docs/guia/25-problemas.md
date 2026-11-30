@@ -79,7 +79,7 @@ As mensagens trazem os nomes do seu arquivo. Aqui, eles aparecem como `…`.
 | `speed=auto: o ator "…" anda mais rápido que 3×` | [os pés escorregam no filme](#os-pés-escorregam-no-filme) |
 | `"…" não combina com "…"` | [o morph que não combina](#não-combina-no-morph) |
 | `"…" não está na mesma camada` | [a mesma camada](#não-está-na-mesma-camada-no-above-ou-below) |
-| `"…" tem hidden e nunca aparece` | [a `key` de `show`](#a-key-de-show-não-faz-a-forma-aparecer) |
+| `"…" tem hidden e não aparece em …` | [a forma escondida e o `opacity`](#a-forma-escondida-não-aparece-com-opacity) |
 | `use mix=base,ação` | [o `mix=` dá erro](#o-mix-dá-erro) |
 | `use uma cor #hex aqui` | [só `#hex`](#use-uma-cor-hex-aqui) |
 | `valor solto` | [valor solto](#valor-solto) |
@@ -874,32 +874,33 @@ key 12 bola.opacity=1
 
 **Como resolver:** tire o `opacity=0` da linha da forma e deixe a `key 0 bola.opacity=0` esconder a bola no começo.
 
-### A `key` de `show` não faz a forma aparecer
+### A forma escondida não aparece com `opacity`
 
 **O que você vê:**
 
 ```
-aviso: "bola" tem hidden e nunca aparece numa animação: show= não muda isso (para começar escondida, tire o hidden e use key 0 bola.show=0)
+aviso: "bola" tem hidden e não aparece em surge: opacity= não muda isso (para ela aparecer, ponha key … bola.show=1)
 ```
 
-**Por quê:** numa animação, `hidden` quer dizer "nunca aparece": a forma só serve de molde (`cut=`, `clip=`, `back=`…). Nenhuma `key` muda isso, nem `show=1`, nem `opacity=`. (Num filme é diferente: lá, `at … bola.show=1` mostra uma forma com `hidden`, como no [capítulo 18](18-filme.md#aparecer-show-ou-opacity).)
+**Por quê:** uma forma (ou camada) com `hidden` começa escondida, e só `show=1` a mostra numa animação. O `opacity=` e os efeitos (`glow=`, `blur=`…) mudam o jeito dela, mas não a mostram.
 
 ```
-ellipse bola 150,100 40 hidden      # errado: hidden ganha da key
+ellipse bola 150,100 40 hidden      # errado: nada mostra a bola
 anim surge frames=12
-key 6 bola.show=1
+key 0 bola.opacity=0
+key 12 bola.opacity=1
 ```
 
-**Como resolver:** tire o `hidden` e esconda a forma com uma `key` no quadro 0:
+**Como resolver:** ponha `show=1` na primeira `key`. A bola aparece só nesta animação, e vai do apagado ao cheio:
 
 ```
-ellipse bola 150,100 40             # certo: sem hidden
+ellipse bola 150,100 40 hidden      # certo: show=1 mostra, e a opacity faz o resto
 anim surge frames=12
-key 0 bola.show=0
-key 6 bola.show=1
+key 0 bola.show=1 bola.opacity=0
+key 12 bola.opacity=1
 ```
 
-Para uma peça que aparece só numa versão do personagem, use `hidden` com `variant … show=` ([capítulo 6](06-componentes.md#trocar-peças-show-e-hide)): aí a `key` funciona nessa versão.
+Veja [Peças que começam escondidas](09-animacao.md#peças-que-começam-escondidas-hidden-e-show1). Para uma peça que aparece numa versão do personagem, em todas as animações, use `variant … show=` ([capítulo 6](06-componentes.md#trocar-peças-show-e-hide)).
 
 ### A `key` de `tint` não muda a cor
 

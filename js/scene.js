@@ -237,17 +237,26 @@
         else v = { from: s.a.v, to: s.b.v, t: s.t };
         // caixa numa animação sem loop: antes da primeira key vale o estado declarado (off = desligada)
         if (tr.kind === 'box' && !anim.loop && f < tr.keys[0].frame) continue;
+        // show= numa forma ou camada com hidden: ela começa escondida (numa animação sem loop, até a primeira key) e
+        // show=1 a mostra (reveal, como o at do filme e as cópias do turns)
+        const early = tr.prop === 'show' && !anim.loop && f < tr.keys[0].frame;
         if (tr.kind === 'layer' || tr.kind === 'light' || tr.kind === 'box' || tr.kind === 'bone') {
           const map = tr.kind === 'layer' ? lm : tr.kind === 'light' ? li : tr.kind === 'bone' ? b3 : bm;
+          const hid = tr.kind === 'layer' && tr.prop === 'show' && model.layerMap.get(tr.name) && model.layerMap.get(tr.name).hidden;
+          if (hid && early) continue;
           const o = map.get(tr.name) || {};
           o[tr.prop] = v;
+          if (hid && v) o.reveal = 1;
           map.set(tr.name, o);
           continue;
         }
         for (const el of tr.targets) {
+          const hid = tr.prop === 'show' && el.hidden;
+          if (hid && early) continue;
           const o = pm.get(el.id) || {};
           if (tr.type === 'shape') o.shape = { from: findNamed(model, v.from, el.inst), to: findNamed(model, v.to, el.inst), t: v.t };
           else o[tr.prop] = tr.type === 'width' ? v * el.ws : v;
+          if (hid && v) o.reveal = 1;
           pm.set(el.id, o);
         }
       }
@@ -378,6 +387,8 @@
           } else if (tr.type === 'step') {
             const own = cur !== undefined ? cur : 1;
             o[tr.prop] = u < 0.5 ? (va !== undefined ? va : own) : vb !== undefined ? vb : own;
+            // a peça com hidden que uma das duas mostra (show=1): aparece enquanto o show valer 1
+            if (tr.prop === 'show' && el.hidden) { if (o.show) o.reveal = 1; else delete o.reveal; }
           } else if (tr.type !== 'order') {
             const own = cur !== undefined ? cur : tr.prop === 'w' ? el.w : tr.prop === 'ink' ? el.ink : tr.type === 'free' ? el[tr.prop] || 0 : 1;
             const na = va !== undefined ? va : own, nb = vb !== undefined ? vb : own;
@@ -397,7 +408,7 @@
   const ELEMENT_OWN = (el, k) => (k === 'c' ? (el.closed ? el.fill : el.color) : k === 'inkc' ? el.inkc : k === 'w' ? el.w : k === 'ink' ? el.ink : k === 'yaw' || k === 'pitch' || k === 'z' ? el[k] || 0 : 1);
   const FX_ONE = new Set(['brightness', 'saturate', 'contrast']);
   const LAYER_OWN = (L, k) => (k === 'opacity' ? 1 : k === 'yaw' || k === 'pitch' ? L[k] || 0 : L.fx && L.fx[k] !== undefined ? L.fx[k] : FX_ONE.has(k) ? 1 : 0);
-  const SWITCH_PROPS = new Set(['show', 'above', 'below', 'shape']);
+  const SWITCH_PROPS = new Set(['show', 'reveal', 'above', 'below', 'shape']);
   function poseVals(model, P) {
     if (P.vals) return P.vals;
     if (P.anim) return boneLocal(model, P.anim, P.frame);
@@ -2736,7 +2747,8 @@
 
   // ---------- desenho ----------
   function layerVisible(layer, pose, opts) {
-    if (layer.hidden) return false;
+    // uma camada com hidden aparece só quando a animação a mostra (key camada.show=1: reveal)
+    if (layer.hidden && !(pose && pose.lprops && (pose.lprops.get(layer.name) || NOPROPS).reveal)) return false;
     if (layer.guide && !opts.guides) return false;
     // only=: só nessas animações; o nome pose vale para a pose parada (sem animação)
     if (layer.only && !(srcAnim(pose) ? animIn(layer.only, srcAnim(pose)) : layer.only.includes('pose'))) return false;

@@ -2826,9 +2826,10 @@
       if (els && EMIT_STILL.has(prop) && els.every((e) => e.type === 'emitter')) bad(st, a, `o emitter não anima ${prop}=: as partículas ficam com o da linha (ele anima opacity, show, above e below)`, 'warn');
       if (tgt.kind === 'layer' && prop === 'tint') tintKey(st, a, m.layerMap.get(name));
       if (tgt.kind === 'el' && type === 'color' && (prop === 'inkc' || els.some((e) => !e.closed))) patOnLine(st, a, v, prop === 'inkc' ? 'o contorno' : 'o traço');
-      // numa animação, o hidden ganha de tudo (num filme, at forma.show=1 mostra)
-      if ((prop === 'show' ? v === 1 : HIDE_VISUAL.has(prop)) && (tgt.kind === 'el' || tgt.kind === 'layer') && !variantShown.has(name) && (tgt.kind === 'layer' ? ownHidden.has(m.layerMap.get(name)) : els.every((e) => ownHidden.has(e)))) {
-        bad(st, a, `"${name}" tem hidden e nunca aparece numa animação: ${prop}= não muda isso (para começar escondida, tire o hidden e use key 0 ${name}.show=0)`, 'warn');
+      // uma forma ou camada com hidden começa escondida, e key … show=1 a mostra nesta animação (como o at do filme). O
+      // que só muda a aparência (opacity=, glow=…) não a mostra: sem um show=1 na animação, avisa (conferido no fim)
+      if (prop !== 'show' && HIDE_VISUAL.has(prop) && (tgt.kind === 'el' || tgt.kind === 'layer') && !variantShown.has(name) && (tgt.kind === 'layer' ? ownHidden.has(m.layerMap.get(name)) : els.every((e) => ownHidden.has(e)))) {
+        (anim.hiddenUse || (anim.hiddenUse = [])).push({ st, a, name, prop });
       }
       // above= e below= são a mesma trilha (a ordem): a key seguinte pode trocar uma pela outra
       const tkey = type === 'order' ? `${name}.order` : a.key;
@@ -3023,6 +3024,12 @@
     for (const an of m.anims) {
       for (const tr of an.tracks.values()) tr.sort((p, q) => p.frame - q.frame);
       for (const tr of an.ptracks.values()) tr.keys.sort((p, q) => p.frame - q.frame);
+      // opacity= e os efeitos numa peça com hidden: só valem se a animação a mostra (key … show=1)
+      for (const u of an.hiddenUse || []) {
+        const tr = an.ptracks.get(`${u.name}.show`);
+        if (!tr || !tr.keys.some((k) => k.v === 1)) bad(u.st, u.a, `"${u.name}" tem hidden e não aparece em ${an.name}: ${u.prop}= não muda isso (para ela aparecer, ponha key … ${u.name}.show=1)`, 'warn');
+      }
+      delete an.hiddenUse;
     }
     // três vistas: cada animação sem direção vira uma por vista (walk → walk_down, walk_right…)
     if (viewsOn && !isFilm) W.views.build(m, { warn: (line, msg) => { const r = m.byLine.get(line), t = r && r.st && r.st.cmdTok; err(line, msg, t ? t.from : 0, t ? t.to : 0, 'warn'); } });

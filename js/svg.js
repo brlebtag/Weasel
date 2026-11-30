@@ -175,7 +175,7 @@
     // um elemento da camada; P = pose (o rastro usa poses de quadros anteriores). Com 3D: some atrás da bola,
     // mostra o verso (back=) quando vira de costas e monta o bloco (thick=), como no canvas.
     function item(el, part, layer, base, P, lit, flat) {
-      const d3 = model.has3d && !el.hidden ? S.el3(model, P, el) : null;
+      const d3 = model.has3d && (!el.hidden || S.propsOf(P, el).reveal) ? S.el3(model, P, el) : null;
       if (!d3) return item0(el, part, layer, base, P, lit, flat);
       if (d3.fade <= 0.001) return '';
       base *= d3.fade;
@@ -220,8 +220,9 @@
       return alpha < 0.999 ? `<g opacity="${n2(alpha)}">${body}</g>` : body;
     }
     function item0(el, part, layer, base, P, lit, flat) {
-      if (el.hidden) return '';
       const pr = S.propsOf(P, el);
+      // hidden: só aparece quando a pose a mostra (reveal: key … show=1, at … show=1 no filme, as cópias do turns)
+      if (el.hidden && !pr.reveal) return '';
       if (pr.show === 0) return '';
       let alpha = opaque ? 1 : base * ownOp(el) * (pr.opacity !== undefined ? pr.opacity : 1);
       if (alpha <= 0.001) return '';

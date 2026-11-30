@@ -1,0 +1,34 @@
+# Caso de teste da peça escondida que a animação mostra (key … show=1, 1.95.0): o clarão (uma forma com hidden,
+# presa à mão) e a fumaça (uma camada com hidden) começam escondidos. Em atira, sem loop, eles aparecem no quadro 2 e
+# somem no 4; antes da primeira key, continuam escondidos. Em brilha, com loop, o clarão pisca. A pose parada e o
+# parado não mostram nada. Nas três vistas, as animações geradas (atira_down, atira_right) mostram o clarão nos mesmos
+# quadros, e com rig=bones o clarão vira uma peça com a trilha visible e a fumaça, uma peça quadro a quadro.
+canvas 120 100 bg=#eef0e6
+godot root=60,90 rig=bones
+views tilt=30
+bone corpo pivot=60,90
+bone braco parent=corpo pivot=70,50 tip=70,70,12
+
+layer frente view=down
+rect tronco 45,30 30,60 r=6 c=#c9a23a ink=2 bone=corpo
+rect mao 68,48 6,26 r=3 c=#e8b48c ink=2 bone=braco
+ellipse clarao 71,80 7 c=#ffd040 ink=1.5 hidden bone=braco
+
+layer lado view=right
+rect troncoL 50,30 20,60 r=6 c=#c9a23a ink=2 bone=corpo
+rect maoL 64,48 6,26 r=3 c=#e8b48c ink=2 bone=braco
+ellipse clarao 67,80 7 c=#ffd040 ink=1.5 hidden bone=braco
+
+layer fumaca hidden
+ellipse nuvem 96,24 10,7 c=#9a9a9aa0
+
+anim parado frames=2 fps=4
+
+anim atira frames=6 fps=8 once
+key 0 braco=0,0,0
+key 2 braco=0,0,-50 clarao.show=1 fumaca.show=1
+key 4 braco=0,0,-20 clarao.show=0 fumaca.show=0
+
+anim brilha frames=4 fps=8
+key 0 clarao.show=1
+key 2 clarao.show=0
