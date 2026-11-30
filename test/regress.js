@@ -489,9 +489,12 @@ async function overlayCase() {
   const lines = [], dir = path.join(OUT, '_adesivo');
   fs.mkdirSync(dir, { recursive: true });
   const file = path.join(dir, 'boneco.weasel');
-  fs.writeFileSync(file, fs.readFileSync(path.join(CASES, 'recorte_forma.weasel'), 'utf8').replace('godot root=60,100 rig=bones', 'godot root=60,100') + 'variant armado show=escudoF\nvariant noite roupa=#2a3550 roupaS=#1c2540 pele=#a08070\n');
+  // 1.102.0 (docs/planos/variantes-no-jogo.md, item 2): mais uma variante, apagada, que esconde um brilho meio
+  // transparente que passa do corpo (a lanterna apagada): o adesivo não tem como apagar, e a conferência do
+  // --overlay diz quanto sobra; a conta daqui (feita à parte) tem de bater com a dele
+  fs.writeFileSync(file, fs.readFileSync(path.join(CASES, 'recorte_forma.weasel'), 'utf8').replace('godot root=60,100 rig=bones', 'godot root=60,100') + 'layer luz view=down\nellipse brilho 82,40 16 c=#ffe08a90 bone=braco\nvariant armado show=escudoF\nvariant noite roupa=#2a3550 roupaS=#1c2540 pele=#a08070\nvariant apagada hide=brilho\n');
   const base = load(file), names = base.anims.map((a) => a.name);
-  const models = [base, load(file, 'armado'), load(file, 'noite')];
+  const models = [base, load(file, 'armado'), load(file, 'noite'), load(file, 'apagada')];
   let rect = null;
   for (const m of models) {
     const r = X.contentRect(m, names, 8);
@@ -502,7 +505,7 @@ async function overlayCase() {
   }
   const opts = { scale: 1, transparent: true, trim: true, margin: 8, layout: 'grid', cols: 0, padding: 2, rect };
   const rb = X.sheetCanvas(base, names, opts), B = rb.canvas.getContext('2d').getImageData(0, 0, rb.canvas.width, rb.canvas.height).data;
-  for (const v of ['armado', 'noite']) {
+  for (const v of ['armado', 'noite', 'apagada']) {
     const rv = X.sheetCanvas(load(file, v), names, opts), ov = X.overlayCanvas(rb.canvas, rv.canvas);
     const Vd = rv.canvas.getContext('2d').getImageData(0, 0, rv.canvas.width, rv.canvas.height).data, O = ov.canvas.getContext('2d').getImageData(0, 0, rv.canvas.width, rv.canvas.height).data;
     let off = 0, worst = 0;
@@ -513,7 +516,7 @@ async function overlayCase() {
       if (e > 2) off++;
       if (e > worst) worst = e;
     }
-    lines.push(`${v}: o adesivo muda ${ov.changed} pontos (${ov.inexact} sem conta exata); por cima da base, ${off} pontos saem diferentes da variante (mais de 2 de 255), o pior ${Math.round(worst)}`);
+    lines.push(`${v}: o adesivo muda ${ov.changed} pontos (${ov.inexact} sem conta exata); por cima da base, ${off} pontos saem diferentes da variante (mais de 2 de 255), o pior ${Math.round(worst)}; a conferência do --overlay diz ${ov.off}, até ${ov.worst}, transparência a mais ${ov.extra}`);
     await check('_adesivo', `adesivo_${v}.png`, 'png', ov.canvas);
   }
   // (2) a linha de comando

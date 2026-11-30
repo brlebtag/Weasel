@@ -1384,7 +1384,13 @@ async function overlayExport(o, format, source, parse) {
       rect.h = y1 - rect.y;
     }
   }
-  const say = (r, v, ov) => `${r.canvas.width}×${r.canvas.height}, adesivo da variante ${v}: ${ov.changed} pontos mudam${ov.inexact ? ` (em ${ov.inexact}, na borda, a variante fica mais transparente que a base, e o adesivo não tem como apagar: ali vale o ponto da variante)` : ''}`;
+  // a linha de cada adesivo e a conferência (X.overlayCanvas): por cima da base, ele dá a variante? Quando não dá (a
+  // variante apaga alguma coisa da base), um aviso à parte diz quanto sobra e o que fazer
+  const say = (r, v, ov) => `${r.canvas.width}×${r.canvas.height}, adesivo da variante ${v}: ${ov.changed} pontos mudam; ${ov.off ? `por cima da base, ${ov.off} ficam diferentes da variante` : 'por cima da base, dá a variante'}`;
+  const check = (v, ov) => {
+    if (!ov.off || o.quiet) return;
+    console.error(paint('33', 'aviso') + `: o adesivo da variante ${v} não dá a variante por cima da base: ${ov.off} pontos ficam diferentes (até ${ov.worst} de 255${ov.extra > 2 ? `; até ${ov.extra} de transparência a mais, onde a variante apaga alguma coisa da base, e o adesivo só pinta por cima` : ''}). Para ela, use a folha inteira: --variant ${v}, sem --overlay`);
+  };
   if (format === 'tscn') {
     const out = o.out || `${source.base}.tscn`, dir = path.dirname(out), b = path.basename(out).replace(/\.[^.]+$/, '');
     const normal = o.normal === null ? true : o.normal;
@@ -1399,6 +1405,7 @@ async function overlayExport(o, format, source, parse) {
       const pv = W.godot.packageFiles(v.model, Object.assign({ base: `${b}_${v.name}`, normal: false, scene: false }, common));
       const r = pv.sheet, ov = X.overlayCanvas(pkg.sheet.canvas, r.canvas);
       save(path.join(dir, `${b}_${v.name}.png`), await ov.canvas.encode('png'), say(r, v.name, ov), o.quiet);
+      check(v.name, ov);
       save(path.join(dir, `${b}_${v.name}.tres`), Buffer.from(pv.files.find((f) => f.name.endsWith('.tres')).text), `SpriteFrames do adesivo ${v.name}`, o.quiet);
     }
     return;
@@ -1419,6 +1426,7 @@ async function overlayExport(o, format, source, parse) {
     const rv = X.sheetCanvas(v.model, names, Object.assign({}, opts, { imageName: name }));
     const ov = X.overlayCanvas(r.canvas, rv.canvas);
     save(path.join(path.dirname(pngFile), name), await ov.canvas.encode('png'), say(rv, v.name, ov), o.quiet);
+    check(v.name, ov);
     if (format === 'godot') save(path.join(path.dirname(pngFile), name.replace(/\.png$/i, '.tres')), Buffer.from(X.godotText(v.model, rv, name)), `SpriteFrames do adesivo ${v.name}`, o.quiet);
   }
 }

@@ -867,7 +867,10 @@
   // vazia, é o ponto da variante. Onde as duas são meio transparentes (a borda sobre o fundo vazio), a conta acha a
   // transparência a e a cor c com a + b·(1 − a) = v e c·a + base·b·(1 − a) = variante·v. Só não dá quando a variante é
   // mais transparente que a base (ela esconde alguma coisa): aí vale o ponto da variante, e conta em inexact.
-  // Devolve { canvas, changed, inexact }.
+  // A conferência (docs/planos/variantes-no-jogo.md, item 2): o adesivo pintado por cima da base, em números, contra a
+  // variante. off: os pontos que ficam diferentes dela (mais de 2 de 255 em alguma cor ou na transparência); worst: a
+  // maior diferença; extra: a maior transparência que sobra a mais (o que a variante apagou e continua lá).
+  // Devolve { canvas, changed, inexact, off, worst, extra }.
   function overlayCanvas(base, vari) {
     const w = base.width, h = base.height;
     const B = base.getContext('2d').getImageData(0, 0, w, h).data, V = vari.getContext('2d').getImageData(0, 0, w, h).data;
@@ -875,7 +878,7 @@
     out.width = w;
     out.height = h;
     const ctx = out.getContext('2d'), img = ctx.createImageData(w, h), O = img.data;
-    let changed = 0, inexact = 0;
+    let changed = 0, inexact = 0, off = 0, worst = 0, extra = 0;
     for (let i = 0; i < V.length; i += 4) {
       if (B[i] === V[i] && B[i + 1] === V[i + 1] && B[i + 2] === V[i + 2] && B[i + 3] === V[i + 3]) continue;
       changed++;
@@ -883,14 +886,24 @@
       if (V[i + 3] === 255 || B[i + 3] === 0 || v <= b) {
         if (v <= b && V[i + 3] !== 255 && B[i + 3] !== 0) inexact++;
         O[i] = V[i]; O[i + 1] = V[i + 1]; O[i + 2] = V[i + 2]; O[i + 3] = V[i + 3];
-        continue;
+      } else {
+        const a = (v - b) / (1 - b);
+        for (let k = 0; k < 3; k++) O[i + k] = Math.max(0, Math.min(255, Math.round((V[i + k] * v - B[i + k] * b * (1 - a)) / a)));
+        O[i + 3] = Math.round(a * 255);
       }
-      const a = (v - b) / (1 - b);
-      for (let k = 0; k < 3; k++) O[i + k] = Math.max(0, Math.min(255, Math.round((V[i + k] * v - B[i + k] * b * (1 - a)) / a)));
-      O[i + 3] = Math.round(a * 255);
+      // a conferência: o adesivo (em 8 bits, como fica no PNG) por cima da base
+      const oa = O[i + 3] / 255, ra = oa + b * (1 - oa);
+      let e = Math.abs(ra * 255 - V[i + 3]);
+      for (let k = 0; k < 3; k++) {
+        const c = ra > 0 ? (O[i + k] * oa + B[i + k] * b * (1 - oa)) / ra : 0;
+        if (V[i + 3] > 0) e = Math.max(e, Math.abs(c - V[i + k]));
+      }
+      if (e > 2) off++;
+      if (e > worst) worst = e;
+      if (ra * 255 - V[i + 3] > extra) extra = ra * 255 - V[i + 3];
     }
     ctx.putImageData(img, 0, 0);
-    return { canvas: out, changed, inexact };
+    return { canvas: out, changed, inexact, off, worst: Math.round(worst), extra: Math.round(extra) };
   }
 
   function sheetCanvas(model, names, o) {

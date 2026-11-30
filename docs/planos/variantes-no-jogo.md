@@ -1,6 +1,6 @@
 # Variantes no jogo: o que o soldado achou depois do adesivo
 
-**Situação:** proposta de 30/11/2026. **O item 1 (o defeito) saiu na 1.101.1**, no mesmo dia: veja [como ficou](#como-ficou-o-item-1-11011-30112026). Os outros esperam você.
+**Situação:** proposta de 30/11/2026. **O item 1 (o defeito) saiu na 1.101.1** e **a etapa 2 (a conta base + adesivo e a mensagem do resto) na 1.102.0**, no mesmo dia: veja como ficaram o [item 1](#como-ficou-o-item-1-11011-30112026) e a [etapa 2](#como-ficou-a-etapa-2-11020-30112026). Os outros esperam você.
 
 **Origem:** escrito pelo Claude no projeto ZombieEscapeRoom, ao passar o soldado para as versões 1.94.1 a 1.101.0 (o plano [Personagem com equipamento](personagem-com-equipamento.md)). As armas passaram a começar escondidas (a `key` as mostra), as sombras foram recortadas em cada parte (`clip=` na forma), e os 7 estágios da evolução saíram como adesivos (`--overlay`), conferidos no Godot 4.7.2. Funcionou, mas no caminho apareceram um resto do defeito da etapa 1, dois limites do adesivo e três conferências que o Claude teve de fazer com scripts por fora. Este plano ainda não entrou no índice (`README.md`).
 
@@ -84,7 +84,7 @@ O soldado foi reescrito com o `clip=` na forma (1.96.0): saíram 31 linhas, e a 
 | Etapa | O quê | Por quê |
 |---|---|---|
 | 1 | o escondido de um `def` e a forma escondida solta (o defeito) | ainda muda imagens de hoje |
-| 2 | a conta base + adesivo e a mensagem do resto | pequena, e diz quando o adesivo não serve |
+| 2 | a conta base + adesivo e a mensagem do resto (**feita**, 1.102.0) | pequena, e diz quando o adesivo não serve |
 | 3 | `--variant a+b` e o aviso dos adesivos que se sobrepõem | conferir as combinações que o jogo usa |
 | 4 | `variant … sheet` com `--overlay` | tira o arquivo à parte |
 | 5 | `--diff` entre duas folhas PNG | conferir exportações de fora |
@@ -99,6 +99,14 @@ O soldado foi reescrito com o `clip=` na forma (1.96.0): saíram 31 linhas, e a 
 - **Conferido no guarda** com uma arma escondida comprida no braço, uma luva escondida e um `def` só com formas escondidas num `use … bone=` (o rifle do soldado): antes, a grossura e a ordem mudavam nos três, e um quadro mudava; agora tudo fica igual. O teste `_vistas_escondida` ganhou os três casos.
 - **O que mudou nas saídas:** só duas linhas do `--info` (a grossura medida) em dois casos de teste que têm uma peça escondida num osso: o braço do `mostrar_escondida` (o clarão na ponta) e o escudo do `recorte_forma`. Nenhuma imagem mudou.
 - **O `--diff hidden`** (comparar com o desenho sem as peças escondidas) ficou para depois.
+
+## Como ficou a etapa 2 (1.102.0, 30/11/2026)
+
+- **A conferência** ([js/export.js](../../js/export.js), `overlayCanvas`): para cada adesivo, o `--overlay` pinta o adesivo (como ele fica no PNG, em 8 bits) por cima da base, em números, e compara com a variante. Conta os pontos que ficam diferentes (mais de 2 de 255 numa cor ou na transparência), a maior diferença e a maior transparência que sobra a mais.
+- **A mensagem** (na cena do Godot e na folha): a linha de cada adesivo termina em `por cima da base, dá a variante`, ou em quantos pontos ficam diferentes. Quando não dá, um aviso à parte diz quanto sobra e o que fazer: `aviso: o adesivo da variante apagada não dá a variante por cima da base: 2417 pontos ficam diferentes (até 200 de 255; até 144 de transparência a mais, onde a variante apaga alguma coisa da base, e o adesivo só pinta por cima). Para ela, use a folha inteira: --variant apagada, sem --overlay`. A frase antiga ("ali vale o ponto da variante"), que dava a entender que ficava certo, saiu.
+- **O teste** (`_adesivo`): o boneco ganhou um brilho meio transparente que passa do corpo e a variante `apagada`, que o esconde. A conta feita à parte no teste bate com a da conferência (2417 pontos, até 200). As variantes que só acrescentam peças ou só trocam cor dão a variante (o pior ponto, 1 de 255).
+- **O que mudou nas saídas:** as mensagens do `--overlay`; os adesivos do teste mudaram porque o boneco ganhou o brilho (o recorte ficou maior).
+- **O que ficou para a etapa 4:** fazer alguma coisa quando o adesivo não serve (a variante sair como folha inteira, `variant … sheet`). Por enquanto, o aviso manda exportar a variante à parte.
 
 ## Para decidir
 

@@ -716,8 +716,8 @@ node cli/weasel.js boneco.weasel --overlay -o godot/boneco.tscn
 ```
 salvo godot\boneco.png  236×178, 6 quadros de 76×86 · 8 KB
 salvo godot\boneco.tscn  cena do Godot 4, com 2 adesivos (Adesivo_armado, Adesivo_noite) · 5 KB
-salvo godot\boneco_armado.png  236×178, adesivo da variante armado: 2494 pontos mudam · 7 KB
-salvo godot\boneco_noite.png  236×178, adesivo da variante noite: 12315 pontos mudam (em 16, na borda, …) · 5 KB
+salvo godot\boneco_armado.png  236×178, adesivo da variante armado: 2494 pontos mudam; por cima da base, dá a variante · 7 KB
+salvo godot\boneco_noite.png  236×178, adesivo da variante noite: 12315 pontos mudam; por cima da base, dá a variante · 5 KB
 ```
 
 No Godot, a cena traz o `Sprite` e um `AnimatedSprite2D` escondido para cada variante (`Adesivo_armado`, `Adesivo_noite`), que toca junto com ele. Para ligar uma variante, use o ajudante:
@@ -736,7 +736,11 @@ $AnimationPlayer.variante("armado", false)  # some
 
 **Cuidado:**
 - Dois adesivos que mudam os mesmos pontos (a máscara e o elmo, os dois na cabeça) não se somam certo: cada um foi feito contra a base sozinha. Para a combinação, faça uma variante dela (`variant elmo_mascara show=elmo,mascara`), que ganha o adesivo dela.
-- Onde a variante fica mais transparente que a base (ela esconde uma peça), o adesivo não tem como apagar: ali vale o ponto da variante, e a resposta diz quantos.
+- **O adesivo só pinta por cima: ele não apaga.** Uma variante que esconde alguma coisa que passa do corpo (a lanterna apagada, sem o brilho em volta da lente) não sai certa como adesivo: o brilho da base continua lá. O `--overlay` confere cada adesivo (ele pinta o adesivo por cima da base, em números, e compara com a variante) e diz na linha dele: `por cima da base, dá a variante`, ou quantos pontos ficam diferentes. Quando não dá, sai um aviso com o quanto sobra e o que fazer:
+
+  ```
+  aviso: o adesivo da variante apagada não dá a variante por cima da base: 2417 pontos ficam diferentes (até 200 de 255; até 144 de transparência a mais, onde a variante apaga alguma coisa da base, e o adesivo só pinta por cima). Para ela, use a folha inteira: --variant apagada, sem --overlay
+  ```
 - O adesivo não tem normal map: a luz 2D do Godot usa o da base.
 - `--overlay` vale na cena por quadros. Com `rig=bones`, é erro: use `--no-rig`.
 
