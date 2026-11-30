@@ -45,7 +45,8 @@ Saída:
       --overlay           folha (sheet, png) e Godot por quadros (tscn, godot): a versão sem variante
                           inteira e, de cada variante, um adesivo na mesma grade, só com os pontos que
                           ela muda (sufixo _variante); na cena, o nó Adesivo_variante, que o ajudante
-                          liga com variante("nome", true)
+                          liga com variante("nome", true); a variante com a palavra sheet (variant
+                          apagada sheet …) sai como folha inteira, e o variante() troca a folha do Sprite
       --expr <nome>       png/jpg/svg: o desenho com essa expressão (expr) do arquivo; "all" =
                           o desenho e uma imagem por expressão (sufixo _expressao)
       --art "<estilo>"    pinta neste estilo, no lugar da linha art do arquivo: --art "pixel size=2
@@ -1374,7 +1375,9 @@ async function overlayExport(o, format, source, parse) {
   if (base.tileset) usage('--overlay não vale num tileset');
   if (format === 'png' && o.frames) usage('use --overlay ou --frames, não os dois');
   const names = !o.anim || o.anim === 'all' ? (base.anims.length ? base.anims.map((a) => a.name) : [null]) : [pickAnim(base, o.anim, true)];
-  const vs = (o.variant && o.variant !== 'all' ? [o.variant] : base.variants).map((v) => ({ name: v, model: parse(v) }));
+  // a variante com a palavra sheet (variant apagada sheet …) sai como folha inteira, não como adesivo: no Godot, o
+  // variante() troca a folha do Sprite. Numa soma (a+b), basta uma das partes ter a palavra
+  const vs = (o.variant && o.variant !== 'all' ? [o.variant] : base.variants).map((v) => ({ name: v, model: parse(v), sheet: v.split('+').some((n) => base.variantSheets.has(n)) }));
   // o recorte de todas juntas (a base e as variantes), para a grade ser a mesma
   const trim = format === 'tscn' ? true : o.trim;
   let rect = null;
@@ -1390,7 +1393,9 @@ async function overlayExport(o, format, source, parse) {
   }
   // a linha de cada adesivo e a conferência (X.overlayCanvas): por cima da base, ele dá a variante? Quando não dá (a
   // variante apaga alguma coisa da base), um aviso à parte diz quanto sobra e o que fazer
-  const say = (r, v, ov) => `${r.canvas.width}×${r.canvas.height}, adesivo da variante ${v}: ${ov.changed} pontos mudam; ${ov.off ? `por cima da base, ${ov.off} ficam diferentes da variante` : 'por cima da base, dá a variante'}`;
+  const say = (r, v, ov) => v.sheet
+    ? `${r.canvas.width}×${r.canvas.height}, folha inteira da variante ${v.name} (sheet): ${ov.changed} pontos mudam da base`
+    : `${r.canvas.width}×${r.canvas.height}, adesivo da variante ${v.name}: ${ov.changed} pontos mudam; ${ov.off ? `por cima da base, ${ov.off} ficam diferentes da variante` : 'por cima da base, dá a variante'}`;
   // os adesivos que mudam os mesmos pontos: ligados juntos, não se somam certo (cada um foi feito contra a base
   // sozinha). Um aviso só, com cada par, quantos pontos e em que animações (as que o jogo nunca liga juntas, como dois
   // estágios, podem ficar como estão)
@@ -1416,26 +1421,36 @@ async function overlayExport(o, format, source, parse) {
     console.error('  para uma combinação que o jogo liga junto, faça o adesivo dela: --overlay --variant a+b (ou uma variante com as duas)');
   };
   const check = (v, ov) => {
-    if (!ov.off || o.quiet) return;
-    console.error(paint('33', 'aviso') + `: o adesivo da variante ${v} não dá a variante por cima da base: ${ov.off} pontos ficam diferentes (até ${ov.worst} de 255${ov.extra > 2 ? `; até ${ov.extra} de transparência a mais, onde a variante apaga alguma coisa da base, e o adesivo só pinta por cima` : ''}). Para ela, use a folha inteira: --variant ${v}, sem --overlay`);
+    if (v.sheet || !ov.off || o.quiet) return;
+    const word = v.name.includes('+') ? `a palavra sheet na linha de uma das variantes (${v.name.split('+').join(', ')})` : `a palavra sheet na linha dela (variant ${v.name} sheet …)`;
+    console.error(paint('33', 'aviso') + `: o adesivo da variante ${v.name} não dá a variante por cima da base: ${ov.off} pontos ficam diferentes (até ${ov.worst} de 255${ov.extra > 2 ? `; até ${ov.extra} de transparência a mais, onde a variante apaga alguma coisa da base, e o adesivo só pinta por cima` : ''}). Para ela, use a folha inteira: ponha ${word}, e o --overlay grava a folha dela no lugar do adesivo`);
   };
   if (format === 'tscn') {
     const out = o.out || `${source.base}.tscn`, dir = path.dirname(out), b = path.basename(out).replace(/\.[^.]+$/, '');
     const normal = o.normal === null ? true : o.normal;
     const common = { scale: o.scale, mirror: o.mirror, padding: o.padding, layout: o.layout, cols: o.cols, margin: o.margin, names, rect };
+    const sceneSay = () => {
+      const ad = vs.filter((v) => !v.sheet), fo = vs.filter((v) => v.sheet), parts = [];
+      if (ad.length) parts.push(`${ad.length} adesivo${ad.length === 1 ? '' : 's'} (${ad.map((v) => `Adesivo_${v.name}`).join(', ')})`);
+      if (fo.length) parts.push(`${fo.length === 1 ? 'a folha' : 'as folhas'} de ${fo.map((v) => v.name).join(', ')}, que o variante() troca no Sprite`);
+      return `cena do Godot 4, com ${parts.join(' e ')}`;
+    };
     let pkg;
     try {
-      pkg = W.godot.packageFiles(base, Object.assign({ base: b, normal, overlays: vs.map((v) => ({ name: v.name, framesPath: `${b}_${v.name}.tres` })) }, common));
+      pkg = W.godot.packageFiles(base, Object.assign({ base: b, normal, overlays: vs.map((v) => ({ name: v.name, framesPath: `${b}_${v.name}.tres`, sheet: v.sheet })) }, common));
     } catch (e) { usage(e.message); }
     const bufs = await encodeAll(pkg.files);
-    pkg.files.forEach((f, i) => save(path.join(dir, f.name), bufs[i], f.canvas ? `${f.canvas.width}×${f.canvas.height}${/_normal\.png$/.test(f.name) ? ', normal map' : `, ${pkg.sheet.frames} quadros de ${pkg.sheet.fw}×${pkg.sheet.fh}`}` : f.name.endsWith('.tscn') ? `cena do Godot 4, com ${vs.length} adesivo${vs.length === 1 ? '' : 's'} (${vs.map((v) => `Adesivo_${v.name}`).join(', ')})` : f.name.endsWith('.gd') ? 'ajudante do AnimationPlayer' : 'SpriteFrames do Godot 4', o.quiet));
+    pkg.files.forEach((f, i) => save(path.join(dir, f.name), bufs[i], f.canvas ? `${f.canvas.width}×${f.canvas.height}${/_normal\.png$/.test(f.name) ? ', normal map' : `, ${pkg.sheet.frames} quadros de ${pkg.sheet.fw}×${pkg.sheet.fh}`}` : f.name.endsWith('.tscn') ? sceneSay() : f.name.endsWith('.gd') ? 'ajudante do AnimationPlayer' : 'SpriteFrames do Godot 4', o.quiet));
     for (const v of vs) {
-      const pv = W.godot.packageFiles(v.model, Object.assign({ base: `${b}_${v.name}`, normal: false, scene: false }, common));
+      const pv = W.godot.packageFiles(v.model, Object.assign({ base: `${b}_${v.name}`, normal: v.sheet && normal, scene: false }, common));
       const r = pv.sheet, ov = X.overlayCanvas(pkg.sheet.canvas, r.canvas);
-      save(path.join(dir, `${b}_${v.name}.png`), await ov.canvas.encode('png'), say(r, v.name, ov), o.quiet);
-      check(v.name, ov);
-      made.push({ name: v.name, canvas: ov.canvas });
-      save(path.join(dir, `${b}_${v.name}.tres`), Buffer.from(pv.files.find((f) => f.name.endsWith('.tres')).text), `SpriteFrames do adesivo ${v.name}`, o.quiet);
+      save(path.join(dir, `${b}_${v.name}.png`), await (v.sheet ? r.canvas : ov.canvas).encode('png'), say(r, v, ov), o.quiet);
+      check(v, ov);
+      made.push({ name: v.sheet ? `${v.name} (a folha)` : v.name, canvas: ov.canvas });
+      save(path.join(dir, `${b}_${v.name}.tres`), Buffer.from(pv.files.find((f) => f.name.endsWith('.tres')).text), `SpriteFrames ${v.sheet ? 'da folha' : 'do adesivo'} ${v.name}`, o.quiet);
+      // a folha inteira leva o normal map dela, como a da base (o adesivo não tem: a luz vem do Sprite)
+      const nf = pv.files.find((f) => /_normal\.png$/.test(f.name));
+      if (nf) save(path.join(dir, nf.name), await nf.canvas.encode('png'), `${nf.canvas.width}×${nf.canvas.height}, normal map da folha ${v.name}`, o.quiet);
     }
     overlaps(made, pkg.sheet);
     return;
@@ -1455,10 +1470,10 @@ async function overlayExport(o, format, source, parse) {
     const name = opts.imageName.replace(/\.png$/i, `_${v.name}.png`);
     const rv = X.sheetCanvas(v.model, names, Object.assign({}, opts, { imageName: name }));
     const ov = X.overlayCanvas(r.canvas, rv.canvas);
-    save(path.join(path.dirname(pngFile), name), await ov.canvas.encode('png'), say(rv, v.name, ov), o.quiet);
-    check(v.name, ov);
-    made.push({ name: v.name, canvas: ov.canvas });
-    if (format === 'godot') save(path.join(path.dirname(pngFile), name.replace(/\.png$/i, '.tres')), Buffer.from(X.godotText(v.model, rv, name)), `SpriteFrames do adesivo ${v.name}`, o.quiet);
+    save(path.join(path.dirname(pngFile), name), await (v.sheet ? rv.canvas : ov.canvas).encode('png'), say(rv, v, ov), o.quiet);
+    check(v, ov);
+    made.push({ name: v.sheet ? `${v.name} (a folha)` : v.name, canvas: ov.canvas });
+    if (format === 'godot') save(path.join(path.dirname(pngFile), name.replace(/\.png$/i, '.tres')), Buffer.from(X.godotText(v.model, rv, name)), `SpriteFrames ${v.sheet ? 'da folha' : 'do adesivo'} ${v.name}`, o.quiet);
   }
   overlaps(made, r);
 }

@@ -740,9 +740,24 @@ $AnimationPlayer.variante("armado", false)  # some
 - **O adesivo só pinta por cima: ele não apaga.** Uma variante que esconde alguma coisa que passa do corpo (a lanterna apagada, sem o brilho em volta da lente) não sai certa como adesivo: o brilho da base continua lá. O `--overlay` confere cada adesivo (ele pinta o adesivo por cima da base, em números, e compara com a variante) e diz na linha dele: `por cima da base, dá a variante`, ou quantos pontos ficam diferentes. Quando não dá, sai um aviso com o quanto sobra e o que fazer:
 
   ```
-  aviso: o adesivo da variante apagada não dá a variante por cima da base: 2417 pontos ficam diferentes (até 200 de 255; até 144 de transparência a mais, onde a variante apaga alguma coisa da base, e o adesivo só pinta por cima). Para ela, use a folha inteira: --variant apagada, sem --overlay
+  aviso: o adesivo da variante apagada não dá a variante por cima da base: 2417 pontos ficam diferentes (até 200 de 255; até 144 de transparência a mais, onde a variante apaga alguma coisa da base, e o adesivo só pinta por cima). Para ela, use a folha inteira: ponha a palavra sheet na linha dela (variant apagada sheet …), e o --overlay grava a folha dela no lugar do adesivo
   ```
-- O adesivo não tem normal map: a luz 2D do Godot usa o da base.
+
+- **A variante que apaga sai como folha inteira**, com a palavra `sheet` na linha dela:
+
+  ```
+  variant apagada sheet hide=brilho
+  ```
+
+  O `--overlay` grava a folha inteira dela (`boneco_apagada.png`, com o normal map dela) no lugar do adesivo, na mesma grade. Na cena, ela não ganha nó: fica guardada no `AnimationPlayer`, e o mesmo ajudante troca a folha do `Sprite`, no mesmo quadro, com a animação tocando. Os adesivos das outras variantes continuam por cima dela.
+
+  ```gdscript
+  $AnimationPlayer.variante("apagada", true)   # o Sprite passa para a folha da lanterna apagada
+  $AnimationPlayer.variante("apagada", false)  # volta para a folha da base
+  ```
+
+  Conferido no Godot 4.7.2: com a folha trocada, os 12 quadros do boneco de teste batem com o Weasel (diferença de no máximo 2 em 255). Numa soma (`--variant apagada+armado`), basta uma das partes ter a palavra `sheet` para a soma sair como folha inteira.
+- O adesivo não tem normal map: a luz 2D do Godot usa o da base (ou o da folha inteira que estiver no `Sprite`).
 - `--overlay` vale na cena por quadros. Com `rig=bones`, é erro: use `--no-rig`.
 
 ## Opções dos recursos avançados

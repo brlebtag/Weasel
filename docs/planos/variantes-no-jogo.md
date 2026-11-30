@@ -86,7 +86,7 @@ O soldado foi reescrito com o `clip=` na forma (1.96.0): saíram 31 linhas, e a 
 | 1 | o escondido de um `def` e a forma escondida solta (o defeito) | ainda muda imagens de hoje |
 | 2 | a conta base + adesivo e a mensagem do resto (**feita**, 1.102.0) | pequena, e diz quando o adesivo não serve |
 | 3 | `--variant a+b` e o aviso dos adesivos que se sobrepõem (**feita**, 1.103.0) | conferir as combinações que o jogo usa |
-| 4 | `variant … sheet` com `--overlay` | tira o arquivo à parte |
+| 4 | `variant … sheet` com `--overlay` (**feita**, 1.104.0) | tira o arquivo à parte |
 | 5 | `--diff` entre duas folhas PNG | conferir exportações de fora |
 | 6 | `godot-check` | a maior, e precisa do Godot instalado |
 | 7 | o `clip=` numa peça de um `use` e o `only=` no `mirror=` | tiram repetição, mas já há como fazer |
@@ -117,8 +117,19 @@ O soldado foi reescrito com o `clip=` na forma (1.96.0): saíram 31 linhas, e a 
 - **O teste** (`_adesivo`): a soma (o escudo aparece e o brilho some em `armado+apagada`, nas duas ordens), o aviso da cor, o adesivo da combinação pela linha de comando, a variante que falta e o aviso dos adesivos que se cruzam.
 - **O guia:** o capítulo 16 (o aviso e o adesivo da combinação), o 22 (o `--variant a+b`), a referência (`variant`), a ajuda da linha de comando e a skill `weasel`.
 
+## Como ficou a etapa 4 (1.104.0, 30/11/2026)
+
+- **A palavra:** `variant apagada sheet hide=brilho` ([js/lang.js](../../js/lang.js)). Sem o `--overlay`, ela não muda nada. Numa soma (`apagada+armado`), basta uma das partes ter a palavra.
+- **O `--overlay`** ([cli/weasel.js](../../cli/weasel.js)): a variante com `sheet` sai como folha inteira, na mesma grade, no lugar do adesivo: `boneco_apagada.png` e o `.tres` dela e, na cena, o normal map dela (a folha troca de vez, e a luz precisa do relevo dela). A linha diz `folha inteira da variante apagada (sheet): 3543 pontos mudam da base`, sem a conferência do adesivo. Na folha (`-f sheet`), sai igual, ao lado dos adesivos.
+- **Na cena** ([js/godot.js](../../js/godot.js)): a folha não ganha nó. Fica no `AnimationPlayer`, em `metadata/folhas` (o nome e o `SpriteFrames` dela) e `metadata/folha_base`. O `variante("apagada", true)` troca o `sprite_frames` do `Sprite` e mantém o quadro e o andamento dele; `variante("apagada", false)` volta para a base, só se a folha dela é a que está no `Sprite` (desligar uma folha que não está ligada não mexe na outra). Os adesivos seguem por cima.
+- **O aviso** do adesivo que não dá a variante agora diz o conserto: `ponha a palavra sheet na linha dela (variant apagada sheet …)`. O dos adesivos que se cruzam marca a folha: `noite e apagada (a folha)`.
+- **Conferido no Godot 4.7.2**, com o boneco do teste: a troca com a animação tocando mantém o quadro (1 → 1) e a animação; com a folha trocada, os 12 quadros batem com o Weasel (no máximo 2 de 255); depois de voltar, o lado espelhado fica igual ao de antes, byte a byte.
+- **Achado no caminho (não é desta etapa):** o `mostrar_quadro()` não volta para um quadro anterior quando a mesma animação já está tocando mais adiante (tocando `golpe_down` no quadro 1, `mostrar_quadro("golpe_down", 0)` continua mostrando o 1). Acontece sem variante nenhuma.
+- **O que mudou em relação ao planejado:** o normal map da folha inteira, que o plano não previa.
+- **O teste** (`_adesivo`): o boneco com `sheet` na `apagada`, a cena (sem nó, com `metadata/folhas`), os arquivos, a folha gravada como referência, a folha e a soma com `-f sheet`.
+
 ## Para decidir
 
-1. **No item 2, a folha inteira escolhida no arquivo (`sheet`) ou o adesivo que apaga (a máscara e um material no Godot)?** Recomendação: a folha inteira primeiro, porque não pede nada novo no Godot.
+1. **Decidido em 30/11/2026, como recomendado ("pode fazer a etapa 4"):** a folha inteira escolhida no arquivo (`sheet`). O adesivo que apaga (a máscara e um material no Godot) fica de fora por enquanto.
 2. **Decidido em 30/11/2026, como recomendado:** na soma, a cor que as duas trocam é a da última, com um aviso.
 3. **No item 4, o `godot-check`:** um comando do Weasel, que precisa saber onde está o Godot, ou um script `.gd` que o Weasel exporta junto da cena, para rodar com `godot --headless -s`? Recomendação: o script exportado, porque não prende o Weasel a um Godot instalado.

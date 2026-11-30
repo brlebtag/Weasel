@@ -707,7 +707,7 @@
       bones: new Map(), cloths: new Map(), iks: [],
       anims: [], animMap: new Map(),
       elements: [], named: new Map(),
-      defs: new Map(), variants: [], variant: null, vars: null, files: X.files,
+      defs: new Map(), variants: [], variantSheets: new Set(), variant: null, vars: null, files: X.files,
       film: null,
       boxes: new Map(), points: new Map(), exprs: new Map(), refs: [], exports: [], godot: null, tileset: null, mouth: null, has3d: false, viewsSpec: null, views: null,
       byLine: new Map(), lineMap: null,
@@ -1240,6 +1240,9 @@
         case 'variant': {
           const name = ident(st, st.pos[0], 'da variante');
           if (name) { variantStmts.push({ name, st }); if (!m.variants.includes(name)) m.variants.push(name); }
+          // a palavra sheet: com --overlay, esta variante sai como folha inteira, e não como adesivo (variantes-no-jogo.md,
+          // etapa 4): para a que apaga alguma coisa da base, como a lanterna apagada
+          if (name && st.pos.slice(1).some((t) => t.text === 'sheet')) m.variantSheets.add(name);
           info(st);
           break;
         }

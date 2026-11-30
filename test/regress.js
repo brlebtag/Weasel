@@ -536,6 +536,20 @@ async function overlayCase() {
   fs.writeFileSync(path.join(dir, 'conflito.weasel'), fs.readFileSync(file, 'utf8') + 'variant dia roupa=#7aa0d0\n');
   lines.push(`noite+dia (as duas trocam a roupa): ${W.lang.parse(fs.readFileSync(path.join(dir, 'conflito.weasel'), 'utf8'), { file: 'x', variant: 'noite+dia' }).errors.filter((e) => /na soma/.test(e.msg)).map((e) => e.msg).join(' | ')}; a roupa fica ${W.lang.parse(fs.readFileSync(path.join(dir, 'conflito.weasel'), 'utf8'), { file: 'x', variant: 'noite+dia' }).palette.get('roupa')}`);
   run([rel(file), '--overlay', '--variant', 'armado+noite', '-o', rel(path.join(dir, 'soma', 'boneco.tscn'))]);
+  // 1.104.0 (etapa 4): a variante com a palavra sheet sai como folha inteira (com o normal map dela), sem adesivo;
+  // na cena, ela fica no metadata/folhas do AnimationPlayer, e o variante() troca a folha do Sprite
+  const inteira = path.join(dir, 'inteira.weasel'), idir = path.join(dir, 'inteira');
+  fs.writeFileSync(inteira, fs.readFileSync(file, 'utf8').replace('variant apagada hide=brilho', 'variant apagada sheet hide=brilho'));
+  lines.push('', `com sheet: variantSheets ${[...load(inteira).variantSheets].join(', ')}`);
+  run([rel(inteira), '--overlay', '-o', rel(path.join(idir, 'boneco.tscn'))]);
+  const isc = fs.readFileSync(path.join(idir, 'boneco.tscn'), 'utf8');
+  lines.push(`na cena: ${(isc.match(/\[node name="Adesivo_/g) || []).length} nós Adesivo_; ${(isc.match(/metadata\/folhas = \{[^}]*\}/) || ['sem folhas'])[0].replace(/\n/g, ' ')}; ${/metadata\/folha_base = ExtResource\("1_frames"\)/.test(isc) ? 'com' : 'sem'} folha_base`);
+  lines.push(`arquivos: ${fs.readdirSync(idir).sort().join(', ')}`);
+  const fimg = await loadImage(fs.readFileSync(path.join(idir, 'boneco_apagada.png'))), fc = createCanvas(fimg.width, fimg.height);
+  fc.getContext('2d').drawImage(fimg, 0, 0);
+  await check('_adesivo', 'folha_apagada.png', 'png', fc);
+  run([rel(inteira), '--overlay', '--variant', 'apagada', '-f', 'sheet', '-o', rel(path.join(dir, 'inteira_folha', 'boneco.png'))]);
+  run([rel(inteira), '--overlay', '--variant', 'apagada+armado', '-f', 'sheet', '-o', rel(path.join(dir, 'inteira_soma', 'boneco.png'))]);
   run([rel(file), '--variant', 'armado+sumiu', '-o', 'x.png']);
   for (const args of [[rel(file), '--overlay', '-o', 'x.gif'], [rel(file), '--overlay', '--rig', '-o', 'x.tscn'], [rel(file), '--overlay', '--variant', 'dia', '-o', 'x.png'], ['test/casos/vistas_chao.weasel', '--overlay', '-o', 'x.tscn']]) run(args);
   await check('_adesivo', 'adesivo.txt', 'text', lines.join('\n') + '\n');

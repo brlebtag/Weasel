@@ -173,9 +173,22 @@ func mostrar_quadro(acao: String, quadro: int, dir := Vector2.ZERO) -> void:
 
 ## Liga ou desliga uma variante exportada com --overlay: o adesivo dela (o nó Adesivo_nome, por cima do
 ## Sprite) aparece ou some, e toca junto com ele. variante("armado", true) liga; variante("armado") só diz
-## se está ligada. Devolve false quando a cena não tem esse adesivo.
+## se está ligada. A variante com a palavra sheet troca a folha do Sprite (a dela, ou de volta a da base),
+## no mesmo quadro. Devolve false quando a cena não tem essa variante.
 func variante(nome: String, ligada = null) -> bool:
 	var raiz := get_node_or_null(root_node)
+	var folhas: Dictionary = get_meta("folhas", {})
+	if folhas.has(nome):
+		var sprite: AnimatedSprite2D = raiz.get_node_or_null("Sprite") if raiz else null
+		if sprite == null:
+			return false
+		var dela: SpriteFrames = folhas[nome]
+		if ligada != null and (bool(ligada) or sprite.sprite_frames == dela):
+			var quadro := sprite.frame
+			var progresso := sprite.frame_progress
+			sprite.sprite_frames = dela if bool(ligada) else get_meta("folha_base")
+			sprite.set_frame_and_progress(quadro, progresso)
+		return sprite.sprite_frames == dela
 	var no: CanvasItem = raiz.get_node_or_null("Adesivo_" + nome) if raiz else null
 	if no == null:
 		return false

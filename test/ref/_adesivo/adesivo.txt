@@ -14,7 +14,7 @@ salvo 362×278, adesivo da variante noite: 16886 pontos mudam; por cima da base,
 salvo SpriteFrames do adesivo noite
 salvo 362×278, adesivo da variante apagada: 3543 pontos mudam; por cima da base, 2417 ficam diferentes da variante
 salvo SpriteFrames do adesivo apagada
-aviso: o adesivo da variante apagada não dá a variante por cima da base: 2417 pontos ficam diferentes (até 200 de 255; até 144 de transparência a mais, onde a variante apaga alguma coisa da base, e o adesivo só pinta por cima). Para ela, use a folha inteira: --variant apagada, sem --overlay
+aviso: o adesivo da variante apagada não dá a variante por cima da base: 2417 pontos ficam diferentes (até 200 de 255; até 144 de transparência a mais, onde a variante apaga alguma coisa da base, e o adesivo só pinta por cima). Para ela, use a folha inteira: ponha a palavra sheet na linha dela (variant apagada sheet …), e o --overlay grava a folha dela no lugar do adesivo
 aviso: estes adesivos mudam os mesmos pontos; ligados juntos no jogo, não se somam certo (cada um foi feito contra a base sozinha):
   armado e noite: 428 pontos, em golpe_down
   noite e apagada: 629 pontos, em golpe_down
@@ -38,6 +38,38 @@ salvo cena do Godot 4, com 1 adesivo (Adesivo_armado+noite)
 salvo ajudante do AnimationPlayer
 salvo 362×278, adesivo da variante armado+noite: 17998 pontos mudam; por cima da base, dá a variante
 salvo SpriteFrames do adesivo armado+noite
+
+com sheet: variantSheets apagada
+
+DIR/inteira.weasel --overlay -o test/out/_adesivo/inteira/boneco.tscn: saída 0
+salvo 362×278, 12 quadros de 88×90
+salvo 362×278, normal map
+salvo SpriteFrames do Godot 4
+salvo cena do Godot 4, com 2 adesivos (Adesivo_armado, Adesivo_noite) e a folha de apagada, que o variante() troca no Sprite
+salvo ajudante do AnimationPlayer
+salvo 362×278, adesivo da variante armado: 1540 pontos mudam; por cima da base, dá a variante
+salvo SpriteFrames do adesivo armado
+salvo 362×278, adesivo da variante noite: 16886 pontos mudam; por cima da base, dá a variante
+salvo SpriteFrames do adesivo noite
+salvo 362×278, folha inteira da variante apagada (sheet): 3543 pontos mudam da base
+salvo SpriteFrames da folha apagada
+salvo 362×278, normal map da folha apagada
+aviso: estes adesivos mudam os mesmos pontos; ligados juntos no jogo, não se somam certo (cada um foi feito contra a base sozinha):
+  armado e noite: 428 pontos, em golpe_down
+  noite e apagada (a folha): 629 pontos, em golpe_down
+  para uma combinação que o jogo liga junto, faça o adesivo dela: --overlay --variant a+b (ou uma variante com as duas)
+na cena: 2 nós Adesivo_; metadata/folhas = { "apagada": ExtResource("5_folha") }; com folha_base
+arquivos: boneco.png, boneco.tres, boneco.tscn, boneco_apagada.png, boneco_apagada.tres, boneco_apagada_normal.png, boneco_armado.png, boneco_armado.tres, boneco_noite.png, boneco_noite.tres, boneco_normal.png, weasel_anim.gd
+
+DIR/inteira.weasel --overlay --variant apagada -f sheet -o test/out/_adesivo/inteira_folha/boneco.png: saída 0
+salvo 490×338, 12 quadros de 120×110 (sem variante)
+salvo JSON (TexturePacker/Phaser), o mesmo para os adesivos
+salvo 490×338, folha inteira da variante apagada (sheet): 3539 pontos mudam da base
+
+DIR/inteira.weasel --overlay --variant apagada+armado -f sheet -o test/out/_adesivo/inteira_soma/boneco.png: saída 0
+salvo 490×338, 12 quadros de 120×110 (sem variante)
+salvo JSON (TexturePacker/Phaser), o mesmo para os adesivos
+salvo 490×338, folha inteira da variante apagada+armado (sheet): 5079 pontos mudam da base
 
 DIR/boneco.weasel --variant armado+sumiu -o x.png: saída 2
 weasel: variante "sumiu" não existe (tem: armado, noite, apagada)

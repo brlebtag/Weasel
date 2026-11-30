@@ -1283,7 +1283,7 @@ rect chao 0,130 300,20 c=pedra
 Outra versão do mesmo desenho: troca valores da `palette` e mostra ou esconde peças. Você escolhe a versão ao exportar (`--variant nome`) ou no editor.
 
 ```
-variant nome [nome=valor …] [show=peças] [hide=peças]
+variant nome [sheet] [nome=valor …] [show=peças] [hide=peças]
 ```
 
 <!-- conferir -->
@@ -1302,6 +1302,7 @@ ellipse estrela 240,40 4 c=#ffffff hidden
 | `nome=valor` | troca o valor desse nome da `palette` nesta versão | os mesmos valores da [`palette`](#palette): uma cor `#hex`, um número, outro nome da `palette`, um nome do CSS | — | não |
 | `show=` | mostra peças que têm `hidden` | nomes de formas ou de camadas, separados por vírgula | — | não |
 | `hide=` | esconde peças | nomes de formas ou de camadas, separados por vírgula | — | não |
+| `sheet` | palavra solta: no `--overlay`, esta versão sai como folha inteira, no lugar do adesivo (a que apaga alguma coisa da base); no Godot, o `variante()` troca a folha do `Sprite`. Veja [o adesivo](16-jogo-avancado.md#equipamento-e-outras-versões-no-jogo-o-adesivo---overlay) | — | desligada | não |
 
 **Cuidado:**
 - Sem escolher a versão, nenhuma vale. Na linha de comando, `--variant all` exporta todas.
@@ -1311,7 +1312,7 @@ ellipse estrela 240,40 4 c=#ffffff hidden
 - A variante troca a `palette` antes de qualquer cor ser usada: chega aos gradientes, aos padrões, ao fundo, às luzes e às formas. Mas não chega às cores do `art` (`paper=`, `c=`, `inks=`).
 - Uma cópia (`variant noite sombra=ceu`) pega o valor final de `ceu`, com todas as linhas `palette`.
 - No `show=` e no `hide=`, um nome que não existe dá aviso. Um nome que é forma e camada troca as duas. Eles valem também dentro dos componentes.
-- Uma palavra a mais (`variant noite clara`) não dá aviso: o Weasel não liga para ela.
+- Uma palavra a mais (`variant noite clara`) não dá aviso: o Weasel não liga para ela. A única palavra que ele entende é `sheet`.
 - Num filme, o `--variant` não vale: escolha a versão de cada ator com `variant=` no `actor` ou com `at ator.variant=`.
 
 **Para aprender:** [Variantes](06-componentes.md#variantes-variant) e [Trocar peças](06-componentes.md#trocar-peças-show-e-hide).
