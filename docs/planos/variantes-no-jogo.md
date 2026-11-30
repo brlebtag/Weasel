@@ -89,7 +89,7 @@ O soldado foi reescrito com o `clip=` na forma (1.96.0): saíram 31 linhas, e a 
 | 4 | `variant … sheet` com `--overlay` (**feita**, 1.104.0) | tira o arquivo à parte |
 | 5 | `--diff` entre duas folhas PNG (**feita**, 1.105.0) | conferir exportações de fora |
 | 6 | `godot-check` (**feita**, 1.106.0) | a maior, e precisa do Godot instalado |
-| 7 | o `clip=` numa peça de um `use` e o `only=` no `mirror=` | tiram repetição, mas já há como fazer |
+| 7 | o `clip=` numa peça de um `use` e o `only=` no `mirror=` (**feita**, 1.107.0, como `copy=`) | tiram repetição, mas já há como fazer |
 
 ## Como ficou o item 1 (1.101.1, 30/11/2026)
 
@@ -144,6 +144,15 @@ O soldado foi reescrito com o `clip=` na forma (1.96.0): saíram 31 linhas, e a 
 - **Conferido no Godot 4.7.2:** o boneco do teste com dois adesivos e uma folha inteira (tudo ok); uma cópia estragada de três jeitos (uma pista para um nó que não existe, um quadro do adesivo com outro tamanho, e o `mostrar_quadro()` de antes da 1.104.1): os três achados, com a animação e o quadro; o `heroi3d` (132 quadros) e quatro cenas com esqueleto (`esqueleto`, `recorte_forma`, `vistas_giro`, com 2594 pistas, e `dobra`), todas ok.
 - **O que mudou em relação ao planejado:** o plano falava em `weasel godot-check cena.tscn --godot caminho`; ficou `--godot-check`, a mesma palavra do `weasel build`, com o mesmo jeito de achar o Godot. A conferência anda os quadros também de trás para a frente: foi assim que ela achou o defeito do `mostrar_quadro()`.
 - **O teste** (`_godot_conferir`, sem o Godot): o script gravado é o de `cli/`, o comando que ele sugere num projeto (uma pasta com `project.godot`) e fora dele, e as mensagens de erro.
+
+## Como ficou a etapa 7 (1.107.0, 30/11/2026)
+
+- **O `clip=` numa peça de um `use`:** nada mudou no código; já funcionava (veja "Conferido nesta conversa", acima) e o capítulo 4 já o ensina.
+- **A lista do que copiar** ([js/lang.js](../../js/lang.js), `mirrorLayer`): `layer costas view=up mirror=frente copy=braco,espada`. O nome ficou `copy=`, e não `only=`: o `only=` da camada já existe e diz em que animações ela aparece. O `copy=` aceita o nome de uma forma ou de um componente posto com `use` na camada da frente: cada forma de um `use` agora guarda o nome do componente (`useDef`), e o nome do componente leva todas as formas de cada `use` dele. Isso é o que o soldado precisa, porque os membros dele são `use`.
+- **Com os dois**, o `hide=` tira formas do que o `copy=` levou. Os avisos: um nome do `copy=` que não está na frente; um nome do `hide=` que o `copy=` já deixou de fora; o `copy=` sem `mirror=`.
+- **Ficou de fora, como recomendado:** trocar os parâmetros de um `def` na cópia (`bota.luz=bota`).
+- **O teste:** o caso `costas_copia` (os braços como componente, a espada solta, o tronco e a nuca das costas escritos na camada; a frente tem rosto, faixa e botão, que não vão) e, no `_costas_espelho`, as cópias e a ordem delas e os três avisos. Nenhuma imagem de antes mudou.
+- **O guia:** o capítulo 17, a referência (`layer`), a ajuda F1 e a skill.
 
 ## Para decidir
 

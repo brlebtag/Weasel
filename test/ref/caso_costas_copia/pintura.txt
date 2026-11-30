@@ -1,0 +1,12 @@
+rect tronco @0.000 +0.556
+shape faixaF @0.556 +0.382
+ellipse botao @0.938 +0.180
+rect manga @1.118 +0.366
+ellipse mao @1.484 +0.227
+shape espada @1.711 +0.341
+rect manga @2.051 +0.366
+ellipse mao @2.417 +0.227
+ellipse cabecaF @2.644 +0.426
+ellipse olhoD @3.070 +0.180
+ellipse olhoE @3.250 +0.180
+total 3.430

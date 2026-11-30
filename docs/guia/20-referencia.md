@@ -1505,6 +1505,7 @@ rect tabua 190,15 90,40 r=4 c=#a0522d
 | `only=` | a camada só aparece nessas animações | nomes de [`anim`](#anim), separados por vírgula; `pose` é a pose parada (sem animação); num filme, também nomes de [`shot`](#shot) | aparece sempre | não |
 | `mirror=` | a camada começa com uma cópia de cada forma de outra camada, espelhada numa linha em pé (as costas a partir da frente); cada cópia fica no osso dela, e as formas escritas na camada vêm por cima | o nome de uma camada escrita antes; `camada@x` escolhe o x do espelho | a raiz: o x do `root=` do `godot`, ou o meio do `canvas` | não |
 | `hide=` | com `mirror=`, as formas da outra camada que não entram na cópia | nomes de formas, separados por vírgula (um nome que não está lá avisa) | todas entram | não |
+| `copy=` | com `mirror=`, só o que entra na cópia (quando a lista é mais curta que a do `hide=`); com os dois, o `hide=` tira formas do que o `copy=` levou | nomes de formas ou de componentes postos com `use` na outra camada (o componente leva todas as formas dele), separados por vírgula (um nome que não está lá avisa) | todas entram | não |
 
 **Cuidado:**
 - Dois `layer` com o mesmo nome dão erro ("camada já existe").

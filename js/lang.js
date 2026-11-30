@@ -33,7 +33,7 @@
     finish: ['inner', 'pixel', 'bloom', 'vignette', 'grain', 'posterize', 'oldfilm', 'vhs', 'crt', 'glitch'],
     art: ['size', 'palette', 'dither', 'chars', 'steps', 'shadow', 'gap', 'angle', 'tones', 'c', 'w', 'inks', 'shift', 'lead', 'grout', 'levels', 'paper', 'boil', 'seed', 'actor'],
     unity: ['unit', 'root', 'collider'],
-    layer: ['clip', 'cut', 'rough', 'boil', 'only', 'view', 'angle', 'opacity', 'blend', 'blur', 'glow', 'shadow', 'tint', 'brightness', 'saturate', 'contrast', 'hue', 'trail', 'cast', 'from', 'rim', 'shade', 'depth', 'yaw', 'pitch', 'persp', 'pivot', 'horizon', 'iso', 'mirror', 'hide'],
+    layer: ['clip', 'cut', 'rough', 'boil', 'only', 'view', 'angle', 'opacity', 'blend', 'blur', 'glow', 'shadow', 'tint', 'brightness', 'saturate', 'contrast', 'hue', 'trail', 'cast', 'from', 'rim', 'shade', 'depth', 'yaw', 'pitch', 'persp', 'pivot', 'horizon', 'iso', 'mirror', 'hide', 'copy'],
     bone: ['parent', 'pivot', 'sway', 'bob', 'jitter', 'spring', 'path', 'turn', 'yaw', 'pitch', 'persp', 'round', 'side', 'lat', 'tip', 'shorten', 'back'],
     // três vistas (docs/planos/tres-vistas.md): tilt= é o ângulo da câmera do jogo, em graus
     views: ['tilt', 'lateral'],
@@ -1267,10 +1267,14 @@
           if (A.has('boil')) Ly.boil = Math.round(number(st, A.get('boil'), 0, 0, 1000));
           if (A.has('cut')) Ly.cut = A.get('cut').text;
           // mirror=camada: a camada começa com as formas de outra, espelhadas em volta da raiz (as costas a partir da
-          // frente); hide= deixa de fora as formas com esses nomes. A cópia é feita quando a passada principal chega
-          // nesta camada (mirrorLayer)
-          if (A.has('mirror')) Ly.mirrorSpec = { st, a: A.get('mirror'), hide: A.get('hide') || null };
-          else if (A.has('hide')) bad(st, A.get('hide'), 'hide= vale junto com mirror= (as formas da outra camada que ficam de fora)', 'warn');
+          // frente); hide= deixa de fora as formas com esses nomes, e copy= copia só as que estão na lista (formas, ou
+          // componentes postos com use na camada). A cópia é feita quando a passada principal chega nesta camada
+          // (mirrorLayer)
+          if (A.has('mirror')) Ly.mirrorSpec = { st, a: A.get('mirror'), hide: A.get('hide') || null, copy: A.get('copy') || null };
+          else {
+            if (A.has('hide')) bad(st, A.get('hide'), 'hide= vale junto com mirror= (as formas da outra camada que ficam de fora)', 'warn');
+            if (A.has('copy')) bad(st, A.get('copy'), 'copy= vale junto com mirror= (as formas da outra camada que a cópia leva)', 'warn');
+          }
           if (A.has('only')) Ly.only = A.get('only').text.split(',').filter(Boolean);
           // três vistas: view= diz de que vista a camada é (ela aparece nas animações dessa vista); angle= corrige o
           // ângulo medido de uma diagonal (graus a partir da frente, ou das costas)
@@ -1749,7 +1753,7 @@
     // então cada peça continua no osso dela e cai no lugar dele de costas). As cópias ganham um inst só delas, para os
     // cut=, clip= e back= acharem as cópias, e não as da fonte; as formas escritas na camada vêm depois, por cima.
     function mirrorLayer(Ly) {
-      const { st, a, hide } = Ly.mirrorSpec, at = a.text.indexOf('@');
+      const { st, a, hide, copy } = Ly.mirrorSpec, at = a.text.indexOf('@');
       const srcName = at >= 0 ? a.text.slice(0, at) : a.text, axis = at >= 0 ? a.text.slice(at + 1) : '';
       const src = m.layerMap.get(srcName);
       if (!src) { bad(st, a, `mirror: camada "${srcName}" não existe`); return; }
@@ -1765,9 +1769,16 @@
         x = v;
       }
       const R = [-1, 0, 0, 1, 2 * x, 0], inst = ++instCount, names = hide ? hide.text.split(',').filter(Boolean) : [], seen = new Set(), made = new Map();
+      // copy=: só o que está na lista vai; um nome é de uma forma ou de um componente (o use leva todas as formas dele)
+      const keep = copy ? copy.text.split(',').filter(Boolean) : null, kept = new Set();
       for (const it of src.items) {
         const el = it.el;
         if (el.layer !== src) continue; // o contorno de outra camada (inkon=) fica lá
+        if (keep) {
+          const k = keep.find((n) => n === el.name || n === el.useDef);
+          if (k === undefined) continue;
+          kept.add(k);
+        }
         if (el.name && names.includes(el.name)) { seen.add(el.name); continue; }
         let c = made.get(el);
         if (!c) {
@@ -1785,7 +1796,8 @@
           Ly.items.push({ el: c, part: 'all' });
         }
       }
-      for (const n of names) if (!seen.has(n)) bad(st, hide, `hide: "${n}" não é uma forma da camada ${srcName}`, 'warn');
+      for (const n of names) if (!seen.has(n)) bad(st, hide, keep && src.items.some((it) => it.el.layer === src && it.el.name === n) ? `hide: "${n}" não está no copy=, então já fica de fora` : `hide: "${n}" não é uma forma da camada ${srcName}`, 'warn');
+      if (keep) for (const n of keep) if (!kept.has(n)) bad(st, copy, `copy: "${n}" não é uma forma nem um componente (use) da camada ${srcName}`, 'warn');
     }
 
     function addElement(el) {
@@ -1826,7 +1838,7 @@
       }
       el.ws = ctx.xf ? Math.sqrt(Math.abs(M.det(ctx.xf))) : 1;
       // numa cópia de um def: a linha do use de fora (clicar na forma do desenho leva até ela)
-      if (ctx.use !== undefined) el.use = ctx.use;
+      if (ctx.use !== undefined) { el.use = ctx.use; el.useDef = ctx.useDef; }
       const ws = el.ws;
       const prev = m.byLine.get(st.line);
       const real = ctx.inst >= 0;
@@ -2188,6 +2200,7 @@
         xf: parent.xf ? M.mul(parent.xf, local) : local,
         over: new Map(parent.over || []), vars: new Map(parent.vars),
         bone: parent.bone, cloth: parent.cloth, opacity: parent.opacity, grp: parent.grp || null, inst: dry ? -1 : ++instCount, use: parent.use !== undefined ? parent.use : st.line,
+        useDef: parent.use !== undefined ? parent.useDef : defTok.text,
         zu: (parent.zu || 0) + (A.has('z') ? number(st, A.get('z'), 0) : 0), boardXf: parent.boardXf || null,
       };
       // billboard: o componente inteiro fica de frente, preso no ponto do use

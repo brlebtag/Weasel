@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="64x64" href="docs/icone.png">
 <!-- o tema (Exibir › Tema) antes de pintar, para não piscar; a troca fica em js/ui-theme.js -->
 <script>try{var p=localStorage.getItem('weasel.theme');document.documentElement.dataset.theme=p==='dark'||(p==='system'&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'}catch(e){document.documentElement.dataset.theme='light'}</script>
-<link rel="stylesheet" href="css/style.css?v=1.106.0">
+<link rel="stylesheet" href="css/style.css?v=1.107.0">
 </head>
 <body>
 <header class="top">
@@ -142,7 +142,7 @@
 
     <h3>Camadas e formas</h3>
     <table>
-      <tr><td><code>layer nome [guide] [hidden] [lock] clip= cut= only= opacity= blend= mirror= hide=</code></td><td>Tudo abaixo cai nesta camada. <code>mirror=frente hide=rosto</code> começa a camada com a frente espelhada na raiz (as costas), menos as formas do <code>hide=</code>. <code>clip=forma</code> recorta por dentro da forma; <code>cut=forma</code> por fora. <code>only=dash,jump</code> só aparece nessas animações.</td></tr>
+      <tr><td><code>layer nome [guide] [hidden] [lock] clip= cut= only= opacity= blend= mirror= hide= copy=</code></td><td>Tudo abaixo cai nesta camada. <code>mirror=frente hide=rosto</code> começa a camada com a frente espelhada na raiz (as costas), menos as formas do <code>hide=</code>; <code>copy=braco,espada</code> copia só essas (formas, ou componentes postos com <code>use</code>). <code>clip=forma</code> recorta por dentro da forma; <code>cut=forma</code> por fora. <code>only=dash,jump</code> só aparece nessas animações.</td></tr>
       <tr><td><code>shape nome c= ink= inkc= weight= inkon= smooth= : pontos</code></td><td>Forma fechada. <code>ink</code> = espessura do contorno, <code>weight</code> = variação do contorno com a luz, <code>inkon=camada</code> desenha o contorno em outra camada.</td></tr>
       <tr><td><code>stroke nome w= c= taper=a,b cap= : pontos</code></td><td>Traço aberto. <code>taper=0,0.8</code> afina o fim ao longo de 80% do comprimento.</td></tr>
       <tr><td><code>stroke nome limb=w1,w2 hip=x,y on=osso foot=chão,x bend=</code></td><td>Perna com IK: a raiz segue o osso e o pé fica na <code>line</code> chamada <i>chão</i>. Dobra ao agachar e pendura no pulo.</td></tr>
@@ -431,51 +431,51 @@ at 3s heroi.pos=1400,900 camera.pos=1300,540 ease=out</pre>
   </div>
 </dialog>
 
-<script src="js/geom.js?v=1.106.0"></script>
-<script src="js/lang.js?v=1.106.0"></script>
-<script src="js/views.js?v=1.106.0"></script>
-<script src="js/simplify.js?v=1.106.0"></script>
-<script src="js/trace.js?v=1.106.0"></script>
-<script src="js/pathops.js?v=1.106.0"></script>
-<script src="js/art.js?v=1.106.0"></script>
-<script src="js/scene.js?v=1.106.0"></script>
-<script src="js/film.js?v=1.106.0"></script>
-<script src="js/audio.js?v=1.106.0"></script>
-<script src="js/nle.js?v=1.106.0"></script>
-<script src="js/webm.js?v=1.106.0"></script>
-<script src="js/svg.js?v=1.106.0"></script>
-<script src="js/gif.js?v=1.106.0"></script>
-<script src="js/webp.js?v=1.106.0"></script>
-<script src="js/mp4.js?v=1.106.0"></script>
-<script src="js/zip.js?v=1.106.0"></script>
-<script src="js/normal.js?v=1.106.0"></script>
-<script src="js/export.js?v=1.106.0"></script>
-<script src="js/godot.js?v=1.106.0"></script>
-<script src="js/rig.js?v=1.106.0"></script>
-<script src="js/editor.js?v=1.106.0"></script>
-<script src="js/examples.js?v=1.106.0"></script>
-<script src="js/ui-theme.js?v=1.106.0"></script>
-<script src="js/timeline.js?v=1.106.0"></script>
-<script src="js/keys.js?v=1.106.0"></script>
-<script src="js/app.js?v=1.106.0"></script>
-<script src="js/ui-menu.js?v=1.106.0"></script>
-<script src="js/ui-shell.js?v=1.106.0"></script>
-<script src="js/ui-3d.js?v=1.106.0"></script>
-<script src="js/ui-compare.js?v=1.106.0"></script>
-<script src="js/ui-props.js?v=1.106.0"></script>
-<script src="js/ui-select.js?v=1.106.0"></script>
-<script src="js/ui-draw.js?v=1.106.0"></script>
-<script src="js/ui-pen.js?v=1.106.0"></script>
-<script src="js/ui-pencil.js?v=1.106.0"></script>
-<script src="js/ui-trace.js?v=1.106.0"></script>
-<script src="js/ui-paths.js?v=1.106.0"></script>
-<script src="js/ui-cut.js?v=1.106.0"></script>
-<script src="js/ui-layers.js?v=1.106.0"></script>
-<script src="js/ui-symbols.js?v=1.106.0"></script>
-<script src="js/ui-bones.js?v=1.106.0"></script>
-<script src="js/ui-anim.js?v=1.106.0"></script>
-<script src="js/ui-film.js?v=1.106.0"></script>
-<script src="js/ui-style.js?v=1.106.0"></script>
-<script src="js/ui-keys.js?v=1.106.0"></script>
+<script src="js/geom.js?v=1.107.0"></script>
+<script src="js/lang.js?v=1.107.0"></script>
+<script src="js/views.js?v=1.107.0"></script>
+<script src="js/simplify.js?v=1.107.0"></script>
+<script src="js/trace.js?v=1.107.0"></script>
+<script src="js/pathops.js?v=1.107.0"></script>
+<script src="js/art.js?v=1.107.0"></script>
+<script src="js/scene.js?v=1.107.0"></script>
+<script src="js/film.js?v=1.107.0"></script>
+<script src="js/audio.js?v=1.107.0"></script>
+<script src="js/nle.js?v=1.107.0"></script>
+<script src="js/webm.js?v=1.107.0"></script>
+<script src="js/svg.js?v=1.107.0"></script>
+<script src="js/gif.js?v=1.107.0"></script>
+<script src="js/webp.js?v=1.107.0"></script>
+<script src="js/mp4.js?v=1.107.0"></script>
+<script src="js/zip.js?v=1.107.0"></script>
+<script src="js/normal.js?v=1.107.0"></script>
+<script src="js/export.js?v=1.107.0"></script>
+<script src="js/godot.js?v=1.107.0"></script>
+<script src="js/rig.js?v=1.107.0"></script>
+<script src="js/editor.js?v=1.107.0"></script>
+<script src="js/examples.js?v=1.107.0"></script>
+<script src="js/ui-theme.js?v=1.107.0"></script>
+<script src="js/timeline.js?v=1.107.0"></script>
+<script src="js/keys.js?v=1.107.0"></script>
+<script src="js/app.js?v=1.107.0"></script>
+<script src="js/ui-menu.js?v=1.107.0"></script>
+<script src="js/ui-shell.js?v=1.107.0"></script>
+<script src="js/ui-3d.js?v=1.107.0"></script>
+<script src="js/ui-compare.js?v=1.107.0"></script>
+<script src="js/ui-props.js?v=1.107.0"></script>
+<script src="js/ui-select.js?v=1.107.0"></script>
+<script src="js/ui-draw.js?v=1.107.0"></script>
+<script src="js/ui-pen.js?v=1.107.0"></script>
+<script src="js/ui-pencil.js?v=1.107.0"></script>
+<script src="js/ui-trace.js?v=1.107.0"></script>
+<script src="js/ui-paths.js?v=1.107.0"></script>
+<script src="js/ui-cut.js?v=1.107.0"></script>
+<script src="js/ui-layers.js?v=1.107.0"></script>
+<script src="js/ui-symbols.js?v=1.107.0"></script>
+<script src="js/ui-bones.js?v=1.107.0"></script>
+<script src="js/ui-anim.js?v=1.107.0"></script>
+<script src="js/ui-film.js?v=1.107.0"></script>
+<script src="js/ui-style.js?v=1.107.0"></script>
+<script src="js/ui-keys.js?v=1.107.0"></script>
 </body>
 </html>

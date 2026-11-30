@@ -1,0 +1,373 @@
+{
+  "frames": {
+    "acena_down_00": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 15,
+        "h": 28
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 15,
+        "h": 28
+      },
+      "sourceSize": {
+        "w": 15,
+        "h": 28
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 125
+    },
+    "acena_down_01": {
+      "frame": {
+        "x": 19,
+        "y": 2,
+        "w": 15,
+        "h": 28
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 15,
+        "h": 28
+      },
+      "sourceSize": {
+        "w": 15,
+        "h": 28
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 125
+    },
+    "acena_down_02": {
+      "frame": {
+        "x": 36,
+        "y": 2,
+        "w": 15,
+        "h": 28
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 15,
+        "h": 28
+      },
+      "sourceSize": {
+        "w": 15,
+        "h": 28
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 125
+    },
+    "acena_down_03": {
+      "frame": {
+        "x": 53,
+        "y": 2,
+        "w": 15,
+        "h": 28
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 15,
+        "h": 28
+      },
+      "sourceSize": {
+        "w": 15,
+        "h": 28
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 125
+    },
+    "acena_right_00": {
+      "frame": {
+        "x": 2,
+        "y": 32,
+        "w": 15,
+        "h": 28
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 15,
+        "h": 28
+      },
+      "sourceSize": {
+        "w": 15,
+        "h": 28
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 125
+    },
+    "acena_right_01": {
+      "frame": {
+        "x": 19,
+        "y": 32,
+        "w": 15,
+        "h": 28
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 15,
+        "h": 28
+      },
+      "sourceSize": {
+        "w": 15,
+        "h": 28
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 125
+    },
+    "acena_right_02": {
+      "frame": {
+        "x": 36,
+        "y": 32,
+        "w": 15,
+        "h": 28
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 15,
+        "h": 28
+      },
+      "sourceSize": {
+        "w": 15,
+        "h": 28
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 125
+    },
+    "acena_right_03": {
+      "frame": {
+        "x": 53,
+        "y": 32,
+        "w": 15,
+        "h": 28
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 15,
+        "h": 28
+      },
+      "sourceSize": {
+        "w": 15,
+        "h": 28
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 125
+    },
+    "acena_up_00": {
+      "frame": {
+        "x": 2,
+        "y": 62,
+        "w": 15,
+        "h": 28
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 15,
+        "h": 28
+      },
+      "sourceSize": {
+        "w": 15,
+        "h": 28
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 125
+    },
+    "acena_up_01": {
+      "frame": {
+        "x": 19,
+        "y": 62,
+        "w": 15,
+        "h": 28
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 15,
+        "h": 28
+      },
+      "sourceSize": {
+        "w": 15,
+        "h": 28
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 125
+    },
+    "acena_up_02": {
+      "frame": {
+        "x": 36,
+        "y": 62,
+        "w": 15,
+        "h": 28
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 15,
+        "h": 28
+      },
+      "sourceSize": {
+        "w": 15,
+        "h": 28
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 125
+    },
+    "acena_up_03": {
+      "frame": {
+        "x": 53,
+        "y": 62,
+        "w": 15,
+        "h": 28
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 15,
+        "h": 28
+      },
+      "sourceSize": {
+        "w": 15,
+        "h": 28
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 125
+    }
+  },
+  "animations": {
+    "acena_down": [
+      "acena_down_00",
+      "acena_down_01",
+      "acena_down_02",
+      "acena_down_03"
+    ],
+    "acena_right": [
+      "acena_right_00",
+      "acena_right_01",
+      "acena_right_02",
+      "acena_right_03"
+    ],
+    "acena_up": [
+      "acena_up_00",
+      "acena_up_01",
+      "acena_up_02",
+      "acena_up_03"
+    ]
+  },
+  "meta": {
+    "app": "Weasel",
+    "version": "1.1",
+    "image": "caso_costas_copia.png",
+    "format": "RGBA8888",
+    "size": {
+      "w": 70,
+      "h": 92
+    },
+    "scale": "0.3",
+    "frameSize": {
+      "w": 15,
+      "h": 28
+    },
+    "padding": 2,
+    "frameTags": [
+      {
+        "name": "acena_down",
+        "from": 0,
+        "to": 3,
+        "direction": "forward",
+        "fps": 8,
+        "loop": false
+      },
+      {
+        "name": "acena_right",
+        "from": 4,
+        "to": 7,
+        "direction": "forward",
+        "fps": 8,
+        "loop": false
+      },
+      {
+        "name": "acena_up",
+        "from": 8,
+        "to": 11,
+        "direction": "forward",
+        "fps": 8,
+        "loop": false
+      }
+    ],
+    "events": [],
+    "sourceRect": {
+      "x": 35,
+      "y": 9,
+      "w": 50,
+      "h": 94
+    }
+  }
+}

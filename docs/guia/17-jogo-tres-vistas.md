@@ -907,6 +907,14 @@ ellipse nuca 80,65 20,20 c=cabelo ink=line bone=cabeca
 - As formas escritas na camada vêm **depois** das cópias, por cima: a nuca, o cabelo de costas, o que muda.
 - Os ossos **não** trocam de lado: o espelho já faz isso. Se precisar de outro eixo, `mirror=frente@80` espelha em x=80.
 - O furo (`cut=`) e a sombra recortada (`clip=` na forma) de cada cópia usam o furo e a base copiados, e não os da frente.
+- **Quando as costas dividem só os membros** com a frente (o tronco e a cabeça são outros), a lista do que copiar é mais curta que a do que esconder. Use `copy=` no lugar do `hide=`:
+
+  ```
+  layer costas view=up mirror=frente copy=braco,espada
+  rect troncoC 46,44 28,52 r=6 c=roupaS ink=line bone=corpo
+  ```
+
+  O `copy=` aceita o nome de uma forma (`espada`) ou de um componente posto com `use` na camada da frente (`braco`): o nome do componente leva todas as formas de cada `use braco`. Um nome que não está na frente dá aviso. Com os dois, o `hide=` tira formas do que o `copy=` levou. (O nome não é `only=`, porque o `only=` da camada já diz em que animações ela aparece.)
 - No herói de `exemplos/heroi3d.weasel`, a camada de costas cai de 21 linhas para 9, e as costas saem iguais às desenhadas à mão, menos a ordem do escudo: as formas escritas na camada vão por cima das cópias, e no desenho à mão o escudo fica atrás do braço. Para uma peça que fica **atrás** das cópias, escreva-a numa camada de costas antes desta (`layer costasFundo view=up`).
 
 ### No jogo

@@ -1,0 +1,19 @@
+canvas   120 × 110, fundo #eef0e6
+componentes braco (4×)
+camadas  3
+  frente          11 item(ns)  view=down
+  lado             6 item(ns)  view=right
+  costas           7 item(ns)  view=up
+formas   24
+ossos    corpo, cabeca←corpo, bracoD←corpo, bracoE←corpo
+vistas   down, right, up (principal: down), câmera tilt=30 (o que vai para a frente desce 0.5 px por px)
+  profundidade corpo 0 (lado) · cabeca 0 (lado) · bracoD 0 (lado) · bracoE 0 (lado)
+  grossura     corpo 28/20 · cabeca 28/26 · bracoD 7.6/7.6 · bracoE 8/8  [de lado a lado / de frente para trás]
+  aponta       corpo (as peças, de frente e de lado) · cabeca (as peças, de frente e de lado) · bracoD (as peças, de frente e de lado) · bracoE (as peças, de frente e de lado)
+  pé no chão   acena: 0 1.6 2 2
+  geradas      acena → acena_down, acena_right, acena_up
+animações 3
+  acena_down     4 quadros, 8 fps, once, gerada de acena
+  acena_right    4 quadros, 8 fps, once, gerada de acena
+  acena_up       4 quadros, 8 fps, once, gerada de acena
+godot    character, raiz 60,100

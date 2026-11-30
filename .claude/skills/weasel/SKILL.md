@@ -86,7 +86,7 @@ line meio c=ouro w=1 : 100,28 140,28                 # linha reta
 | outros estilos | `art engraving`, `woodcut`, `halftone`, `comic`, `sketch`… (capítulo 13) |
 | o mesmo tema em vários arquivos | `include "tema.weasel"` (o caminho é a partir do arquivo que inclui) |
 | nas três vistas, o pé que afunda ou flutua (um andar copiado de outro personagem) | `anim walk … ground` (o pé sempre no chão); num pulo, `ground=floor` (só não afunda) |
-| nas três vistas, as costas quase iguais à frente | `layer costas view=up mirror=frente hide=rosto,olhoD`: a frente espelhada na raiz, cada peça no osso dela; o que muda (a nuca) vai escrito na camada, por cima |
+| nas três vistas, as costas quase iguais à frente | `layer costas view=up mirror=frente hide=rosto,olhoD` (ou `copy=braco,perna`, só esses): a frente espelhada na raiz, cada peça no osso dela; o que muda (a nuca) vai escrito na camada, por cima |
 | nas três vistas, as duas mãos que se juntam (a mira) e terminam em alturas diferentes de lado ou na diagonal | `views tilt=30 lateral=flat`: a câmera inclinada só faz descer o que anda para a frente (num personagem novo, comece com ela) |
 
 Para conferir uma opção, a referência tem todo comando, com todas as opções, faixas e padrões: `docs/guia/20-referencia.md`. Procure o título com Grep (por exemplo, `` ### `pattern` ``).

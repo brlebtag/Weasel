@@ -1,0 +1,40 @@
+# Caso de teste do copy= no mirror= da camada (1.107.0): as costas levam da frente só o que está na lista. Os braços
+# são componentes (use braco), e o nome do componente leva todas as formas dele; a espada é uma forma solta. O tronco
+# e a cabeça das costas são outros, escritos na camada: sem o rosto, sem o botão e sem a faixa da frente.
+canvas 120 110 bg=#eef0e6
+palette ink=#2a1d16 line=2 pele=#e8b48c roupa=#4a7ab0 roupaS=#35597f metal=#b9c1cc cabelo=#5a3a22 faixa=#c0392b
+godot root=60,100
+bone corpo pivot=60,100
+bone cabeca parent=corpo pivot=60,40
+bone bracoD parent=corpo pivot=44,52
+bone bracoE parent=corpo pivot=76,52
+
+def braco
+rect manga 0,0 8,28 r=4 c=roupa ink=line
+ellipse mao 4,30 4 c=pele ink=line
+end
+
+layer frente view=down
+rect tronco 46,44 28,52 r=6 c=roupa ink=line bone=corpo
+shape faixaF c=faixa clip=tronco bone=corpo : 46,60 74,60 74,66 46,66
+ellipse botao 60,80 2 c=ink bone=corpo
+use braco 40,48 bone=bracoD
+shape espada c=metal ink=line bone=bracoD : 42,72! 46,72! 44,98!
+use braco 72,48 bone=bracoE
+ellipse cabecaF 60,28 14 c=pele ink=line bone=cabeca
+ellipse olhoD 55,27 2 c=ink bone=cabeca
+ellipse olhoE 65,27 2 c=ink bone=cabeca
+
+layer lado view=right
+use braco 56,48 bone=bracoE
+rect troncoL 50,44 20,52 r=6 c=roupa ink=line bone=corpo
+use braco 56,48 bone=bracoD
+ellipse cabecaL 60,28 13,14 c=pele ink=line bone=cabeca
+
+layer costas view=up mirror=frente copy=braco,espada
+rect troncoC 46,44 28,52 r=6 c=roupaS ink=line bone=corpo
+ellipse nuca 60,28 14 c=cabelo ink=line bone=cabeca
+
+anim acena frames=4 fps=8 once
+key 0 bracoD=0,0,0 bracoE=0,0,0
+key 2 bracoD=0,0,-30 bracoE=0,0,30

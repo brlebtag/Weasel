@@ -1572,7 +1572,14 @@ async function mirrorLayerCase() {
     ['hide= sem mirror=', C + 'layer b hide=r\n'],
     ['o eixo errado', C + 'layer b mirror=a@y10\n'],
     ['o eixo em x=10', C + 'layer b mirror=a@10\n'],
+    // 1.107.0 (variantes-no-jogo.md, etapa 7): copy=, a lista do que a cópia leva
+    ['copy= de um nome que não está lá', C + 'layer b mirror=a copy=r,s\n'],
+    ['copy= sem mirror=', C + 'layer b copy=r\n'],
+    ['hide= de uma forma fora do copy=', C + 'rect q 9,9 3,3\nlayer b mirror=a copy=r hide=q\n'],
   ]) lines.push(`${what}: ${msgs(src)}`);
+  // copy=: os braços (use braco, o nome do componente leva as formas dele) e a espada; o rosto, a faixa e o botão ficam
+  const mc = load(path.join(CASES, 'costas_copia.weasel')), cc = mc.elements.filter((e) => e.mirrorLayer);
+  lines.push(`copy=braco,espada: ${cc.map((e) => `${e.name}(${e.useDef || 'solta'}, ${e.bone})`).join(', ')}; a ordem na camada: ${mc.layerMap.get('costas').items.map((it) => it.el.name).join(', ')}`);
   // a raiz é o root= do godot, mesmo escrito depois das camadas (e não o meio do canvas)
   const mr = W.lang.parse('canvas 100 40\nlayer a\nrect r 10,0 4,4\nlayer b mirror=a\ngodot root=30,40\n', { file: 'x' });
   lines.push(`com godot root=30,40 depois das camadas, a cópia do rect em x=10 (4 de largura) vai para x=${W.scene.segsBox(W.scene.geometry(mr, W.scene.makePose(mr, null, 0), mr.elements.find((e) => e.mirrorLayer)).segs).x} (espelho em 30)`);
