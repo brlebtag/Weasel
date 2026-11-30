@@ -88,7 +88,7 @@ O soldado foi reescrito com o `clip=` na forma (1.96.0): saíram 31 linhas, e a 
 | 3 | `--variant a+b` e o aviso dos adesivos que se sobrepõem (**feita**, 1.103.0) | conferir as combinações que o jogo usa |
 | 4 | `variant … sheet` com `--overlay` (**feita**, 1.104.0) | tira o arquivo à parte |
 | 5 | `--diff` entre duas folhas PNG (**feita**, 1.105.0) | conferir exportações de fora |
-| 6 | `godot-check` | a maior, e precisa do Godot instalado |
+| 6 | `godot-check` (**feita**, 1.106.0) | a maior, e precisa do Godot instalado |
 | 7 | o `clip=` numa peça de um `use` e o `only=` no `mirror=` | tiram repetição, mas já há como fazer |
 
 ## Como ficou o item 1 (1.101.1, 30/11/2026)
@@ -137,8 +137,16 @@ O soldado foi reescrito com o `clip=` na forma (1.96.0): saíram 31 linhas, e a 
 - **O que mudou em relação ao planejado:** nada no jeito. A grade do `.tres` do Godot ficou de fora: o JSON já sai ao lado de toda folha do `-f sheet`.
 - **O teste** (`_adesivo`): a base contra a folha inteira da `apagada` (3539 pontos, só no `golpe_down`, em volta do brilho), a mesma folha contra ela, a mesma variante com `--cols 3` (o mesmo resultado), a folha sem JSON, o erro do tamanho e o do `--variant`.
 
+## Como ficou a etapa 6 (1.106.0, 30/11/2026)
+
+- **O script** ([cli/weasel_check.gd](../../cli/weasel_check.gd)): roda no Godot sem janela (`godot --headless --path <projeto> -s res://<pasta>/weasel_check.gd`) e confere cada cena do Weasel da pasta (ou as que vêm depois de `--`): a cena carrega; cada pista de cada animação acha o nó e a propriedade (e cada `RemoteTransform2D` do esqueleto, a peça); o `Sprite` tem as animações e os quadros que as pistas pedem, e o `mostrar_quadro()` para no quadro certo, indo e voltando; cada adesivo tem a mesma grade e acompanha o `Sprite` em todos os quadros (a animação, o quadro, o `flip_h`, o `offset`, a posição), e o `variante()` mostra e esconde; cada folha inteira tem a mesma grade, e o `variante()` troca no mesmo quadro e volta. Uma linha por conferência, `ok` ou `erro`, e a saída 1 com erro.
+- **O comando** ([cli/weasel.js](../../cli/weasel.js) e [cli/godot-check.js](../../cli/godot-check.js)): `weasel cena.tscn --godot-check`, ou `weasel boneco.weasel -o cena.tscn --godot-check` (exporta antes). Grava o script ao lado da cena. Com o Godot (`--godot`, ou a variável `WEASEL_GODOT`, como no `weasel build --godot-check`), roda: no projeto em que a cena está, ou, fora de um projeto, num projeto temporário com uma cópia da pasta da cena. Sem o Godot, diz o comando para rodar no projeto.
+- **Conferido no Godot 4.7.2:** o boneco do teste com dois adesivos e uma folha inteira (tudo ok); uma cópia estragada de três jeitos (uma pista para um nó que não existe, um quadro do adesivo com outro tamanho, e o `mostrar_quadro()` de antes da 1.104.1): os três achados, com a animação e o quadro; o `heroi3d` (132 quadros) e quatro cenas com esqueleto (`esqueleto`, `recorte_forma`, `vistas_giro`, com 2594 pistas, e `dobra`), todas ok.
+- **O que mudou em relação ao planejado:** o plano falava em `weasel godot-check cena.tscn --godot caminho`; ficou `--godot-check`, a mesma palavra do `weasel build`, com o mesmo jeito de achar o Godot. A conferência anda os quadros também de trás para a frente: foi assim que ela achou o defeito do `mostrar_quadro()`.
+- **O teste** (`_godot_conferir`, sem o Godot): o script gravado é o de `cli/`, o comando que ele sugere num projeto (uma pasta com `project.godot`) e fora dele, e as mensagens de erro.
+
 ## Para decidir
 
 1. **Decidido em 30/11/2026, como recomendado ("pode fazer a etapa 4"):** a folha inteira escolhida no arquivo (`sheet`). O adesivo que apaga (a máscara e um material no Godot) fica de fora por enquanto.
 2. **Decidido em 30/11/2026, como recomendado:** na soma, a cor que as duas trocam é a da última, com um aviso.
-3. **No item 4, o `godot-check`:** um comando do Weasel, que precisa saber onde está o Godot, ou um script `.gd` que o Weasel exporta junto da cena, para rodar com `godot --headless -s`? Recomendação: o script exportado, porque não prende o Weasel a um Godot instalado.
+3. **Decidido em 30/11/2026 (com o "pode fazer a etapa 6"), como recomendado, e com o comando por cima:** o script `.gd` ao lado da cena, que roda sem o Weasel; e o `--godot-check`, que grava o script e, quando sabe onde está o Godot, roda e mostra o resultado.

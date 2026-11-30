@@ -760,6 +760,45 @@ $AnimationPlayer.variante("armado", false)  # some
 - O adesivo não tem normal map: a luz 2D do Godot usa o da base (ou o da folha inteira que estiver no `Sprite`).
 - `--overlay` vale na cena por quadros. Com `rig=bones`, é erro: use `--no-rig`.
 
+## Conferir a cena no Godot (`--godot-check`)
+
+A cena que o Weasel exporta pode ser conferida no Godot de verdade, sem abrir a janela dele:
+
+```bash
+node cli/weasel.js godot/boneco.tscn --godot-check --godot C:/Godot
+```
+
+```
+godot/boneco.tscn no Godot 4.7.2 (no projeto C:/jogo):
+  ok: carrega, com 3 animações
+  ok: as 48 pistas acham o nó e a propriedade
+  ok: o Sprite: 18 quadros, todos na folha, e o mostrar_quadro() para em cada um, indo e voltando
+  ok: 2 adesivos (Adesivo_armado, Adesivo_noite): a mesma grade do Sprite, e acompanham o Sprite nos 18 quadros
+  ok: 1 folha inteira (apagada): a mesma grade, e o variante() troca no mesmo quadro
+a cena está certa
+```
+
+O que ele confere:
+
+- **A cena carrega** e tem o `AnimationPlayer` com o ajudante (`weasel_anim.gd`).
+- **Cada pista de cada animação** acha o nó e a propriedade dela. Na cena com esqueleto (`rig=bones`), cada `RemoteTransform2D` também acha a peça.
+- **O Sprite** (na cena por quadros): as animações e os quadros que as pistas pedem existem na folha, e o `mostrar_quadro()` para no quadro certo, indo para a frente e voltando.
+- **Os adesivos** (`--overlay`): a mesma grade do `Sprite` (as animações, quantos quadros e o tamanho deles), e, em todos os quadros, a mesma animação, o mesmo quadro, o mesmo lado espelhado (`flip_h`) e o mesmo `offset` do `Sprite`. O `variante("nome", true)` mostra o adesivo, e o `false` esconde.
+- **As folhas inteiras** (`variant … sheet`): a mesma grade, e o `variante()` troca a folha no mesmo quadro e volta para a da base.
+
+Cada erro sai numa linha, com a animação e o quadro, e a saída é 1:
+
+```
+  erro: golpe_down, quadro 4 (voltando): o mostrar_quadro() deixou o Sprite em golpe_down 5, e a pista diz golpe_down 4
+  erro: Adesivo_armado: o quadro de golpe_down mede (80.0, 90.0), e no Sprite (88.0, 90.0)
+```
+
+- **O script fica com a cena.** O `--godot-check` grava o `weasel_check.gd` ao lado da cena. Ele roda também sem o Weasel, no projeto do jogo: `godot --headless --path <projeto> -s res://<pasta>/weasel_check.gd` confere todas as cenas do Weasel daquela pasta (ou só as que vierem depois de `--`).
+- **Sem o Godot** (sem `--godot` e sem a variável `WEASEL_GODOT`), o Weasel só grava o script e diz o comando para rodar no projeto.
+- **Onde ele roda:** no projeto do Godot em que a cena está (a pasta com o `project.godot`, subindo a partir da cena). Fora de um projeto, num projeto temporário, com uma cópia da pasta da cena, que é apagado no fim.
+- **Exportar e conferir de uma vez:** `node cli/weasel.js boneco.weasel --overlay -o godot/boneco.tscn --godot-check`. Com um `.weasel`, o `-o` com a cena é obrigatório.
+- O `--godot-check` não vale com `--watch`, e fica fora do `npm test`: nem toda máquina tem o Godot. O do `weasel build` ([acima](#conferir-no-godot-de-verdade---godot-check)) confere a interface; este, a cena do personagem.
+
 ## Opções dos recursos avançados
 
 | Linha | Opção | O que faz | Valores | Se não escrever |

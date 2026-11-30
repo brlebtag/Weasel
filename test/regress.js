@@ -1351,6 +1351,24 @@ async function godotCheckCase() {
     const r = spawnSync(process.execPath, [CLI, 'build', pack, '-o', o, ...args], { encoding: 'utf8', env, cwd: ROOT });
     lines.push(`${args.map((a) => (a === gd ? '<pasta do Godot>' : a)).join(' ')}: saída ${r.status}`, ...r.stderr.split(/\r?\n/).filter((l) => l && !/^Use "weasel/.test(l)));
   }
+  // 1.106.0 (variantes-no-jogo.md, etapa 6): o --godot-check de uma cena, sem o Godot: o weasel_check.gd ao lado da
+  // cena (o mesmo de cli/), o comando para rodar no projeto (uma pasta com project.godot) e as mensagens de erro. A
+  // conferência de verdade, no Godot 4.7.2, fica fora do npm test (veja o plano)
+  lines.push('---- a cena (weasel cena.tscn --godot-check)');
+  const cdir = path.join(OUT, '_gc', 'cena'), proj = path.join(OUT, '_gc', 'projeto'), pdir = path.join(proj, 'personagens');
+  fs.mkdirSync(pdir, { recursive: true });
+  fs.writeFileSync(path.join(proj, 'project.godot'), 'config_version=5\n');
+  const sh = (s) => s.split(ROOT).join('<raiz>').split(path.sep).join('/');
+  const cli = (args) => {
+    const r = spawnSync(process.execPath, [CLI, ...args], { encoding: 'utf8', env, cwd: ROOT });
+    lines.push(`${args.map((x) => (x === gd ? '<pasta do Godot>' : x)).join(' ')}: saída ${r.status}`, ...sh(r.stdout + r.stderr).split(/\r?\n/).filter((l) => l && !/^Use "weasel/.test(l) && !/^salvo /.test(l)));
+  };
+  const rc = 'test/out/_gc/cena/boneco.tscn', rp = 'test/out/_gc/projeto/personagens/boneco.tscn';
+  cli(['test/casos/recorte_forma.weasel', '-o', rc, '--godot-check', '--quiet']);
+  lines.push(`o weasel_check.gd gravado é o de cli/: ${fs.readFileSync(path.join(cdir, 'weasel_check.gd'), 'utf8') === fs.readFileSync(path.join(ROOT, 'cli', 'weasel_check.gd'), 'utf8')}`);
+  cli(['test/casos/recorte_forma.weasel', '-o', rp, '--quiet']);
+  cli([rp, '--godot-check']);
+  for (const args of [[rc], [rc, '--godot', gd], ['test/casos/recorte_forma.weasel', '--godot-check'], ['test/casos/recorte_forma.weasel', '-o', 'x.png', '--godot-check'], [rc, '--godot-check', '-a', 'golpe'], [rc, '--godot-check', '--godot', 'nao/existe.exe'], ['nao_existe.tscn', '--godot-check']]) cli(args);
   await check('_godot_conferir', 'godot_conferir.txt', 'text', lines.join('\n') + '\n');
 }
 

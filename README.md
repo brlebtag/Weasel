@@ -114,6 +114,7 @@ O formato sai da extensão de `-o` (`.png`, `.jpg`, `.gif`, `.webp`, `.svg`, `.t
 | Todas as variantes numa folha só (uma linha por variante; também no `--compare`) | `node cli/weasel.js meu.weasel --contact --variant all -o folha.png` |
 | O equipamento e as outras versões como adesivo: a folha base e, de cada variante, só o que ela muda (no Godot, `variante("armado", true)`) | `node cli/weasel.js meu.weasel --overlay -o godot/meu.tscn` |
 | A interface de um pacote conferida no Godot 4 (a foto e o estilo de cada controle) | `node cli/weasel.js build pacote --godot-check --godot C:/Godot` |
+| A cena do personagem conferida no Godot 4 (as pistas, os quadros, os adesivos) | `node cli/weasel.js godot/meu.tscn --godot-check --godot C:/Godot` |
 | Menos pontos num desenho vetorizado (grava `vetorizado_simple.weasel`) | `node cli/weasel.js vetorizado.weasel --simplify 1.5` |
 | Traçar uma imagem: vira um desenho `.weasel` (formas, cores e degradês da imagem) | `node cli/weasel.js imagem.png -o desenho.weasel` |
 | Olhar uma peça clara num fundo escuro, sem mexer no arquivo | `node cli/weasel.js icone.weasel --bg 5a6070 -s 4 -o olhar.png` |
@@ -735,7 +736,8 @@ cli/video.js        filme na linha de comando: ffmpeg, sequência, GIF, render e
 cli/film-worker.js  thread que renderiza quadros de um filme
 cli/media.js        acha e lê os sons (audio) para a linha de comando
 cli/web.js          servidor local do editor (npm run web), só com o Node; com --dir, a pasta e a galeria
-cli/godot-check.js  o weasel build --godot-check: o projeto do Godot que confere a interface
+cli/godot-check.js  o --godot-check: o projeto do Godot que confere a interface (build) e a cena
+cli/weasel_check.gd o script que confere a cena no Godot (gravado ao lado dela)
 cli/avisos.js       os avisos do que não aparece (o --check, o --info, o corpus e o conferidor do guia)
 cli/gifread.js      lê os quadros de um GIF, para o --diff … --frames
 .nojekyll           arquivo vazio: o GitHub Pages publica o editor como está, sem o Jekyll

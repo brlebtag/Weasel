@@ -139,3 +139,28 @@ weasel: --godot diz onde está o Godot para o --godot-check: use os dois juntos
 weasel: --godot-check: não achei "nao/existe.exe"; diga onde está o Godot 4 com --godot <caminho do executável> (ou da pasta dele)
 --depois: saída 2
 weasel: opção desconhecida no build: "--depois" (o build aceita -o, --art, --bg, --no-sheet, --godot-check, --godot, --watch e --quiet; as outras vão nas linhas export de cada peça)
+---- a cena (weasel cena.tscn --godot-check)
+test/casos/recorte_forma.weasel -o test/out/_gc/cena/boneco.tscn --godot-check --quiet: saída 0
+gravei test/out/_gc/cena/weasel_check.gd, a conferência da cena no Godot. Para rodar, ponha a pasta da cena num projeto do Godot e rode lá:
+  godot --headless --path <projeto> -s res://<pasta>/weasel_check.gd
+Ou diga onde está o Godot 4 (--godot <caminho>, ou a variável WEASEL_GODOT), e o Weasel roda e mostra o resultado.
+o weasel_check.gd gravado é o de cli/: true
+test/casos/recorte_forma.weasel -o test/out/_gc/projeto/personagens/boneco.tscn --quiet: saída 0
+test/out/_gc/projeto/personagens/boneco.tscn --godot-check: saída 0
+gravei test/out/_gc/projeto/personagens/weasel_check.gd, a conferência da cena no Godot. Para rodar, no projeto do jogo:
+  godot --headless --path "<raiz>/test/out/_gc/projeto" -s res://personagens/weasel_check.gd -- res://personagens/boneco.tscn
+Ou diga onde está o Godot 4 (--godot <caminho>, ou a variável WEASEL_GODOT), e o Weasel roda e mostra o resultado.
+test/out/_gc/cena/boneco.tscn: saída 2
+weasel: test/out/_gc/cena/boneco.tscn é uma cena do Godot: para conferir, use --godot-check (e --godot <caminho do Godot>)
+test/out/_gc/cena/boneco.tscn --godot <pasta do Godot>: saída 2
+weasel: --godot diz onde está o Godot para o --godot-check: use os dois juntos
+test/casos/recorte_forma.weasel --godot-check: saída 2
+weasel: --godot-check confere a cena do Godot: exporte com -o cena.tscn (ou confira uma cena pronta: weasel cena.tscn --godot-check)
+test/casos/recorte_forma.weasel -o x.png --godot-check: saída 2
+weasel: --godot-check confere a cena do Godot: exporte com -o cena.tscn (ou confira uma cena pronta: weasel cena.tscn --godot-check)
+test/out/_gc/cena/boneco.tscn --godot-check -a golpe: saída 2
+weasel: uma cena pronta (.tscn) só se confere: tire o -a
+test/out/_gc/cena/boneco.tscn --godot-check --godot nao/existe.exe: saída 2
+weasel: --godot-check: não achei "nao/existe.exe"; diga onde está o Godot 4 com --godot <caminho do executável> (ou da pasta dele)
+nao_existe.tscn --godot-check: saída 2
+weasel: não achei a cena "nao_existe.tscn"

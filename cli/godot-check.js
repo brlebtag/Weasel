@@ -221,4 +221,69 @@ function runCheck(o) {
   }
 }
 
-module.exports = { findGodot, godotProject, compare, runCheck, STATES };
+// ---------- weasel cena.tscn --godot-check: a cena do personagem conferida no Godot (docs/planos/variantes-no-jogo.md,
+// etapa 6). O script é o cli/weasel_check.gd, gravado ao lado da cena: ele roda também sem o Weasel, no projeto do
+// jogo (godot --headless --path <projeto> -s res://<pasta>/weasel_check.gd). Com o Godot, a linha de comando roda o
+// script: no projeto em que a cena está (a pasta com o project.godot, subindo a partir da cena), ou, fora de um
+// projeto, num projeto temporário com uma cópia da pasta da cena.
+const CHECK_SCRIPT = path.join(__dirname, 'weasel_check.gd');
+
+// a pasta do projeto do Godot que tem o arquivo (subindo), ou null
+function projectOf(file) {
+  let d = path.dirname(path.resolve(file));
+  for (;;) {
+    if (fs.existsSync(path.join(d, 'project.godot'))) return d;
+    const up = path.dirname(d);
+    if (up === d) return null;
+    d = up;
+  }
+}
+
+// grava o weasel_check.gd ao lado da cena; devolve o caminho dele, o projeto e o comando para rodar nele
+function writeSceneScript(scene) {
+  const dest = path.join(path.dirname(path.resolve(scene)), 'weasel_check.gd');
+  fs.writeFileSync(dest, fs.readFileSync(CHECK_SCRIPT, 'utf8'));
+  const proj = projectOf(scene);
+  const res = (p) => 'res://' + path.relative(proj, p).split(path.sep).join('/');
+  const how = proj ? `godot --headless --path "${proj}" -s ${res(dest)} -- ${res(path.resolve(scene))}` : null;
+  return { dest, proj, how };
+}
+
+// roda o script no Godot: { ok, version, lines: [{ kind: 'ok' ou 'erro', text }], end, errs, where }
+function runSceneCheck(exe, scene) {
+  const abs = path.resolve(scene);
+  let proj = projectOf(abs), tmp = null, target = abs;
+  if (!proj) {
+    tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'weasel-godot-'));
+    const into = path.join(tmp, 'cena');
+    fs.cpSync(path.dirname(abs), into, { recursive: true, filter: (p) => !/[\\/]\.godot([\\/]|$)/.test(p) && !/\.import$/.test(p) });
+    fs.writeFileSync(path.join(tmp, 'project.godot'), 'config_version=5\n\n[application]\nconfig/name="Weasel: conferir a cena"\n');
+    proj = tmp;
+    target = path.join(into, path.basename(abs));
+  }
+  const res = (p) => 'res://' + path.relative(proj, p).split(path.sep).join('/');
+  try {
+    const ver = spawnSync(exe, ['--version'], { encoding: 'utf8', timeout: 30000 });
+    if (ver.error) return { ok: false, lines: [], errs: [`não consegui abrir o Godot (${ver.error.code || ver.error.message})`] };
+    const version = ((ver.stdout || '').match(/\d+\.\d+(\.\d+)?/) || ['?'])[0];
+    const pre = /^4\./.test(version) ? [] : [`o Godot ${version} não é o 4: a cena é do Godot 4`];
+    spawnSync(exe, ['--headless', '--path', proj, '--import'], { encoding: 'utf8', timeout: 300000 });
+    const script = path.join(path.dirname(target), 'weasel_check.gd');
+    const r = spawnSync(exe, ['--headless', '--path', proj, '-s', res(script), '--', res(target)], { encoding: 'utf8', timeout: 300000 });
+    const out = r.stdout || '';
+    const lines = [];
+    let end = null;
+    for (const l of out.split(/\r?\n/)) {
+      const m = /^weasel-check: (ok|erro): [^:]*: (.*)$/.exec(l);
+      if (m) lines.push({ kind: m[1], text: m[2] });
+      else if (/^weasel-check: fim: /.test(l)) end = l.replace(/^weasel-check: fim: /, '');
+    }
+    const errs = [...pre, ...`${r.stderr || ''}\n${out}`.split(/\r?\n/).filter((l) => /^\s*(ERROR|SCRIPT ERROR):/.test(l)).map((l) => l.trim())];
+    if (end === null) errs.unshift(`o Godot ${version} não terminou a conferência${r.error ? ` (${r.error.code || r.error.message})` : ''}`);
+    return { ok: end !== null && r.status === 0 && !lines.some((x) => x.kind === 'erro'), version, lines, end, errs, where: tmp ? 'num projeto temporário, com uma cópia da pasta da cena' : `no projeto ${proj}` };
+  } finally {
+    if (tmp) fs.rmSync(tmp, { recursive: true, force: true });
+  }
+}
+
+module.exports = { findGodot, godotProject, compare, runCheck, STATES, projectOf, writeSceneScript, runSceneCheck };

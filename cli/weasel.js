@@ -75,6 +75,12 @@ Saída:
                           sem -a, contra um .weasel, todas as animações, com um resumo de cada uma.
                           Com uma folha PNG na entrada (folha.png --diff outra.png), as duas folhas
                           quadro a quadro, pela grade do JSON ao lado de cada uma (ou da outra)
+      --godot-check       a cena do Godot conferida no Godot 4 (cena.tscn --godot-check, ou um .weasel
+                          com -o cena.tscn): grava o weasel_check.gd ao lado da cena e, com o Godot,
+                          roda: a cena carrega? as pistas acham os nós? o Sprite para no quadro
+                          pedido, indo e voltando? os adesivos e as folhas inteiras acompanham?
+      --godot <caminho>   onde está o Godot 4 (o executável ou a pasta dele; ou a variável
+                          WEASEL_GODOT); sem ele, o --godot-check diz como rodar o script no projeto
       --grid[=passo]      png/jpg: a régua por cima do desenho, uma linha a cada 10 unidades do arquivo
                           (na pixel art, a cada bloco), mais forte a cada 5, com os números em cima e
                           à esquerda, fora do desenho (as coordenadas do --at)
@@ -227,6 +233,7 @@ Exemplos:
   weasel botao.weasel --diff antes.weasel -o mudou.png  -> o que mudou, em vermelho
   weasel heroi.weasel --diff antes.gif -a walk --frames  -> os quadros do andar que mudaram
   weasel boneco.png --diff boneco_apagada.png           -> duas folhas prontas, por animação e quadro
+  weasel godot/boneco.tscn --godot-check --godot C:/Godot -> a cena conferida no Godot
   weasel botao.weasel --art "pixel size=2" -t -o botao_pixel.png
   weasel botao.weasel -o ui/botao.tres             -> botao.png, botao.tres, botao_hover.png…
   weasel build vitoriano                            -> vitoriano/assets/…, _folha.png e _tema.tres
@@ -248,7 +255,7 @@ function parseArgs(argv) {
   const o = {
     input: null, code: null, out: null, format: null, anim: null, frame: 0, frameSet: false, frames: false, variant: null, scale: 1, transparent: false, trim: false, margin: 8, quality: 92,
     layout: 'grid', cols: 0, padding: 2, speed: 1, dither: false, guides: false, joints: false, watch: false, check: false, info: false, force: false, quiet: false,
-    simplify: null, move: null, overlay: false, colors: null, tol: null, blur: null, noBg: null, outScale: null, prefix: null, bone: null, bones: null, time: null, shot: null, shots: false, from: null, to: null, jobs: null, crf: null, small: false, ffmpeg: null, minLength: null, sticker: false,
+    simplify: null, move: null, overlay: false, godotCheck: false, godot: null, colors: null, tol: null, blur: null, noBg: null, outScale: null, prefix: null, bone: null, bones: null, time: null, shot: null, shots: false, from: null, to: null, jobs: null, crf: null, small: false, ffmpeg: null, minLength: null, sticker: false,
     normal: null, mirror: true, audio: true, subs: 'srt', burnSubs: false, lang: null, edl: false, fcpxml: false, ext: 'mp4',
     bg: null, art: null, expr: null, sheet: true, sets: null, vary: [], at: null, grid: null, diff: null,
   };
@@ -357,6 +364,8 @@ function parseArgs(argv) {
       case '--compare': o.compare = inline !== undefined ? inline.split(',').filter(Boolean) : true; break;
       case '--simplify': o.simplify = num('--simplify', val(), 0.01, 1000); break;
       case '--overlay': o.overlay = true; break;
+      case '--godot-check': o.godotCheck = true; break;
+      case '--godot': o.godot = val(); break;
       case '--move': {
         const v = val(), p = v.split(',');
         if (p.length !== 2 || p.some((x) => x.trim() === '' || isNaN(Number(x)))) usage(`--move dx,dy: dois números separados por vírgula, como --move 0,40 (não "${v}")`);
@@ -976,6 +985,7 @@ async function uiExport(model, o, format, source, parse) {
 
 // Uma rodada completa: lê, confere e exporta. Devolve o código de saída e os arquivos lidos.
 async function run(o) {
+  if (o.godotCheck || o.godot || (o.input && /\.tscn$/i.test(o.input))) return sceneCheck(o);
   if (o.input && TRACE_EXT.includes(path.extname(o.input).toLowerCase()) && o.diff !== null) return sheetDiff(o);
   if (o.input && TRACE_EXT.includes(path.extname(o.input).toLowerCase())) return traceImage(o);
   for (const [k, flag] of [['colors', '--colors'], ['tol', '--tol'], ['blur', '--blur'], ['noBg', '--no-bg'], ['outScale', '--out-scale'], ['prefix', '--prefix'], ['bone', '--bone'], ['bones', '--bones']]) if (o[k] !== null) usage(`${flag} vale para o traçado de uma imagem (a entrada .png, .jpg ou .webp)`);
@@ -1264,6 +1274,46 @@ function diffAll(model, o, format, source, other) {
     if (o.out) for (const c of r.changed) diffSave(c.D, withSuffix(o.out, `_${r.anim}_${String(c.f).padStart(3, '0')}`), o, format, rect, model);
   }
 }
+// cena.tscn --godot-check (ou um .weasel com -o cena.tscn --godot-check, que exporta antes): grava o weasel_check.gd ao
+// lado da cena e, com o Godot (--godot, ou a variável WEASEL_GODOT), roda a conferência e mostra o que ela diz: a cena
+// carrega? as pistas acham os nós? o Sprite para no quadro pedido? os adesivos e as folhas inteiras acompanham? Sem o
+// Godot, diz como rodar o script no projeto do jogo.
+async function sceneCheck(o) {
+  if (!o.godotCheck) usage(o.godot ? '--godot diz onde está o Godot para o --godot-check: use os dois juntos' : `${o.input} é uma cena do Godot: para conferir, use --godot-check (e --godot <caminho do Godot>)`);
+  if (o.watch) usage('use --godot-check sem --watch (a conferência abre o Godot a cada vez)');
+  let scene = o.input, code = 0, watched = new Set();
+  if (!scene || scene === '-' || o.code !== null) usage('--godot-check confere uma cena: weasel cena.tscn --godot-check, ou weasel boneco.weasel -o cena.tscn --godot-check');
+  if (!/\.tscn$/i.test(scene)) {
+    // primeiro a exportação de sempre, depois a conferência da cena que ela gravou
+    if (!o.out || !/\.tscn$/i.test(o.out)) usage('--godot-check confere a cena do Godot: exporte com -o cena.tscn (ou confira uma cena pronta: weasel cena.tscn --godot-check)');
+    if (o.variant === 'all') usage('--godot-check confere uma cena por vez: tire o --variant all');
+    const r = await run(Object.assign({}, o, { godotCheck: false, godot: null }));
+    if (r.code) return r;
+    code = r.code;
+    watched = r.watched;
+    scene = o.out;
+  } else {
+    for (const k of ['out', 'format', 'variant', 'anim', 'expr', 'art']) if (o[k]) usage(`uma cena pronta (.tscn) só se confere: tire o ${k === 'out' ? '-o' : k === 'format' ? '-f' : k === 'anim' ? '-a' : '--' + k}`);
+  }
+  if (!fs.existsSync(scene)) usage(`não achei a cena "${scene}"`);
+  const g = GC.findGodot(o.godot);
+  if (g && g.error) usage(`--godot-check: ${g.error}; diga onde está o Godot 4 com --godot <caminho do executável> (ou da pasta dele)`);
+  const w = GC.writeSceneScript(scene);
+  const shownF = (f) => path.relative(process.cwd(), f).split(path.sep).join('/');
+  if (!g) {
+    console.log(`gravei ${shownF(w.dest)}, a conferência da cena no Godot. Para rodar, ${w.how ? `no projeto do jogo:\n  ${w.how}` : 'ponha a pasta da cena num projeto do Godot e rode lá:\n  godot --headless --path <projeto> -s res://<pasta>/weasel_check.gd'}\nOu diga onde está o Godot 4 (--godot <caminho>, ou a variável WEASEL_GODOT), e o Weasel roda e mostra o resultado.`);
+    return { code, watched };
+  }
+  const r = GC.runSceneCheck(g.exe, scene);
+  const head = `${shownF(scene)} no Godot${r.version ? ` ${r.version}` : ''} (${r.where || 'sem projeto'})`;
+  console.log(`${head}:`);
+  for (const l of r.lines) console.log(l.kind === 'ok' ? `  ok: ${l.text}` : paint('31', `  erro: ${l.text}`));
+  for (const e of r.errs.slice(0, 8)) console.log(paint('33', `  o Godot disse: ${e}`));
+  if (r.errs.length > 8) console.log(paint('33', `  e mais ${r.errs.length - 8} mensagens do Godot`));
+  console.log(r.ok ? 'a cena está certa' : paint('31', `a cena tem ${r.lines.filter((l) => l.kind === 'erro').length || 'algum'} erro${r.lines.filter((l) => l.kind === 'erro').length === 1 ? '' : 's'}${r.end === null || r.end === undefined ? ' (a conferência não terminou)' : ''}`));
+  return { code: r.ok ? code : 1, watched };
+}
+
 // folha.png --diff outra.png: duas folhas prontas (as de agora e as de antes, a base e a de uma variante, uma
 // exportada por fora), quadro a quadro. A grade vem do JSON ao lado de cada folha (o da TexturePacker/Phaser que o
 // -f sheet grava); a folha sem JSON usa o da outra (o --overlay grava um JSON só, o da base). Cada quadro é recortado
