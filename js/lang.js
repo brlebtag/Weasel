@@ -33,7 +33,7 @@
     finish: ['inner', 'pixel', 'bloom', 'vignette', 'grain', 'posterize', 'oldfilm', 'vhs', 'crt', 'glitch'],
     art: ['size', 'palette', 'dither', 'chars', 'steps', 'shadow', 'gap', 'angle', 'tones', 'c', 'w', 'inks', 'shift', 'lead', 'grout', 'levels', 'paper', 'boil', 'seed', 'actor'],
     unity: ['unit', 'root', 'collider'],
-    layer: ['clip', 'cut', 'rough', 'boil', 'only', 'view', 'angle', 'opacity', 'blend', 'blur', 'glow', 'shadow', 'tint', 'brightness', 'saturate', 'contrast', 'hue', 'trail', 'cast', 'from', 'rim', 'shade', 'depth', 'yaw', 'pitch', 'persp', 'pivot', 'horizon', 'iso'],
+    layer: ['clip', 'cut', 'rough', 'boil', 'only', 'view', 'angle', 'opacity', 'blend', 'blur', 'glow', 'shadow', 'tint', 'brightness', 'saturate', 'contrast', 'hue', 'trail', 'cast', 'from', 'rim', 'shade', 'depth', 'yaw', 'pitch', 'persp', 'pivot', 'horizon', 'iso', 'mirror', 'hide'],
     bone: ['parent', 'pivot', 'sway', 'bob', 'jitter', 'spring', 'path', 'turn', 'yaw', 'pitch', 'persp', 'round', 'side', 'lat', 'tip', 'shorten', 'back'],
     // três vistas (docs/planos/tres-vistas.md): tilt= é o ângulo da câmera do jogo, em graus
     views: ['tilt', 'lateral'],
@@ -1263,6 +1263,11 @@
           if (A.has('rough')) Ly.rough = readRough(st, A.get('rough'), 1);
           if (A.has('boil')) Ly.boil = Math.round(number(st, A.get('boil'), 0, 0, 1000));
           if (A.has('cut')) Ly.cut = A.get('cut').text;
+          // mirror=camada: a camada começa com as formas de outra, espelhadas em volta da raiz (as costas a partir da
+          // frente); hide= deixa de fora as formas com esses nomes. A cópia é feita quando a passada principal chega
+          // nesta camada (mirrorLayer)
+          if (A.has('mirror')) Ly.mirrorSpec = { st, a: A.get('mirror'), hide: A.get('hide') || null };
+          else if (A.has('hide')) bad(st, A.get('hide'), 'hide= vale junto com mirror= (as formas da outra camada que ficam de fora)', 'warn');
           if (A.has('only')) Ly.only = A.get('only').text.split(',').filter(Boolean);
           // três vistas: view= diz de que vista a camada é (ela aparece nas animações dessa vista); angle= corrige o
           // ângulo medido de uma diagonal (graus a partir da frente, ou das costas)
@@ -1729,6 +1734,50 @@
 
     // a prévia de um def: as formas vão para a lista dela, todas na camada dela (sem inkon)
     let sink = null;
+    // layer … mirror=fonte[@x] hide=a,b: a camada começa com as formas da camada fonte (escrita antes), espelhadas numa
+    // linha em pé em x (sem @, a raiz: o x do root= do godot, ou o meio do canvas; é o espelho que a vista de costas faz,
+    // então cada peça continua no osso dela e cai no lugar dele de costas). As cópias ganham um inst só delas, para os
+    // cut=, clip= e back= acharem as cópias, e não as da fonte; as formas escritas na camada vêm depois, por cima.
+    function mirrorLayer(Ly) {
+      const { st, a, hide } = Ly.mirrorSpec, at = a.text.indexOf('@');
+      const srcName = at >= 0 ? a.text.slice(0, at) : a.text, axis = at >= 0 ? a.text.slice(at + 1) : '';
+      const src = m.layerMap.get(srcName);
+      if (!src) { bad(st, a, `mirror: camada "${srcName}" não existe`); return; }
+      if (src === Ly) { bad(st, a, 'mirror: a camada não pode espelhar a si mesma'); return; }
+      if (src.line > Ly.line) { bad(st, a, `mirror: a camada "${srcName}" vem depois desta no arquivo; escreva a camada ${Ly.name} depois dela`); return; }
+      if (src.mirrorSpec) bad(st, a, `mirror: "${srcName}" já é espelho de outra camada; a cópia leva as formas dela como estão (com as escritas nela)`, 'warn');
+      // a raiz: o root= da linha godot (lida depois desta passada, então daqui, direto da linha), ou o meio do canvas
+      const gs = top.find((s) => s.cmd === 'godot' && s.attrs.has('root')), gv = gs ? nums(gs.attrs.get('root').text) : null;
+      let x = gv && gv.length === 2 && !gv.some(isNaN) ? gv[0] : m.canvas.w / 2;
+      if (axis) {
+        const v = num(axis.replace(/^x/i, ''));
+        if (isNaN(v) || /^y/i.test(axis)) { bad(st, a, 'use mirror=camada (espelho na raiz) ou mirror=camada@x (espelho em pé nesse x)'); return; }
+        x = v;
+      }
+      const R = [-1, 0, 0, 1, 2 * x, 0], inst = ++instCount, names = hide ? hide.text.split(',').filter(Boolean) : [], seen = new Set(), made = new Map();
+      for (const it of src.items) {
+        const el = it.el;
+        if (el.layer !== src) continue; // o contorno de outra camada (inkon=) fica lá
+        if (el.name && names.includes(el.name)) { seen.add(el.name); continue; }
+        let c = made.get(el);
+        if (!c) {
+          c = Object.assign({}, el);
+          for (const k of Object.keys(c)) if (k[0] === '_') delete c[k];
+          c.xf = el.xf ? M.mul(R, el.xf) : R;
+          c.inst = inst;
+          c.layer = Ly;
+          c.inkon = null;
+          c.mirrorLayer = srcName;
+          made.set(el, c);
+          c.id = m.elements.length;
+          m.elements.push(c);
+          if (c.name) { if (!m.named.has(c.name)) m.named.set(c.name, []); m.named.get(c.name).push(c); }
+          Ly.items.push({ el: c, part: 'all' });
+        }
+      }
+      for (const n of names) if (!seen.has(n)) bad(st, hide, `hide: "${n}" não é uma forma da camada ${srcName}`, 'warn');
+    }
+
     function addElement(el) {
       const E = sink || m;
       el.id = E.elements.length;
@@ -2216,7 +2265,7 @@
 
     for (const st of top) {
       const A = st.attrs;
-      if (st.cmd === 'layer') { if (st.layer) cur = st.layer; continue; }
+      if (st.cmd === 'layer') { if (st.layer) { cur = st.layer; if (cur.mirrorSpec) mirrorLayer(cur); } continue; }
       if (st.cmd === 'anim') {
         const name = ident(st, st.pos[0], 'da animação');
         if (!name) { curAnim = null; continue; }

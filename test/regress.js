@@ -1496,6 +1496,48 @@ async function turnCase() {
   await check('_virada', 'virada.txt', 'text', lines.join('\n') + '\n');
 }
 
+// layer … mirror= (1.101.0): as cópias de test/casos/costas_espelho.weasel (o que entrou, o que o hide= tirou, o furo e
+// a base da sombra copiados, cada peça no osso dela, a espada espelhada em volta da raiz), o herói de exemplos com as
+// costas feitas assim (os quadros de costas contra os desenhados à mão: só a ordem do escudo e as peças do rosto
+// mudam) e as mensagens (a camada que não existe, a que vem depois, o hide= de uma forma que não está lá, o hide= sem
+// mirror=, o eixo errado).
+async function mirrorLayerCase() {
+  console.log(paint('1', '_costas_espelho'));
+  const lines = [], m = load(path.join(CASES, 'costas_espelho.weasel'));
+  const cs = m.elements.filter((e) => e.mirrorLayer), by = (n, list) => (list || cs).find((e) => e.name === n);
+  lines.push(`cópias: ${cs.map((e) => `${e.name}(${e.bone})`).join(', ')}; o hide= tirou: ${['olhoD', 'olhoE'].filter((n) => !by(n)).join(', ')}`);
+  lines.push(`o furo do tronco copiado é o furo copiado: ${by('tronco').cuts.every((h) => h.mirrorLayer)}; a base da sombra copiada é o tronco copiado: ${by('troncoS').clipBase === by('tronco')}; a ordem na camada: ${m.layerMap.get('costas').items.map((it) => it.el.name).join(', ')}`);
+  const g = W.scene.segsBox(W.scene.geometry(m, W.scene.makePose(m, null, 0), by('espada')).segs), gf = W.scene.segsBox(W.scene.geometry(m, W.scene.makePose(m, null, 0), by('espada', m.elements.filter((e) => !e.mirrorLayer))).segs);
+  lines.push(`a espada de frente vai de x=${gf.x} a ${gf.x + gf.w}; a cópia, de x=${g.x} a ${g.x + g.w} (espelho em x=60, a raiz)`);
+  const msgs = (src) => W.lang.parse(src, { file: 'x' }).errors.map((e) => `${e.level}: ${e.msg}`).join(' | ') || 'nenhum';
+  const C = 'canvas 40 40\nlayer a\nrect r 0,0 5,5\n';
+  for (const [what, src] of [
+    ['a camada que não existe', C + 'layer b mirror=nada\n'],
+    ['a fonte depois', 'canvas 40 40\nlayer b mirror=a\nlayer a\nrect r 0,0 5,5\n'],
+    ['hide= de uma forma que não está lá', C + 'layer b mirror=a hide=r,s\n'],
+    ['hide= sem mirror=', C + 'layer b hide=r\n'],
+    ['o eixo errado', C + 'layer b mirror=a@y10\n'],
+    ['o eixo em x=10', C + 'layer b mirror=a@10\n'],
+  ]) lines.push(`${what}: ${msgs(src)}`);
+  // a raiz é o root= do godot, mesmo escrito depois das camadas (e não o meio do canvas)
+  const mr = W.lang.parse('canvas 100 40\nlayer a\nrect r 10,0 4,4\nlayer b mirror=a\ngodot root=30,40\n', { file: 'x' });
+  lines.push(`com godot root=30,40 depois das camadas, a cópia do rect em x=10 (4 de largura) vai para x=${W.scene.segsBox(W.scene.geometry(mr, W.scene.makePose(mr, null, 0), mr.elements.find((e) => e.mirrorLayer)).segs).x} (espelho em 30)`);
+  // o herói: as costas pela frente espelhada, contra as desenhadas à mão
+  const src = fs.readFileSync(path.join(EX, 'heroi3d.weasel'), 'utf8').replace(/\r\n/g, '\n').split('\n');
+  const a = src.findIndex((l) => l.startsWith('layer costas')), b = src.findIndex((l, i) => i > a && l.startsWith('# ----------'));
+  const keep = src.slice(a + 1, b).filter((l) => /^(ellipse (escudoC|orelhaDc|orelhaEc|nuca|no)|shape (cabeloC|pontasC)|stroke faixaC) /.test(l));
+  const hero = [...src.slice(0, a), 'layer costas view=up mirror=frente hide=pontas,rosto,cabelo,faixa,olhoD,olhoE,boca,orelhaD,orelhaE,escudo,bossa,fivela', ...keep, '', ...src.slice(b)].join('\n');
+  const mh = W.lang.parse(hero, { file: 'heroi3d.weasel' }), mo = W.lang.parse(src.join('\n'), { file: 'heroi3d.weasel' });
+  lines.push(`herói: a camada de costas tinha ${b - a - 1} linhas e ficou com ${keep.length + 1}; avisos: ${mh.errors.map((e) => e.msg).join(' | ') || 'nenhum'}`);
+  for (const [an, f] of [['idle_up', 0], ['walk_up', 2], ['attack_up', 3]]) {
+    const p = X.imageCanvas(mh, an, f, {}).getContext('2d').getImageData(0, 0, 160, 160).data, q = X.imageCanvas(mo, an, f, {}).getContext('2d').getImageData(0, 0, 160, 160).data;
+    let n = 0;
+    for (let i = 0; i < p.length; i += 4) if (Math.max(Math.abs(p[i] - q[i]), Math.abs(p[i + 1] - q[i + 1]), Math.abs(p[i + 2] - q[i + 2])) > 100) n++;
+    lines.push(`  ${an} ${f}: ${n} pontos diferentes das costas desenhadas à mão`);
+  }
+  await check('_costas_espelho', 'espelho.txt', 'text', lines.join('\n') + '\n');
+}
+
 // views lateral=flat (1.100.0): o herói de exemplos/heroi3d.weasel ganha a mira (os dois braços para a frente e para o
 // meio, até as mãos se encontrarem). A distância de altura entre as mãos em cada vista, com lateral=tilt (a conta de
 // sempre) e com lateral=flat; sem a palavra, igual a lateral=tilt (nada muda); de frente e de costas, as duas contas
@@ -2056,6 +2098,7 @@ async function main() {
   if (!only.length || only.some((o) => '_vistas'.includes(o))) await viewsCase();
   if (!only.length || only.some((o) => '_vistas_escondida'.includes(o))) await hiddenViewCase();
   if (!only.length || only.some((o) => '_vistas_lateral'.includes(o))) await lateralCase();
+  if (!only.length || only.some((o) => '_costas_espelho'.includes(o))) await mirrorLayerCase();
   if (!only.length || only.some((o) => '_velocidade'.includes(o))) await speedCase();
   if (!only.length || only.some((o) => '_conferencia'.includes(o))) await contactCase();
   if (!only.length || only.some((o) => '_pacote'.includes(o))) await packCase();

@@ -1501,6 +1501,8 @@ rect tabua 190,15 90,40 r=4 c=#a0522d
 | `rough=força[,tamanho[,sorteio]]` | a borda tremida de todas as formas da camada (as que têm `rough=` próprio ficam com o delas); ver as [opções de todas as formas](#opções-de-todas-as-formas) | como no `rough=` das formas | sem tremido | não |
 | `boil=` | com `rough=`, sorteia o tremido de novo a cada tantos quadros | um número de quadros | 0 (parado) | não |
 | `only=` | a camada só aparece nessas animações | nomes de [`anim`](#anim), separados por vírgula; `pose` é a pose parada (sem animação); num filme, também nomes de [`shot`](#shot) | aparece sempre | não |
+| `mirror=` | a camada começa com uma cópia de cada forma de outra camada, espelhada numa linha em pé (as costas a partir da frente); cada cópia fica no osso dela, e as formas escritas na camada vêm por cima | o nome de uma camada escrita antes; `camada@x` escolhe o x do espelho | a raiz: o x do `root=` do `godot`, ou o meio do `canvas` | não |
+| `hide=` | com `mirror=`, as formas da outra camada que não entram na cópia | nomes de formas, separados por vírgula (um nome que não está lá avisa) | todas entram | não |
 
 **Cuidado:**
 - Dois `layer` com o mesmo nome dão erro ("camada já existe").

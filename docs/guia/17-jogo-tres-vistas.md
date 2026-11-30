@@ -893,6 +893,22 @@ views tilt=30 lateral=flat
 - Com os dois lados desenhados, **cada diagonal precisa da diagonal do outro lado**. Espelhar a `down_right` trocaria a mão do herói só na diagonal, então, sem a `down_left`, o Weasel avisa e não gera as animações `_down_left`.
 - Com os dois lados, a profundidade de cada osso é a média dos dois. Se eles discordam mais de 4 pixels, o Weasel avisa, e o `side=` decide.
 
+### As costas a partir da frente: `mirror=` na camada
+
+As costas costumam ser quase a frente espelhada: os mesmos braços, as mesmas pernas, a mesma roupa, sem o rosto. Em vez de desenhar tudo de novo, a camada de costas pode começar com a frente espelhada:
+
+```
+layer costas view=up mirror=frente hide=rosto,olhoD,olhoE,boca
+ellipse nuca 80,65 20,20 c=cabelo ink=line bone=cabeca
+```
+
+- `mirror=frente`: a camada começa com uma cópia de cada forma da camada `frente`, espelhada numa linha em pé na **raiz** (o x do `root=` do `godot`; sem ele, o meio do papel). É o mesmo espelho que a vista de costas faz, então cada peça continua no osso dela e cai no lugar certo: a espada da mão direita, que de frente fica à esquerda de quem olha, de costas fica à direita.
+- `hide=`: as formas da frente que ficam de fora (o rosto, a fivela, o que não aparece de costas).
+- As formas escritas na camada vêm **depois** das cópias, por cima: a nuca, o cabelo de costas, o que muda.
+- Os ossos **não** trocam de lado: o espelho já faz isso. Se precisar de outro eixo, `mirror=frente@80` espelha em x=80.
+- O furo (`cut=`) e a sombra recortada (`clip=` na forma) de cada cópia usam o furo e a base copiados, e não os da frente.
+- No herói de `exemplos/heroi3d.weasel`, a camada de costas cai de 21 linhas para 9, e as costas saem iguais às desenhadas à mão, menos a ordem do escudo: as formas escritas na camada vão por cima das cópias, e no desenho à mão o escudo fica atrás do braço. Para uma peça que fica **atrás** das cópias, escreva-a numa camada de costas antes desta (`layer costasFundo view=up`).
+
 ### No jogo
 
 O ajudante `tocar("walk", velocity)` escolhe entre oito direções quando há diagonais ([capítulo 15](15-jogo-personagem.md#direções-jogos-vistos-de-cima)). O herói só tem as diagonais de baixo: andando na diagonal para cima, o `tocar()` usa a reta mais perto (`walk_up` ou o lado).
@@ -1570,6 +1586,7 @@ Com o furão aberto (**Arquivo › Exemplos › Furão em três vistas**):
 |---|---|---|---|---|
 | `layer` | `view=`, `angle=` | a vista da camada e o ângulo da diagonal | `down`, `down_right`, `right`, `up_right`, `up`, `up_left`, `left`, `down_left`; 1 a 89 | sem vista; o ângulo medido |
 | `views` | `tilt=` | quantos graus a câmera olha de cima | 0 a 80 | 30 |
+| `layer` | `mirror=`, `hide=` | a camada começa com outra espelhada na raiz (as costas a partir da frente), menos as formas do `hide=` | o nome de uma camada; nomes de formas | nenhuma cópia |
 | `views` | `lateral=` | `flat`: a câmera inclinada só faz descer o que anda para a frente, nunca o de lado a lado (as mãos que se juntam ficam na mesma altura em todas as vistas) | `tilt` ou `flat` | `tilt` |
 | `bone` | `side=x[,y]`, `lat=` | o x do osso de lado (e a altura da junta desenhada de lado); o x do osso de frente (jogo de plataforma) | números, em pixels | medidos no desenho; a junta, a da frente |
 | `bone` | `back=x,y` | a junta desenhada de costas | dois números, em pixels | a da frente, espelhada |

@@ -1,0 +1,14 @@
+cópias: furo(null), tronco(corpo), troncoS(corpo), bracoDf(bracoD), espada(bracoD), bracoEf(bracoE), cabecaF(cabeca); o hide= tirou: olhoD, olhoE
+o furo do tronco copiado é o furo copiado: true; a base da sombra copiada é o tronco copiado: true; a ordem na camada: furo, tronco, troncoS, bracoDf, espada, bracoEf, cabecaF, nuca
+a espada de frente vai de x=42 a 46; a cópia, de x=74 a 78 (espelho em x=60, a raiz)
+a camada que não existe: error: mirror: camada "nada" não existe
+a fonte depois: error: mirror: a camada "a" vem depois desta no arquivo; escreva a camada b depois dela
+hide= de uma forma que não está lá: warn: hide: "s" não é uma forma da camada a
+hide= sem mirror=: warn: hide= vale junto com mirror= (as formas da outra camada que ficam de fora)
+o eixo errado: error: use mirror=camada (espelho na raiz) ou mirror=camada@x (espelho em pé nesse x)
+o eixo em x=10: nenhum
+com godot root=30,40 depois das camadas, a cópia do rect em x=10 (4 de largura) vai para x=46 (espelho em 30)
+herói: a camada de costas tinha 21 linhas e ficou com 9; avisos: nenhum
+  idle_up 0: 73 pontos diferentes das costas desenhadas à mão
+  walk_up 2: 73 pontos diferentes das costas desenhadas à mão
+  attack_up 3: 104 pontos diferentes das costas desenhadas à mão

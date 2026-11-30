@@ -298,7 +298,7 @@ ellipse reflexo 218,156 22,14 rot=-30 c=#ffc2ad
 
 | Instrução | Para quê |
 |---|---|
-| `layer nome [guide] [hidden] [lock] clip= cut= only= opacity= blend=` | Camada. `guide` só aparece no editor; `lock` trava a camada no editor (o desenho não deixa escolher as formas dela); `clip=` recorta por dentro de uma forma ou camada; `cut=` recorta por fora; `only=` limita a certas animações. |
+| `layer nome [guide] [hidden] [lock] clip= cut= only= opacity= blend=` | Camada. `guide` só aparece no editor; `lock` trava a camada no editor (o desenho não deixa escolher as formas dela); `clip=` recorta por dentro de uma forma ou camada; `cut=` recorta por fora; `only=` limita a certas animações; `mirror=frente hide=rosto` começa a camada com a frente espelhada na raiz (as costas de um personagem em três vistas), menos as formas do `hide=`. |
 | `shape nome c= ink= inkc= weight= inkon= smooth= : pontos` | Forma fechada. `inkon=camada` desenha o contorno em outra camada (por cima de outras coisas). |
 | `stroke nome w= c= taper=a,b cap= : pontos` | Traço aberto, com pontas afinando (`taper`). |
 | `stroke nome limb=w1,w2 hip=x,y on=osso foot=chão,x bend=` | Perna com IK: a raiz segue o osso, o pé fica na `line` chamada *chão*; dobra ao agachar e pendura no pulo. |

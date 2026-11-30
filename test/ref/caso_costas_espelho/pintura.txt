@@ -1,0 +1,9 @@
+rect tronco @0.000 +0.556
+shape troncoS @0.556 +0.597
+rect bracoDf @1.153 +0.366
+shape espada @1.519 +0.341
+rect bracoEf @1.860 +0.366
+ellipse cabecaF @2.226 +0.426
+ellipse olhoD @2.652 +0.180
+ellipse olhoE @2.832 +0.180
+total 3.012

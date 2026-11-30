@@ -1,6 +1,6 @@
 # Personagem com equipamento: o que o soldado pediu
 
-**Situação:** proposta de 30/11/2026. **A etapa 1 (o que está escondido não muda o resto) saiu na 1.94.1**, **a etapa 2 (a `key` mostra a peça escondida) na 1.95.0**, **a etapa 3 (`clip=` na forma) na 1.96.0**, **a etapa 4 (conferir tudo de uma vez) na 1.97.0**, **a etapa 5 (`--move`) na 1.98.0**, **a etapa 6 (o adesivo, `--overlay`) na 1.99.0** e **a etapa 7 (`views lateral=flat`) na 1.100.0**, no mesmo dia: veja como ficaram a [etapa 1](#como-ficou-a-etapa-1-1941-30112026), a [etapa 2](#como-ficou-a-etapa-2-1950-30112026), a [etapa 3](#como-ficou-a-etapa-3-1960-30112026), a [etapa 4](#como-ficou-a-etapa-4-1970-30112026), a [etapa 5](#como-ficou-a-etapa-5-1980-30112026), a [etapa 6](#como-ficou-a-etapa-6-1990-30112026) e a [etapa 7](#como-ficou-a-etapa-7-11000-30112026). A etapa 8 espera você.
+**Situação:** proposta de 30/11/2026. **A etapa 1 (o que está escondido não muda o resto) saiu na 1.94.1**, **a etapa 2 (a `key` mostra a peça escondida) na 1.95.0**, **a etapa 3 (`clip=` na forma) na 1.96.0**, **a etapa 4 (conferir tudo de uma vez) na 1.97.0**, **a etapa 5 (`--move`) na 1.98.0**, **a etapa 6 (o adesivo, `--overlay`) na 1.99.0**, **a etapa 7 (`views lateral=flat`) na 1.100.0** e **a etapa 8 (`mirror=` na camada) na 1.101.0**, no mesmo dia: veja como ficaram a [etapa 1](#como-ficou-a-etapa-1-1941-30112026), a [etapa 2](#como-ficou-a-etapa-2-1950-30112026), a [etapa 3](#como-ficou-a-etapa-3-1960-30112026), a [etapa 4](#como-ficou-a-etapa-4-1970-30112026), a [etapa 5](#como-ficou-a-etapa-5-1980-30112026), a [etapa 6](#como-ficou-a-etapa-6-1990-30112026), a [etapa 7](#como-ficou-a-etapa-7-11000-30112026) e a [etapa 8](#como-ficou-a-etapa-8-11010-30112026). **O plano está completo.**
 
 **Origem:** oito sugestões que vieram de outro projeto, onde o Claude desenhou um soldado em três vistas, com quatro estágios de evolução, armas que aparecem só em algumas animações, máscara e lanterna. Cada uma é algo que deu atrito ali. Elas foram conferidas no código e no guia antes de virar este plano: uma é um defeito (a etapa 1), e as outras não existem ainda nem estão em outro plano. O `shorten=` por osso e o `--diff --frames`, que também apareceram lá, já existem.
 
@@ -214,7 +214,7 @@ layer costas view=up mirror=frente swap=D,E hide=rosto,rasgo
 | 5 | `--move`: **feita** | 1.98.0 |
 | 6 | o equipamento como adesivo (`--overlay`), depois do protótipo: **feita** | 1.99.0 |
 | 7 | o `yaw` de lado, depois do protótipo (`views lateral=flat`): **feita** | 1.100.0 |
-| 8 | `mirror=` na camada | por último |
+| 8 | `mirror=` na camada: **feita** | 1.101.0 |
 
 Por que essa ordem:
 - **1 primeiro:** é um defeito, e está mudando imagens de hoje.
@@ -303,6 +303,18 @@ Por que essa ordem:
 - **O que mudou nas saídas:** nada; sem a palavra, os 156 quadros do herói saem iguais.
 - **Um caso de teste que não deu:** um boneco pequeno, com os braços apontando reto para baixo, não reproduz o problema (as mãos se encontram com as duas contas). O teste ficou no herói (`_vistas_lateral` em `test/regress.js`): a distância entre as mãos em cada vista, com as duas contas; sem a palavra, igual à de sempre, quadro a quadro; de frente e de costas, as duas iguais; o `--info`; o erro; e a folha da mira com `lateral=flat`, como referência.
 - **O guia:** o capítulo 17 ganhou "As duas mãos que se juntam: `views lateral=flat`" e a linha na tabela das opções; a referência (`views`), a ajuda F1, o README e a skill `weasel` acompanham.
+
+## Como ficou a etapa 8 (1.101.0, 30/11/2026)
+
+- **A linha:** `layer costas view=up mirror=frente hide=rosto,olhoD`. A camada começa com uma cópia de cada forma da camada `frente` (escrita antes), espelhada numa linha em pé na raiz (o x do `root=` do `godot`, ou o meio do `canvas`; `mirror=frente@80` escolhe o x). O `hide=` deixa de fora as formas com esses nomes; as formas escritas na camada vêm depois das cópias, por cima.
+- **O que mudou em relação ao planejado: os ossos não trocam.** O plano previa `swap=D,E`, trocando os ossos direito e esquerdo. Não precisa, e seria um erro: a vista de costas já é um espelho em volta da raiz (o osso direito, à esquerda de quem olha de frente, fica à direita de costas). Espelhando na raiz, cada peça continua no osso dela e cai no lugar dele de costas; foi assim que o herói foi desenhado à mão (a manga do braço direito em x=64 de frente e em x=96 de costas, no `bracoD`).
+- **Como** ([js/lang.js](../../js/lang.js), `mirrorLayer`): quando a passada principal chega na camada, cada forma da fonte é copiada com o espelho somado à transformação dela. As cópias ganham um `inst` só delas (como as cópias de um `use`), para o `cut=`, o `clip=` e o `back=` acharem o furo, a base e o verso copiados, e não os da frente. As cópias têm o nome da forma da frente, então uma `key` com esse nome muda as duas. O contorno que a frente pinta em outra camada (`inkon=`) não entra na cópia.
+- **No herói:** com as costas feitas assim, a camada de costas cai de 21 linhas para 9, e os quadros de costas diferem dos desenhados à mão em 73 a 104 pontos: só a ordem do escudo (no desenho à mão ele fica atrás do braço; escrito na camada, vai por cima). Para o que fica atrás das cópias, uma camada de costas antes desta.
+- **Os erros e avisos:** a camada que não existe, a escrita depois desta, a própria camada e o eixo deitado (`@y`) são erro; o `hide=` de uma forma que não está lá, o `hide=` sem `mirror=` e o espelho de um espelho avisam.
+- **Um defeito achado no caminho:** a primeira versão tomava a raiz do `godot`, que o Weasel só lê depois de montar as formas; sem ela, o espelho caía no meio do canvas. No caso de teste, os dois coincidiam (60), e o erro só apareceu na conferência do `--move` (etapa 5), que move o desenho num papel maior: as cópias saíam 17 px para o lado. Agora a raiz vem direto da linha `godot`, onde quer que ela esteja, e o teste confere um `root=` diferente do meio do canvas.
+- **O que mudou nas saídas:** nada; o `mirror=` na camada é novo.
+- **O teste:** o caso `test/casos/costas_espelho.weasel` (frente, lado e costas espelhadas, com um furo, uma sombra recortada e a espada de um lado só) e a conferência `_costas_espelho` em `test/regress.js`: as cópias, o que o `hide=` tirou, o furo e a base copiados, a espada espelhada na raiz, as mensagens e o herói contra as costas desenhadas à mão.
+- **O guia:** o capítulo 17 ganhou "As costas a partir da frente: `mirror=` na camada" e a linha na tabela das opções; a referência (`layer`), a ajuda F1, o README e a skill `weasel` acompanham.
 
 ## Para decidir
 
