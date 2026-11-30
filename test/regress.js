@@ -1621,6 +1621,22 @@ async function hiddenViewCase() {
     }
   }
   lines.push(`quadros das ${mA.anims.length} animações: ${changed} de ${frames} mudaram com a camada escondida; com a variante armado, a armadura aparece em ${shown}`);
+  // 1.101.1 (docs/planos/variantes-no-jogo.md, item 1): formas hidden numa camada que aparece, soltas e dentro de um
+  // def posto com use … bone=, também não mudam o desenho base: a ponta do osso, o chão e a ordem ficam sem elas
+  const front = base.indexOf('layer frente view=down'), cut = base.indexOf('\n', front) + 1;
+  const forms = {
+    'uma arma hidden comprida no braço': 'shape arma c=#888 hidden bone=bracoE : 97,84 99,84 99,200 97,200',
+    'uma luva hidden pequena no braço': 'ellipse luva2 97,120 6 c=#888 hidden bone=bracoE',
+    'um def só com formas hidden, num use com bone=': 'use rifle 95,84 bone=bracoE',
+  };
+  for (const [what, line] of Object.entries(forms)) {
+    const srcF = base.replace('layer frente view=down', 'def rifle\n  shape cano c=#888 hidden : 0,0 4,0 4,110 0,110\nend\nlayer frente view=down').slice(0, cut + 'def rifle\n  shape cano c=#888 hidden : 0,0 4,0 4,110 0,110\nend\n'.length) + line + '\n' + base.slice(cut);
+    const mF = parse(srcF);
+    let n = 0;
+    for (const an of mA.anims) for (let f = 0; f < an.frames; f++) { const a = px(mA, an.name, f), b = px(mF, an.name, f); for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) { n++; break; } }
+    const eq = (k) => (map(mA.views[k]) === map(mF.views[k]) ? 'igual' : 'MUDOU');
+    lines.push(`${what}: grossura ${eq('thick')}, chão ${eq('ground')}, ordem troca ${JSON.stringify(mA.views.swaps) === JSON.stringify(mF.views.swaps) ? 'igual' : 'MUDOU'}; ${n} de ${frames} quadros mudaram; avisos ${errs(mF)}`);
+  }
   await check('_vistas_escondida', 'escondida.txt', 'text', lines.join('\n') + '\n');
 }
 

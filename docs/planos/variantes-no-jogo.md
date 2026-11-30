@@ -1,0 +1,107 @@
+# Variantes no jogo: o que o soldado achou depois do adesivo
+
+**Situação:** proposta de 30/11/2026. **O item 1 (o defeito) saiu na 1.101.1**, no mesmo dia: veja [como ficou](#como-ficou-o-item-1-11011-30112026). Os outros esperam você.
+
+**Origem:** escrito pelo Claude no projeto ZombieEscapeRoom, ao passar o soldado para as versões 1.94.1 a 1.101.0 (o plano [Personagem com equipamento](personagem-com-equipamento.md)). As armas passaram a começar escondidas (a `key` as mostra), as sombras foram recortadas em cada parte (`clip=` na forma), e os 7 estágios da evolução saíram como adesivos (`--overlay`), conferidos no Godot 4.7.2. Funcionou, mas no caminho apareceram um resto do defeito da etapa 1, dois limites do adesivo e três conferências que o Claude teve de fazer com scripts por fora. Este plano ainda não entrou no índice (`README.md`).
+
+## O problema
+
+O soldado tem 8 variantes: a lanterna apagada (só troca cores e tira o brilho da lente) e 7 estágios da evolução (mostram peças escondidas, e as versões `_gas` põem a máscara no rosto). No jogo, a lanterna apaga e acende em qualquer estágio. Foram quatro atritos:
+
+- **O escondido ainda muda o desenho base**, em dois casos que a 1.94.1 não cobriu.
+- **O adesivo não apaga.** A lanterna apagada tira o brilho em volta da lente, que passa do corpo. O adesivo só pinta por cima, então o brilho fica.
+- **Duas variantes ao mesmo tempo** (um estágio e a lanterna apagada) não têm como ser vistas nem conferidas no Weasel.
+- **Conferências feitas por fora:** compor a base com o adesivo, comparar duas folhas, achar qual linha escondida mexe no desenho, e ver no Godot se o adesivo acompanha o sprite.
+
+## As propostas
+
+### 1. O escondido de um `def` e o desenho base (o resto do defeito)
+
+A 1.94.1 tira das contas das vistas as camadas `hidden` e põe de lado (`aside`) as formas `hidden` na medida da grossura ([js/views.js:151](../../js/views.js)). Dois casos ainda mexem no desenho base:
+
+- **A forma `hidden` dentro de um `def`, usada com `use … bone=`.** No soldado, o rifle das costas é um `def` só com formas `hidden`, posto em cada vista com `use rifle 182,198 rot=32 flip=x bone=tronco`. Tirar só as 6 linhas do `def` muda **9 das 42 animações** do soldado sem variante (a maior diferença, 212 de 255, no `throw_up`). Tirar o `use` e deixar o `def` vazio não muda nada. O pé de cabra das costas, feito do mesmo jeito, não muda nada: talvez só por sorte. Parece que as cópias do `use` são montadas depois da marca do `ownHidden` ([js/lang.js:2560](../../js/lang.js)) e não ganham a marca.
+- **Uma forma `hidden` solta, na mesma camada.** A máscara no rosto (`shape mascara_rosto … bone=cabeca hidden`, na vista de frente) muda 1 quadro do `melee_down` (o 3, maior diferença 6, numa caixa de 8×13 px). Pequeno, mas mostra que a forma escondida ainda entra em alguma conta além da grossura (a ordem que troca, o centro da peça?).
+
+**Proposta:** as cópias de um `use` herdam o `ownHidden` das formas do `def`; e a forma `hidden` fica de fora de todas as contas das vistas, como a camada. **O teste:** o desenho com e sem as linhas escondidas, pelo `--diff --frames` de todas as animações, deve dar "nada mudou". Foi assim que o Claude achou os dois casos, tirando um grupo de linhas por vez.
+
+**Para ajudar a achar o próximo:** uma opção que compare o desenho com ele mesmo sem as peças escondidas (`--diff hidden`?), dizendo quais animações mudaram e, se der, qual peça escondida mexeu na conta.
+
+### 2. O adesivo que não apaga
+
+Com `--overlay`, a lanterna apagada saiu assim:
+
+```
+soldado_apagada.png  adesivo da variante apagada: 42889 pontos mudam (em 12240, na borda, a variante
+fica mais transparente que a base, e o adesivo não tem como apagar: ali vale o ponto da variante)
+```
+
+Compondo a base com o adesivo e comparando com a folha inteira da variante, **6106 pontos ficam diferentes, com até 88 de 255 de transparência a mais**: o brilho continua em volta da lente apagada. A mensagem diz "ali vale o ponto da variante", o que dá a entender que fica certo, mas não fica.
+
+A saída foi tirar a variante do arquivo e fazer um `soldado_apagada.weasel` com `include "soldado.weasel"` e a `variant apagada`, exportado como folha inteira. Funciona, mas é um arquivo a mais só para separar uma variante.
+
+**Propostas:**
+- **A mensagem diz o resto que fica:** quantos pontos e quanto de transparência sobra, e que, nesse caso, a variante deveria sair como folha inteira.
+- **Escolher no arquivo como cada variante sai:** por exemplo, `variant apagada … sheet` sai como folha inteira mesmo com `--overlay`, ao lado dos adesivos. Na cena, a folha inteira poderia vir como um segundo `SpriteFrames`, que o ajudante troca (`variante("apagada", true)` trocando o `sprite_frames` do `Sprite`, e os adesivos seguindo por cima).
+- **Ou um adesivo que apaga:** junto do adesivo, uma máscara do que some, e um material simples no Godot que tira da base o que a máscara marca. É mais trabalho no Godot. Fica para depois de medir se vale.
+
+### 3. Duas variantes ao mesmo tempo
+
+No jogo, o estágio e a lanterna são independentes: são 7 estágios × 2 estados da lanterna. No Weasel, uma variante por vez:
+
+- **Não dá para ver a combinação.** Para conferir o estágio 4 com máscara e a lanterna apagada, o Claude escreveu uma variante nova que repete o `show=` de uma e as cores da outra.
+- **Os adesivos se sobrepõem.** O adesivo da lanterna apagada e o de cada estágio `_gas` têm cerca de 6830 pontos em comum, em volta da lente, por cima da máscara. Com a lanterna apagada, a máscara fica com um resto do brilho, cerca de 20 pontos por quadro. Nos estágios sem máscara, são de 0 a 11 pontos.
+
+**Propostas:**
+- **`--variant estagio4_gas+apagada`:** soma as variantes, na ordem (os `show=` e `hide=` se juntam, e as cores da última valem). Isso vale no PNG, no `--compare`, no `--contact` e no `--diff`.
+- **O `--overlay` avisa quando dois adesivos se sobrepõem:** quais variantes, quantos pontos e em que animações. Assim dá para decidir antes do jogo se a combinação precisa de folha ou adesivo próprio.
+
+### 4. Conferir o adesivo e a cena
+
+O que o Claude fez por fora, com scripts, e que o Weasel poderia fazer e resumir:
+
+- **Base + adesivo = variante?** Compor a folha base com o adesivo e comparar com a folha inteira da variante (o item 2 saiu daí). Proposta: o `--overlay` faz essa conta sozinho e escreve o pior ponto na linha de cada adesivo.
+- **Comparar duas folhas PNG**, para ver se a folha da lanterna apagada tem a mesma grade da base: 31845 pontos diferentes em 327 quadros, só em volta da lente, então a grade é a mesma. Proposta: o `--diff` aceitar duas folhas com o JSON delas e responder por animação e quadro, como já faz com dois `.weasel`.
+- **No Godot, o adesivo acompanha o sprite?** Um script em Godot sem janela carregou a cena e conferiu: os 7 nós `Adesivo_*` com a mesma grade; o `variante()` ligando e respondendo `false` para uma variante que não existe; e, no `melee_left`, a mesma animação, o mesmo quadro, o mesmo `flip_h` e o mesmo `offset` que o `Sprite`. Proposta: um comando que faça essa conferência com o Godot que o usuário tem (`weasel godot-check cena.tscn --godot caminho`): a cena carrega? as animações e os quadros batem? os adesivos acompanham, também no lado espelhado? Isso vale para toda cena que o Weasel exporta, não só para os adesivos.
+
+### 5. O `clip=` numa peça de um `use`, e o `mirror=` que não serviu nas costas
+
+O soldado foi reescrito com o `clip=` na forma (1.96.0): saíram 31 linhas, e a única mudança no desenho é a borda de fora do contorno, que antes era pintado duas vezes. De quebra, apareceu um defeito antigo: a luz do ombro passava para fora da manga, e agora fica por dentro. Dois atritos:
+
+- **Uma forma da camada não recorta numa peça de um `use`.** A atadura do antebraço esquerdo era desenhada entre o `use antebraco` e o `use antebraco_t` (o contorno de novo). Com o `clip=`, ela precisava recortar no `c` daquela cópia, mas o `c` é o nome da forma em todas as cópias do `def`. A saída foi um segundo `def`, `antebraco_atado`, que repete as duas linhas do antebraço e acrescenta a atadura. **Proposta:** um nome para a cópia (`use antebraco … as=antebracoE`) e o `clip=antebracoE.c`, ou o `clip=` achar a base no `use` logo antes, no mesmo osso.
+- **O `mirror=` na camada (1.101.0) não serviu nas costas.** As costas do soldado reaproveitam da frente as pernas, a bacia, os braços e as orelhas. O tronco e a cabeça são outros: sem o "47", outra gola, a cabeça de cabelo, as armas vistas por trás. Com `mirror=frente`, seriam cerca de 30 nomes no `hide=`. E as cópias vêm antes do que se escreve na camada: o tronco das costas, escrito depois, cobriria as cópias do cinto de ferramentas e das sombras dos lados, que teriam de ser escritas de novo. Além disso, a cópia não troca os parâmetros do `def`: as costas usam `luz=bota` (a bota sem o brilho da ponta) e `polegar=none`, e o `l` da bota tem o mesmo nome do `l` da mão, que fica. Hoje as costas já são 1 linha por membro (`use … 360,0 flip=x`), então o soldado ficou como estava. **Propostas:** um `only=` (a lista do que copiar, no lugar do `hide=`), quando a frente e as costas dividem só os membros; e trocar os parâmetros de um `def` na cópia (`mirror=frente bota.luz=bota`).
+
+**Conferido nesta conversa (30/11/2026), antes de decidir:**
+- **O `clip=` numa peça de um `use` já funciona.** Com várias formas com o nome da base, o `clip=` da 1.96.0 usa a última antes da linha: `use antebraco 20,10` e logo depois `shape atadura … clip=c` recortam a atadura no `c` daquela cópia, com o contorno dela por cima, e as outras cópias ficam sem nada (conferido num arquivo de teste). Faltava estar escrito de um jeito que se achasse: o capítulo 4 ganhou a linha. Nas três vistas, a atadura precisa estar no mesmo osso do `use`. Não precisa de `as=`.
+- **No `mirror=` das costas:** o `only=` (a lista do que copiar) é barato e vale. Trocar os parâmetros de um `def` na cópia é caro (a cópia é feita das formas já montadas; teria de montar de novo cada `use`) e vale pouco, porque as costas do soldado já são uma linha por membro (`use … flip=x`). Recomendação: o `only=`, e deixar os parâmetros de fora.
+
+## No Weasel e no jogo
+
+- **Weasel:** o item 1 corrige um defeito. Os outros são palavras novas (`sheet` na `variant`, `+` no `--variant`, `godot-check`) ou mensagens mais completas. O que existe não muda.
+- **Jogo:** o item 2 tira o arquivo `soldado_apagada.weasel` e deixa a troca da lanterna com o ajudante. O item 3 mostra antes do jogo onde duas variantes brigam.
+
+## Ordem sugerida
+
+| Etapa | O quê | Por quê |
+|---|---|---|
+| 1 | o escondido de um `def` e a forma escondida solta (o defeito) | ainda muda imagens de hoje |
+| 2 | a conta base + adesivo e a mensagem do resto | pequena, e diz quando o adesivo não serve |
+| 3 | `--variant a+b` e o aviso dos adesivos que se sobrepõem | conferir as combinações que o jogo usa |
+| 4 | `variant … sheet` com `--overlay` | tira o arquivo à parte |
+| 5 | `--diff` entre duas folhas PNG | conferir exportações de fora |
+| 6 | `godot-check` | a maior, e precisa do Godot instalado |
+| 7 | o `clip=` numa peça de um `use` e o `only=` no `mirror=` | tiram repetição, mas já há como fazer |
+
+## Como ficou o item 1 (1.101.1, 30/11/2026)
+
+- **A causa não era a do plano.** As cópias de um `use` ganham a marca `ownHidden`, como as outras formas. O que sobrava eram duas contas das vistas que ainda usavam as formas escondidas: a ponta do osso (até onde vai o bastão de cada osso, de onde saem os cinco pontos em que a grossura é medida) e o pé no chão. A 1.94.1 tirou delas só as **camadas** escondidas. Uma arma escondida e comprida esticava o osso, a grossura era medida em outros pontos, e com ela mudava quem passa na frente de quem.
+- **E a ordem:** uma peça escondida entrava na conta da ordem e podia servir de elo entre duas que aparecem, mudando a ordem delas.
+- **O conserto** ([js/views.js](../../js/views.js)): a ponta do osso e o pé no chão usam só as peças que aparecem (as escondidas, só num osso que não tem nenhuma outra). Na ordem de cada quadro, a peça com `hidden` que a animação não mostra ali fica de fora da conta e entra depois, logo após a peça que vinha antes dela no arquivo; quando uma `key … show=1` a mostra, ela entra na conta como as outras.
+- **Conferido no guarda** com uma arma escondida comprida no braço, uma luva escondida e um `def` só com formas escondidas num `use … bone=` (o rifle do soldado): antes, a grossura e a ordem mudavam nos três, e um quadro mudava; agora tudo fica igual. O teste `_vistas_escondida` ganhou os três casos.
+- **O que mudou nas saídas:** só duas linhas do `--info` (a grossura medida) em dois casos de teste que têm uma peça escondida num osso: o braço do `mostrar_escondida` (o clarão na ponta) e o escudo do `recorte_forma`. Nenhuma imagem mudou.
+- **O `--diff hidden`** (comparar com o desenho sem as peças escondidas) ficou para depois.
+
+## Para decidir
+
+1. **No item 2, a folha inteira escolhida no arquivo (`sheet`) ou o adesivo que apaga (a máscara e um material no Godot)?** Recomendação: a folha inteira primeiro, porque não pede nada novo no Godot.
+2. **No item 3, a soma das variantes com `+`:** quando duas variantes trocam a mesma cor, vale a última? Recomendação: sim, com um aviso.
+3. **No item 4, o `godot-check`:** um comando do Weasel, que precisa saber onde está o Godot, ou um script `.gd` que o Weasel exporta junto da cena, para rodar com `godot --headless -s`? Recomendação: o script exportado, porque não prende o Weasel a um Godot instalado.

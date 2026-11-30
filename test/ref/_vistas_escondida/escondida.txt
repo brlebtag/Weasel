@@ -7,3 +7,6 @@ chão: com a camada igual · com a variante armado igual
 cópias do turns da camada escondida numa camada que aparece: nenhuma; com a variante: nenhuma
 cópias do turns dentro das camadas escondidas: armElmoL em armadura (right), armElmoL em armadura (left), armElmo em armaduraL (down), armElmoL em armaduraL (left)
 quadros das 12 animações: 0 de 120 mudaram com a camada escondida; com a variante armado, a armadura aparece em 80
+uma arma hidden comprida no braço: grossura igual, chão igual, ordem troca igual; 0 de 120 quadros mudaram; avisos nenhum
+uma luva hidden pequena no braço: grossura igual, chão igual, ordem troca igual; 0 de 120 quadros mudaram; avisos nenhum
+um def só com formas hidden, num use com bone=: grossura igual, chão igual, ordem troca igual; 0 de 120 quadros mudaram; avisos nenhum

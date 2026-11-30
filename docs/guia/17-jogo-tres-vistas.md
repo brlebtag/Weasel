@@ -250,7 +250,7 @@ O Weasel também confere se o pé não afunda. O chão é a altura do pé mais b
 
 ### 8. O que está escondido não conta
 
-Todas essas medidas vêm do **desenho base**. Uma forma ou uma camada com `hidden` fica de fora delas, mesmo quando uma `variant` a mostra. Assim, uma armadura que só a variante `armado` mostra (`layer armadura view=down hidden` e `variant armado show=armadura`) não muda o personagem sem ela: nem a profundidade, nem a grossura, nem a ordem das peças, nem o chão. Com a variante, a armadura aparece em cima do mesmo movimento.
+Todas essas medidas vêm do **desenho base**. Uma forma ou uma camada com `hidden` fica de fora delas, mesmo quando uma `variant` a mostra. Na ordem de cada quadro também: a peça com `hidden` só entra na conta de quem fica na frente nos quadros em que uma `key … show=1` a mostra. Assim, uma armadura que só a variante `armado` mostra (`layer armadura view=down hidden` e `variant armado show=armadura`) não muda o personagem sem ela: nem a profundidade, nem a grossura, nem a ordem das peças, nem o chão. Com a variante, a armadura aparece em cima do mesmo movimento.
 
 Com `turns`, as peças de uma camada escondida trocam de desenho só com as de outras camadas escondidas: o elmo de lado da armadura aparece quando a cabeça vira, e só quando a variante mostra a armadura.
 

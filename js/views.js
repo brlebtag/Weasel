@@ -150,6 +150,10 @@
     const pieces = new Map(drawn.map((v) => [v, []]));
     for (const L of vl) if (!L.ownHidden) for (const it of L.items) { const p = piece(it.el); if (p) { p.aside = !!(L.guide || it.el.ownHidden); pieces.get(L.view).push(p); } }
     const piecesOf = (v) => pieces.get(v) || [];
+    // as peças de um osso que contam nas medidas: as que aparecem (sem as hidden e as guias); só quando ele não tem
+    // nenhuma, as escondidas (a única medida que há). Uma arma hidden comprida não estica o osso nem o chão
+    // (docs/planos/variantes-no-jogo.md, item 1)
+    const boneParts = (v, b) => { const mine = piecesOf(v).filter((p) => p.bone === b), shown = mine.filter((p) => !p.aside); return shown.length ? shown : mine; };
     // A peça de um osso numa vista: todas as formas dele juntas. A caixa é a união das caixas, e a grossura vai do
     // primeiro ao último cruzamento com qualquer forma (widthAcross). O centro é a média dos centros das formas, pesada
     // pela área de cada uma: numa peça traçada, cada mancha de cor conta pelo tamanho dela, e num desenho feito à mão o
@@ -314,8 +318,7 @@
       // o bastão cobre as peças do osso: da parte que fica antes da junta até a que vai mais longe
       let s0 = 0, s1 = L;
       const u2 = main === 'down' ? [u[0], u[1]] : [u[2], u[1]], l2 = Math.hypot(...u2);
-      if (l2 > 0.5) for (const pc of piecesOf(main)) {
-        if (pc.bone !== b.name) continue;
+      if (l2 > 0.5) for (const pc of boneParts(main, b.name)) {
         for (const q of pc.poly) {
           const t = ((q[0] - b.pivot[0]) * u2[0] + (q[1] - b.pivot[1]) * u2[1]) / (l2 * l2);
           if (t < s0) s0 = t;
@@ -691,7 +694,22 @@
     const REST_STICK = new Map(drawn.map((v) => [v, sticks(v, null)]));
     // as camadas de cada vista, com as peças (itens) na ordem do arquivo
     const viewLayers = new Map(drawn.map((v) => [v, vl.filter((L) => L.view === v)]));
-    function orderOf(v, Wf) {
+    // As peças escondidas que a animação an não mostra no quadro f: as com hidden na própria linha (ownHidden), menos as
+    // que uma key show=1 mostra ali (antes da primeira key, numa animação sem loop, continuam escondidas)
+    const hiddenOff = (an, f) => {
+      const shows = new Map();
+      if (an) for (const tr of an.ptracks.values()) if (tr.prop === 'show' && tr.kind === 'el') for (const el of tr.targets) shows.set(el, tr);
+      return (el) => {
+        if (!el.ownHidden) return false;
+        const tr = shows.get(el);
+        if (!tr) return true;
+        if (!an.loop && f < tr.keys[0].frame) return true;
+        const s = G.segment(tr.keys, f, an.frames, an.loop);
+        return !(s && s.a.v === 1);
+      };
+    };
+    // off(el): a peça fica fora da conta da ordem neste quadro (a escondida que a animação não mostra; hiddenOff)
+    function orderOf(v, Wf, off) {
       const pr = PR.get(v), ca = Math.abs(pr.c), sa = Math.abs(pr.s), now = sticks(v, Wf), rest = REST_STICK.get(v);
       const thick = (name, s) => { const hw = thickAt(name, s); return { t: sa * hw[0] + ca * hw[1], r: ca * hw[0] + sa * hw[1] }; };
       const cache = new Map();
@@ -728,28 +746,39 @@
           if (restAbove) return !(vd.n < Math.min(vd.r, 0) - vd.T);
           return vd.n > Math.max(vd.r, 0) + vd.T;
         };
+        // a peça escondida que não aparece neste quadro (off) fica fora da conta: ela não pode servir de elo entre
+        // duas que aparecem e mudar a ordem delas. Depois, ela entra logo depois da peça que vinha antes dela no
+        // arquivo (docs/planos/variantes-no-jogo.md, item 1)
+        const skip = list.map((it) => !!(off && off(it.el)));
         const below = list.map(() => []), need = new Array(N).fill(0);
         for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) {
+          if (skip[i] || skip[j]) continue;
           const w = above(i, j);
           if (w === null) continue;
           if (w) { below[j].push(i); need[i]++; } else { below[i].push(j); need[j]++; }
         }
-        const done = new Array(N).fill(false), order = [];
+        const done = skip.slice(), vis = [];
         for (let k = 0; k < N; k++) {
           let pick = -1;
           for (let i = 0; i < N; i++) if (!done[i] && need[i] === 0) { pick = i; break; }
           if (pick < 0) for (let i = 0; i < N; i++) if (!done[i]) { pick = i; break; } // um ciclo: vale a ordem do desenho
+          if (pick < 0) break;
           done[pick] = true;
-          order.push(pick);
+          vis.push(pick);
           for (const j of below[pick]) need[j]--;
         }
+        const after = new Map();
+        let prev = -1;
+        for (let i = 0; i < N; i++) { if (!skip[i]) { prev = i; continue; } if (!after.has(prev)) after.set(prev, []); after.get(prev).push(i); }
+        const order = [...(after.get(-1) || [])];
+        for (const x of vis) order.push(x, ...(after.get(x) || []));
         // quem passou na frente de quem (para o --info): os pares de ossos que se cobrem e ficaram ao contrário do desenho
         const pairs = new Set();
         if (order.some((x, i) => x !== i)) {
           const pos = new Array(N);
           order.forEach((x, i) => { pos[x] = i; });
           for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) {
-            if (pos[i] < pos[j]) continue;
+            if (pos[i] < pos[j] || skip[i] || skip[j]) continue;
             const a = list[i].el.bone, b = list[j].el.bone;
             if (a && b && a !== b && P3.has(a) && P3.has(b) && verdict(a, b)) pairs.add(a + '>' + b);
           }
@@ -765,7 +794,7 @@
     const LOW = new Map();
     for (const b of bones) {
       const P = P3.get(b.name), pts = [];
-      for (const pc of piecesOf(main)) if (pc.bone === b.name) for (const q of pc.poly) pts.push(main === 'down' ? [q[0], q[1], P[2]] : [P[0], q[1], q[0] - rootX]);
+      for (const pc of boneParts(main, b.name)) for (const q of pc.poly) pts.push(main === 'down' ? [q[0], q[1], P[2]] : [P[0], q[1], q[0] - rootX]);
       LOW.set(b.name, pts.length ? pts : [P.slice()]);
     }
     const restLow = new Map(bones.map((b) => [b.name, Math.max(...LOW.get(b.name).map((p) => p[1]))]));
@@ -844,7 +873,7 @@
         const per = [];
         const changed = new Set();
         for (let f = 0; f < N; f++) {
-          const o = orderOf(v, WF[f]);
+          const o = orderOf(v, WF[f], hiddenOff(an, f));
           per.push(o);
           for (const { L, order } of o) if (order.some((x, i) => x !== i)) changed.add(L);
         }
@@ -960,7 +989,7 @@
     // cada osso com turns mostra ([id, show|reveal, 0|1]) e o mundo em 3D
     V.testOf = (v, an, f, over) => {
       const Wf = world(an, f, over), keys = keysOf(v, Wf, new Map(), null), order = new Map(), turns = [];
-      for (const { L, order: o } of orderOf(v, Wf)) o.forEach((x, i) => order.set(L.items[x].el.id, i));
+      for (const { L, order: o } of orderOf(v, Wf, hiddenOff(an, f))) o.forEach((x, i) => order.set(L.items[x].el.id, i));
       for (const t of TURN.get(v) || []) {
         const p = turnPick(t, Wf.get(t.bone.name));
         for (const el of t.own) if (!(an && [...an.ptracks.values()].some((tr) => tr.prop === 'show' && tr.targets && tr.targets.includes(el)))) turns.push([el.id, 'show', p === null ? 1 : 0]);
