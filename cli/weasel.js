@@ -72,7 +72,9 @@ Saída:
                           imagem): quantos pontos mudaram e a caixa onde estão, nas coordenadas do
                           arquivo; com -o, a imagem da diferença (o que mudou em vermelho). Com
                           --frames, todos os quadros da animação, contra um .weasel ou um .gif;
-                          sem -a, contra um .weasel, todas as animações, com um resumo de cada uma
+                          sem -a, contra um .weasel, todas as animações, com um resumo de cada uma.
+                          Com uma folha PNG na entrada (folha.png --diff outra.png), as duas folhas
+                          quadro a quadro, pela grade do JSON ao lado de cada uma (ou da outra)
       --grid[=passo]      png/jpg: a régua por cima do desenho, uma linha a cada 10 unidades do arquivo
                           (na pixel art, a cada bloco), mais forte a cada 5, com os números em cima e
                           à esquerda, fora do desenho (as coordenadas do --at)
@@ -224,6 +226,7 @@ Exemplos:
   weasel botao.weasel --grid -s 4 -o regua.png     -> a imagem com a régua do arquivo
   weasel botao.weasel --diff antes.weasel -o mudou.png  -> o que mudou, em vermelho
   weasel heroi.weasel --diff antes.gif -a walk --frames  -> os quadros do andar que mudaram
+  weasel boneco.png --diff boneco_apagada.png           -> duas folhas prontas, por animação e quadro
   weasel botao.weasel --art "pixel size=2" -t -o botao_pixel.png
   weasel botao.weasel -o ui/botao.tres             -> botao.png, botao.tres, botao_hover.png…
   weasel build vitoriano                            -> vitoriano/assets/…, _folha.png e _tema.tres
@@ -973,6 +976,7 @@ async function uiExport(model, o, format, source, parse) {
 
 // Uma rodada completa: lê, confere e exporta. Devolve o código de saída e os arquivos lidos.
 async function run(o) {
+  if (o.input && TRACE_EXT.includes(path.extname(o.input).toLowerCase()) && o.diff !== null) return sheetDiff(o);
   if (o.input && TRACE_EXT.includes(path.extname(o.input).toLowerCase())) return traceImage(o);
   for (const [k, flag] of [['colors', '--colors'], ['tol', '--tol'], ['blur', '--blur'], ['noBg', '--no-bg'], ['outScale', '--out-scale'], ['prefix', '--prefix'], ['bone', '--bone'], ['bones', '--bones']]) if (o[k] !== null) usage(`${flag} vale para o traçado de uma imagem (a entrada .png, .jpg ou .webp)`);
   const watched = new Set();
@@ -1260,6 +1264,98 @@ function diffAll(model, o, format, source, other) {
     if (o.out) for (const c of r.changed) diffSave(c.D, withSuffix(o.out, `_${r.anim}_${String(c.f).padStart(3, '0')}`), o, format, rect, model);
   }
 }
+// folha.png --diff outra.png: duas folhas prontas (as de agora e as de antes, a base e a de uma variante, uma
+// exportada por fora), quadro a quadro. A grade vem do JSON ao lado de cada folha (o da TexturePacker/Phaser que o
+// -f sheet grava); a folha sem JSON usa o da outra (o --overlay grava um JSON só, o da base). Cada quadro é recortado
+// de cada folha pelo nome dele, então duas folhas montadas de jeitos diferentes também se comparam. Responde por
+// animação, como o --diff de dois .weasel; a caixa fica nas coordenadas do quadro. Sem JSON, compara a imagem inteira.
+async function sheetDiff(o) {
+  const a = o.input, b = o.diff;
+  for (const [k, flag] of [['variant', '--variant'], ['expr', '--expr'], ['anim', '-a'], ['art', '--art']]) if (o[k]) usage(`${flag} vale para um .weasel; duas folhas PNG já estão prontas`);
+  if (o.frameSet || o.frames) usage('o --diff de duas folhas compara todos os quadros: tire o --frame e o --frames');
+  if (!fs.existsSync(a)) usage(`não achei "${a}"`);
+  if (!fs.existsSync(b)) usage(`--diff: não achei "${b}"`);
+  if (!TRACE_EXT.includes(path.extname(b).toLowerCase())) usage(`--diff "${b}": uma folha (${a}) se compara com outra folha (.png, .jpg, .webp)`);
+  if (o.out && !/\.(png|jpg|jpeg)$/i.test(o.out)) usage('--diff grava a diferença em png ou jpg');
+  const read = async (file) => {
+    let img;
+    try { img = await loadImage(fs.readFileSync(file)); } catch (e) { throw new Fail(`--diff: não consegui ler a imagem "${file}"`, 2); }
+    const c = createCanvas(img.width, img.height);
+    c.getContext('2d').drawImage(img, 0, 0);
+    return { w: img.width, h: img.height, data: c.getContext('2d').getImageData(0, 0, img.width, img.height).data };
+  };
+  const grid = (file) => {
+    const j = file.replace(/\.[^.]+$/, '.json');
+    if (!fs.existsSync(j)) return null;
+    let g;
+    try { g = JSON.parse(fs.readFileSync(j, 'utf8')); } catch (e) { throw new Fail(`--diff: "${j}" não é um JSON que dê para ler (${e.message})`, 2); }
+    if (!g || !g.frames || typeof g.frames !== 'object') throw new Fail(`--diff: "${j}" não tem a lista "frames" de uma folha (o JSON do -f sheet)`, 2);
+    // a lista de quadros (objeto ou array), cada um com a animação e o número dele
+    const list = Array.isArray(g.frames) ? g.frames.map((x) => [x.filename, x]) : Object.entries(g.frames);
+    const tags = (g.meta && g.meta.frameTags) || [];
+    const frames = list.map(([name, x], i) => {
+      const t = tags.find((t) => i >= t.from && i <= t.to);
+      const m = /^(.*?)_?(\d+)$/.exec(String(name).replace(/\.png$/i, ''));
+      return { name: String(name), anim: t ? t.name : m ? m[1] : 'pose', f: t ? i - t.from : m ? +m[2] : 0, r: x.frame };
+    });
+    return { file: j, frames };
+  };
+  const A = await read(a), B = await read(b), gA = grid(a), gB = grid(b);
+  const tol = 0, notes = [];
+  if (!gA && !gB) {
+    const head = `${a} contra ${b} (sem JSON ao lado: a imagem inteira)`;
+    if (A.w !== B.w || A.h !== B.h) { console.log(`${head}: o tamanho é outro, ${B.w}×${B.h} → ${A.w}×${A.h}`); return { code: 0, watched: new Set() }; }
+    const D = X.diffImages(B.data, A.data, A.w, A.h, tol);
+    if (!D.changed) console.log(`${head}: nada mudou (os ${A.w}×${A.h} pontos são iguais)`);
+    else {
+      console.log(`${head}: ${diffSay(D, A.w, A.h, { x: 0, y: 0, w: A.w }, 'long').replace(' do arquivo', ' da imagem')}`);
+      if (o.out) save(o.out, /\.jpe?g$/i.test(o.out) ? D.canvas.toBuffer('image/jpeg', o.quality / 100) : D.canvas.toBuffer('image/png'), `${A.w}×${A.h}`, o.quiet);
+    }
+    return { code: 0, watched: new Set() };
+  }
+  const ga = gA || gB, gb = gB || gA;
+  const same = gA && gB ? 'cada uma com o JSON dela' : `a grade de ${path.basename((gA || gB).file)}, para as duas`;
+  const head = `${a} contra ${b} (${same})`;
+  if (!(gA && gB) && (A.w !== B.w || A.h !== B.h)) usage(`${head}: o tamanho é outro, ${B.w}×${B.h} → ${A.w}×${A.h}, e só uma folha tem JSON; ponha o JSON da outra ao lado dela`);
+  const byName = new Map(gb.frames.map((x) => [x.name, x]));
+  const rows = new Map(), anims = [];
+  let frames = 0;
+  const inside = (r, img) => r && r.x >= 0 && r.y >= 0 && r.x + r.w <= img.w && r.y + r.h <= img.h;
+  const crop = (img, r) => { const out = new Uint8ClampedArray(r.w * r.h * 4); for (let y = 0; y < r.h; y++) out.set(img.data.subarray(((r.y + y) * img.w + r.x) * 4, ((r.y + y) * img.w + r.x + r.w) * 4), y * r.w * 4); return out; };
+  for (const fa of ga.frames) {
+    if (!anims.includes(fa.anim)) anims.push(fa.anim);
+    const fb = byName.get(fa.name);
+    if (!fb) { notes.push(`o quadro ${fa.name} (${fa.anim}) só existe em ${a}`); continue; }
+    if (!inside(fa.r, A) || !inside(fb.r, B)) throw new Fail(`--diff: o quadro ${fa.name} passa da borda da folha (o JSON é de outra folha?)`, 2);
+    if (fa.r.w !== fb.r.w || fa.r.h !== fb.r.h) { notes.push(`o quadro ${fa.name} tem ${fb.r.w}×${fb.r.h} em ${b} e ${fa.r.w}×${fa.r.h} em ${a}: ficou de fora`); continue; }
+    frames++;
+    const D = X.diffImages(crop(B, fb.r), crop(A, fa.r), fa.r.w, fa.r.h, tol);
+    if (!rows.has(fa.anim)) rows.set(fa.anim, { n: 0, changed: [] });
+    const row = rows.get(fa.anim);
+    row.n++;
+    if (D.changed) row.changed.push({ f: fa.f, D, name: fa.name });
+  }
+  const inA = new Set(ga.frames.map((x) => x.name));
+  const only = gb.frames.filter((x) => !inA.has(x.name));
+  if (only.length) notes.push(`${only.length === 1 ? `o quadro ${only[0].name} só existe` : `${only.length} quadros só existem`} em ${b}`);
+  for (const n of notes.slice(0, 8)) if (!o.quiet) console.error(paint('33', 'aviso') + `: ${n}`);
+  if (notes.length > 8 && !o.quiet) console.error(paint('33', 'aviso') + `: e mais ${notes.length - 8} quadros que não se comparam`);
+  const changed = [...rows].filter(([, r]) => r.changed.length);
+  const nA = rows.size;
+  if (!changed.length) { console.log(`${head}: nada mudou ${nA === 1 ? 'na animação' : `nas ${nA} animações`} (${frames} quadros)`); return { code: 0, watched: new Set() }; }
+  let total = 0;
+  for (const [, r] of changed) for (const c of r.changed) total += c.D.changed;
+  console.log(`${head}: ${changed.length} de ${nA} ${nA === 1 ? 'animação' : 'animações'} ${changed.length === 1 ? 'mudou' : 'mudaram'}, ${total} pontos ao todo; a caixa fica no quadro (0,0 é o canto de cima, à esquerda)`);
+  for (const [anim, r] of changed) {
+    const bx = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
+    let worst = 0, pts = 0;
+    for (const { D } of r.changed) { bx.x0 = Math.min(bx.x0, D.box.x0); bx.y0 = Math.min(bx.y0, D.box.y0); bx.x1 = Math.max(bx.x1, D.box.x1); bx.y1 = Math.max(bx.y1, D.box.y1); worst = Math.max(worst, D.worst); pts += D.changed; }
+    console.log(`  ${anim}: ${r.changed.length} de ${r.n} quadros (${frameRuns(r.changed.map((c) => c.f))}), ${pts} pontos, na caixa ${bx.x0},${bx.y0} a ${bx.x1 + 1},${bx.y1 + 1}; maior diferença ${worst}`);
+    if (o.out) for (const c of r.changed) save(withSuffix(o.out, `_${anim}_${String(c.f).padStart(3, '0')}`), /\.jpe?g$/i.test(o.out) ? c.D.canvas.toBuffer('image/jpeg', o.quality / 100) : c.D.canvas.toBuffer('image/png'), `${c.D.canvas.width}×${c.D.canvas.height}`, o.quiet);
+  }
+  return { code: 0, watched: new Set() };
+}
+
 // os quadros em trechos: 0, 2, 5–7
 const frameRuns = (fs) => {
   const out = [];

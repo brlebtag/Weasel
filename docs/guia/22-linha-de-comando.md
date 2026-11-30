@@ -381,9 +381,28 @@ soldado.weasel contra antes.weasel: 3 de 42 animações mudaram
 - O outro lado pode ser outro `.weasel` ou **um GIF** que já existe: `--diff antes.gif -a walk --frames`. O desenho é gravado como o `-o walk.gif` gravaria, e cada quadro é comparado com o que o GIF de antes mostrava no mesmo momento. Uma diferença de até 8 em cada cor não conta: o GIF tem só 256 cores, e elas mudam um pouco quando outros quadros mudam.
 - Uma imagem (`.png`) tem um quadro só: com ela, use `--frame`.
 
+**Duas folhas prontas:** com uma folha PNG na entrada, o `--diff` compara as duas folhas quadro a quadro, sem `.weasel`. Serve para conferir uma exportação de antes, a folha de uma variante contra a da base, ou uma folha feita por fora:
+
+```bash
+node cli/weasel.js boneco.png --diff boneco_apagada.png
+```
+
+```
+boneco.png contra boneco_apagada.png (a grade de boneco.json, para as duas): 1 de 2 animações mudou, 3539 pontos ao todo; a caixa fica no quadro (0,0 é o canto de cima, à esquerda)
+  golpe_down: 6 de 6 quadros (quadros 0–5), 3539 pontos, na caixa 66,24 a 98,56; maior diferença 120
+```
+
+- A grade vem do JSON ao lado de cada folha (o `boneco.json` que o `-f sheet` grava). A folha sem JSON usa o da outra: o `--overlay` grava um JSON só, o da base, e ele serve para a folha da variante.
+- Cada quadro é achado pelo nome dele no JSON, então duas folhas montadas de jeitos diferentes (outro `--cols`, outro `--layout`) também se comparam, cada uma com o JSON dela.
+- A caixa fica nas coordenadas do quadro, não do arquivo: as folhas não têm o `.weasel`.
+- Um quadro que só existe numa das folhas, ou que tem outro tamanho, vira aviso e fica de fora.
+- Sem JSON nenhum, compara a imagem inteira. Com tamanhos diferentes e só um JSON, é erro: ponha o JSON da outra ao lado dela.
+- Com `-o`, uma imagem para cada quadro que mudou: `dif_golpe_down_003.png`.
+- O `--variant`, o `--expr` e o `-a` valem para um `.weasel`: com duas folhas, é erro.
+
 | Opção | O que faz | Valores | Padrão |
 |---|---|---|---|
-| `--diff` | o desenho contra outra versão: quantos pontos mudaram, a caixa onde estão e a maior diferença de cor; com `-o`, a imagem da diferença. Com `--frames`, todos os quadros da animação (sem `-a`, de todas as animações) | um `.weasel` ou uma imagem (`.png`, `.jpg`, `.webp`); com `--frames`, um `.weasel` ou um `.gif` | — |
+| `--diff` | o desenho contra outra versão: quantos pontos mudaram, a caixa onde estão e a maior diferença de cor; com `-o`, a imagem da diferença. Com `--frames`, todos os quadros da animação (sem `-a`, de todas as animações) | um `.weasel` ou uma imagem (`.png`, `.jpg`, `.webp`); com `--frames`, um `.weasel` ou um `.gif`. Com uma folha PNG na entrada, outra folha: quadro a quadro, pela grade do JSON | — |
 
 ## Uma imagem
 
@@ -908,6 +927,7 @@ salvo raposa.weasel  traçado de imagem · 81 KB
 
 - Sem `--force`, um arquivo que já existe fica como está (ele pode ser um desenho feito à mão): `raposa.weasel já existe: use outro nome no -o (ou --force para gravar por cima)`.
 - O `-o` precisa terminar em `.weasel`: `o traçado de uma imagem grava código: use -o raposa.weasel`.
+- Com `--diff`, uma imagem na entrada não é traçada: o Weasel compara as duas folhas ([Duas folhas prontas](#o-que-mudou---diff)).
 - As cores da `palette` são as da imagem; o `--colors` só diz quantas o traçado procura antes de juntar as parecidas e separar as regiões. Por isso o número de cores no fim é outro.
 - Uma imagem de 1 milhão de pixels (como a raposa, 1024×1024) traça em 1 a 3 segundos; uma de 3 milhões, em uns 10. Acima de 4 milhões, vem um aviso: `imagem grande (2400×2400, 5.8 Mpx): o traçado pode levar minutos e o arquivo passar de 1 MB; -s 0.5 reduz a imagem antes de traçar`.
 - Com `-s`, a `ref` do arquivo ganha o `scale=` que põe a imagem em cima do traçado.
@@ -1086,7 +1106,7 @@ Algumas opções só fazem sentido com um formato ou com um tipo de arquivo. For
 | `--contact` | PNG e JPG de um desenho com animações, ou de um filme | erro: `--contact sai em png ou jpg`; junto com `--trajectory`: `use --contact ou --trajectory, não os dois`; com `--frames`: `use --contact ou --frames, não os dois` |
 | `--compare` | PNG e JPG de um desenho com camadas `view=`, sem `-a` | erro: `--compare sai em png ou jpg`; junto com `--contact` ou `--trajectory`: `use --compare sozinho (sem --contact nem --trajectory)`; com `-a`: `--compare compara as vistas paradas, sem -a` |
 | `--grid` | PNG e JPG de um desenho (também com `--frames`) | erro: `--grid sai em png ou jpg`; com `--contact`, `--compare` ou `--trajectory`: `use --grid na imagem de um quadro (sem --contact, --compare nem --trajectory)`; com `--vary`, erro; num filme: `--grid vale para desenhos (num filme, confira o ator no arquivo dele)` |
-| `--diff` | desenhos; a imagem da diferença sai em PNG ou JPG; com `--frames`, contra um `.weasel` ou um `.gif` | noutro formato, erro: `--diff grava a diferença em png ou jpg`; com `--contact`, `--compare`, `--trajectory` ou `--vary`, erro; com `--variant all` ou `--expr all`: `--diff compara uma imagem de cada vez: --variant nome e --expr nome`; um `.gif` sem `--frames`, `--frame` com `--frames` e uma imagem com `--frames`, erro; num filme, erro |
+| `--diff` | desenhos; a imagem da diferença sai em PNG ou JPG; com `--frames`, contra um `.weasel` ou um `.gif` | noutro formato, erro: `--diff grava a diferença em png ou jpg`; com `--contact`, `--compare`, `--trajectory` ou `--vary`, erro; com `--variant all` ou `--expr all`: `--diff compara uma imagem de cada vez: --variant nome e --expr nome`; um `.gif` sem `--frames`, `--frame` com `--frames` e uma imagem com `--frames`, erro; num filme, erro. Duas folhas: com `--variant`, `--expr`, `-a`, `--frame` ou `--frames`, erro; tamanhos diferentes com um JSON só, erro |
 | `--at` | desenhos (com `-a`, `--frame`, `--variant` e `--expr`) | num filme, erro: `--at vale para desenhos; num filme, confira o ator no arquivo dele`; com `--variant all` ou `--expr all`, erro |
 | `--contact=N` | filmes | num desenho, erro: `--contact=N (o intervalo) vale para filmes; num desenho, a folha tem todos os quadros` |
 | `--sticker` | WebP de um desenho | erro: `--sticker vale para webp` |

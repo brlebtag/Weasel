@@ -16,7 +16,7 @@ Antes de fazer qualquer item, a proposta é explicada de novo, e o trabalho só 
 |---|---|---|
 | [Bocas por texto](bocas-por-texto.md) | você digita uma frase, em português ou inglês, e o personagem fala (pedido do seu irmão, para o storyboard) | proposta de 12/11/2026, ampliada para inglês em 13/11; esperando você ler o capítulo de filme |
 | [Limpeza da linguagem](limpeza-da-linguagem.md) | tirar o `finish inner=`, trocar nomes que confundem, componentes isolados | esperando você |
-| [Variantes no jogo](variantes-no-jogo.md) | o que o soldado achou depois do adesivo: o escondido que ainda mudava as vistas, o adesivo que não apaga, duas variantes ao mesmo tempo, conferir o adesivo e a cena no Godot, o `clip=` numa peça de um `use` e o `mirror=` nas costas | proposta de 30/11/2026, do projeto ZombieEscapeRoom; o item 1 saiu na 1.101.1 e as etapas 2, 3 e 4 na 1.102.0, na 1.103.0 e na 1.104.0; os outros esperam você |
+| [Variantes no jogo](variantes-no-jogo.md) | o que o soldado achou depois do adesivo: o escondido que ainda mudava as vistas, o adesivo que não apaga, duas variantes ao mesmo tempo, conferir o adesivo e a cena no Godot, o `clip=` numa peça de um `use` e o `mirror=` nas costas | proposta de 30/11/2026, do projeto ZombieEscapeRoom; o item 1 saiu na 1.101.1 e as etapas 2 a 5 na 1.102.0, 1.103.0, 1.104.0 e 1.105.0; os outros esperam você |
 
 ### Ordem sugerida para o editor (editor visual e ferramentas de desenho)
 

@@ -87,7 +87,7 @@ O soldado foi reescrito com o `clip=` na forma (1.96.0): saíram 31 linhas, e a 
 | 2 | a conta base + adesivo e a mensagem do resto (**feita**, 1.102.0) | pequena, e diz quando o adesivo não serve |
 | 3 | `--variant a+b` e o aviso dos adesivos que se sobrepõem (**feita**, 1.103.0) | conferir as combinações que o jogo usa |
 | 4 | `variant … sheet` com `--overlay` (**feita**, 1.104.0) | tira o arquivo à parte |
-| 5 | `--diff` entre duas folhas PNG | conferir exportações de fora |
+| 5 | `--diff` entre duas folhas PNG (**feita**, 1.105.0) | conferir exportações de fora |
 | 6 | `godot-check` | a maior, e precisa do Godot instalado |
 | 7 | o `clip=` numa peça de um `use` e o `only=` no `mirror=` | tiram repetição, mas já há como fazer |
 
@@ -127,6 +127,15 @@ O soldado foi reescrito com o `clip=` na forma (1.96.0): saíram 31 linhas, e a 
 - **Achado no caminho, consertado na 1.104.1:** o `mostrar_quadro()` não voltava para um quadro anterior. Tocando `golpe_down` no quadro 1, `mostrar_quadro("golpe_down", 0)` continuava no 1; e, com a animação parada no 4, pedir o 2 mostrava o 3 (o `seek` para trás, na animação em que o `AnimationPlayer` já está, deixa o `Sprite` no quadro seguinte ao pedido). Acontecia sem variante nenhuma. O conserto ([js/godot.js](../../js/godot.js)): o ajudante para a animação (`stop()`) antes de ir ao quadro. Conferido no Godot 4.7.2: tocando ou parada, para a frente, para trás e vindo de outra animação, o `Sprite` fica no quadro pedido, e o `play()` depois continua dali.
 - **O que mudou em relação ao planejado:** o normal map da folha inteira, que o plano não previa.
 - **O teste** (`_adesivo`): o boneco com `sheet` na `apagada`, a cena (sem nó, com `metadata/folhas`), os arquivos, a folha gravada como referência, a folha e a soma com `-f sheet`.
+
+## Como ficou a etapa 5 (1.105.0, 30/11/2026)
+
+- **O comando:** `weasel boneco.png --diff boneco_apagada.png` ([cli/weasel.js](../../cli/weasel.js), `sheetDiff`). Com uma folha na entrada e o `--diff`, o Weasel não traça a imagem: compara as duas folhas.
+- **A grade:** vem do JSON ao lado de cada folha (o do `-f sheet`, com `frames` e `meta.frameTags`). A folha sem JSON usa o da outra, porque o `--overlay` grava um JSON só. Cada quadro é recortado de cada folha pelo nome dele, então duas folhas montadas com outra grade (`--cols 3`) também se comparam, cada uma com o JSON dela, e dão o mesmo resultado.
+- **A resposta:** como o `--diff … --frames` de dois `.weasel`: quantas animações mudaram e quantos pontos ao todo; de cada animação, os quadros, os pontos, a caixa (nas coordenadas do quadro) e a maior diferença. Com `-o`, uma imagem por quadro que mudou.
+- **Os casos de fora:** um quadro que só existe numa folha, ou que tem outro tamanho, vira aviso e fica de fora; sem JSON nenhum, compara a imagem inteira; com tamanhos diferentes e um JSON só, é erro, que pede o JSON da outra; `--variant`, `--expr`, `-a`, `--frame` e `--frames` dão erro.
+- **O que mudou em relação ao planejado:** nada no jeito. A grade do `.tres` do Godot ficou de fora: o JSON já sai ao lado de toda folha do `-f sheet`.
+- **O teste** (`_adesivo`): a base contra a folha inteira da `apagada` (3539 pontos, só no `golpe_down`, em volta do brilho), a mesma folha contra ela, a mesma variante com `--cols 3` (o mesmo resultado), a folha sem JSON, o erro do tamanho e o do `--variant`.
 
 ## Para decidir
 

@@ -71,6 +71,37 @@ salvo 490×338, 12 quadros de 120×110 (sem variante)
 salvo JSON (TexturePacker/Phaser), o mesmo para os adesivos
 salvo 490×338, folha inteira da variante apagada+armado (sheet): 5079 pontos mudam da base
 
+DIR/inteira_folha/boneco.png --diff test/out/_adesivo/inteira_folha/boneco_apagada.png: saída 0
+test/out/_adesivo/inteira_folha/boneco.png contra test/out/_adesivo/inteira_folha/boneco_apagada.png (a grade de boneco.json, para as duas): 1 de 2 animações mudou, 3539 pontos ao todo; a caixa fica no quadro (0,0 é o canto de cima, à esquerda)
+  golpe_down: 6 de 6 quadros (quadros 0–5), 3539 pontos, na caixa 66,24 a 98,56; maior diferença 120
+
+DIR/inteira_folha/boneco.png --diff test/out/_adesivo/inteira_folha/boneco.png: saída 0
+test/out/_adesivo/inteira_folha/boneco.png contra test/out/_adesivo/inteira_folha/boneco.png (cada uma com o JSON dela): nada mudou nas 2 animações (12 quadros)
+
+DIR/inteira.weasel --variant apagada -f sheet --cols 3 -o test/out/_adesivo/outra_grade/apagada.png: saída 0
+salvo 368×450, 12 quadros de 120×110
+salvo JSON (TexturePacker/Phaser)
+
+DIR/inteira_folha/boneco.png --diff test/out/_adesivo/outra_grade/apagada.png -o test/out/_adesivo/outra_grade/dif.png: saída 0
+test/out/_adesivo/inteira_folha/boneco.png contra test/out/_adesivo/outra_grade/apagada.png (cada uma com o JSON dela): 1 de 2 animações mudou, 3539 pontos ao todo; a caixa fica no quadro (0,0 é o canto de cima, à esquerda)
+  golpe_down: 6 de 6 quadros (quadros 0–5), 3539 pontos, na caixa 66,24 a 98,56; maior diferença 120
+salvo 120×110
+salvo 120×110
+salvo 120×110
+salvo 120×110
+salvo 120×110
+salvo 120×110
+
+DIR/solta.png --diff test/out/_adesivo/inteira_folha/boneco.png: saída 0
+test/out/_adesivo/solta.png contra test/out/_adesivo/inteira_folha/boneco.png (a grade de boneco.json, para as duas): 1 de 2 animações mudou, 3539 pontos ao todo; a caixa fica no quadro (0,0 é o canto de cima, à esquerda)
+  golpe_down: 6 de 6 quadros (quadros 0–5), 3539 pontos, na caixa 66,24 a 98,56; maior diferença 120
+
+DIR/solta.png --diff test/out/_adesivo/outra_grade/apagada.png: saída 2
+weasel: test/out/_adesivo/solta.png contra test/out/_adesivo/outra_grade/apagada.png (a grade de apagada.json, para as duas): o tamanho é outro, 368×450 → 490×338, e só uma folha tem JSON; ponha o JSON da outra ao lado dela
+
+DIR/solta.png --diff test/out/_adesivo/inteira_folha/boneco.png --variant apagada: saída 2
+weasel: --variant vale para um .weasel; duas folhas PNG já estão prontas
+
 DIR/boneco.weasel --variant armado+sumiu -o x.png: saída 2
 weasel: variante "sumiu" não existe (tem: armado, noite, apagada)
 

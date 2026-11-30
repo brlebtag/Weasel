@@ -550,6 +550,17 @@ async function overlayCase() {
   await check('_adesivo', 'folha_apagada.png', 'png', fc);
   run([rel(inteira), '--overlay', '--variant', 'apagada', '-f', 'sheet', '-o', rel(path.join(dir, 'inteira_folha', 'boneco.png'))]);
   run([rel(inteira), '--overlay', '--variant', 'apagada+armado', '-f', 'sheet', '-o', rel(path.join(dir, 'inteira_soma', 'boneco.png'))]);
+  // 1.105.0 (etapa 5): o --diff entre duas folhas PNG, quadro a quadro pela grade do JSON (a da base serve para a folha
+  // da variante, que não tem JSON); a mesma folha montada com outra grade (--cols 3, com o JSON dela) dá o mesmo
+  const fd = path.join(dir, 'inteira_folha');
+  run([rel(path.join(fd, 'boneco.png')), '--diff', rel(path.join(fd, 'boneco_apagada.png'))]);
+  run([rel(path.join(fd, 'boneco.png')), '--diff', rel(path.join(fd, 'boneco.png'))]);
+  run([rel(inteira), '--variant', 'apagada', '-f', 'sheet', '--cols', '3', '-o', rel(path.join(dir, 'outra_grade', 'apagada.png'))]);
+  run([rel(path.join(fd, 'boneco.png')), '--diff', rel(path.join(dir, 'outra_grade', 'apagada.png')), '-o', rel(path.join(dir, 'outra_grade', 'dif.png'))]);
+  fs.copyFileSync(path.join(fd, 'boneco_apagada.png'), path.join(dir, 'solta.png'));
+  run([rel(path.join(dir, 'solta.png')), '--diff', rel(path.join(fd, 'boneco.png'))]);
+  run([rel(path.join(dir, 'solta.png')), '--diff', rel(path.join(dir, 'outra_grade', 'apagada.png'))]);
+  run([rel(path.join(dir, 'solta.png')), '--diff', rel(path.join(fd, 'boneco.png')), '--variant', 'apagada']);
   run([rel(file), '--variant', 'armado+sumiu', '-o', 'x.png']);
   for (const args of [[rel(file), '--overlay', '-o', 'x.gif'], [rel(file), '--overlay', '--rig', '-o', 'x.tscn'], [rel(file), '--overlay', '--variant', 'dia', '-o', 'x.png'], ['test/casos/vistas_chao.weasel', '--overlay', '-o', 'x.tscn']]) run(args);
   await check('_adesivo', 'adesivo.txt', 'text', lines.join('\n') + '\n');
