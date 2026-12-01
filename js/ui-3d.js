@@ -603,12 +603,47 @@
     const g = grab || { a: 0 }, t = g.a * (Math.PI / 180), tx = -Math.sin(t) * s1[0] + Math.cos(t) * s2[0], ty = -Math.sin(t) * s1[1] + Math.cos(t) * s2[1], tl = Math.hypot(tx, ty) || 1;
     return { deg: g.a + ((mx * tx + my * ty) / tl / rs) / (Math.PI / 180), flat: true };
   }
+  // O que um osso mexe (docs/planos/osso-que-nao-muda.md): as peças dele em cada vista desenhada (as das camadas
+  // view= dela; as das camadas sem view=, na principal) e os ossos filhos, com as peças deles. Guardado por modelo
+  function bonePieces(m, name) {
+    const memo = m._bonePieces || (m._bonePieces = new Map());
+    if (memo.has(name)) return memo.get(name);
+    const V = m.views, sub = [], walk = (n) => { for (const b of m.bones.values()) if (b.parent === n) { sub.push(b.name); walk(b.name); } };
+    walk(name);
+    const per = new Map(V.drawn.map((v) => [v, 0])), subs = new Set(sub);
+    let own = 0, kids = 0;
+    for (const el of m.elements) {
+      if (el.vclone || !el.layer || el.layer.guide) continue;
+      if (el.bone === name) { own++; const v = el.layer.view || V.main; if (per.has(v)) per.set(v, per.get(v) + 1); } else if (subs.has(el.bone)) kids++;
+    }
+    const r = { per, own, sub, kids };
+    memo.set(name, r);
+    return r;
+  }
+  // o texto da barra: as peças de cada vista, ou, sem peças, os filhos que ele mexe
+  function piecesText(m, name) {
+    const V = m.views, r = bonePieces(m, name);
+    if (r.own) return `peças: ${[...r.per].map(([v, n]) => `${viewName(v, V)} ${n}`).join(', ')}`;
+    if (!r.sub.length) return 'sem peças e sem filhos: girá-lo não muda o desenho';
+    return `sem peças: mexe nos filhos (${r.sub.slice(0, 4).join(', ')}${r.sub.length > 4 ? ', …' : ''}: ${r.kids} peça${r.kids === 1 ? '' : 's'})`;
+  }
+  // no arraste de um anel: as vistas em que o osso segue uma key … view= desta animação (lá a pose 3D não aparece),
+  // e, quando nada do osso e dos filhos está à mostra neste quadro, isso
+  function dragNotes(bone) {
+    const m = VW.m, V = VW.V, notes = [], vks = VW.ban && VW.ban.viewKeys;
+    if (vks) for (const [v, vk] of vks) if (vk.tracks.has(bone) && V.drawn.includes(v)) notes.push(`${viewName(v, V)}, segue a key … view=${v}${vk.a && vk.a.key === 'expr' ? ` (o expr ${vk.a.text})` : ''}: lá não muda`);
+    const set = new Set([bone, ...bonePieces(m, bone).sub]);
+    let shown = 0;
+    for (const v of V.drawn) { const pose = A.viewPose && A.viewPose(v); if (pose) S.eachShown(m, pose, {}, (el) => { if (set.has(el.bone)) shown++; }); }
+    if (!shown) notes.push(`nada à mostra segue ${bone} neste quadro`);
+    return notes;
+  }
   function hoverBone(h) {
     const name = h ? h.name : null;
     if (name !== VW.hover) { VW.hover = name; render(); }
     if (!h) { info.hidden = true; return; }
     const V = VW.V, dep = V.depth.get(name), aim = V.aim.get(name), z = dep ? (dep.z !== undefined ? dep.z : dep.lat - V.rootX) : 0;
-    info.textContent = `osso ${name} · ${V.main === 'right' ? 'de lado a lado' : 'profundidade'} ${fmtN(z)} (${dep ? dep.from : '?'})${aim ? ` · aponta: ${aim}` : ''} · linha ${h.line + 1} · clique escolhe`;
+    info.textContent = `osso ${name} · ${V.main === 'right' ? 'de lado a lado' : 'profundidade'} ${fmtN(z)} (${dep ? dep.from : '?'})${aim ? ` · aponta: ${aim}` : ''} · linha ${h.line + 1} · ${piecesText(VW.m, name)} · clique escolhe`;
     info.hidden = false;
   }
   function chooseBone(h) {
@@ -1042,7 +1077,8 @@
       drag.turn = 0;
       drag.v = tv.v.slice();
       drag.val0 = rg.k === 'rot' ? tv.v[2] : tv[rg.k] || 0;
-      info.textContent = `${rg.bone} · ${{ rot: 'giro', pitch: 'pitch', yaw: 'yaw' }[rg.k]} ${fmtN(drag.val0)}° · arraste em volta (Shift: de 15 em 15)`;
+      drag.notes = dragNotes(rg.bone);
+      info.textContent = `${rg.bone} · ${{ rot: 'giro', pitch: 'pitch', yaw: 'yaw' }[rg.k]} ${fmtN(drag.val0)}° · arraste em volta (Shift: de 15 em 15)${drag.notes.length ? ` · ${drag.notes.join(' · ')}` : ''}`;
       info.hidden = false;
     }
   });
@@ -1071,7 +1107,7 @@
       if (e.shiftKey) val = Math.round(val / 15) * 15;
       val = Math.round(val * 10) / 10;
       if (r.k === 'rot') { const v = drag.v.slice(); v[2] = val; A.pose3.set(r.bone, { v }); } else A.pose3.set(r.bone, { [r.k]: val });
-      info.textContent = `${r.bone} · ${{ rot: 'giro', pitch: 'pitch', yaw: 'yaw' }[r.k]} ${fmtN(val)}° (${drag.turn >= 0 ? '+' : ''}${fmtN(val - drag.val0)}) · solte para escrever a key`;
+      info.textContent = `${r.bone} · ${{ rot: 'giro', pitch: 'pitch', yaw: 'yaw' }[r.k]} ${fmtN(val)}° (${drag.turn >= 0 ? '+' : ''}${fmtN(val - drag.val0)})${drag.notes.length ? ` · ${drag.notes.join(' · ')}` : ''} · solte para escrever a key`;
       info.hidden = false;
       return;
     }

@@ -1583,6 +1583,11 @@ Com uma animação gerada no player (`walk_right`), a linha do tempo mostra as `
 
 **Girar o osso pelos anéis:** com uma animação no player, parado, o osso escolhido ganha três anéis em volta da bolinha: **azul**, o giro; **vermelho**, o `pitch` (levantar e baixar para a frente); **verde**, o `yaw` (virar para um lado e para o outro). Cada anel fica no plano do giro dele, no espaço do osso pai, então girar pelo anel é girar em 3D de verdade, de qualquer ângulo da câmera, e com o pai já girado. Arraste em volta do anel: a barra diz o valor, o boneco e as placas de cada vista acompanham, e ao soltar a `key` vai para a animação base (um **Ctrl+Z** desfaz). Com **Shift**, de 15 em 15. Num jogo de plataforma, o giro e o `pitch` são o mesmo eixo, e fica só o vermelho. Fora dos anéis, arrastar continua girando a câmera.
 
+**Quando girar não muda a tela**, a barra diz por quê:
+
+- **Com o mouse num osso**, ela diz quantas peças seguem ele em cada vista (`peças: de frente 4, de lado 1, de costas 4`). Um osso sem peça diz quem ele mexe: `sem peças: mexe nos filhos (antebracoD, maoD, arma: 9 peças)`; e um osso sem peça e sem filhos, que girá-lo não muda o desenho.
+- **No arraste**, ela avisa as vistas em que o osso segue uma [`key … view=`](#as-duas-mãos-que-se-juntam-views-lateralflat) desta animação, e de que `expr` ela veio: `de frente, segue a key … view=down (o expr mira): lá não muda`. Lá, a pose em 2D vale, e o giro em 3D só aparece nas outras vistas. Quando nada do osso e dos filhos está à mostra neste quadro (peças escondidas, ou só de outra vista), ela também diz: `nada à mostra segue maoE neste quadro`.
+
 **De cima** é a melhor vista para conferir a profundidade. Nela, a frente do furão fica para baixo na imagem: a cauda vai para cima (para trás), e a espada vem para baixo no golpe (para a frente). As placas aparecem de lado, como linhas; a placa de frente fica no alto, atrás dele.
 
 ### Comparar vistas

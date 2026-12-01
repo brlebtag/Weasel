@@ -14,6 +14,7 @@ Antes de fazer qualquer item, a proposta é explicada de novo, e o trabalho só 
 
 | Plano | Em uma frase | Situação |
 |---|---|---|
+| [O osso que não muda nada](osso-que-nao-muda.md) | a Vistas em 3D diz por que girar um osso não muda a tela: sem peças, uma `key … view=` naquela vista, ou nada à mostra; e, depois, acende o que segue o osso | proposta de 01/12/2026, pedido seu; os itens 1 e 2 saíram na 1.118.0; o 3 espera você |
 | [Bocas por texto](bocas-por-texto.md) | você digita uma frase, em português ou inglês, e o personagem fala (pedido do seu irmão, para o storyboard) | proposta de 12/11/2026, ampliada para inglês em 13/11; esperando você ler o capítulo de filme |
 | [Limpeza da linguagem](limpeza-da-linguagem.md) | tirar o `finish inner=`, trocar nomes que confundem, componentes isolados | esperando você |
 
