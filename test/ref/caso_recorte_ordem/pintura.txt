@@ -1,0 +1,7 @@
+rect vao @0.000 +0.838
+rect trilho @0.838 +0.662
+rect vao_chao @1.500 +0.643
+ellipse luz @2.143 +0.279
+rect folha @2.421 +0.813
+rect faixa @3.234 +0.610
+total 3.844

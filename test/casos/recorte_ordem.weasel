@@ -1,0 +1,15 @@
+# Caso de teste da ordem do clip= na forma (1.124.0, docs/planos/recorte-e-ordem.md, item 1): a forma recortada é
+# pintada logo depois da base, e não na linha dela. A porta: o vão escuro é a base, e a folha de aço desce recortada
+# nele. O chão do vão, escrito entre os dois, fica por cima da faixa de perigo da folha, e o --check avisa, na linha do
+# chão. O trilho, escrito também entre os dois, fica fora da parte recortada: não avisa. A luz, recortada no vão também,
+# vai junto com a folha e não avisa.
+canvas 120 120 bg=#3a3a40
+palette ink=#141418 line=3 vao=#0c0c10 chao=#2a2a30 aco=#7a8088 perigo=#e8c020 luz=#ff5040
+
+layer porta
+rect vao 20,20 80,90 c=vao ink=line
+rect trilho 10,10 100,6 c=aco
+rect vao_chao 20,90 80,20 c=chao
+ellipse luz 60,30 6 c=luz clip=vao
+rect folha 20,20 80,80 c=aco clip=vao
+rect faixa 20,86 80,10 c=perigo clip=vao

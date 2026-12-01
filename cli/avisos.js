@@ -28,6 +28,22 @@ function lookWarnings(model, src, parse) {
     else msg = `${who}${copies} é menor que o bloco da pixel art (${model.art.size}×${model.art.size}): pode sumir ou virar um ponto só. Aumente a forma, ou use um size= menor no art`;
     out.push({ line: p.line, from: p.from, to: p.to, msg: p.pre + msg, level: 'warn', kind: u.kind });
   }
+  // clip= na forma: uma forma escrita entre a base e a recortada fica por cima da recortada (W.scene.clipOrder). As
+  // cópias de um repeat ou de um use dão a mesma linha: um aviso por linha da forma do meio, com as recortadas que ela
+  // cobre (uma vez cada linha)
+  const byMid = new Map();
+  for (const c of W.scene.clipOrder(model)) {
+    const k = `${c.el.line}|${c.base.line}`;
+    if (!byMid.has(k)) byMid.set(k, { el: c.el, base: c.base, kids: new Map() });
+    const g = byMid.get(k);
+    if (!g.kids.has(c.kid.line)) g.kids.set(c.kid.line, c.kid);
+  }
+  for (const { el, base: b, kids } of byMid.values()) {
+    const p = at(el), who = p.name ? `a forma "${p.name}"` : `a forma (${el.type})`, base = b.name || b.type;
+    const names = [...kids.values()].map((k) => `"${k.name || k.type}" (${lineOf(k)})`);
+    const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} e ${names[names.length - 1]}` : names[0];
+    out.push({ line: p.line, from: p.from, to: p.to, msg: `${p.pre}${who} fica por cima de ${list}, que ${names.length > 1 ? 'vêm' : 'vem'} depois dela no arquivo: o que é recortado em "${base}" (clip=${base}) é pintado logo depois da base (${lineOf(b)}), e não na linha em que está escrito. Escreva esta forma antes da base, ou numa camada de cima, ou recorte-a também (clip=${base})`, level: 'warn', kind: 'ordem' });
+  }
   // o texto da interface (godot ui=button ou progress, com fontc=) sobre o meio do desenho, em cada estado
   const g = model.godot;
   if (g && g.ui && g.fontc && W.godot.UI[g.ui] && W.godot.UI[g.ui].font) {

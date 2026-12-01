@@ -422,7 +422,7 @@ ellipse b2 300,80 26,16 rot=-30 c=brilho clip=comClip
 - A base precisa estar na mesma camada. Numa camada diferente, o Weasel avisa e a forma é pintada inteira: para recortar uma camada inteira, use `layer … clip=`.
 - Uma forma recortada não pode ser base de outra (um recorte de um recorte avisa). Recorte todas na mesma base.
 - Nas três vistas, ponha a base e as formas recortadas nela no mesmo osso. Em ossos diferentes, o Weasel avisa.
-- A forma recortada é pintada logo depois da base, onde quer que a linha dela esteja na camada. Com várias, vale a ordem do arquivo.
+- A forma recortada é pintada logo depois da base, onde quer que a linha dela esteja na camada. Com várias, vale a ordem do arquivo. Uma forma escrita **entre** a base e a recortada fica por cima da recortada, ao contrário do resto da camada: o `--check` avisa, na linha dela. Escreva essa forma antes da base, numa camada de cima, ou recorte-a também.
 - Quando várias formas têm o nome da base (as cópias de um `use`, de um `repeat`), vale a **última antes da linha**. Assim dá para recortar numa peça de um componente: `use antebraco 20,10` e, logo depois, `shape atadura … clip=c` recortam a atadura no `c` daquela cópia, e não no das outras.
 
 ## Recortar por fora: `cut=`

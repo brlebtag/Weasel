@@ -82,7 +82,8 @@ line meio c=ouro w=1 : 100,28 140,28                 # linha reta
 | uma peça que só uma animação mostra (o clarão, a arma sacada) | `hidden` na forma ou na camada, e `key 2 clarao.show=1` nessa animação: a pose parada e as outras animações ficam sem ela |
 | texto provisório, que não sai no asset | uma camada `layer textos guide` (aparece no editor e com `--guides`) |
 | recortar por dentro ou furar | `clip=forma` (na camada) e `cut=forma` (na forma ou na camada) |
-| a sombra e o brilho de uma peça, sem vazar e sem cobrir o contorno | `clip=peca` na forma da sombra, na mesma camada da peça: ela fica só por dentro, e o contorno da peça vai por cima (nas três vistas, no mesmo osso da peça) |
+| a sombra e o brilho de uma peça, sem vazar e sem cobrir o contorno | `clip=peca` na forma da sombra, na mesma camada da peça: ela fica só por dentro, e o contorno da peça vai por cima (nas três vistas, no mesmo osso da peça). A recortada é pintada logo depois da peça, e não na linha dela: não escreva outra forma entre as duas (o `--check` avisa) |
+| as variantes de um desenho parado, lado a lado | `--vary variant=all -o v.png` (o `--contact` só vale com animação) |
 | brilho e sombra | `layer … glow=ouro,10` (cor, raio, força) e `layer … shadow=#000000a0,3,4,6` (cor, dx, dy, desfoque) |
 | textura de linhas ou pontos | `pattern trama hatch c=ouro gap=5 angle=45` (ou `dots`, `cross`) e `c=trama` |
 | pedra, parede velha, papel, sujeira, grão | `pattern pedra noise c=… bg=… scale=24 amount=0.6`, `pattern sujeira stain c=#030406a0 scale=40 amount=0.3`, `pattern grao speck c=#d8d2c4 scale=1.5 amount=0.1`; várias juntas: formas iguais umas em cima das outras (a de baixo com a cor, as de cima com a textura, sem `bg=`), ou uma camada com `clip=` |

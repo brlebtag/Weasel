@@ -761,7 +761,7 @@ async function exportModel(model, o, format, base, sfx) {
     if (o.contact !== true) usage('--contact=N (o intervalo) vale para filmes; num desenho, a folha tem todos os quadros');
     if (o.trajectory) usage('use --contact ou --trajectory, não os dois');
     if (o.frames) usage('use --contact ou --frames, não os dois');
-    if (!model.anims.length) usage('o desenho não tem animações (anim/key): a folha de conferência mostra os quadros delas');
+    if (!model.anims.length) usage(`o desenho não tem animações (anim/key): a folha de conferência mostra os quadros delas${model.variants.length ? '. Para ver as variantes lado a lado, use --vary variant=all' : ''}`);
     const all = !o.anim || o.anim === 'all';
     const names = all ? model.anims.map((a) => a.name) : [...new Set(o.anim.split(/[\s,]+/).filter(Boolean))];
     for (const n of names) pickAnim(model, n, true);

@@ -34,3 +34,6 @@ include e componente: saída 0
 test/casos/naoaparece/principal.weasel:3:9: aviso: pecas.weasel:2: a forma "placa" fica fora do canvas: não aparece na imagem. Confira a posição: o canvas vai de 0,0 a 120,80
 test/casos/naoaparece/principal.weasel:5:6: aviso: a forma "vidro" (as 2 cópias) fica escondida inteira atrás de "predio" (linha 9): não aparece. Escreva a forma depois dela (a linha de baixo pinta por cima), ou numa camada de cima
 sem erros (só avisos).
+a ordem do clip=: saída 0
+test/casos/recorte_ordem.weasel:12:6: aviso: a forma "vao_chao" fica por cima de "folha" (linha 14) e "faixa" (linha 15), que vêm depois dela no arquivo: o que é recortado em "vao" (clip=vao) é pintado logo depois da base (linha 10), e não na linha em que está escrito. Escreva esta forma antes da base, ou numa camada de cima, ou recorte-a também (clip=vao)
+sem erros (só avisos).

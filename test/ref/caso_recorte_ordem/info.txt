@@ -1,0 +1,5 @@
+canvas   120 × 120, fundo #3a3a40
+camadas  1
+  porta            6 item(ns)
+formas   6
+animações nenhuma

@@ -2963,6 +2963,35 @@
     }
     return out.sort((a, b) => a.el.line - b.el.line);
   }
+  // clip= na forma: a recortada é pintada logo depois da base, e não na linha dela. Uma forma escrita entre a base e a
+  // recortada, na mesma camada (e não recortada na mesma base), fica por cima dela, ao contrário da ordem do arquivo.
+  // Devolve [{ el: a forma do meio, kid: a recortada, base }] quando a caixa da do meio cruza a parte da recortada que
+  // fica dentro da base, na pose parada (docs/planos/recorte-e-ordem.md, item 1).
+  function clipOrder(model) {
+    if (model.film) return [];
+    const pose = makePose(model, null, 0), boxes = new Map(), out = [];
+    const box = (el) => {
+      if (!boxes.has(el)) { let b = null; try { const g = geometry(model, pose, el); if (g && g.segs && g.segs.length) b = segsBox(g.segs); } catch (e) { b = null; } boxes.set(el, b); }
+      return boxes.get(el);
+    };
+    const cross = (a, b) => (a && b ? { x: Math.max(a.x, b.x), y: Math.max(a.y, b.y), w: Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x), h: Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) } : null);
+    const some = (r) => !!r && r.w > 0 && r.h > 0;
+    for (const kid of model.elements) {
+      const b = kid.clipBase;
+      if (!b || kid.hidden || kid.layer.guide) continue;
+      const items = kid.layer.items.map((it) => it.el), ib = items.indexOf(b), ik = items.indexOf(kid);
+      if (ib < 0 || ik <= ib + 1) continue;
+      const inside = cross(box(kid), box(b));
+      if (!some(inside)) continue;
+      for (let i = ib + 1; i < ik; i++) {
+        const m = items[i];
+        if (m.clipBase === b || m.hidden || m.type === 'emitter') continue;
+        if (some(cross(box(m), inside))) out.push({ el: m, kid, base: b });
+      }
+    }
+    return out;
+  }
+
   // As formas da pose escondidas inteiras atrás de formas opacas de cima: Map(forma → a forma que cobre). only: só
   // essas formas (as que estavam escondidas nos quadros de antes); as outras, se forem mostradas, saem da lista.
   // O mapa de quem cobre cada ponto tem cada forma opaca pintada com a cor do número dela, por cima das de baixo;
@@ -4241,6 +4270,6 @@
     flatOf, pathOf, layerVisible, mapper, textBox, textMatrix, textFont, localBox, gradGeom, textGradGeom, clipEls, crossing, moldHoles, findNamed, limbPoints, fillBg,
     el3, info3, fullMap, textMat, proxy3, solidParts, sideColor, zSort, viewOrder, viewShift, propsOf, isoOrigin, groupUnder, inGroup,
     sceneLights, lightAt, lightWeight, litColor, layerFx, castShadows, castSources, particles, patternLines, isTexture, textureSvg, segsBox, hasPost, postFx, hasScreen, screenNote, canFilter,
-    filmFrame, plateBox, boxArea, placeCanvas, eachShown, shapesAt, shapesIn, segInRect, unseen,
+    filmFrame, plateBox, boxArea, placeCanvas, eachShown, shapesAt, shapesIn, segInRect, unseen, clipOrder,
   };
 })(window.Weasel = window.Weasel || {});

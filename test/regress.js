@@ -1349,6 +1349,10 @@ async function unseenCase() {
   }
   const r = spawnSync(process.execPath, [CLI, 'test/casos/naoaparece/principal.weasel', '--check'], { encoding: 'utf8', env, cwd: ROOT });
   lines.push(`include e componente: saída ${r.status}`, ...(r.stderr + r.stdout).split(/\r?\n/).filter((l) => l && !/^\s+\d* ?\|/.test(l)));
+  // 1.124.0 (recorte-e-ordem.md, item 1): a forma escrita entre a base e a recortada (clip= na forma) fica por cima
+  // dela; o trilho, fora da parte recortada, e a luz, recortada também, não avisam
+  const ro = spawnSync(process.execPath, [CLI, 'test/casos/recorte_ordem.weasel', '--check'], { encoding: 'utf8', env, cwd: ROOT });
+  lines.push(`a ordem do clip=: saída ${ro.status}`, ...(ro.stderr + ro.stdout).split(/\r?\n/).filter((l) => l && !/^\s+\d* ?\|/.test(l)));
   await check('_naoaparece', 'naoaparece.txt', 'text', lines.join('\n') + '\n');
 }
 

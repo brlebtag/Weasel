@@ -27,7 +27,7 @@ test/casos/estilo_woodcut.weasel: 6474 pontos mudam (em pose)
 test/casos/interface_barra.weasel: 48 pontos mudam (em pose)
 test/casos/textura.weasel: 2091 pontos mudam (em pose)
 test/casos/textura_madeira.weasel: 4 pontos mudam (em pose)
-iguais, deslocados: 70
+iguais, deslocados: 71
 
 contas (--move 3,-0.2): 4 linha(s)
   - ellipse a {cx+5},{cx*2} 4
