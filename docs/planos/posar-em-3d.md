@@ -1,6 +1,6 @@
 # Posar em 3D no editor: animar as três vistas como se anima o 2D
 
-**Situação:** proposta de 01/12/2026. A etapa 1 saiu na 1.114.0 e a etapa 2 na 1.115.0 (veja "Como ficou"); as outras esperam você.
+**Situação:** proposta de 01/12/2026. As etapas 1, 2 e 4 saíram na 1.114.0, 1.115.0 e 1.116.0 (veja "Como ficou"); a etapa 3 (os anéis na Vistas em 3D) espera você. A etapa 5 já existia.
 
 **Origem:** pedido seu, depois do 3D (as três vistas, a `key … view=` e o `expr`): poder editar as poses em 3D no editor web e fazer a animação como no 2D.
 
@@ -65,6 +65,15 @@ Conferir se a linha do tempo da animação base mostra as `key` de `osso.z=`, `o
 - **As mãos:** duas caixas na barra da faixa escolhem os ossos (os nomes com `mao` ou `hand` vêm escolhidos). Cada vista ganha a linha entre os dois, a distância e a altura, e a legenda vermelha dos braços cruzados. A conta saiu da linha de comando para o [js/export.js](../../js/export.js) (`X.jointPlaces` e `X.jointInfo`): o `--joints` e a faixa usam a mesma, e a saída do `--joints` ficou igual (o teste `_pose` não mudou).
 - **Conferido no editor** (o herói, seis vistas): no quadro 2 do `attack`, a faixa deu as mesmas distâncias do `--compare -a attack --frame 2 --joints bracoD,bracoE` (31,2; 17,8; 16,7; 33,7; 15,3; 33,8). Com o anel do `bracoD` apertado e arrastado, a faixa mudou antes de soltar (de frente, 31,2 → 22) e ficou igual depois de escrita a `key`.
 - **O que mudou em relação ao planejado:** nada no jeito. A faixa pinta uma vez por quadro de tela (com uma reserva para a página escondida, em que o navegador não pinta).
+
+## Como ficou a etapa 4 (1.116.0, 01/12/2026)
+
+- **O painel Pose** ([js/ui-pose.js](../../js/ui-pose.js)), na coluna da direita, com o player pausado numa animação das vistas. As contas ficam em [js/app.js](../../js/app.js) (`A.pose3`).
+- **Só nesta vista:** o arraste (bolinha e haste) escreve `key F view=V osso=dx,dy,giro[,sx,sy]` na animação base, como o posar do 2D (escreve enquanto arrasta, um Ctrl+Z por gesto). Ele parte do valor das `key … view=` do osso ou, sem elas, do que a vista mostra (a key gerada, com a conta de volta do giro em volta do lugar do osso fora da principal). Na primeira `key … view=` de um osso, o editor avisa que ele passa a seguir só as dessa vista. O anel do `yaw` fica desligado. Conferido no herói: a bolinha do `bracoD`, arrastada 20 pixels de frente no quadro 2 do `attack`, escreveu `key 2 view=down bracoD=20.1,0.6,-2.2,0.997,0.596` (o braço encurtado pelo 3D continua encurtado), e só a vista de frente mudou (de lado, o `bracoD` ficou em 81,3, na linha de comando com e sem a linha).
+- **Pôr neste quadro:** `expr=nome` na `key` do 3D do quadro; o que a expressão manda sai da linha (senão o resto valeria por cima). Conferido no soldado: no quadro 0 do `melee`, saíram `bracoD.pitch`, `antebracoD.pitch`, `bracoE.pitch` e `antebracoE.pitch`, e as mãos de frente ficaram a 24,4 pixels, a mira.
+- **Guardar:** as `key` do quadro (a do 3D e as `key … view=`) viram `expr nome …` antes da `anim`, sem `ease=` e `expr=`. Conferido: o quadro 3 do `melee` virou `expr golpe_alto bracoD.pitch=165 antebracoD.pitch=55 …`, sem erro; o quadro 4, sem `key`, avisa.
+- **Achado no caminho:** desde a 1.114.0, o posar das vistas escrevia na primeira linha `key` do quadro, e ela podia ser uma `key … view=`: um valor do 3D iria parar na linha de uma vista. Agora a escrita separa as linhas com `view=` das sem.
+- **O que mudou em relação ao planejado:** o "Pôr" tira da linha o que a expressão manda (o plano só falava em escrever `expr=`), e o "Guardar" guarda as `key` do quadro, e não os ossos do Testar ossos (o posar direto não deixa teste para guardar).
 
 ## No Weasel e no jogo
 

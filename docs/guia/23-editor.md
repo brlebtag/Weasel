@@ -604,7 +604,7 @@ Na janela **Exportar**:
 - se o quadro já tem uma linha `key`, o editor troca só o valor daquele osso nela (ou acrescenta o osso no fim da linha). Se não tem, cria a linha, na ordem dos quadros;
 - os números saem com uma casa decimal. A escala (`sx,sy`) fica como estava: arrastar não estica;
 - com o player tocando, não dá para arrastar os ossos. **Ctrl+Z** desfaz, e **Exibir › Papel vegetal** mostra os quadros vizinhos enquanto você posa.
-- num arquivo com [três vistas](17-jogo-tres-vistas.md#posar-nas-três-vistas), posar funciona igual, em 3D: a `key` vai para a animação base (`walk`), e um **anel** azul em volta de cada bolinha gira o `yaw`.
+- num arquivo com [três vistas](17-jogo-tres-vistas.md#posar-nas-três-vistas), posar funciona igual, em 3D: a `key` vai para a animação base (`walk`), e um **anel** azul em volta de cada bolinha gira o `yaw`. O painel **Pose** liga o posar só numa vista (em 2D) e põe ou guarda as poses com nome ([capítulo 17](17-jogo-tres-vistas.md#o-painel-pose-só-nesta-vista-e-as-poses-com-nome)).
 
 Para treinar, cole este boneco num arquivo novo:
 

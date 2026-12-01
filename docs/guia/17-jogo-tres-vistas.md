@@ -1620,6 +1620,14 @@ Com **Exibir › Ossos** ligado, uma animação das vistas no player (`walk`, nu
 
 O **Testar ossos**, abaixo, continua: ele mexe só na tela, para experimentar, e o anel do `yaw` vale nele também.
 
+### O painel Pose: só nesta vista e as poses com nome
+
+Com o player pausado numa animação das vistas, a coluna da direita ganha o painel **Pose**:
+
+- **Só nesta vista:** ligada, o arraste dos ossos escreve em 2D, numa [`key … view=`](#as-duas-mãos-que-se-juntam-views-lateralflat) da vista mostrada (`key 2 view=down bracoD=20,0.6,-2.2,1,0.6`), em vez do 3D da animação base: só aquela vista muda. É o jeito da mira de frente com as duas mãos. O arraste parte do que a vista mostra (o braço encurtado pelo 3D continua encurtado) e escreve enquanto você arrasta, com um **Ctrl+Z** para o gesto. A primeira `key … view=` de um osso faz ele seguir só as dessa vista, na animação inteira (o editor avisa). O anel do `yaw` fica desligado.
+- **As poses com nome:** a lista dos [`expr`](20-referencia.md#expr) do arquivo. **Pôr neste quadro** escreve `expr=mira` na `key` do quadro, na animação base; o que a expressão manda (os ossos e as formas dela) sai da linha, senão o resto da linha valeria por cima e a pose não apareceria (o editor diz o que saiu).
+- **Guardar** faz o contrário: dê um nome, e as `key` do quadro (a do 3D e as de cada vista) viram linhas `expr nome …` antes da `anim`. Os `ease=` e um `expr=` da linha ficam de fora. Um quadro sem `key` não tem o que guardar.
+
 ### As vistas lado a lado
 
 **Exibir › Vistas lado a lado** liga uma faixa embaixo do desenho com cada vista desenhada no quadro do player, lado a lado e na mesma escala. Ela acompanha o arraste: enquanto você posa (ou testa) um osso de frente, a faixa mostra o mesmo quadro de lado e de costas, e a pose que serve numa vista e quebra na outra aparece na hora, sem trocar de vista.

@@ -75,6 +75,7 @@
     clip: null, // o que o Ctrl+C copiou ({ text, n }), para o Ctrl+F e o Ctrl+B (js/ui-select.js)
     view3d: false, // a vista Camadas em 3D (js/ui-3d.js) no lugar do desenho
     compare: false, // a tela Comparar vistas (js/ui-compare.js) no lugar do desenho, num arquivo com camadas view=
+    onlyView: false, // três vistas: o arraste dos ossos escreve em 2D, numa key … view= da vista mostrada (js/ui-pose.js)
   };
   // prévia do def: ligada/desligada por def (sem entrada, ligada só sem use), os valores do painel por def,
   // o def mostrado agora e a vista de antes da prévia (volta quando ela some)
@@ -3017,6 +3018,16 @@
     const common = { bone: b.name, mode: hb.mode, p: bonePt(pose, b), flip: M.det(wm) < 0, start: toCanvas(e), cx: e.clientX, parentInv: parent ? M.invert(parent) : null };
     // posar nas três vistas: começa um teste de um osso só, escrito ao soltar
     const p3 = !test && posing3();
+    // só nesta vista (docs/planos/posar-em-3d.md, etapa 4): o arraste escreve em 2D, numa key … view= da vista
+    // mostrada, como o posar do 2D (escreve enquanto arrasta, com um Ctrl+Z para o gesto)
+    if (p3 && st.onlyView) {
+      if (hb.mode === 'yaw') { hint('O anel gira o yaw, do 3D. Com Só nesta vista, use a bolinha e a haste (ou desligue Só nesta vista no painel Pose).', 3200); draw(); return; }
+      const vt = viewsTest(), vk = vt.base && vt.base.viewKeys && vt.base.viewKeys.get(vt.view);
+      if (!(vk && vk.tracks.has(b.name))) hint(`A primeira key view=${vt.view} de ${b.name}: daqui em diante, nesta vista, ele segue só as key view=${vt.view} de ${vt.base.name}, na animação inteira.`, 4200);
+      st.pose = Object.assign(common, { v0: viewKeyVal(vt.base, vt.view, b.name, st.frame), anim: '', vbase: vt.base.name, view: vt.view, frame: st.frame, key: 'pose' + Date.now() });
+      draw();
+      return;
+    }
     if (p3) {
       st.bt.vals.clear();
       st.bt.at = testKey();
@@ -3124,16 +3135,19 @@
     const text = `${name}=${val}`;
     const lineText = (line) => { const s = editor.lineStart(line), n = editor.value.indexOf('\n', s); return editor.value.slice(s, n < 0 ? editor.value.length : n).replace(/\r$/, ''); };
     let keyAt = -1, after = -1, best = -1;
+    // as linhas key … view= (a pose de uma vista) são outras: d.view escreve numa delas, e sem d.view elas ficam de fora
+    const viewIn = (line) => { const mm = /(^|\s)view=(\S+)/.exec(lineText(line)); return mm ? mm[2] : null; };
     for (const [line, rec] of st.model.byLine) {
       if (!rec.anim || (d.vbase ? rec.viewBase !== d.vbase : rec.anim.name !== d.anim || rec.viewBase)) continue;
       if (rec.st.cmd === 'anim' && after < 0) after = line;
-      if (rec.st.cmd === 'key' && rec.frame === d.frame && (keyAt < 0 || line < keyAt)) keyAt = line;
+      if (rec.st.cmd === 'key' && rec.frame === d.frame && (keyAt < 0 || line < keyAt) && viewIn(line) === (d.view || null)) keyAt = line;
       if (rec.st.cmd === 'key' && rec.frame < d.frame && rec.frame >= best) { best = rec.frame; after = Math.max(after, line); }
     }
     if (keyAt < 0) {
       // linha nova, depois da key de quadro menor (ou logo depois do anim)
       const at = editor.lineStart(after + 1), v0 = editor.value;
-      const ins = at >= v0.length && v0.length && !v0.endsWith('\n') ? `\nkey ${d.frame} ${text}` : `key ${d.frame} ${text}\n`;
+      const head = `key ${d.frame}${d.view ? ` view=${d.view}` : ''}`;
+      const ins = at >= v0.length && v0.length && !v0.endsWith('\n') ? `\n${head} ${text}` : `${head} ${text}\n`;
       editor.replaceRange(at, at, ins, { key: d.key });
       return;
     }
@@ -3838,6 +3852,77 @@
     }
     vtMemo = { m: st.model, key, pose };
     return pose;
+  }
+  // o valor de um osso numa key … view= (a pose em 2D de uma vista): o das key view= dele, ou, sem elas, o que a vista
+  // mostra agora (a key gerada), na conta de uma key escrita (fora da principal, sem o giro em volta do lugar do osso
+  // na vista: a conta de volta do js/views.js)
+  function viewKeyVal(base, view, name, f) {
+    const G = W.geom, vk = base.viewKeys && base.viewKeys.get(view);
+    if (vk && vk.tracks.has(name)) { const sg = G.segment(vk.tracks.get(name), f, base.frames, base.loop); if (sg) return sg.a.v.map((x, k) => x + (sg.b.v[k] - x) * sg.t).slice(0, 5); }
+    const gen = st.model.animMap.get(`${base.name}_${view}`), sg = gen && gen.tracks.get(name) ? G.segment(gen.tracks.get(name), f, gen.frames, gen.loop) : null;
+    if (!sg) return [0, 0, 0, 1, 1];
+    const k = sg.a.v.map((x, i) => x + (sg.b.v[i] - x) * sg.t), V = viewsOf(), off = V && view !== V.main && V.off ? V.off.get(view) : null, o = off && off.get(name);
+    if (o && (Math.abs(o[0]) > 1e-9 || Math.abs(o[1]) > 1e-9)) {
+      const r = (k[2] * Math.PI) / 180, c = Math.cos(r), sn = Math.sin(r), ro = [c * k[3] * o[0] - sn * k[4] * o[1], sn * k[3] * o[0] + c * k[4] * o[1]];
+      return [k[0] - o[0] + ro[0], k[1] - o[1] + ro[1], k[2], k[3], k[4]];
+    }
+    return k.slice(0, 5);
+  }
+  // as poses com nome (etapa 4): pôr um expr no quadro (key F expr=nome, na animação base) e guardar a pose do quadro
+  // como um expr novo (a linha do 3D e a parte de cada vista, linhas expr antes da anim)
+  function poseCtx() {
+    const m = st.model, an = currentAnim(), V = viewsOf();
+    if (!m || !V || !an || !an.viewOf || st.playing || isFilm()) return null;
+    return { m, an, base: an.baseAnim, view: an.view, frame: Math.round(st.frame) };
+  }
+  function applyExpr(name) {
+    const c = poseCtx();
+    if (!c) { hint('Escolha uma animação das vistas no player e pause num quadro.', 2800); return; }
+    if (!c.m.exprs.has(name)) { hint(`A expressão ${name} não existe.`, 2400); return; }
+    // na key do 3D deste quadro, o que a expressão manda (os ossos e as formas dela) sai da linha: o resto da linha vale
+    // por cima do expr=, e a pose não apareceria
+    const ex = c.m.exprs.get(name), part = ex.parts.find((p) => !p.view), owns = new Set(part ? part.attrs.map((a) => a.key) : []);
+    const lineText = (line) => { const s0 = editor.lineStart(line), n = editor.value.indexOf('\n', s0); return editor.value.slice(s0, n < 0 ? editor.value.length : n).replace(/\r$/, ''); };
+    let keyAt = -1;
+    for (const [line, rec] of c.m.byLine) if (rec.anim && rec.viewBase === c.base.name && rec.st.cmd === 'key' && rec.frame === c.frame && !/(^|\s)view=/.test(lineText(line)) && (keyAt < 0 || line < keyAt)) keyAt = line;
+    const key = 'expr' + Date.now();
+    if (keyAt < 0) {
+      writeKeyPart({ bone: '', anim: '', vbase: c.base.name, frame: c.frame, key }, 'expr', name);
+      hint(`key ${c.frame} expr=${name} em ${c.base.name}. Um Ctrl+Z desfaz.`, 2800);
+      return;
+    }
+    const t = lineText(keyAt), cm = /(\s*#(?![0-9a-fA-F]{3,8}\b).*)$/.exec(t), code = cm ? t.slice(0, cm.index) : t, toks = code.trim().split(/\s+/);
+    const out = [], gone = [];
+    toks.slice(2).forEach((tk) => { const k = tk.split('=')[0]; if (k === 'expr' || owns.has(k)) { if (k !== 'expr') gone.push(k); } else out.push(tk); });
+    const s0 = editor.lineStart(keyAt);
+    editor.replaceRange(s0, s0 + t.length, [...toks.slice(0, 2), ...out, `expr=${name}`].join(' ') + (cm ? cm[1] : ''), { key });
+    hint(`key ${c.frame} expr=${name} em ${c.base.name}${gone.length ? `; saíram da linha ${gone.join(', ')} (a expressão manda neles)` : ''}. Um Ctrl+Z desfaz.`, 4200);
+  }
+  function saveExpr(name) {
+    const c = poseCtx();
+    if (!c) { hint('Escolha uma animação das vistas no player e pause num quadro.', 2800); return false; }
+    if (!/^[A-Za-z_][\w-]*$/.test(name || '')) { hint('Dê um nome à pose: letras, números e _ (ex.: mira).', 2800); return false; }
+    if (c.m.exprs.has(name)) { hint(`Já existe a expressão ${name}: escolha outro nome.`, 2800); return false; }
+    // as linhas key deste quadro na animação base: a sem view= e as de cada vista
+    const lineText = (line) => { const s0 = editor.lineStart(line), n = editor.value.indexOf('\n', s0); return editor.value.slice(s0, n < 0 ? editor.value.length : n).replace(/\r$/, ''); };
+    let animLine = -1;
+    const parts = [];
+    for (const [line, rec] of c.m.byLine) {
+      if (!rec.anim || rec.viewBase !== c.base.name) continue;
+      if (rec.st.cmd === 'anim' && (animLine < 0 || line < animLine)) animLine = line;
+      if (rec.st.cmd !== 'key' || rec.frame !== c.frame) continue;
+      const toks = lineText(line).replace(/#(?![0-9a-fA-F]{3,8}\b).*$/, '').trim().split(/\s+/).slice(2);
+      const view = (toks.find((t) => t.startsWith('view=')) || '').slice(5) || null;
+      const kept = toks.filter((t) => /^[A-Za-z_][\w-]*(\.[A-Za-z_]+)?=/.test(t) && !/^(ease|view|expr)=/.test(t) && (!view || !t.includes('.')));
+      if (kept.length) parts.push({ view, kept, line });
+    }
+    if (animLine < 0 || !parts.length) { hint(`O quadro ${c.frame} de ${c.base.name} não tem key para guardar: pose o quadro primeiro.`, 3200); return false; }
+    parts.sort((a, b) => (a.view ? 1 : 0) - (b.view ? 1 : 0) || a.line - b.line);
+    const text = parts.map((p) => `expr ${name}${p.view ? ` view=${p.view}` : ''} ${p.kept.join(' ')}`).join('\n') + '\n';
+    const at = editor.lineStart(animLine);
+    editor.replaceRange(at, at, text, { key: 'exprsave' + Date.now() });
+    hint(`Guardada a pose do quadro ${c.frame} como expr ${name} (${parts.length} linha${parts.length > 1 ? 's' : ''}, antes da anim ${c.base.name}). Use-a com key 0 expr=${name}.`, 4200);
+    return true;
   }
   // a pose de uma vista no quadro do player (a faixa das vistas, js/ui-strip.js): a animação daquela vista (walk_right),
   // com o teste aplicado (o Testar ossos, ou o osso sendo arrastado); sem animação das vistas, a pose parada da vista
@@ -6782,6 +6867,13 @@
     },
     setCtxMenu: (f) => { ctxMenu = f; },
     // o Testar ossos (js/ui-bones.js): ligado, os valores de um osso, mudar, voltar, o osso na mão
+    // o painel Pose (js/ui-pose.js): só nesta vista e as poses com nome, nas três vistas
+    pose3: {
+      ctx: () => { const c = poseCtx(); return c ? { base: c.base.name, view: c.view, frame: c.frame, exprs: [...c.m.exprs.keys()].filter((n) => c.m.exprs.get(n).based !== false) } : null; },
+      onlyView: (on) => { if (on === undefined) return st.onlyView; st.onlyView = !!on; draw(); return st.onlyView; },
+      apply: (name) => applyExpr(name),
+      save: (name) => saveExpr(name),
+    },
     boneTest: {
       on: () => testOn(),
       vals: (name) => testVals(name),
