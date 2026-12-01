@@ -1,0 +1,24 @@
+# Caso de teste do --move num use sem posição (1.120.0, docs/planos/chefe-grande.md, item 1): a mão é um def
+# desenhado já no lugar dela, posto com use sem x,y (fica em 0,0) e preso ao osso, como os membros de um personagem
+# de três vistas. O --move (o teste _mover, que move todos os casos) tem de levar a mão junto com o resto; antes da
+# 1.120.0, ela ficava parada. A outra mão é o mesmo def com posição, que sempre andou.
+canvas 160 160 bg=#eef0e6
+palette ink=#2b2a33 line=3 pele=#f2c9a0 roupa=#4a7ab0
+
+bone corpo pivot=80,140
+bone bracoD parent=corpo pivot=60,70
+bone bracoE parent=corpo pivot=100,70
+
+def mao
+ellipse m 60,112 7 c=pele ink=line
+end
+
+rect tronco 60,60 40,80 r=8 c=roupa ink=line bone=corpo
+rect bracoDr 55,70 10,40 r=5 c=roupa ink=line bone=bracoD
+rect bracoEr 95,70 10,40 r=5 c=roupa ink=line bone=bracoE
+use mao bone=bracoD
+use mao 40,0 bone=bracoE
+
+anim acena frames=4 fps=8
+key 0 bracoD=0,0,0
+key 2 bracoD=0,0,40

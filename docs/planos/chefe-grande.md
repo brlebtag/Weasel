@@ -1,0 +1,95 @@
+# Personagem grande no Godot: o peso das folhas, o `--move` e o esqueleto
+
+**Situação:** itens 1 e 2 feitos na 1.120.0 (01/12/2026, veja "Como ficaram os itens 1 e 2"); os itens 3 (o recorte) e 4 (o brilho no esqueleto) esperam você.
+
+**Origem:** escrito pelo Claude no projeto ZombieEscapeRoom, ao desenhar o Carcereiro, o primeiro
+chefe (`arte/chefes/carcereiro/`). Ele tem o dobro da altura do soldado, as três vistas e 7
+animações. O caminho de sempre funcionou: `expr`, a `key … view=`, o `--compare` e o
+`--godot-check`, com a segunda fase como folha inteira (`variant fase2 sheet`). Três coisas, porém,
+deram trabalho ou deixaram o resultado pesado.
+
+## O problema
+
+1. **O `--move` não move as peças de um `use` sem posição.** No Carcereiro,
+   `node cli/weasel.js carcereiro.weasel --move 0,120 -o movido.weasel` disse "170 linhas mudaram".
+   - Mudaram as formas soltas e os `use … 720,0 flip=x` (que viraram `720,120`).
+   - Não mudaram os `use braco bone=bracoD`, sem posição: eles continuaram em `0,0`.
+   - De frente, os membros ficaram no lugar e o resto desceu 120. O `--check` deu o aviso de vistas desalinhadas ("de lado, a peça inteira está 116 px mais baixa que na frente").
+
+   A volta foi pôr `0,120` à mão em cada `use` sem posição. O teste do `--move` (17,40 em 64
+   exemplos) não pegou, talvez porque nenhum deles tem um `use` sem posição preso a um osso.
+2. **O peso das folhas no Godot não aparece em lugar nenhum.**
+   - O Carcereiro sai com 222 quadros de 350 × 484 px numa folha de 5282 × 7292, e a folha da fase 2 é do mesmo tamanho. Sem compressão, são cerca de 150 MB de memória de vídeo cada uma.
+   - O soldado tem 9 folhas de 3175 × 3728 (a base, a apagada e 7 adesivos), cerca de 47 MB cada.
+   - O adesivo ocupa pouco no disco (o `_alerta.png` da Cobaia tem 132 KB), mas no Godot ele é uma textura do tamanho da folha inteira. Como a cena aponta para todos os adesivos, o Godot carrega todos, mesmo os desligados.
+
+   A exportação diz o tamanho em pixels e em KB do PNG, mas não diz quanto aquilo pesa na memória
+   de vídeo, que é o que importa num celular.
+3. **O esqueleto (`rig=bones`) nas três vistas perdeu o que o chefe mais precisa.** Testado no
+   Carcereiro: a folha cai para 493 × 460 (69 KB), e a cena carrega com 28 animações, mas no Godot
+   (gravado com `--write-movie`):
+   - **nenhum brilho de camada** (`glow=`) aparece: nem os olhos nem o aviso vermelho do golpe, que é o que ensina a esquiva;
+   - **de lado, no golpe erguido** (`bracoD.pitch=150`), a cabeça e o quepe saem deformados: o giro 3D vira o `skew` do `Bone2D`;
+   - **as variantes não vão para a cena:** o jogo teria de esconder as peças `quepe_*` pelo nome.
+
+## A proposta
+
+1. **O `--move` move também o `use` sem posição** (vira `use braco 0,120 bone=bracoD`). Um caso no
+   teste: um personagem de três vistas com membros em `def`, conferido com o `--compare` antes e
+   depois.
+2. **A exportação diz a memória de vídeo:** uma linha no fim, por exemplo "no Godot: 3 texturas,
+   5282 × 7292 cada, cerca de 150 MB cada sem compressão (37 MB com VRAM Compressed)".
+   - O `--godot-check` poderia avisar acima de um limite (por exemplo, uma textura acima de 4096 de lado, que alguns celulares não abrem).
+   - O Weasel poderia gravar o `.import` com `compress/mode` de VRAM, se o arquivo pedir (`godot vram`).
+3. **O adesivo recortado:** em vez da folha inteira, o adesivo guarda só a caixa que muda em cada
+   quadro, num atlas apertado, com o deslocamento de cada quadro no `.tres`. Nos olhos fortes da
+   Cobaia, isso seria um retângulo pequeno por quadro, em vez de uma folha de 2056 × 2264.
+4. **O esqueleto com brilho:** o `glow=` da camada vira uma peça a mais, já com o brilho desenhado
+   na textura, presa ao mesmo osso. Avisar quando o `pitch` de um osso das três vistas passa de
+   cerca de 90° numa vista onde o `skew` deforma.
+
+## Conferido nesta conversa (01/12/2026)
+
+- **O `--move`:** a saída do Carcereiro, com os `use` sem posição corrigidos à mão para `0,120`, ficou
+  sem avisos. As três vistas voltaram a bater (`--compare -a idle --frame 0`).
+- **O peso:** 222 × 350 × 484 × 4 bytes ≈ 150 MB por folha; 3175 × 3728 × 4 ≈ 47 MB para cada uma
+  das 9 do soldado.
+- **O esqueleto:** a cena gravada no Godot 4.7.2 com `--write-movie` (6 animações lado a lado). As
+  vistas de frente e de costas e a queda de lado saíram certas; os brilhos não; o lado no golpe
+  erguido, deformado.
+
+## Analisado no Weasel (01/12/2026)
+
+- **Item 1, o `--move`, confere:** num caso de três linhas (um `def mao`, `use mao bone=braco` e `use mao 10,0 bone=braco`), o `--move 0,30` levou o segundo para `10,30` e deixou o primeiro parado. O conserto é pôr a posição no `use` que não tem (`use mao 0,30 bone=braco`), em [js/move.js](../../js/move.js), com um caso no teste do `--move`. Pequeno, e é um defeito: entra primeiro.
+- **Item 2, o peso, confere, e há algo mais grave que o peso:** a folha do Carcereiro tem 5282 × 7292, e a do soldado, 3175 × 3728. Muitos celulares não abrem uma textura com mais de 4096 pixels de lado, e alguns param em 2048: a folha do Carcereiro pode nem aparecer. Recomendação: a linha da exportação diz a memória de vídeo e **avisa** acima de 4096 de lado (dizendo o que fazer: `-s` menor, menos animações por folha, ou o recorte do item 3); o `--godot-check` repete o aviso. O `.import` com compressão, como o plano recomenda, fica de fora por enquanto.
+- **Item 3, o recorte, cabe no formato do Godot sem nada novo no jogo:** o `AtlasTexture` tem `margin`, o espaço em volta do pedaço recortado, e um `AnimatedSprite2D` com quadros recortados assim funciona igual (o quadro continua do tamanho de sempre). O `variante()`, o ajudante e a cena ficam iguais. Duas observações:
+  - **o recorte serve também para a folha base**, que é a maior (os 150 MB do Carcereiro): cada quadro guardaria só a caixa das peças dele, e a folha encolheria muito. Proposta: o mesmo recorte para a base, a folha inteira (`sheet`) e os adesivos;
+  - **mudar o formato de quem já exporta muda as exportações de hoje**, e a regra é que o que existe não muda. Recomendação: uma palavra nova (por exemplo, `godot pack=tight`, ou `--pack tight`), e o `--godot-check` e o `--diff` de folhas aprendendo a ler o `margin` (o `--diff` pelo `.tres`, da 1.109.0, hoje lê só o `region`).
+- **Item 4, o esqueleto:** confere que o `glow=` não vai para o `rig=bones` e que o giro 3D vira `skew`. Como o plano recomenda, fica por último.
+- **Ordem recomendada:** 1 (o defeito), 2 (a linha e o aviso dos 4096), 3 (o recorte, com protótipo medindo quanto a folha base e os adesivos encolhem no Carcereiro e no soldado, e conferido no Godot), 4 por último.
+
+## No Weasel e no jogo
+
+- **Weasel:**
+  - o `--move` corrigido;
+  - uma linha a mais na exportação;
+  - o adesivo recortado, que é um formato novo do `.tres` e do ajudante, mas o `variante()` continua igual;
+  - o brilho no esqueleto.
+- **Jogo:** os chefes e o soldado com as variantes cabem num celular. Sem isso, o projeto depende
+  de lembrar de comprimir cada textura no Godot e paga os adesivos desligados na memória.
+
+## Para decidir
+
+1. O adesivo recortado vale a mudança no formato? Recomendo sim: o jogo vai ter 15 zumbis com a
+   variante `alerta` e um soldado com 8 variantes, e é aí que a memória vai. **Depois da análise:** com uma palavra nova (o que existe não muda), e valendo também para a folha base.
+2. O `.import` com VRAM gravado pelo Weasel, ou só o aviso? Recomendo o aviso primeiro: a compressão
+   é uma escolha do projeto no Godot.
+3. Vale insistir no esqueleto para os chefes? Recomendo deixar por último: os quadros já funcionam,
+   e o adesivo recortado e a compressão resolvem a maior parte do peso.
+
+## Como ficaram os itens 1 e 2 (1.120.0, 01/12/2026)
+
+- **Item 1, o `--move`:** o `use` sem posição ganha a posição do deslocamento logo depois do nome do componente (`use mao bone=bracoD` → `use mao 0,120 bone=bracoD`), em [js/move.js](../../js/move.js). O caso [test/casos/use_sem_posicao.weasel](../../test/casos/use_sem_posicao.weasel) repete o do Carcereiro em poucas linhas: sem o conserto, o teste do `--move` dizia "284 pontos mudam"; com ele, o desenho movido bate com o original.
+- **Item 2, o peso:** a exportação diz, depois dos arquivos, "na memória de vídeo: N texturas, a maior de L×A, X MB sem compressão (uns Y MB com a VRAM Compressed do Godot)". Vale para a folha, a cena por quadros, o tileset, a cena com esqueleto e o `--overlay` (a base, os adesivos e as folhas inteiras contam inteiros, e os normal maps também). Acima de 4096 de lado, um aviso diz o `-s` que cabe. O `--godot-check` conta as texturas que a cena carrega de verdade e repete o aviso (uma linha `aviso`, sem mudar a saída).
+- **Medidas:** o herói do repositório dá 19 MB; o soldado, sem escala, 11 texturas e 1964 MB, com o aviso; no Godot, o boneco a `-s 12` deu o aviso de 4234×3248.
+- **Diferente do planejado:** nada. O `.import` com compressão ficou de fora, como recomendado.

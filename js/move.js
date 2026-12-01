@@ -105,6 +105,9 @@
       } else if (FIRST_PAIR.has(cmd) || (cmd === 'light' && !w.some((x) => x.text === 'dir'))) {
         const p = w.slice(1).find((x) => isPair(x.text));
         if (p) shift(p.from, p.text, [dx, dy], 'a posição');
+        // um use sem posição está em 0,0: ganha a posição do deslocamento, logo depois do nome do componente
+        // (use braco bone=bracoD → use braco 0,120 bone=bracoD; docs/planos/chefe-grande.md, item 1)
+        else if (cmd === 'use' && w[1] && (dx || dy)) ed.push([w[1].to, w[1].to, ` ${fmt(dx)},${fmt(dy)}`]);
       } else if (cmd === 'gradient' && !w.some((x) => x.text === 'box')) {
         for (const p of w.slice(1)) if (isPair(p.text)) shift(p.from, p.text, [dx, dy], 'o ponto do gradient');
       }

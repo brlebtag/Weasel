@@ -898,6 +898,7 @@ No arquivo novo, troque `canvas 160 240` por `canvas 160 280`: o guarda fica igu
 
 **O que fica:** o que é relativo. Os tamanhos e os raios, as alças das curvas (`~dx,dy`), os deslocamentos das `key`, a luz `dir`, o `gradient` com `box` e o que está dentro de um `def` (quem anda é o `use`). Numa camada `iso`, as formas estão no mapa, e quem anda é a origem (`iso=`).
 
+- **O `use` sem posição** está em 0,0, e ganha a posição do deslocamento logo depois do nome: com `--move 0,120`, `use braco bone=bracoD` vira `use braco 0,120 bone=bracoD`.
 - **As contas:** um número vira o número mais o deslocamento (`50` → `90`). Uma `{conta}` ganha a soma no fim (`{cx+20}` → `{cx+20+40}`), e com um `? :` ou uma comparação, entre parênteses (`{(alto>0 ? 150 : 190)+40}`). Assim as cópias de um `repeat` andam todas, e nenhum `let` muda.
 - **A camada que gira em 3D** (`floor`, `yaw=`, `pitch=` ou uma `key` camada.yaw=) gira em volta do `pivot=`, e o chão vai até o `horizon=`. Sem eles na linha, o `--move` escreve os padrões, já andados, e a camada gira igual: `layer chao floor`, num canvas de 160×240, vira `layer chao floor horizon=112 pivot=80,280`. O mesmo com o `iso` sem origem: vira `iso=x,y`.
 - **O `include` não muda.** Se ele desenha alguma coisa fora de um `def`, a resposta avisa: `aviso: linha 30: o include "cavaleiro.weasel" desenha, e o que vem dele fica no lugar; mova lá também`. Um tema (só `palette`, `def`…) não avisa.

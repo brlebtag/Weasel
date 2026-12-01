@@ -274,7 +274,7 @@ function runSceneCheck(exe, scene) {
     const lines = [];
     let end = null;
     for (const l of out.split(/\r?\n/)) {
-      const m = /^weasel-check: (ok|erro): [^:]*: (.*)$/.exec(l);
+      const m = /^weasel-check: (ok|erro|aviso): [^:]*: (.*)$/.exec(l);
       if (m) lines.push({ kind: m[1], text: m[2] });
       else if (/^weasel-check: fim: /.test(l)) end = l.replace(/^weasel-check: fim: /, '');
     }

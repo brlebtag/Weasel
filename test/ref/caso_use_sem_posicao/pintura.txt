@@ -1,0 +1,6 @@
+rect tronco @0.000 +0.684
+rect bracoDr @0.684 +0.434
+rect bracoEr @1.118 +0.434
+ellipse m @1.552 +0.301
+ellipse m @1.853 +0.301
+total 2.153

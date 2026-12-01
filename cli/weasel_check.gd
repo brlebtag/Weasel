@@ -94,6 +94,7 @@ func _conferir(caminho: String) -> void:
 		await _quadros(ap, sp, nomes)
 		await _adesivos(ap, base, sp, nomes)
 		await _folhas(ap, sp, nomes)
+		_texturas(base, ap, sp)
 	if ap.variante("weasel_check_nao_existe"):
 		_erro("o variante() diz que uma variante que não existe está ligada")
 	raiz.queue_free()
@@ -246,6 +247,40 @@ func _adesivos(ap: AnimationPlayer, base: Node, sp: AnimatedSprite2D, nomes: Arr
 
 
 # As folhas inteiras (variant … sheet): a mesma grade, e o variante() troca a folha no mesmo quadro
+# As texturas que a cena carrega (a folha do Sprite, os adesivos, as folhas inteiras e os normal maps): quantas, a
+# maior e a memória de vídeo sem compressão (4 bytes por ponto). Uma com mais de 4096 pontos de lado vira aviso: muitos
+# celulares não abrem (docs/planos/chefe-grande.md, item 2)
+func _texturas(base: Node, ap: AnimationPlayer, sp: AnimatedSprite2D) -> void:
+	var vistas := {}
+	var folhas: Array = [sp.sprite_frames]
+	for no in base.get_children():
+		if no is AnimatedSprite2D and no != sp and no.sprite_frames != null:
+			folhas.append(no.sprite_frames)
+	for f in ap.get_meta("folhas", {}).values():
+		if f != null:
+			folhas.append(f)
+	for sf in folhas:
+		for an in sf.get_animation_names():
+			for i in sf.get_frame_count(an):
+				var tx = sf.get_frame_texture(an, i)
+				var at = tx.atlas if tx is AtlasTexture else tx
+				var lista: Array = [at.diffuse_texture, at.normal_texture] if at is CanvasTexture else [at]
+				for t in lista:
+					if t != null:
+						vistas[t.get_rid()] = t
+	var bytes := 0
+	var maior := Vector2i.ZERO
+	for t in vistas.values():
+		bytes += t.get_width() * t.get_height() * 4
+		if t.get_width() * t.get_height() > maior.x * maior.y:
+			maior = Vector2i(t.get_width(), t.get_height())
+	_diz("ok", "%d textura%s, a maior de %dx%d, %d MB na memória de vídeo sem compressão" % [vistas.size(), "" if vistas.size() == 1 else "s", maior.x, maior.y, int(round(bytes / 1048576.0))])
+	for t in vistas.values():
+		if maxi(t.get_width(), t.get_height()) > 4096:
+			_diz("aviso", "uma textura passa de 4096 pontos de lado (%dx%d): muitos celulares não abrem; exporte com um -s menor" % [t.get_width(), t.get_height()])
+			break
+
+
 func _folhas(ap: AnimationPlayer, sp: AnimatedSprite2D, nomes: Array[StringName]) -> void:
 	var folhas: Dictionary = ap.get_meta("folhas", {})
 	if folhas.is_empty():

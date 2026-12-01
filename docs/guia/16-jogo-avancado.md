@@ -783,6 +783,7 @@ godot/boneco.tscn no Godot 4.7.2 (no projeto C:/jogo):
   ok: o Sprite: 18 quadros, todos na folha, e o mostrar_quadro() para em cada um, indo e voltando
   ok: 2 adesivos (Adesivo_armado, Adesivo_noite): a mesma grade do Sprite, e acompanham o Sprite nos 18 quadros
   ok: 1 folha inteira (apagada): a mesma grade, e o variante() troca no mesmo quadro
+  ok: 4 texturas, a maior de 1754x1454, 39 MB na memória de vídeo sem compressão
 a cena está certa
 ```
 
@@ -793,6 +794,15 @@ O que ele confere:
 - **O Sprite** (na cena por quadros): as animações e os quadros que as pistas pedem existem na folha, e o `mostrar_quadro()` para no quadro certo, indo para a frente e voltando.
 - **Os adesivos** (`--overlay`): a mesma grade do `Sprite` (as animações, quantos quadros e o tamanho deles), e, em todos os quadros, a mesma animação, o mesmo quadro, o mesmo lado espelhado (`flip_h`) e o mesmo `offset` do `Sprite`. O `variante("nome", true)` mostra o adesivo, e o `false` esconde.
 - **As folhas inteiras** (`variant … sheet`): a mesma grade, e o `variante()` troca a folha no mesmo quadro e volta para a da base.
+- **As texturas:** quantas a cena carrega (a folha, os adesivos, as folhas inteiras e os normal maps), a maior e a memória de vídeo sem compressão. Uma textura com mais de 4096 pontos de lado sai como `aviso` (em amarelo, e a saída continua 0): muitos celulares não abrem, e alguns param em 2048. Exporte com um `-s` menor.
+
+A própria exportação já diz isso, numa linha depois dos arquivos:
+
+```
+na memória de vídeo: 4 texturas, a maior de 1754×1454, 39 MB sem compressão (uns 9,7 MB com a VRAM Compressed do Godot)
+```
+
+Os adesivos e as folhas inteiras contam inteiros: a cena carrega todos, mesmo os desligados. Acima de 4096 de lado, sai o aviso, com o `-s` que cabe.
 
 Cada erro sai numa linha, com a animação e o quadro, e a saída é 1:
 

@@ -940,6 +940,7 @@ async function exportModel(model, o, format, base, sfx) {
       };
       const bufs = await encodeAll(pr.files);
       pr.files.forEach((f, i) => save(path.join(dir, f.name), bufs[i], say(f), o.quiet));
+      vramReport(pr.files.filter((f) => f.canvas).map((f) => f.canvas), o);
       if (!o.quiet) for (const n of pr.notes) console.log(paint('33', `aviso: ${n}`));
       return;
     }
@@ -955,6 +956,7 @@ async function exportModel(model, o, format, base, sfx) {
     };
     const bufs = await encodeAll(pkg.files);
     pkg.files.forEach((f, i) => save(path.join(dir, f.name), bufs[i], what(f), o.quiet));
+    vramReport(pkg.files.filter((f) => f.canvas).map((f) => f.canvas), o);
     return;
   }
 
@@ -986,6 +988,25 @@ async function exportModel(model, o, format, base, sfx) {
     save(pngFile, png, what, o.quiet);
     if (normal) save(path.join(path.dirname(pngFile), normal.name), normal.data, 'normal map', o.quiet);
     save(path.join(path.dirname(pngFile), extra.name), extra.data, extra.what, o.quiet);
+  }
+  vramReport(nm ? [r.canvas, nm] : [r.canvas], o);
+}
+
+// A memória de vídeo das texturas que o jogo carrega (docs/planos/chefe-grande.md, item 2): cada imagem vira uma
+// textura do tamanho dela, com 4 bytes por ponto sem compressão (a VRAM Compressed do Godot fica em uns 25%). Os
+// adesivos e as folhas inteiras contam inteiros: a cena carrega todos, mesmo os desligados. E o aviso de uma textura
+// com mais de 4096 pontos de lado, que muitos celulares não abrem. list: os canvas (ou { width, height }).
+function vramReport(list, o) {
+  if (o.quiet || !list.length) return;
+  const MB = (b) => (b >= 10 * 1048576 ? String(Math.round(b / 1048576)) : String(Math.round((b / 1048576) * 10) / 10).replace('.', ','));
+  const sizes = list.map((c) => [c.width, c.height]), total = sizes.reduce((t, [w, h]) => t + w * h * 4, 0);
+  const big = sizes.reduce((a, b) => (b[0] * b[1] > a[0] * a[1] ? b : a));
+  const same = sizes.every(([w, h]) => w === big[0] && h === big[1]);
+  console.log(`na memória de vídeo: ${sizes.length} textura${sizes.length === 1 ? '' : 's'}${same ? ` de ${big[0]}×${big[1]}` : `, a maior de ${big[0]}×${big[1]}`}, ${MB(total)} MB sem compressão (uns ${MB(total / 4)} MB com a VRAM Compressed do Godot)`);
+  const side = Math.max(...sizes.map(([w, h]) => Math.max(w, h)));
+  if (side > 4096) {
+    const k = Math.floor((4096 / side) * 100) / 100;
+    console.error(paint('33', 'aviso') + `: uma textura passa de 4096 pontos de lado (${big[0]}×${big[1]}); muitos celulares não abrem (alguns param em 2048). Diminua a escala (-s ${k} deixa o lado maior em ${Math.floor(side * k)}) ou separe as animações em mais de uma folha (-a)`);
   }
 }
 
@@ -1351,7 +1372,7 @@ async function sceneCheck(o) {
   const r = GC.runSceneCheck(g.exe, scene);
   const head = `${shownF(scene)} no Godot${r.version ? ` ${r.version}` : ''} (${r.where || 'sem projeto'})`;
   console.log(`${head}:`);
-  for (const l of r.lines) console.log(l.kind === 'ok' ? `  ok: ${l.text}` : paint('31', `  erro: ${l.text}`));
+  for (const l of r.lines) console.log(l.kind === 'ok' ? `  ok: ${l.text}` : l.kind === 'aviso' ? paint('33', `  aviso: ${l.text}`) : paint('31', `  erro: ${l.text}`));
   for (const e of r.errs.slice(0, 8)) console.log(paint('33', `  o Godot disse: ${e}`));
   if (r.errs.length > 8) console.log(paint('33', `  e mais ${r.errs.length - 8} mensagens do Godot`));
   console.log(r.ok ? 'a cena está certa' : paint('31', `a cena tem ${r.lines.filter((l) => l.kind === 'erro').length || 'algum'} erro${r.lines.filter((l) => l.kind === 'erro').length === 1 ? '' : 's'}${r.end === null || r.end === undefined ? ' (a conferência não terminou)' : ''}`));
@@ -1779,20 +1800,23 @@ async function overlayExport(o, format, source, parse) {
       pkg = W.godot.packageFiles(base, Object.assign({ base: b, normal, overlays: vs.map((v) => ({ name: v.name, framesPath: `${b}_${v.name}.tres`, sheet: v.sheet })) }, common));
     } catch (e) { usage(e.message); }
     const bufs = await encodeAll(pkg.files);
+    const textures = pkg.files.filter((f) => f.canvas).map((f) => f.canvas);
     pkg.files.forEach((f, i) => save(path.join(dir, f.name), bufs[i], f.canvas ? `${f.canvas.width}×${f.canvas.height}${/_normal\.png$/.test(f.name) ? ', normal map' : `, ${pkg.sheet.frames} quadros de ${pkg.sheet.fw}×${pkg.sheet.fh}`}` : f.name.endsWith('.tscn') ? sceneSay() : f.name.endsWith('.gd') ? 'ajudante do AnimationPlayer' : 'SpriteFrames do Godot 4', o.quiet));
     for (const v of vs) {
       const pv = W.godot.packageFiles(v.model, Object.assign({ base: `${b}_${v.name}`, normal: v.sheet && normal, scene: false }, common));
       const r = pv.sheet, ov = X.overlayCanvas(pkg.sheet.canvas, r.canvas);
       const R = v.sheet ? null : restOfSheets(pkg.sheet.canvas, ov.canvas, r.canvas);
       save(path.join(dir, `${b}_${v.name}.png`), await (v.sheet ? r.canvas : ov.canvas).encode('png'), say(r, v, ov, R), o.quiet);
+      textures.push(r.canvas);
       if (R) check(v, R, pkg.sheet);
       made.push({ name: v.name, sheet: v.sheet, over: ov.canvas, full: r.canvas });
       save(path.join(dir, `${b}_${v.name}.tres`), Buffer.from(pv.files.find((f) => f.name.endsWith('.tres')).text), `SpriteFrames ${v.sheet ? 'da folha' : 'do adesivo'} ${v.name}`, o.quiet);
       // a folha inteira leva o normal map dela, como a da base (o adesivo não tem: a luz vem do Sprite)
       const nf = pv.files.find((f) => /_normal\.png$/.test(f.name));
-      if (nf) save(path.join(dir, nf.name), await nf.canvas.encode('png'), `${nf.canvas.width}×${nf.canvas.height}, normal map da folha ${v.name}`, o.quiet);
+      if (nf) { save(path.join(dir, nf.name), await nf.canvas.encode('png'), `${nf.canvas.width}×${nf.canvas.height}, normal map da folha ${v.name}`, o.quiet); textures.push(nf.canvas); }
     }
     combos(made, pkg.sheet, pkg.sheet.canvas);
+    vramReport(textures, o);
     return;
   }
   // a folha (PNG + JSON) ou o Godot (PNG + .tres): a da base e um adesivo por variante, com o mesmo JSON (a grade)
@@ -1817,6 +1841,7 @@ async function overlayExport(o, format, source, parse) {
     if (format === 'godot') save(path.join(path.dirname(pngFile), name.replace(/\.png$/i, '.tres')), Buffer.from(X.godotText(v.model, rv, name)), `SpriteFrames ${v.sheet ? 'da folha' : 'do adesivo'} ${v.name}`, o.quiet);
   }
   combos(made, r, r.canvas);
+  vramReport([r.canvas, ...made.map((x) => x.over)], o);
 }
 
 // --move dx,dy: o desenho inteiro dx pixels para a direita e dy para baixo, num .weasel novo (js/move.js). O canvas não
