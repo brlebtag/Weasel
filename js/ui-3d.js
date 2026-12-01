@@ -56,7 +56,7 @@
       <label data-only="draw film"><span data-only="draw">Camadas</span><span data-only="film">Mesma distância</span> <input type="range" class="v3-gap" min="0" max="100" step="1"></label>
       <label data-only="draw" title="Quanto as formas de uma mesma camada se afastam umas das outras">Formas <input type="range" class="v3-gapf" min="0" max="100" step="1"></label>
       <label data-only="draw film"><input type="checkbox" class="v3-frames" checked> <span data-only="draw">Molduras e nomes</span><span data-only="film">Molduras, nomes e câmera</span></label>
-      <label data-only="views" title="As vistas desenhadas em volta do boneco (só aparece a virada para quem olha)"><input type="checkbox" class="v3-plates" checked> Vistas desenhadas</label>
+      <label data-only="views" title="As vistas desenhadas em volta do boneco (só aparece a virada para quem olha)"><input type="checkbox" class="v3-plates" checked> Vistas desenhadas</label><label data-only="views" title="Com um osso escolhido, nas placas, o que segue ele (o osso, os filhos e as formas presas a eles) fica aceso, e o resto, apagado"><input type="checkbox" class="v3-lit" checked> Acender o osso</label>
       <button type="button" class="ic v3-close" title="Fechar a vista 3D" aria-label="Fechar">✕</button>
     </div>
     <div class="v3-info" hidden></div>`;
@@ -64,7 +64,7 @@
   const space = root.querySelector('.v3-space'), labelBox = root.querySelector('.v3-labels'), info = root.querySelector('.v3-info');
   const gapIn = root.querySelector('.v3-gap'), gapFIn = root.querySelector('.v3-gapf'), framesIn = root.querySelector('.v3-frames'), distIn = root.querySelector('.v3-dist');
   const camSvg = root.querySelector('.v3-cam');
-  const platesIn = root.querySelector('.v3-plates'), vbtns = root.querySelector('.v3-vbtns');
+  const platesIn = root.querySelector('.v3-plates'), vbtns = root.querySelector('.v3-vbtns'), litIn = root.querySelector('.v3-lit');
   const z3d = $('z3d');
 
   // ---------- o estado ----------
@@ -308,6 +308,7 @@
     const baseName = an ? an.viewOf || (an.aliases && an.aliases[0]) || null : null;
     const gen = baseName ? m.anims.find((a) => a.viewOf === baseName && a.baseAnim) : null;
     const ban = gen ? gen.baseAnim : null, rest = S.makePose(m, null, 0);
+    const lit = litIn.checked && VW && VW.m === m && VW.chosen && m.bones.has(VW.chosen) ? VW.chosen : null;
     const old = new Map(pieces.map((p) => [p.id, p])), next = [];
     for (const v of V.drawn) {
       const id = 'v:' + v;
@@ -322,6 +323,16 @@
       if (m.canvas.bg) S.fillBg(x, m, pose, P);
       p.cv.classList.toggle('checker', !m.canvas.bg);
       S.drawScene(x, m, pose, { background: false, glows: false, layers });
+      // o osso escolhido aceso (docs/planos/osso-que-nao-muda.md, item 3): o resto fica atrás de um véu branco, e o que
+      // segue o osso é pintado de novo por cima, como no Testar ossos
+      if (lit && A.boneFamily) {
+        const fam = A.boneFamily(m, lit);
+        x.save();
+        x.fillStyle = 'rgba(255,255,255,.62)';
+        x.fillRect(P.x, P.y, P.w, P.h);
+        x.restore();
+        S.drawScene(x, m, pose, { background: false, glows: false, layers, filter: (el) => A.followsBone(el, fam) });
+      }
       next.push(p);
     }
     for (const p of old.values()) { p.cv.width = 0; p.cv.remove(); }
@@ -650,6 +661,7 @@
     VW.chosen = h ? h.name : null;
     if (h && h.line >= 0 && st.caret.line !== h.line) A.editor.reveal(h.line, 0);
     render();
+    if (litIn.checked) schedule();
   }
   function clear() {
     for (const p of pieces) { p.cv.width = 0; p.cv.remove(); }
@@ -664,7 +676,7 @@
   }
   // (girando um osso pelos anéis, o teste também: as placas e o boneco acompanham o arraste)
   const testing = () => !!(A.pose3 && A.pose3.testing());
-  const buildKey = () => [st.anim, st.frame, st.show.guides, st.variant, hiddenVer, quantK(), testing() ? JSON.stringify([...st.bt.vals]) : ''].join('|');
+  const buildKey = () => [st.anim, st.frame, st.show.guides, st.variant, hiddenVer, quantK(), testing() ? JSON.stringify([...st.bt.vals]) : '', views && litIn.checked && VW ? VW.chosen || '' : ''].join('|');
 
   // as molduras (o papel de cada camada) e os nomes, com o olho
   function makeFrames() {
@@ -993,6 +1005,7 @@
   gapFIn.addEventListener('input', () => { stopAnim(); cam.gapF = +gapFIn.value; render(); });
   framesIn.addEventListener('change', render);
   platesIn.addEventListener('change', render);
+  litIn.addEventListener('change', () => schedule());
   distIn.addEventListener('input', () => { stopAnim(); cam.gamma = +distIn.value; render(); });
 
   // o zoom: no ponto (sx, sy) da tela, que fica parado
@@ -1179,7 +1192,7 @@
     // nas Vistas em 3D, o osso escolhido segue o cursor do código (numa linha bone)
     if (views) {
       const name = VW && VW.lines.get(st.caret.line);
-      if (name && name !== VW.chosen) { VW.chosen = name; if (dims) render(); }
+      if (name && name !== VW.chosen) { VW.chosen = name; if (dims) render(); if (litIn.checked) schedule(); }
       return;
     }
     if (film) {

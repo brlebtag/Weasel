@@ -6774,6 +6774,8 @@
   // o que a casca (js/ui-shell.js: menus, barra de ferramentas, vistas) usa daqui
   W.app = {
     st, editor, draw, reparse, parseFor, hint, viewPose,
+    // o que segue um osso (ele, os filhos e o que um ik leva; a forma presa a eles), o mesmo aceso do Testar ossos
+    boneFamily: (m, name) => boneFamily(m, name), followsBone: (el, fam) => followsBone(el, fam),
     // o que o editor mostra agora (para conferir sem olhar a tela): o arquivo, a animação (e a base, nas três vistas), o
     // quadro, a vista, a variante e a linha do cursor
     state: () => { const a = currentAnim(), V = viewsOf(); return { file: st.current, anim: st.anim || null, base: (a && groupOf(a)) || null, frame: st.frame, view: V ? st.vdir || V.main : null, variant: st.variant || null, line: st.caret.line + 1, playing: !!st.playing }; },

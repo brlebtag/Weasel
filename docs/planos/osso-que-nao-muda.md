@@ -1,6 +1,6 @@
 # O osso que não muda nada: a Vistas em 3D diz por quê
 
-**Situação:** os itens 1 e 2 saíram na 1.118.0 (01/12/2026; veja "Como ficaram os itens 1 e 2"); o item 3 (acender nas placas o que segue o osso) espera você.
+**Situação:** pronto. Os itens 1 e 2 saíram na 1.118.0, e o item 3 na 1.119.0 (01/12/2026; veja "Como ficaram").
 
 **Origem:** pedido seu, depois dos anéis da Vistas em 3D (1.117.0). No soldado, você escolheu um osso, girou pelo anel e a tela não mudou; com outro osso, mudou. Os anéis funcionavam (conferido na cópia do soldado: o `maoE` girado no `shoot_right` mudou a placa de lado e o traço do boneco, e a `key` foi escrita), mas nada na tela dizia por que aquele osso não mexia em nada.
 
@@ -44,6 +44,13 @@ Como o **Acender o que segue o osso** do Testar ossos, no desenho: com o osso es
 - **Decidido, como recomendado:** os itens 1 e 2 juntos, e o 3 depois; as peças de cada vista aparecem sempre (decisão 2: o número de cada vista é a informação, mesmo sem zero).
 - **Item 1** ([js/ui-3d.js](../../js/ui-3d.js), `bonePieces` e `piecesText`): com o mouse num osso, a barra ganha as peças dele em cada vista desenhada (as das camadas `view=` da vista; as das camadas sem `view=`, na principal; as camadas `guide` e as cópias dos `turns` ficam de fora). Um osso sem peça diz os filhos e as peças deles; sem peça e sem filhos, que girá-lo não muda o desenho. No soldado, todo osso tem peça (o `maoE`: 4 de frente, 1 de lado, 4 de costas).
 - **Item 2** (`dragNotes`): no começo do arraste de um anel, as vistas em que o osso segue uma `key … view=` da animação base, com o `expr` de onde ela veio, e o "nada à mostra" quando nenhuma peça do osso e dos filhos aparece nas vistas neste quadro. A barra repete os avisos enquanto arrasta. Conferido no soldado (o `maoE`, no `shoot_right`): `de frente, segue a key … view=down (o expr mira): lá não muda`, do começo ao fim do arraste; era o caso do osso que "não fazia nada".
+- **O que mudou em relação ao planejado:** nada.
+
+## Como ficou o item 3 (1.119.0, 01/12/2026)
+
+- **As placas acendem o osso** ([js/ui-3d.js](../../js/ui-3d.js)): com um osso escolhido, cada placa é pintada como antes, ganha um véu branco e, por cima, é pintada de novo só com o que segue o osso. "O que segue" é a mesma conta do Testar ossos (`A.boneFamily` e `A.followsBone`, agora expostas pelo [js/app.js](../../js/app.js)): o osso, os filhos e os ossos que um `ik` leva, e as formas presas a eles (pelo `bone=`, pelos pontos `@osso`, pelo `bones=`, pelo membro). As placas são pintadas de novo quando o osso escolhido muda (no clique ou pelo cursor do código).
+- **A chave Acender o osso**, na barra de cima, ligada no começo; desligada, as placas voltam a ser como antes.
+- **Conferido no editor** (o soldado, `shoot_right`, quadro 0): o brilho médio das três placas foi de 54, 52 e 43 para 163, 155 e 161 com o `bracoE` escolhido (o resto atrás do véu), voltou a 53, 52 e 43 com a chave desligada e a 163 de novo com ela ligada. Na tela, o braço esquerdo, o antebraço e a mão ficam acesos, de frente e de lado.
 - **O que mudou em relação ao planejado:** nada.
 
 ## No Weasel e no jogo

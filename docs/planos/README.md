@@ -14,7 +14,6 @@ Antes de fazer qualquer item, a proposta é explicada de novo, e o trabalho só 
 
 | Plano | Em uma frase | Situação |
 |---|---|---|
-| [O osso que não muda nada](osso-que-nao-muda.md) | a Vistas em 3D diz por que girar um osso não muda a tela: sem peças, uma `key … view=` naquela vista, ou nada à mostra; e, depois, acende o que segue o osso | proposta de 01/12/2026, pedido seu; os itens 1 e 2 saíram na 1.118.0; o 3 espera você |
 | [Bocas por texto](bocas-por-texto.md) | você digita uma frase, em português ou inglês, e o personagem fala (pedido do seu irmão, para o storyboard) | proposta de 12/11/2026, ampliada para inglês em 13/11; esperando você ler o capítulo de filme |
 | [Limpeza da linguagem](limpeza-da-linguagem.md) | tirar o `finish inner=`, trocar nomes que confundem, componentes isolados | esperando você |
 
@@ -76,6 +75,7 @@ Riscados em 16/11/2026 (2, 5, 8 e 12). No mesmo dia, com a interface decidida, o
 | ✅ [Acertar uma pose](acertar-uma-pose.md) | uma pose que serve nas três vistas em poucos comandos: as vistas de um quadro lado a lado (`--compare -a`), a distância entre duas mãos e os braços cruzados (`--joints a,b`), uma pose na linha de comando (`--key`), e uma pose em 2D só numa vista (`key … view=`) | 1.110.0 a 1.112.0 (todos os itens, em 30/11/2026, com protótipo antes do 5; o `reach=` e o `upright` ficaram de fora) |
 | ✅ [Pose com nome](pose-com-nome.md) | a mesma pose (a mira) em várias animações, escrita uma vez: `key 0 expr=mira`, com a parte de cada vista no próprio `expr` | 1.113.0 (01/12/2026) |
 | ✅ [Posar em 3D no editor](posar-em-3d.md) | animar as três vistas no editor como se anima o 2D: arrastar um osso escreve a `key` em 3D (com o anel do `yaw`), as vistas lado a lado enquanto posa, o painel Pose (só nesta vista e as poses com nome) e os anéis na Vistas em 3D | 1.114.0 a 1.117.0 (01/12/2026; a etapa 3 com protótipo antes; a 5 já existia) |
+| ✅ [O osso que não muda nada](osso-que-nao-muda.md) | a Vistas em 3D diz por que girar um osso não muda a tela (as peças de cada vista, a `key … view=`, o nada à mostra) e acende nas placas o que segue o osso | 1.118.0 e 1.119.0 (01/12/2026) |
 
 A fila combinada de 10/11/2026 (ajudante do Godot, contas novas, folha de conferência e transições) está toda feita.
 

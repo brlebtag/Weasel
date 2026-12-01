@@ -1583,6 +1583,8 @@ Com uma animação gerada no player (`walk_right`), a linha do tempo mostra as `
 
 **Girar o osso pelos anéis:** com uma animação no player, parado, o osso escolhido ganha três anéis em volta da bolinha: **azul**, o giro; **vermelho**, o `pitch` (levantar e baixar para a frente); **verde**, o `yaw` (virar para um lado e para o outro). Cada anel fica no plano do giro dele, no espaço do osso pai, então girar pelo anel é girar em 3D de verdade, de qualquer ângulo da câmera, e com o pai já girado. Arraste em volta do anel: a barra diz o valor, o boneco e as placas de cada vista acompanham, e ao soltar a `key` vai para a animação base (um **Ctrl+Z** desfaz). Com **Shift**, de 15 em 15. Num jogo de plataforma, o giro e o `pitch` são o mesmo eixo, e fica só o vermelho. Fora dos anéis, arrastar continua girando a câmera.
 
+**O osso aceso:** com um osso escolhido, as placas mostram aceso o que segue ele (o osso, os filhos e as formas presas a eles, também por um ponto `@osso`), e o resto, apagado, como o **Acender o que segue o osso** do Testar ossos. Assim se vê de uma vez o que o anel vai mexer. A chave **Acender o osso**, na barra de cima, desliga.
+
 **Quando girar não muda a tela**, a barra diz por quê:
 
 - **Com o mouse num osso**, ela diz quantas peças seguem ele em cada vista (`peças: de frente 4, de lado 1, de costas 4`). Um osso sem peça diz quem ele mexe: `sem peças: mexe nos filhos (antebracoD, maoD, arma: 9 peças)`; e um osso sem peça e sem filhos, que girá-lo não muda o desenho.
