@@ -240,17 +240,19 @@ function projectOf(file) {
 }
 
 // grava o weasel_check.gd ao lado da cena; devolve o caminho dele, o projeto e o comando para rodar nele
-function writeSceneScript(scene) {
+// names: os nomes dos tile do .weasel, para o TileSet conferir os dele (ou null)
+const namesArg = (names) => (names && names.length ? [`nomes=${names.join(',')}`] : []);
+function writeSceneScript(scene, names) {
   const dest = path.join(path.dirname(path.resolve(scene)), 'weasel_check.gd');
   fs.writeFileSync(dest, fs.readFileSync(CHECK_SCRIPT, 'utf8'));
   const proj = projectOf(scene);
   const res = (p) => 'res://' + path.relative(proj, p).split(path.sep).join('/');
-  const how = proj ? `godot --headless --path "${proj}" -s ${res(dest)} -- ${res(path.resolve(scene))}` : null;
+  const how = proj ? [`godot --headless --path "${proj}" -s ${res(dest)} -- ${res(path.resolve(scene))}`, ...namesArg(names)].join(' ') : null;
   return { dest, proj, how };
 }
 
 // roda o script no Godot: { ok, version, lines: [{ kind: 'ok' ou 'erro', text }], end, errs, where }
-function runSceneCheck(exe, scene) {
+function runSceneCheck(exe, scene, names) {
   const abs = path.resolve(scene);
   let proj = projectOf(abs), tmp = null, target = abs;
   if (!proj) {
@@ -269,7 +271,7 @@ function runSceneCheck(exe, scene) {
     const pre = /^4\./.test(version) ? [] : [`o Godot ${version} não é o 4: a cena é do Godot 4`];
     spawnSync(exe, ['--headless', '--path', proj, '--import'], { encoding: 'utf8', timeout: 300000 });
     const script = path.join(path.dirname(target), 'weasel_check.gd');
-    const r = spawnSync(exe, ['--headless', '--path', proj, '-s', res(script), '--', res(target)], { encoding: 'utf8', timeout: 300000 });
+    const r = spawnSync(exe, ['--headless', '--path', proj, '-s', res(script), '--', res(target), ...namesArg(names)], { encoding: 'utf8', timeout: 300000 });
     const out = r.stdout || '';
     const lines = [];
     let end = null;
@@ -280,7 +282,7 @@ function runSceneCheck(exe, scene) {
     }
     const errs = [...pre, ...`${r.stderr || ''}\n${out}`.split(/\r?\n/).filter((l) => /^\s*(ERROR|SCRIPT ERROR):/.test(l)).map((l) => l.trim())];
     if (end === null) errs.unshift(`o Godot ${version} não terminou a conferência${r.error ? ` (${r.error.code || r.error.message})` : ''}`);
-    return { ok: end !== null && r.status === 0 && !lines.some((x) => x.kind === 'erro'), version, lines, end, errs, where: tmp ? 'num projeto temporário, com uma cópia da pasta da cena' : `no projeto ${proj}` };
+    return { ok: end !== null && r.status === 0 && !lines.some((x) => x.kind === 'erro'), version, lines, end, errs, where: tmp ? 'num projeto temporário, com uma cópia da pasta' + (/\.tres$/i.test(scene) ? ' do TileSet' : ' da cena') : `no projeto ${proj}` };
   } finally {
     if (tmp) fs.rmSync(tmp, { recursive: true, force: true });
   }

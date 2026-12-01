@@ -63,6 +63,27 @@ Saem dois arquivos, que precisam ficar na mesma pasta: a imagem (`blocos.png`) e
 - `0:0` é a coluna 0, linha 0. Os pontos são contados a partir do **meio** do bloco: `-16,-16` é o canto de cima à esquerda de um bloco de 32.
 - O nome vai como dado do bloco. No Godot, `tile_data.get_custom_data("nome")` diz se o bloco é `espinhos`, `moeda`… e o jogo decide o que fazer.
 
+Para ver se o TileSet funciona no Godot de verdade, exporte com `--godot-check` (o mesmo da [cena do personagem](#conferir-a-cena-no-godot---godot-check)):
+
+```bash
+node cli/weasel.js blocos.weasel -o godot/blocos.tres --godot-check --godot C:/Godot
+```
+
+```
+godot/blocos.tres no Godot 4.7.2 (num projeto temporário, com uma cópia da pasta do TileSet):
+  ok: carrega: 3 blocos de 32x32, numa folha de 96x32; 3 com colisão
+  ok: os 3 nomes batem com os tile do .weasel
+  ok: num TileMapLayer, cada um dos 3 blocos devolve o nome dele
+o TileSet está certo
+```
+
+O Godot abre o `.tres` e confere três coisas:
+- **O que ele tem:** o tamanho dos blocos e da folha, e quantos blocos colidem.
+- **Os nomes:** cada bloco tem um nome, sem repetir, e os nomes são os dos `tile` do arquivo.
+- **No editor de fases:** num `TileMapLayer`, como no jogo, cada bloco é posto numa célula e devolve o nome dele.
+
+Um TileSet pronto também se confere: `node cli/weasel.js godot/blocos.tres --godot-check`. Aí não há o `.weasel` para comparar os nomes. No projeto do jogo, o `weasel_check.gd` confere as cenas e os TileSets da pasta.
+
 ### Enfeites e colisão sob medida: `auto`
 
 Numa fase, muita coisa é só enfeite (flores, pedrinhas, nuvens) e não precisa de `tile`. Com `auto`, toda célula desenhada que não tem `tile` vira um bloco **sem colisão**. E a forma do `collision=` pode ficar numa camada `guide`: ela dá o formato da colisão sem aparecer no bloco.
@@ -819,7 +840,8 @@ Cada erro sai numa linha, com a animação e o quadro, e a saída é 1:
   erro: Adesivo_armado: o quadro de golpe_down mede (80.0, 90.0), e no Sprite (88.0, 90.0)
 ```
 
-- **O script fica com a cena.** O `--godot-check` grava o `weasel_check.gd` ao lado da cena. Ele roda também sem o Weasel, no projeto do jogo: `godot --headless --path <projeto> -s res://<pasta>/weasel_check.gd` confere todas as cenas do Weasel daquela pasta (ou só as que vierem depois de `--`).
+- **O script fica com a cena.** O `--godot-check` grava o `weasel_check.gd` ao lado da cena. Ele roda também sem o Weasel, no projeto do jogo: `godot --headless --path <projeto> -s res://<pasta>/weasel_check.gd` confere todas as cenas e os TileSets do Weasel daquela pasta (ou só os que vierem depois de `--`).
+- **O TileSet** se confere do mesmo jeito: `-o blocos.tres --godot-check` ([acima, no tileset](#tileset-blocos-para-montar-fases)).
 - **Sem o Godot** (sem `--godot` e sem a variável `WEASEL_GODOT`), o Weasel só grava o script e diz o comando para rodar no projeto.
 - **Onde ele roda:** no projeto do Godot em que a cena está (a pasta com o `project.godot`, subindo a partir da cena). Fora de um projeto, num projeto temporário, com uma cópia da pasta da cena, que é apagado no fim.
 - **Exportar e conferir de uma vez:** `node cli/weasel.js boneco.weasel --overlay -o godot/boneco.tscn --godot-check`. Com um `.weasel`, o `-o` com a cena é obrigatório.
@@ -998,6 +1020,27 @@ use flor 448,160
 - **A fase de teste** não vai para o jogo: no Godot, você pinta a fase com o TileSet. Ela serve para ver se os blocos combinam, e muda sozinha quando você muda um componente do `pecas.weasel`.
 
 **Experimente:** no `pecas.weasel`, troque a cor `grama=#6cbf4a` por `grama=#c9a227`. A grama vira palha no tileset e na fase de teste ao mesmo tempo.
+
+### Os personagens na fase de teste: um filme de um quadro
+
+Para ver o personagem na escala da fase, não precisa de imagem no meio. Um [filme](18-filme.md) põe a fase e os personagens juntos, cada um como um `actor`, e o `--frame 0` tira um quadro só:
+
+```weasel
+film fps=24 dur=1s
+canvas 480 256 bg=#bfe3f5
+actor fase "fase.weasel" 0,0
+actor heroi "heroi.weasel" 120,224 anim=idle
+```
+
+```bash
+node cli/weasel.js amostra.weasel -o amostra.png --frame 0
+```
+
+- **O lugar:** cada ator vai para o `x,y` dele. O ponto que vai para lá é o `origin=` do ator, ou o `root=` do `unity` do arquivo dele; sem os dois, o canto de cima à esquerda.
+- **A animação e o quadro:** `anim=` escolhe a animação; com as vistas, use o nome com a direção (`anim=idle_down`).
+- **No escuro:** um `ambient` e uma `light` no filme iluminam a fase e os personagens ao mesmo tempo, cada um no lugar dele. O personagem sob a lanterna fica claro, e o que está longe dela fica escuro. Um ator com `unlit` fica fora da luz.
+- **Os caminhos** são relativos ao arquivo do filme: ele pode apontar para os arquivos do jogo (`"../personagens/heroi.weasel"`) sem copiar nada.
+- **Cuidado:** uma `light` escrita dentro da fase ilumina só a fase. Para iluminar os personagens também, ponha a luz no filme.
 
 ## Resumo
 

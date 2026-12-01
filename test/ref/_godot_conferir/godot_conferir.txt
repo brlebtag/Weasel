@@ -155,12 +155,28 @@ weasel: test/out/_gc/cena/boneco.tscn é uma cena do Godot: para conferir, use -
 test/out/_gc/cena/boneco.tscn --godot <pasta do Godot>: saída 2
 weasel: --godot diz onde está o Godot para o --godot-check: use os dois juntos
 test/casos/recorte_forma.weasel --godot-check: saída 2
-weasel: --godot-check confere a cena do Godot: exporte com -o cena.tscn (ou confira uma cena pronta: weasel cena.tscn --godot-check)
+weasel: --godot-check confere a cena do Godot ou o TileSet: exporte com -o cena.tscn (num arquivo com tileset, -o blocos.tres), ou confira um pronto: weasel cena.tscn --godot-check
 test/casos/recorte_forma.weasel -o x.png --godot-check: saída 2
-weasel: --godot-check confere a cena do Godot: exporte com -o cena.tscn (ou confira uma cena pronta: weasel cena.tscn --godot-check)
+weasel: --godot-check confere a cena do Godot ou o TileSet: exporte com -o cena.tscn (num arquivo com tileset, -o blocos.tres), ou confira um pronto: weasel cena.tscn --godot-check
 test/out/_gc/cena/boneco.tscn --godot-check -a golpe: saída 2
-weasel: uma cena pronta (.tscn) só se confere: tire o -a
+weasel: uma cena pronta (.tscn, ou o TileSet .tres) só se confere: tire o -a
 test/out/_gc/cena/boneco.tscn --godot-check --godot nao/existe.exe: saída 2
 weasel: --godot-check: não achei "nao/existe.exe"; diga onde está o Godot 4 com --godot <caminho do executável> (ou da pasta dele)
 nao_existe.tscn --godot-check: saída 2
 weasel: não achei a cena "nao_existe.tscn"
+
+---- o TileSet (weasel blocos.weasel -o blocos.tres --godot-check)
+test/casos/3d_tiles.weasel -o test/out/_gc/projeto/blocos/blocos.tres --godot-check --quiet: saída 0
+gravei test/out/_gc/projeto/blocos/weasel_check.gd, a conferência do TileSet no Godot. Para rodar, no projeto do jogo:
+  godot --headless --path "<raiz>/test/out/_gc/projeto" -s res://blocos/weasel_check.gd -- res://blocos/blocos.tres nomes=grama,caixa,agua
+Ou diga onde está o Godot 4 (--godot <caminho>, ou a variável WEASEL_GODOT), e o Weasel roda e mostra o resultado.
+test/out/_gc/projeto/blocos/blocos.tres --godot-check: saída 0
+gravei test/out/_gc/projeto/blocos/weasel_check.gd, a conferência do TileSet no Godot. Para rodar, no projeto do jogo:
+  godot --headless --path "<raiz>/test/out/_gc/projeto" -s res://blocos/weasel_check.gd -- res://blocos/blocos.tres
+Ou diga onde está o Godot 4 (--godot <caminho>, ou a variável WEASEL_GODOT), e o Weasel roda e mostra o resultado.
+test/casos/recorte_forma.weasel -o x.tres --godot-check: saída 2
+weasel: --godot-check com -o x.tres confere um TileSet: o arquivo precisa de um tileset (a cena de um personagem sai com -o x.tscn)
+test/ref/caso_folha_apertada/godot.tres --godot-check: saída 2
+weasel: --godot-check confere uma cena (.tscn) ou um TileSet (.tres): "test/ref/caso_folha_apertada/godot.tres" não é um TileSet
+nao_existe.tres --godot-check: saída 2
+weasel: não achei o TileSet "nao_existe.tres"

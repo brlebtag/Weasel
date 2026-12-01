@@ -3,12 +3,16 @@
 # Rode no projeto do Godot, sem janela:
 #   godot --headless --path <projeto> -s res://<pasta>/weasel_check.gd
 #   godot --headless --path <projeto> -s res://<pasta>/weasel_check.gd -- res://<pasta>/heroi.tscn
-# Sem cena depois do --, confere todas as .tscn desta pasta que usam o ajudante do Weasel (weasel_anim.gd).
+# Sem cena depois do --, confere todas as .tscn desta pasta que usam o ajudante do Weasel (weasel_anim.gd) e os
+# TileSets do Weasel (.tres com a camada de dados "nome"). Depois do TileSet, nomes=a,b,c confere os nomes dos blocos
+# contra os tile do .weasel (o Weasel passa a lista quando exporta e confere de uma vez).
 #
 # Para cada cena: ela carrega? cada pista de cada animação acha o nó e a propriedade dela? o Sprite tem as
 # animações e os quadros que as pistas pedem, e o mostrar_quadro() para no quadro certo? cada adesivo
 # (Adesivo_*) tem a mesma grade do Sprite e acompanha o Sprite (a animação, o quadro, o lado espelhado)?
 # cada folha inteira (variant … sheet) tem a mesma grade, e o variante() troca a folha no mesmo quadro?
+# Num TileSet: ele carrega? quantos blocos e com colisão? cada bloco tem nome, sem repetir? num TileMapLayer, cada
+# bloco devolve o nome dele?
 # Cada linha começa com "weasel-check:"; no fim, o total. Sai com código 1 quando acha um erro.
 extends SceneTree
 
@@ -16,6 +20,7 @@ const MAX_LINHAS := 6
 
 var erros := 0
 var cena := ""
+var nomes_tile: PackedStringArray = []
 
 
 func _initialize() -> void:
@@ -25,18 +30,27 @@ func _initialize() -> void:
 func _rodar() -> void:
 	var cenas: Array[String] = []
 	for a in OS.get_cmdline_user_args():
+		# nomes=a,b,c: os nomes dos tile do .weasel, para conferir os do TileSet (o Weasel passa ao exportar)
+		if a.begins_with("nomes="):
+			nomes_tile = a.substr(6).split(",", false)
+			continue
 		cenas.append(a if a.begins_with("res://") else "res://" + a)
 	if cenas.is_empty():
 		var pasta: String = get_script().resource_path.get_base_dir()
 		for f in DirAccess.get_files_at(pasta):
-			if f.ends_with(".tscn") and FileAccess.get_file_as_string(pasta.path_join(f)).contains("weasel_anim.gd"):
+			var texto := FileAccess.get_file_as_string(pasta.path_join(f)) if f.ends_with(".tscn") or f.ends_with(".tres") else ""
+			# as cenas do Weasel (com o ajudante) e os TileSets dele (com a camada de dados "nome")
+			if (f.ends_with(".tscn") and texto.contains("weasel_anim.gd")) or (f.ends_with(".tres") and texto.contains("type=\"TileSet\"") and texto.contains("custom_data_layer_0/name = \"nome\"")):
 				cenas.append(pasta.path_join(f))
 	if cenas.is_empty():
-		_diz("erro", "nenhuma cena do Weasel para conferir (uma .tscn com o weasel_anim.gd)")
+		_diz("erro", "nenhuma cena do Weasel para conferir (uma .tscn com o weasel_anim.gd, ou um TileSet .tres)")
 		erros += 1
 	for c in cenas:
-		await _conferir(c)
-	print("weasel-check: fim: %d cena%s, %s" % [cenas.size(), "" if cenas.size() == 1 else "s", "nenhum erro" if erros == 0 else "%d erro%s" % [erros, "" if erros == 1 else "s"]])
+		if c.ends_with(".tres"):
+			await _tileset(c)
+		else:
+			await _conferir(c)
+	print("weasel-check: fim: %d arquivo%s, %s" % [cenas.size(), "" if cenas.size() == 1 else "s", "nenhum erro" if erros == 0 else "%d erro%s" % [erros, "" if erros == 1 else "s"]])
 	quit(1 if erros > 0 else 0)
 
 
@@ -98,6 +112,84 @@ func _conferir(caminho: String) -> void:
 	if ap.variante("weasel_check_nao_existe"):
 		_erro("o variante() diz que uma variante que não existe está ligada")
 	raiz.queue_free()
+	await process_frame
+
+
+# O TileSet (weasel celas.weasel -o celas.tres): carrega? quantos blocos, de que tamanho, quantos com colisão? cada
+# bloco tem o nome (o dado "nome"), sem repetir, e os nomes batem com os tile do .weasel (quando o Weasel passa a
+# lista)? Num TileMapLayer, cada bloco posto numa célula devolve o nome dele? (docs/planos/tileset-no-godot.md, item 1)
+func _tileset(caminho: String) -> void:
+	cena = caminho.get_file()
+	if not ResourceLoader.exists(caminho):
+		_erro("não achei o TileSet em %s" % caminho)
+		return
+	var ts := load(caminho) as TileSet
+	if ts == null:
+		_erro("não é um TileSet que carregue (o Godot diz o motivo nas linhas de cima)")
+		return
+	if ts.get_source_count() == 0 or not (ts.get_source(ts.get_source_id(0)) is TileSetAtlasSource):
+		_erro("o TileSet não tem a folha dos blocos (um TileSetAtlasSource)")
+		return
+	var sid := ts.get_source_id(0)
+	var src := ts.get_source(sid) as TileSetAtlasSource
+	if src.texture == null:
+		_erro("a folha dos blocos não tem a imagem (a textura não carregou)")
+		return
+	var tex_size := Vector2i(src.texture.get_width(), src.texture.get_height())
+	var tem_nome := ts.get_custom_data_layer_by_name("nome") >= 0
+	var blocos: Array = []
+	var solidos := 0
+	var sem_nome: Array = []
+	var vistos := {}
+	var repetidos: Array = []
+	for i in src.get_tiles_count():
+		var at := src.get_tile_id(i)
+		var dado := src.get_tile_data(at, 0)
+		var nome := String(dado.get_custom_data("nome")) if tem_nome else ""
+		if dado.get_collision_polygons_count(0) > 0:
+			solidos += 1
+		if nome == "":
+			sem_nome.append("o bloco na coluna %d, linha %d não tem nome" % [at.x, at.y])
+		elif vistos.has(nome):
+			repetidos.append("o nome %s se repete" % nome)
+		vistos[nome] = true
+		blocos.append([at, nome])
+	_diz("ok", "carrega: %d bloco%s de %dx%d, numa folha de %dx%d; %d com colisão" % [blocos.size(), "" if blocos.size() == 1 else "s", ts.tile_size.x, ts.tile_size.y, tex_size.x, tex_size.y, solidos])
+	if not tem_nome:
+		_erro("o TileSet não tem a camada de dados \"nome\" (o jogo acha os blocos por ela)")
+	_erros(sem_nome, "blocos sem nome")
+	_erros(repetidos, "nomes repetidos")
+	if not nomes_tile.is_empty():
+		var faltam: Array = []
+		var sobram: Array = []
+		for n in nomes_tile:
+			if not vistos.has(n):
+				faltam.append("o tile %s do .weasel não está no TileSet" % n)
+		for n in vistos.keys():
+			if n != "" and not nomes_tile.has(n):
+				sobram.append("o bloco %s do TileSet não é um tile do .weasel" % n)
+		_erros(faltam, "tiles que faltam")
+		_erros(sobram, "blocos a mais")
+		if faltam.is_empty() and sobram.is_empty():
+			_diz("ok", "os %d nomes batem com os tile do .weasel" % nomes_tile.size())
+	# cada bloco numa célula de um TileMapLayer, e o nome lido de volta pela célula
+	var camada := TileMapLayer.new()
+	camada.tile_set = ts
+	root.add_child(camada)
+	var trocados: Array = []
+	for i in blocos.size():
+		camada.set_cell(Vector2i(i, 0), sid, blocos[i][0])
+	for i in blocos.size():
+		var d := camada.get_cell_tile_data(Vector2i(i, 0))
+		var lido := String(d.get_custom_data("nome")) if d != null and tem_nome else ""
+		if d == null:
+			trocados.append("a célula %d ficou vazia (o bloco %s não entrou no TileMapLayer)" % [i, blocos[i][1]])
+		elif lido != blocos[i][1]:
+			trocados.append("a célula %d devolve o nome %s, e o bloco é %s" % [i, lido, blocos[i][1]])
+	_erros(trocados, "células erradas")
+	if trocados.is_empty():
+		_diz("ok", "num TileMapLayer, cada um dos %d blocos devolve o nome dele" % blocos.size())
+	camada.queue_free()
 	await process_frame
 
 

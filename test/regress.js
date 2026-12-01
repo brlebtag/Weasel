@@ -1410,6 +1410,13 @@ async function godotCheckCase() {
   cli(['test/casos/recorte_forma.weasel', '-o', rp, '--quiet']);
   cli([rp, '--godot-check']);
   for (const args of [[rc], [rc, '--godot', gd], ['test/casos/recorte_forma.weasel', '--godot-check'], ['test/casos/recorte_forma.weasel', '-o', 'x.png', '--godot-check'], [rc, '--godot-check', '-a', 'golpe'], [rc, '--godot-check', '--godot', 'nao/existe.exe'], ['nao_existe.tscn', '--godot-check']]) cli(args);
+  // 1.123.0 (tileset-no-godot.md, item 1): o TileSet também se confere. Exportado de um .weasel, o comando leva os
+  // nomes dos tile (nomes=…); um .tres pronto, não. Um .tres que não é TileSet, e o -o x.tres sem tileset, são erros
+  lines.push('', '---- o TileSet (weasel blocos.weasel -o blocos.tres --godot-check)');
+  const rt = 'test/out/_gc/projeto/blocos/blocos.tres';
+  cli(['test/casos/3d_tiles.weasel', '-o', rt, '--godot-check', '--quiet']);
+  cli([rt, '--godot-check']);
+  for (const args of [['test/casos/recorte_forma.weasel', '-o', 'x.tres', '--godot-check'], ['test/ref/caso_folha_apertada/godot.tres', '--godot-check'], ['nao_existe.tres', '--godot-check']]) cli(args);
   await check('_godot_conferir', 'godot_conferir.txt', 'text', lines.join('\n') + '\n');
 }
 

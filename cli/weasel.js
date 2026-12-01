@@ -84,6 +84,8 @@ Saída:
                           com -o cena.tscn): grava o weasel_check.gd ao lado da cena e, com o Godot,
                           roda: a cena carrega? as pistas acham os nós? o Sprite para no quadro
                           pedido, indo e voltando? os adesivos e as folhas inteiras acompanham?
+                          Um TileSet também (blocos.tres --godot-check, ou um .weasel com tileset e
+                          -o blocos.tres): os blocos, a colisão, os nomes contra os tile e um TileMapLayer
       --godot <caminho>   onde está o Godot 4 (o executável ou a pasta dele; ou a variável
                           WEASEL_GODOT); sem ele, o --godot-check diz como rodar o script no projeto
       --grid[=passo]      png/jpg: a régua por cima do desenho, uma linha a cada 10 unidades do arquivo
@@ -1352,11 +1354,19 @@ function diffAll(model, o, format, source, other) {
 async function sceneCheck(o) {
   if (!o.godotCheck) usage(o.godot ? '--godot diz onde está o Godot para o --godot-check: use os dois juntos' : `${o.input} é uma cena do Godot: para conferir, use --godot-check (e --godot <caminho do Godot>)`);
   if (o.watch) usage('use --godot-check sem --watch (a conferência abre o Godot a cada vez)');
-  let scene = o.input, code = 0, watched = new Set();
+  let scene = o.input, code = 0, watched = new Set(), names = null;
   if (!scene || scene === '-' || o.code !== null) usage('--godot-check confere uma cena: weasel cena.tscn --godot-check, ou weasel boneco.weasel -o cena.tscn --godot-check');
-  if (!/\.tscn$/i.test(scene)) {
-    // primeiro a exportação de sempre, depois a conferência da cena que ela gravou
-    if (!o.out || !/\.tscn$/i.test(o.out)) usage('--godot-check confere a cena do Godot: exporte com -o cena.tscn (ou confira uma cena pronta: weasel cena.tscn --godot-check)');
+  // o TileSet (.tres) também se confere (docs/planos/tileset-no-godot.md, item 1)
+  if (!/\.(tscn|tres)$/i.test(scene)) {
+    // primeiro a exportação de sempre, depois a conferência da cena (ou do TileSet) que ela gravou
+    if (!o.out || !/\.(tscn|tres)$/i.test(o.out)) usage('--godot-check confere a cena do Godot ou o TileSet: exporte com -o cena.tscn (num arquivo com tileset, -o blocos.tres), ou confira um pronto: weasel cena.tscn --godot-check');
+    if (/\.tres$/i.test(o.out)) {
+      // os nomes dos tile, para o Godot conferir os do TileSet
+      const source = readSource(o), resolve = makeResolver(source, new Set());
+      const m = W.lang.parse(source.src, { file: path.basename(source.name), resolve, media: resolve.media, image: () => true });
+      if (!m.tileset) usage('--godot-check com -o x.tres confere um TileSet: o arquivo precisa de um tileset (a cena de um personagem sai com -o x.tscn)');
+      names = m.tileset.tiles.map((t) => t.name);
+    }
     if (o.variant === 'all') usage('--godot-check confere uma cena por vez: tire o --variant all');
     const r = await run(Object.assign({}, o, { godotCheck: false, godot: null }));
     if (r.code) return r;
@@ -1364,24 +1374,26 @@ async function sceneCheck(o) {
     watched = r.watched;
     scene = o.out;
   } else {
-    for (const k of ['out', 'format', 'variant', 'anim', 'expr', 'art']) if (o[k]) usage(`uma cena pronta (.tscn) só se confere: tire o ${k === 'out' ? '-o' : k === 'format' ? '-f' : k === 'anim' ? '-a' : '--' + k}`);
+    if (/\.tres$/i.test(scene) && fs.existsSync(scene) && !/type="TileSet"/.test(fs.readFileSync(scene, 'utf8'))) usage(`--godot-check confere uma cena (.tscn) ou um TileSet (.tres): "${scene}" não é um TileSet`);
+    for (const k of ['out', 'format', 'variant', 'anim', 'expr', 'art']) if (o[k]) usage(`uma cena pronta (.tscn, ou o TileSet .tres) só se confere: tire o ${k === 'out' ? '-o' : k === 'format' ? '-f' : k === 'anim' ? '-a' : '--' + k}`);
   }
-  if (!fs.existsSync(scene)) usage(`não achei a cena "${scene}"`);
+  const tiles = /\.tres$/i.test(scene), what = tiles ? 'o TileSet' : 'a cena', of = tiles ? 'do TileSet' : 'da cena';
+  if (!fs.existsSync(scene)) usage(`não achei ${what} "${scene}"`);
   const g = GC.findGodot(o.godot);
   if (g && g.error) usage(`--godot-check: ${g.error}; diga onde está o Godot 4 com --godot <caminho do executável> (ou da pasta dele)`);
-  const w = GC.writeSceneScript(scene);
+  const w = GC.writeSceneScript(scene, names);
   const shownF = (f) => path.relative(process.cwd(), f).split(path.sep).join('/');
   if (!g) {
-    console.log(`gravei ${shownF(w.dest)}, a conferência da cena no Godot. Para rodar, ${w.how ? `no projeto do jogo:\n  ${w.how}` : 'ponha a pasta da cena num projeto do Godot e rode lá:\n  godot --headless --path <projeto> -s res://<pasta>/weasel_check.gd'}\nOu diga onde está o Godot 4 (--godot <caminho>, ou a variável WEASEL_GODOT), e o Weasel roda e mostra o resultado.`);
+    console.log(`gravei ${shownF(w.dest)}, a conferência ${of} no Godot. Para rodar, ${w.how ? `no projeto do jogo:\n  ${w.how}` : `ponha a pasta ${of} num projeto do Godot e rode lá:\n  godot --headless --path <projeto> -s res://<pasta>/weasel_check.gd`}\nOu diga onde está o Godot 4 (--godot <caminho>, ou a variável WEASEL_GODOT), e o Weasel roda e mostra o resultado.`);
     return { code, watched };
   }
-  const r = GC.runSceneCheck(g.exe, scene);
+  const r = GC.runSceneCheck(g.exe, scene, names);
   const head = `${shownF(scene)} no Godot${r.version ? ` ${r.version}` : ''} (${r.where || 'sem projeto'})`;
   console.log(`${head}:`);
   for (const l of r.lines) console.log(l.kind === 'ok' ? `  ok: ${l.text}` : l.kind === 'aviso' ? paint('33', `  aviso: ${l.text}`) : paint('31', `  erro: ${l.text}`));
   for (const e of r.errs.slice(0, 8)) console.log(paint('33', `  o Godot disse: ${e}`));
   if (r.errs.length > 8) console.log(paint('33', `  e mais ${r.errs.length - 8} mensagens do Godot`));
-  console.log(r.ok ? 'a cena está certa' : paint('31', `a cena tem ${r.lines.filter((l) => l.kind === 'erro').length || 'algum'} erro${r.lines.filter((l) => l.kind === 'erro').length === 1 ? '' : 's'}${r.end === null || r.end === undefined ? ' (a conferência não terminou)' : ''}`));
+  console.log(r.ok ? `${what} está cert${tiles ? 'o' : 'a'}` : paint('31', `${what} tem ${r.lines.filter((l) => l.kind === 'erro').length || 'algum'} erro${r.lines.filter((l) => l.kind === 'erro').length === 1 ? '' : 's'}${r.end === null || r.end === undefined ? ' (a conferência não terminou)' : ''}`));
   return { code: r.ok ? code : 1, watched };
 }
 
