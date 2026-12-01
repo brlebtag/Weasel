@@ -14,7 +14,7 @@ Antes de fazer qualquer item, a proposta é explicada de novo, e o trabalho só 
 
 | Plano | Em uma frase | Situação |
 |---|---|---|
-| [Personagem grande no Godot](chefe-grande.md) | o `--move` que não move o `use` sem posição, o peso e o tamanho das folhas no Godot (o aviso acima de 4096 de lado), o adesivo e a folha recortados, e o brilho no esqueleto | proposta de 01/12/2026, do projeto ZombieEscapeRoom; itens 1 e 2 feitos na 1.120.0; 3 e 4 esperam você |
+| [Personagem grande no Godot](chefe-grande.md) | o `--move` que não move o `use` sem posição, o peso e o tamanho das folhas no Godot (o aviso acima de 4096 de lado), o adesivo e a folha recortados, e o brilho no esqueleto | proposta de 01/12/2026, do projeto ZombieEscapeRoom; itens 1 e 2 feitos na 1.120.0, o 3 (`pack=tight`) na 1.121.0; o 4 espera você |
 | [O tileset conferido no Godot](tileset-no-godot.md) | o `--godot-check` de um TileSet, e um personagem de outro arquivo dentro de um desenho (a sala de amostra) | proposta de 01/12/2026, do projeto ZombieEscapeRoom; analisada no mesmo dia; esperando você |
 | [Bocas por texto](bocas-por-texto.md) | você digita uma frase, em português ou inglês, e o personagem fala (pedido do seu irmão, para o storyboard) | proposta de 12/11/2026, ampliada para inglês em 13/11; esperando você ler o capítulo de filme |
 | [Limpeza da linguagem](limpeza-da-linguagem.md) | tirar o `finish inner=`, trocar nomes que confundem, componentes isolados | esperando você |

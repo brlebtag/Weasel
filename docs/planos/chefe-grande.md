@@ -1,6 +1,6 @@
 # Personagem grande no Godot: o peso das folhas, o `--move` e o esqueleto
 
-**Situação:** itens 1 e 2 feitos na 1.120.0 (01/12/2026, veja "Como ficaram os itens 1 e 2"); os itens 3 (o recorte) e 4 (o brilho no esqueleto) esperam você.
+**Situação:** itens 1 e 2 feitos na 1.120.0, item 3 (a folha apertada, `pack=tight`) na 1.121.0 (01/12/2026, veja "Como ficaram" no fim); o item 4 (o brilho no esqueleto) espera você.
 
 **Origem:** escrito pelo Claude no projeto ZombieEscapeRoom, ao desenhar o Carcereiro, o primeiro
 chefe (`arte/chefes/carcereiro/`). Ele tem o dobro da altura do soldado, as três vistas e 7
@@ -93,3 +93,20 @@ deram trabalho ou deixaram o resultado pesado.
 - **Item 2, o peso:** a exportação diz, depois dos arquivos, "na memória de vídeo: N texturas, a maior de L×A, X MB sem compressão (uns Y MB com a VRAM Compressed do Godot)". Vale para a folha, a cena por quadros, o tileset, a cena com esqueleto e o `--overlay` (a base, os adesivos e as folhas inteiras contam inteiros, e os normal maps também). Acima de 4096 de lado, um aviso diz o `-s` que cabe. O `--godot-check` conta as texturas que a cena carrega de verdade e repete o aviso (uma linha `aviso`, sem mudar a saída).
 - **Medidas:** o herói do repositório dá 19 MB; o soldado, sem escala, 11 texturas e 1964 MB, com o aviso; no Godot, o boneco a `-s 12` deu o aviso de 4234×3248.
 - **Diferente do planejado:** nada. O `.import` com compressão ficou de fora, como recomendado.
+
+## Como ficou o item 3 (1.121.0, 01/12/2026)
+
+- **A palavra:** `godot … pack=tight`. Sem ela, a grade continua igual (`pack=grid`, o padrão). Vale no `.tscn` por quadros, no `--overlay` (a base, cada adesivo e cada folha inteira) e no `-f godot`, na linha de comando e na janela Exportar do editor. O JSON do `-f sheet` continua em grade. Com `rig=bones`, dá aviso.
+- **Como sai:** cada quadro guarda a caixa em volta do desenho, com 1 ponto transparente a mais em volta. Os quadros iguais (a mesma imagem no mesmo lugar) dividem o mesmo pedaço, e um quadro vazio usa um pedaço de 1×1. Os pedaços vão em prateleiras, com 2 pontos entre eles, na largura que deixa o lado maior menor. No `.tres`, cada pedaço é um `AtlasTexture` com `region` e `margin`. A cena, o ajudante e o `variante()` não mudaram.
+- **O ponto a mais em volta veio do protótipo:** sem ele, com o filtro linear e o nó numa posição quebrada (100,37), o Godot cortava a borda suave do lado de fora do desenho, e os 48 quadros do teste saíam diferentes da grade. Com ele, ficaram todos iguais, também espelhados (`flip_h`), com os adesivos ligados e com a folha inteira trocada. Com o filtro de pixel, eram iguais desde o começo.
+- **Medidas (com `-s 0.5 --no-normal --overlay`):**
+  - o Carcereiro: 294 MB → 77 MB, a base de 5282×7292 para 3153×3264 (as duas folhas agora ficam abaixo de 4096);
+  - o soldado: 406 MB → 51 MB (os 7 adesivos, de 45 MB cada, para 1,3 a 4,5 MB);
+  - a Cobaia: 36 MB → 7 MB (o adesivo `alerta`, de 2056×2264 para 274×270).
+- **Conferido:**
+  - o `--godot-check` das três cenas apertadas passa;
+  - o `--diff` das 9 folhas do soldado, apertadas contra a grade, diz "nada mudou" em todas;
+  - no teste `_adesivo`, o `--diff` dá o mesmo para a base, os adesivos, a folha inteira e o normal map, também no `-f godot`.
+- **O `--diff` e o `--godot-check`:** o `--diff` de folhas lê o `margin` do `.tres` e monta cada quadro do tamanho de sempre. O `--godot-check` diz "com os quadros recortados (pack=tight)" na linha das texturas. Os avisos de 4096 lembram a palavra.
+- **Diferente do planejado:** o plano pensava no recorte só para os adesivos; a análise levou para a base e as folhas inteiras também, e o `-f godot` entrou junto, para a linha de comando e o editor saírem iguais. A palavra ficou só no arquivo (sem `--pack` na linha de comando): o comando de exportar fica o mesmo.
+- **Achado de passagem (fora deste item):** no `--overlay -f godot` (e `-f sheet`) sem `--transparent`, a conferência das combinações de adesivos compara a folha, que saiu com o fundo, com a soma desenhada sem fundo. Por isso dá um aviso falso, com o quadro inteiro diferente. Isso já acontecia antes da 1.121.0, e na cena (`.tscn`), que sai sempre transparente, não acontece.

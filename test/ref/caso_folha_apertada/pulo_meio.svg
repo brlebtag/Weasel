@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="60" height="80" viewBox="0 0 120 160">
+<defs><g id="L1"><g><path d="M78 130C78 139.94 69.94 148 60 148C50.06 148 42 139.94 42 130C42 120.06 50.06 112 60 112C69.94 112 78 120.06 78 130Z" fill="#e0604a"/><path d="M78 130C78 139.94 69.94 148 60 148C50.06 148 42 139.94 42 130C42 120.06 50.06 112 60 112C69.94 112 78 120.06 78 130Z" fill="none" stroke="#2b2a33" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M59 124C59 126.76 56.76 129 54 129C51.24 129 49 126.76 49 124C49 121.24 51.24 119 54 119C56.76 119 59 121.24 59 124Z" fill="#ffd2a0"/></g></g></defs>
+<rect x="0" y="0" width="120" height="160" fill="#ffffff"/>
+<g data-layer="base"><use href="#L1" xlink:href="#L1"/></g>
+</svg>

@@ -252,6 +252,7 @@ func _adesivos(ap: AnimationPlayer, base: Node, sp: AnimatedSprite2D, nomes: Arr
 # celulares não abrem (docs/planos/chefe-grande.md, item 2)
 func _texturas(base: Node, ap: AnimationPlayer, sp: AnimatedSprite2D) -> void:
 	var vistas := {}
+	var recortados := 0
 	var folhas: Array = [sp.sprite_frames]
 	for no in base.get_children():
 		if no is AnimatedSprite2D and no != sp and no.sprite_frames != null:
@@ -263,6 +264,9 @@ func _texturas(base: Node, ap: AnimationPlayer, sp: AnimatedSprite2D) -> void:
 		for an in sf.get_animation_names():
 			for i in sf.get_frame_count(an):
 				var tx = sf.get_frame_texture(an, i)
+				# a folha apertada (godot pack=tight): o pedaço com o margin em volta
+				if tx is AtlasTexture and tx.margin != Rect2():
+					recortados += 1
 				var at = tx.atlas if tx is AtlasTexture else tx
 				var lista: Array = [at.diffuse_texture, at.normal_texture] if at is CanvasTexture else [at]
 				for t in lista:
@@ -274,10 +278,10 @@ func _texturas(base: Node, ap: AnimationPlayer, sp: AnimatedSprite2D) -> void:
 		bytes += t.get_width() * t.get_height() * 4
 		if t.get_width() * t.get_height() > maior.x * maior.y:
 			maior = Vector2i(t.get_width(), t.get_height())
-	_diz("ok", "%d textura%s, a maior de %dx%d, %d MB na memória de vídeo sem compressão" % [vistas.size(), "" if vistas.size() == 1 else "s", maior.x, maior.y, int(round(bytes / 1048576.0))])
+	_diz("ok", "%d textura%s, a maior de %dx%d, %d MB na memória de vídeo sem compressão%s" % [vistas.size(), "" if vistas.size() == 1 else "s", maior.x, maior.y, int(round(bytes / 1048576.0)), ", com os quadros recortados (pack=tight)" if recortados else ""])
 	for t in vistas.values():
 		if maxi(t.get_width(), t.get_height()) > 4096:
-			_diz("aviso", "uma textura passa de 4096 pontos de lado (%dx%d): muitos celulares não abrem; exporte com um -s menor" % [t.get_width(), t.get_height()])
+			_diz("aviso", "uma textura passa de 4096 pontos de lado (%dx%d): muitos celulares não abrem; exporte com um -s menor, ou com pack=tight na linha godot" % [t.get_width(), t.get_height()])
 			break
 
 

@@ -62,7 +62,7 @@
     box: ['bone', 'only'],
     point: ['bone'],
     ref: ['scale', 'rot', 'opacity', 'only', 'frames'],
-    godot: ['body', 'root', 'normal', 'name', 'rig', 'ui', 'slice', 'pad', 'fontc', 'stretch'],
+    godot: ['body', 'root', 'normal', 'name', 'rig', 'ui', 'slice', 'pad', 'fontc', 'stretch', 'pack'],
     export: ['scale', 'format', 'anim', 'frame', 'variant', 'expr', 'bg', 'art'],
     repeat: ['if'],
     tileset: ['size'],
@@ -2705,7 +2705,7 @@
       else if (st.cmd === 'ref') readRef(st, A);
       else if (st.cmd === 'mouth') readMouth(st, A);
       else if (st.cmd === 'godot') {
-        const g = { body: 'character', root: null, normal: 1, name: null, rig: 'frames', line: st.line, ui: null, slice: null, pad: null, fontc: null, stretch: 'stretch', default: false };
+        const g = { body: 'character', root: null, normal: 1, name: null, rig: 'frames', pack: 'grid', line: st.line, ui: null, slice: null, pad: null, fontc: null, stretch: 'stretch', default: false };
         const rec = info(st);
         if (A.has('body')) { const a = A.get('body'); if (GODOT_BODIES.includes(a.text)) g.body = a.text; else bad(st, a, `body= aceita ${GODOT_BODIES.join(', ')}`); }
         if (A.has('root')) {
@@ -2716,6 +2716,9 @@
         if (A.has('normal')) g.normal = number(st, A.get('normal'), 1, 0, 10);
         // rig=bones: a cena sai com esqueleto de verdade (Bone2D); rig=frames (padrão): quadros prontos
         if (A.has('rig')) { const a = A.get('rig'); if (a.text === 'bones' || a.text === 'frames') g.rig = a.text; else bad(st, a, 'rig= aceita frames (quadros prontos) ou bones (esqueleto de verdade)'); }
+        // pack=tight: cada quadro guarda só a caixa do que tem cor, numa folha apertada (docs/planos/chefe-grande.md, item 3)
+        if (A.has('pack')) { const a = A.get('pack'); if (a.text === 'tight' || a.text === 'grid') g.pack = a.text; else bad(st, a, 'pack= aceita grid (a grade de sempre) ou tight (cada quadro recortado, numa folha apertada)'); }
+        if (g.rig === 'bones' && g.pack === 'tight') bad(st, A.get('pack'), 'pack=tight vale na cena por quadros; com rig=bones, as peças já saem recortadas', 'warn');
         if (g.rig === 'bones' && m.has3d) bad(st, A.get('rig'), 'o esqueleto do Godot não gira em 3D: yaw, pitch, z e iso ficam parados (use rig=frames)', 'warn');
         if (A.has('name')) {
           const a = A.get('name'), v = unq(a.text);
@@ -2796,7 +2799,7 @@
         const a = A.get('stretch');
         if (GODOT_STRETCH.includes(a.text)) g.stretch = a.text; else bad(st, a, 'stretch= aceita stretch (estica, o padrão), tile (repete) ou fit (repete sem cortar no fim)');
       }
-      for (const k of ['body', 'root', 'rig', 'normal']) if (A.has(k)) bad(st, A.get(k), `${k}= vale para a cena de um personagem; com ui=, sai o estilo da interface`, 'warn');
+      for (const k of ['body', 'root', 'rig', 'normal', 'pack']) if (A.has(k)) bad(st, A.get(k), `${k}= vale para a cena de um personagem; com ui=, sai o estilo da interface`, 'warn');
     }
 
     // mouth boca A=fechada B=aberta@0.4 C=aberta@0.7 D=aberta … : as bocas do lip sync, por morph da forma

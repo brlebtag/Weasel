@@ -10,18 +10,92 @@
   const quote = (t) => `"${String(t).replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
   const sname = (t) => `&${quote(t)}`;
 
+  // ---------- a folha apertada (godot pack=tight) ----------
+  // Cada quadro da grade r guarda só a caixa do que tem cor, e os quadros iguais (a mesma imagem no mesmo lugar do
+  // quadro) dividem o mesmo pedaço. Os pedaços vão para uma folha nova, em prateleiras (os mais altos primeiro), com 2
+  // pontos entre eles; a largura é a que deixa o lado maior menor. No .tres, cada pedaço é um AtlasTexture com o
+  // region (o pedaço) e o margin (onde ele fica no quadro e quanto falta), e o Godot mostra o quadro do tamanho de
+  // sempre: a cena, o ajudante e o variante() não mudam (docs/planos/chefe-grande.md, item 3).
+  // canvases[0] decide as caixas (o alfa); os outros (o normal map) seguem as mesmas. Devolve { canvases, pieces:
+  // [{ x, y, w, h, ox, oy }], of: o pedaço de cada quadro, fw, fh }. Um quadro vazio usa um pedaço de 1×1 transparente.
+  const TIGHT_PAD = 2;
+  function tightPack(r, canvases) {
+    const C = canvases[0], cw = C.width, ch = C.height, fw = r.fw, fh = r.fh;
+    const datas = canvases.map((c) => c.getContext('2d').getImageData(0, 0, cw, ch).data), D = datas[0];
+    const pieces = [], of = [], byHash = new Map();
+    let empty = -1;
+    for (const c of r.cells) {
+      let x0 = Infinity, y0 = Infinity, x1 = -1, y1 = -1;
+      for (let y = c.y; y < c.y + fh; y++) for (let x = c.x; x < c.x + fw; x++) if (D[(y * cw + x) * 4 + 3]) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      if (x1 < 0) {
+        if (empty < 0) { empty = pieces.length; pieces.push({ w: 1, h: 1, ox: 0, oy: 0, empty: true }); }
+        of.push(empty);
+        continue;
+      }
+      // 1 ponto transparente em volta (dentro do quadro): com o filtro linear e o nó numa posição quebrada, o Godot
+      // desenha a borda suave do lado de fora do desenho, como na grade; sem ele, o pedaço corta essa borda
+      x0 = Math.max(c.x, x0 - 1); y0 = Math.max(c.y, y0 - 1); x1 = Math.min(c.x + fw - 1, x1 + 1); y1 = Math.min(c.y + fh - 1, y1 + 1);
+      const p = { sx: x0, sy: y0, w: x1 - x0 + 1, h: y1 - y0 + 1, ox: x0 - c.x, oy: y0 - c.y };
+      // o mesmo pedaço: a conta rápida (FNV) e, se bate, ponto a ponto
+      let h = 2166136261;
+      for (const d of datas) for (let y = p.sy; y < p.sy + p.h; y++) for (let i = (y * cw + p.sx) * 4, e = i + p.w * 4; i < e; i++) h = Math.imul(h ^ d[i], 16777619);
+      const key = `${h >>> 0},${p.ox},${p.oy},${p.w},${p.h}`, list = byHash.get(key) || [];
+      const same = list.find((k) => {
+        const q = pieces[k];
+        for (const d of datas) for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w * 4; x++) if (d[((p.sy + y) * cw + p.sx) * 4 + x] !== d[((q.sy + y) * cw + q.sx) * 4 + x]) return false;
+        return true;
+      });
+      if (same !== undefined) { of.push(same); continue; }
+      list.push(pieces.length);
+      byHash.set(key, list);
+      of.push(pieces.length);
+      pieces.push(p);
+    }
+    // as prateleiras
+    const order = pieces.map((p, i) => i).sort((a, b) => pieces[b].h - pieces[a].h || pieces[b].w - pieces[a].w || a - b);
+    const shelf = (width, place) => {
+      let x = 0, y = 0, rowH = 0, maxW = 0;
+      for (const i of order) {
+        const p = pieces[i];
+        if (x && x + p.w > width) { y += rowH + TIGHT_PAD; x = 0; rowH = 0; }
+        if (place) { p.x = x; p.y = y; }
+        x += p.w + TIGHT_PAD; rowH = Math.max(rowH, p.h); maxW = Math.max(maxW, x - TIGHT_PAD);
+      }
+      return [maxW, y + rowH];
+    };
+    const area = pieces.reduce((t, p) => t + (p.w + TIGHT_PAD) * (p.h + TIGHT_PAD), 0), wide = Math.max(...pieces.map((p) => p.w));
+    const side = (s) => Math.max(s[0], s[1]);
+    let best = null;
+    for (let k = 14; k <= 40; k++) {
+      const width = Math.max(wide, Math.round((Math.sqrt(area) * k) / 20)), s = shelf(width, false);
+      if (!best || side(s) < side(best.s) || (side(s) === side(best.s) && s[0] * s[1] < best.s[0] * best.s[1])) best = { width, s };
+    }
+    shelf(best.width, true);
+    const out = canvases.map((src) => {
+      const cv = document.createElement('canvas');
+      cv.width = best.s[0];
+      cv.height = best.s[1];
+      const ctx = cv.getContext('2d');
+      for (const p of pieces) if (!p.empty) ctx.drawImage(src, p.sx, p.sy, p.w, p.h, p.x, p.y, p.w, p.h);
+      return cv;
+    });
+    return { canvases: out, pieces, of, fw, fh };
+  }
+
   // ---------- SpriteFrames ----------
-  // Sem normal map, o texto é o mesmo de sempre (as exportações antigas continuam iguais).
-  function spriteFramesText(model, r, imagePath, normalPath) {
+  // Sem normal map, o texto é o mesmo de sempre (as exportações antigas continuam iguais). tight: a folha apertada
+  // (tightPack), com um AtlasTexture por pedaço, o region e o margin.
+  function spriteFramesText(model, r, imagePath, normalPath, tight) {
     const atlas = normalPath ? 'SubResource("CanvasTexture_sheet")' : 'ExtResource("1_sheet")';
-    const out = [`[gd_resource type="SpriteFrames" load_steps=${r.cells.length + (normalPath ? 4 : 2)} format=3]`, '', `[ext_resource type="Texture2D" path="${imagePath}" id="1_sheet"]`];
+    const out = [`[gd_resource type="SpriteFrames" load_steps=${(tight ? tight.pieces.length : r.cells.length) + (normalPath ? 4 : 2)} format=3]`, '', `[ext_resource type="Texture2D" path="${imagePath}" id="1_sheet"]`];
     if (normalPath) out.push(`[ext_resource type="Texture2D" path="${normalPath}" id="2_normal"]`, '', '[sub_resource type="CanvasTexture" id="CanvasTexture_sheet"]', 'diffuse_texture = ExtResource("1_sheet")', 'normal_texture = ExtResource("2_normal")');
     out.push('');
-    r.cells.forEach((c, i) => out.push(`[sub_resource type="AtlasTexture" id="AtlasTexture_${i}"]`, `atlas = ${atlas}`, `region = Rect2(${c.x}, ${c.y}, ${r.fw}, ${r.fh})`, ''));
+    if (tight) tight.pieces.forEach((p, i) => out.push(`[sub_resource type="AtlasTexture" id="AtlasTexture_${i}"]`, `atlas = ${atlas}`, `region = Rect2(${p.x}, ${p.y}, ${p.w}, ${p.h})`, `margin = Rect2(${p.ox}, ${p.oy}, ${tight.fw - p.w}, ${tight.fh - p.h})`, ''));
+    else r.cells.forEach((c, i) => out.push(`[sub_resource type="AtlasTexture" id="AtlasTexture_${i}"]`, `atlas = ${atlas}`, `region = Rect2(${c.x}, ${c.y}, ${r.fw}, ${r.fh})`, ''));
     const anims = r.list.map((name) => {
       const a = name ? model.animMap.get(name) : null;
       const frames = [];
-      r.cells.forEach((c, i) => { if (c.name === name) frames.push(`{\n"duration": 1.0,\n"texture": SubResource("AtlasTexture_${i}")\n}`); });
+      r.cells.forEach((c, i) => { if (c.name === name) frames.push(`{\n"duration": 1.0,\n"texture": SubResource("AtlasTexture_${tight ? tight.of[i] : i}")\n}`); });
       return `{\n"frames": [${frames.join(', ')}],\n"loop": ${a ? a.loop : true},\n"name": &"${name || 'default'}",\n"speed": ${(a ? a.fps : 5).toFixed(1)}\n}`;
     });
     out.push('[resource]', `animations = [${anims.join(', ')}]`, '');
@@ -746,16 +820,20 @@ func _weasel_eventos(nomes: Array) -> void:
     const names = o.names || (model.anims.length ? model.anims.map((a) => a.name) : [null]);
     // o.progress(fase, i, n): a barra da janela de exportar
     const r = X.sheetCanvas(model, names, { scale: o.scale, transparent: true, trim: o.trim !== false, margin: o.margin !== undefined ? o.margin : 8, layout: o.layout || 'grid', cols: o.cols || 0, padding: o.padding !== undefined ? o.padding : 2, imageName: `${base}.png`, progress: o.progress, rect: o.rect || null });
-    files.push({ name: `${base}.png`, canvas: r.canvas });
+    // pack=tight (ou o.pack): a folha apertada; a grade r continua sendo a do pacote (pkg.sheet), para as contas
+    const tight = (o.pack || (model.godot && model.godot.pack)) === 'tight';
+    const nmap = o.normal ? W.normal.sheet(model, r, { strength, progress: o.progress }) : null;
+    const T = tight ? tightPack(r, nmap ? [r.canvas, nmap] : [r.canvas]) : null;
+    files.push({ name: `${base}.png`, canvas: T ? T.canvases[0] : r.canvas });
     let normalPath = null;
-    if (o.normal) { normalPath = `${base}_normal.png`; files.push({ name: normalPath, canvas: W.normal.sheet(model, r, { strength, progress: o.progress }) }); }
-    files.push({ name: `${base}.tres`, text: spriteFramesText(model, r, `${base}.png`, normalPath) });
+    if (nmap) { normalPath = `${base}_normal.png`; files.push({ name: normalPath, canvas: T ? T.canvases[1] : nmap }); }
+    files.push({ name: `${base}.tres`, text: spriteFramesText(model, r, `${base}.png`, normalPath, T) });
     if (o.scene !== false) {
       files.push({ name: `${base}.tscn`, text: sceneText(model, r, { framesPath: `${base}.tres`, scriptPath: 'weasel_anim.gd', name: o.name || (model.godot && model.godot.name) || pascal(base), mirror: o.mirror, overlays: o.overlays }) });
       files.push({ name: 'weasel_anim.gd', text: SCRIPT });
     }
     const mirrored = o.scene === false ? [] : playerAnims(model, o.mirror !== false).filter((p) => p.flip && names.includes(p.anim.name)).map((p) => p.name);
-    return { files, kind: 'scene', sheet: r, mirrored, boxes: boxList(model).length, points: model.points.size };
+    return { files, kind: 'scene', sheet: r, tight: T, mirrored, boxes: boxList(model).length, points: model.points.size };
   }
 
   // ---------- interface (godot ui=) ----------
@@ -914,5 +992,5 @@ func _weasel_eventos(nomes: Array) -> void:
     }
   }
 
-  W.godot = { spriteFramesText, sceneText, tilesetText, packageFiles, playerAnims, rootOf, boxList, SCRIPT, dirOf, ROOT_TYPES, pascal, methodTrack, eventKeys, changes, speedsProp, phasesProp, transProp, UI, uiFiles, uiContrast, styleBoxText, themeText, uiTypes, uiFrom, uiScale, drawNine };
+  W.godot = { spriteFramesText, tightPack,sceneText, tilesetText, packageFiles, playerAnims, rootOf, boxList, SCRIPT, dirOf, ROOT_TYPES, pascal, methodTrack, eventKeys, changes, speedsProp, phasesProp, transProp, UI, uiFiles, uiContrast, styleBoxText, themeText, uiTypes, uiFrom, uiScale, drawNine };
 })(window.Weasel = window.Weasel || {});

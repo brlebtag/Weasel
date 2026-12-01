@@ -1,0 +1,249 @@
+{
+  "frames": {
+    "pulo_00": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 14,
+        "h": 41
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 14,
+        "h": 41
+      },
+      "sourceSize": {
+        "w": 14,
+        "h": 41
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 125
+    },
+    "pulo_01": {
+      "frame": {
+        "x": 18,
+        "y": 2,
+        "w": 14,
+        "h": 41
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 14,
+        "h": 41
+      },
+      "sourceSize": {
+        "w": 14,
+        "h": 41
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 125
+    },
+    "pulo_02": {
+      "frame": {
+        "x": 34,
+        "y": 2,
+        "w": 14,
+        "h": 41
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 14,
+        "h": 41
+      },
+      "sourceSize": {
+        "w": 14,
+        "h": 41
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 125
+    },
+    "pulo_03": {
+      "frame": {
+        "x": 50,
+        "y": 2,
+        "w": 14,
+        "h": 41
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 14,
+        "h": 41
+      },
+      "sourceSize": {
+        "w": 14,
+        "h": 41
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 125
+    },
+    "pulo_04": {
+      "frame": {
+        "x": 66,
+        "y": 2,
+        "w": 14,
+        "h": 41
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 14,
+        "h": 41
+      },
+      "sourceSize": {
+        "w": 14,
+        "h": 41
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 125
+    },
+    "pulo_05": {
+      "frame": {
+        "x": 82,
+        "y": 2,
+        "w": 14,
+        "h": 41
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 14,
+        "h": 41
+      },
+      "sourceSize": {
+        "w": 14,
+        "h": 41
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 125
+    },
+    "pulo_06": {
+      "frame": {
+        "x": 98,
+        "y": 2,
+        "w": 14,
+        "h": 41
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 14,
+        "h": 41
+      },
+      "sourceSize": {
+        "w": 14,
+        "h": 41
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 125
+    },
+    "pulo_07": {
+      "frame": {
+        "x": 114,
+        "y": 2,
+        "w": 14,
+        "h": 41
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 14,
+        "h": 41
+      },
+      "sourceSize": {
+        "w": 14,
+        "h": 41
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 125
+    }
+  },
+  "animations": {
+    "pulo": [
+      "pulo_00",
+      "pulo_01",
+      "pulo_02",
+      "pulo_03",
+      "pulo_04",
+      "pulo_05",
+      "pulo_06",
+      "pulo_07"
+    ]
+  },
+  "meta": {
+    "app": "Weasel",
+    "version": "1.1",
+    "image": "caso_folha_apertada.png",
+    "format": "RGBA8888",
+    "size": {
+      "w": 130,
+      "h": 45
+    },
+    "scale": "0.3",
+    "frameSize": {
+      "w": 14,
+      "h": 41
+    },
+    "padding": 2,
+    "frameTags": [
+      {
+        "name": "pulo",
+        "from": 0,
+        "to": 7,
+        "direction": "forward",
+        "fps": 8,
+        "loop": true
+      }
+    ],
+    "events": [],
+    "sourceRect": {
+      "x": 36,
+      "y": 16,
+      "w": 48,
+      "h": 138
+    }
+  }
+}

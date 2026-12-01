@@ -1,0 +1,3 @@
+ellipse bola @0.000 +0.483
+ellipse luz @0.483 +0.254
+total 0.737

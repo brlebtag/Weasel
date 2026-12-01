@@ -1120,8 +1120,8 @@
       const what = `esqueleto: ${pkg.bones} osso${pkg.bones === 1 ? '' : 's'} · ${pkg.rigid} peça${pkg.rigid === 1 ? '' : 's'} presas aos ossos${pkg.skinned ? ` · ${pkg.skinned} que dobra${pkg.skinned === 1 ? '' : 'm'}` : ''}${pkg.framed ? ` · ${pkg.framed} quadro a quadro` : ''}${pkg.boxes ? ` · ${pkg.boxes} caixa${pkg.boxes === 1 ? '' : 's'}` : ''}${pkg.points ? ` · ${pkg.points} ponto${pkg.points === 1 ? '' : 's'}` : ''}${pkg.mirrored.length ? ` · espelhadas: ${pkg.mirrored.join(', ')}` : ''}`;
       return { files, preview: files[0].blob, info: screen(`${main.width} × ${main.height} px · ${what}${pkg.notes.length ? ` · ${pkg.notes.join('; ')}` : ''}`) };
     }
-    // Godot completo: cena, normal map, ajudante; ou o TileSet
-    if (kind === 'godot' && (model.tileset || o.scene || o.normal)) {
+    // Godot completo: cena, normal map, ajudante; ou o TileSet; ou a folha apertada (godot pack=tight)
+    if (kind === 'godot' && (model.tileset || o.scene || o.normal || (model.godot && model.godot.pack === 'tight'))) {
       const pkg = W.godot.packageFiles(model, { base: model.tileset || o.scene ? o.baseName + suffix : `${o.baseName}_${tag}`, scale: o.scale, normal: o.normal, scene: o.scene, mirror: o.mirror, padding: o.padding, layout: o.layout, cols: o.cols, margin: o.margin, trim: o.trim || o.scene, names: model.tileset ? null : names, progress: o.progress });
       const files = await Promise.all(pkg.files.map(png));
       const main = pkg.files[0].canvas;

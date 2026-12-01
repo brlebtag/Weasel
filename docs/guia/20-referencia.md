@@ -2817,7 +2817,7 @@ key 12 braco=0,0,-20
 Diz como sai a cena do Godot (`.tscn`): o tipo do nó raiz, a origem, o nome, a força do relevo e se a cena usa quadros prontos ou esqueleto. Sem esta linha, a cena sai com os padrões da tabela. Com `ui=`, o desenho não é um personagem: ele vira o estilo de um controle da interface (um `StyleBoxTexture`), com um estado por variante.
 
 ```
-godot [body=tipo] [root=x,y] [name=Nome] [normal=força] [rig=frames|bones]
+godot [body=tipo] [root=x,y] [name=Nome] [normal=força] [rig=frames|bones] [pack=grid|tight]
 godot ui=tipo [slice=margens] [pad=margens] [fontc=cor] [stretch=stretch|tile|fit] [name=Nome] [default]
 ```
 
@@ -2838,6 +2838,7 @@ box pega circle 60,60 40
 | `name=` | o nome do nó raiz; com `ui=`, o nome da variação no tema | letras sem acento, números e `_`, sem começar com número | o nome do arquivo exportado, juntando as palavras com maiúscula (`-o moeda_de_ouro.tscn` vira `MoedaDeOuro`); com `ui=`, o do arquivo `.weasel` | não |
 | `normal=` | a força do relevo do normal map (para a luz do Godot); 0 deixa chapado | de 0 a 10 | 1 | não |
 | `rig=` | `frames`: uma imagem pronta por quadro; `bones`: um esqueleto de verdade (`Bone2D`), ainda experimental | `frames` ou `bones` | `frames` | não |
+| `pack=` | como os quadros vão para a folha do Godot: `grid`, numa grade, cada quadro do mesmo tamanho; `tight`, cada quadro recortado em volta do desenho, numa folha apertada, e os quadros iguais dividem o mesmo pedaço ([capítulo 16](16-jogo-avancado.md#a-folha-apertada-packtight)) | `grid` ou `tight` | `grid` | não |
 | `ui=` | o desenho vira o estilo de um controle da interface: a pose parada é o primeiro estado, e as variantes com o nome de um estado viram aquele estado | `button` (`normal`; variantes `hover`, `pressed`, `disabled`, `focus`, `hover_pressed`), `panel` (`PanelContainer` e `Panel`), `progress` (`background`; variante `fill`) ou `separator` (`HSeparator`, ou `VSeparator` com o `canvas` em pé) | uma cena de personagem | não |
 | `slice=` | com `ui=`: as margens que não esticam (o 9-slice): os cantos ficam do mesmo tamanho, as bordas esticam num sentido e o meio nos dois | 1 número (todos os lados), 2 (os lados; em cima e embaixo) ou 4 (esquerda, cima, direita, baixo), em pixels, de 0 para cima | nenhuma: a imagem inteira estica | não |
 | `pad=` | com `ui=`: o espaço entre a borda e o que fica dentro (o texto do botão, os filhos do painel) | como no `slice=` | o do `slice=` | não |
@@ -2854,11 +2855,12 @@ O `.tscn` sai com a folha (`.png`), o normal map (`_normal.png`), o `.tres` (Spr
 - O `.tscn` leva sempre todas as animações (o `-a` não vale), sai sempre com fundo transparente e sempre recortado.
 - Com duas linhas `godot`, vale a de baixo (o Weasel avisa).
 - `rig=bones` num desenho com `yaw=`, `pitch=`, `z=` ou `iso` dá aviso: o esqueleto do Godot não gira em 3D, e essas partes ficam paradas.
+- `pack=tight` vale no `.tscn` por quadros, no `--overlay` (a base, os adesivos e as folhas inteiras) e no `-f godot`; o JSON do `-f sheet` continua em grade. Com `rig=bones`, dá aviso: as peças do esqueleto já saem recortadas.
 - Com `ui=`, o `-f godot` (ou `-o nome.tres`) faz uma imagem e um `StyleBoxTexture` por estado, de uma vez (`botao.tres`, `botao_hover.tres`…); o `--variant` não vale, e `.tscn` é erro. O tema (`_tema.tres`) sai do [`weasel build`](22-linha-de-comando.md#um-pacote-de-peças-weasel-build).
 - O Godot desenha o `focus` **por cima** do estado de baixo: a variante `focus` deve desenhar só o anel em volta, com o resto transparente (`#00000000`). Sem ela, o botão escolhido não ganha nada por cima.
 - Uma variante que não é um estado do tipo fica de fora do Godot (aviso). Um `ui=progress` sem a variante `fill` dá aviso: a parte cheia sairia igual ao fundo.
 - `slice=` cujas margens somam a largura (ou a altura) do `canvas` dá aviso: não sobra meio para esticar. Na divisória, só conta o comprimento. Com `art pixel size=N`, uma margem que não é múltiplo de N dá aviso.
-- Com `ui=`, `body=`, `root=`, `rig=` e `normal=` dão aviso; `slice=`, `pad=`, `fontc=`, `stretch=` e `default` sem `ui=` também.
+- Com `ui=`, `body=`, `root=`, `rig=`, `normal=` e `pack=` dão aviso; `slice=`, `pad=`, `fontc=`, `stretch=` e `default` sem `ui=` também.
 
 <!-- conferir -->
 ```weasel

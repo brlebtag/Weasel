@@ -1,0 +1,8 @@
+canvas   120 × 160, fundo transparente
+camadas  1
+  base             2 item(ns)
+formas   2
+ossos    b
+animações 1
+  pulo           8 quadros, 8 fps
+godot    character, raiz 60,150

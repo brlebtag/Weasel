@@ -174,6 +174,12 @@ async function drawingCases(file, prefix, svg) {
   }
   await check(group, 'sheet.json', 'text', r.json);
   await check(group, 'godot.tres', 'text', X.godotText(model, r, `${group}.png`));
+  // godot pack=tight (1.121.0): a folha apertada e o .tres dela, com o region e o margin de cada pedaço
+  if (model.godot && model.godot.pack === 'tight') {
+    const T = W.godot.tightPack(r, [r.canvas]);
+    await check(group, 'apertada.png', 'png', T.canvases[0]);
+    await check(group, 'apertada.tres', 'text', W.godot.spriteFramesText(model, r, `${group}.png`, null, T));
+  }
 
   // um quadro do meio de cada animação em tamanho maior (pega detalhe que a folha pequena perde)
   for (const a of model.anims) await check(group, `${a.name}_meio.png`, 'png', X.imageCanvas(model, a.name, Math.floor(a.frames / 2), o));
@@ -576,6 +582,24 @@ async function overlayCase() {
   run([rel(path.join(dir, 'inteira', 'boneco.png')), '--diff', rel(path.join(dir, 'inteira', 'boneco_apagada.png'))]);
   run([rel(path.join(dir, 'cena', 'boneco.png')), '--diff', rel(path.join(dir, 'inteira', 'boneco.png'))]);
   run([rel(path.join(fd, 'boneco.png')), '--diff', rel(path.join(dir, 'inteira', 'boneco_apagada.png')), '--quiet']);
+  // 1.121.0 (chefe-grande.md, item 3): godot pack=tight. A cena, os adesivos e a folha inteira saem apertados, e o
+  // --diff (que lê o margin do .tres) diz que cada folha dá os mesmos quadros da grade, também o normal map (com a
+  // grade da base ao lado dele); o mesmo no -f godot
+  const apertada = path.join(dir, 'apertada.weasel'), adir = path.join(dir, 'apertada'), gdir = path.join(dir, 'apertada_godot'), ggrid = path.join(dir, 'grade_godot');
+  fs.writeFileSync(apertada, fs.readFileSync(inteira, 'utf8').replace('godot root=60,100', 'godot root=60,100 pack=tight'));
+  lines.push('');
+  run([rel(apertada), '--overlay', '-o', rel(path.join(adir, 'boneco.tscn'))]);
+  // o normal map com a grade da base ao lado (numa pasta à parte, para não mudar a lista de arquivos da inteira)
+  const ndir = path.join(dir, 'grade_normal');
+  fs.mkdirSync(ndir, { recursive: true });
+  fs.copyFileSync(path.join(idir, 'boneco_normal.png'), path.join(ndir, 'boneco_normal.png'));
+  fs.copyFileSync(path.join(idir, 'boneco.tres'), path.join(ndir, 'boneco_normal.tres'));
+  fs.copyFileSync(path.join(adir, 'boneco.tres'), path.join(adir, 'boneco_normal.tres'));
+  for (const f of ['boneco', 'boneco_armado', 'boneco_noite', 'boneco_apagada', 'boneco_normal']) run([rel(path.join(adir, `${f}.png`)), '--diff', rel(path.join(f === 'boneco_normal' ? ndir : idir, `${f}.png`))]);
+  await check('_adesivo', 'apertada_armado.tres', 'text', fs.readFileSync(path.join(adir, 'boneco_armado.tres'), 'utf8'));
+  run([rel(apertada), '--overlay', '-f', 'godot', '-o', rel(path.join(gdir, 'boneco.png'))]);
+  run([rel(inteira), '--overlay', '-f', 'godot', '--quiet', '-o', rel(path.join(ggrid, 'boneco.png'))]);
+  for (const f of ['boneco', 'boneco_armado', 'boneco_apagada']) run([rel(path.join(gdir, `${f}.png`)), '--diff', rel(path.join(ggrid, `${f}.png`))]);
   run([rel(file), '--variant', 'armado+sumiu', '-o', 'x.png']);
   for (const args of [[rel(file), '--overlay', '-o', 'x.gif'], [rel(file), '--overlay', '--rig', '-o', 'x.tscn'], [rel(file), '--overlay', '--variant', 'dia', '-o', 'x.png'], ['test/casos/vistas_chao.weasel', '--overlay', '-o', 'x.tscn']]) run(args);
   await check('_adesivo', 'adesivo.txt', 'text', lines.join('\n') + '\n');

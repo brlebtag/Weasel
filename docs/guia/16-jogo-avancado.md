@@ -794,7 +794,7 @@ O que ele confere:
 - **O Sprite** (na cena por quadros): as animações e os quadros que as pistas pedem existem na folha, e o `mostrar_quadro()` para no quadro certo, indo para a frente e voltando.
 - **Os adesivos** (`--overlay`): a mesma grade do `Sprite` (as animações, quantos quadros e o tamanho deles), e, em todos os quadros, a mesma animação, o mesmo quadro, o mesmo lado espelhado (`flip_h`) e o mesmo `offset` do `Sprite`. O `variante("nome", true)` mostra o adesivo, e o `false` esconde.
 - **As folhas inteiras** (`variant … sheet`): a mesma grade, e o `variante()` troca a folha no mesmo quadro e volta para a da base.
-- **As texturas:** quantas a cena carrega (a folha, os adesivos, as folhas inteiras e os normal maps), a maior e a memória de vídeo sem compressão. Uma textura com mais de 4096 pontos de lado sai como `aviso` (em amarelo, e a saída continua 0): muitos celulares não abrem, e alguns param em 2048. Exporte com um `-s` menor.
+- **As texturas:** quantas a cena carrega (a folha, os adesivos, as folhas inteiras e os normal maps), a maior e a memória de vídeo sem compressão. Uma textura com mais de 4096 pontos de lado sai como `aviso` (em amarelo, e a saída continua 0): muitos celulares não abrem, e alguns param em 2048. Exporte com um `-s` menor, ou com a [folha apertada](#a-folha-apertada-packtight).
 
 A própria exportação já diz isso, numa linha depois dos arquivos:
 
@@ -802,7 +802,7 @@ A própria exportação já diz isso, numa linha depois dos arquivos:
 na memória de vídeo: 4 texturas, a maior de 1754×1454, 39 MB sem compressão (uns 9,7 MB com a VRAM Compressed do Godot)
 ```
 
-Os adesivos e as folhas inteiras contam inteiros: a cena carrega todos, mesmo os desligados. Acima de 4096 de lado, sai o aviso, com o `-s` que cabe.
+Os adesivos e as folhas inteiras contam inteiros: a cena carrega todos, mesmo os desligados. Acima de 4096 de lado, sai o aviso, com o `-s` que cabe. A [folha apertada](#a-folha-apertada-packtight) encolhe a folha e, mais ainda, os adesivos.
 
 Cada erro sai numa linha, com a animação e o quadro, e a saída é 1:
 
@@ -817,6 +817,31 @@ Cada erro sai numa linha, com a animação e o quadro, e a saída é 1:
 - **Exportar e conferir de uma vez:** `node cli/weasel.js boneco.weasel --overlay -o godot/boneco.tscn --godot-check`. Com um `.weasel`, o `-o` com a cena é obrigatório.
 - O `--godot-check` não vale com `--watch`, e fica fora do `npm test`: nem toda máquina tem o Godot. O do `weasel build` ([acima](#conferir-no-godot-de-verdade---godot-check)) confere a interface; este, a cena do personagem.
 
+## A folha apertada (`pack=tight`)
+
+Na folha de sempre, cada quadro ocupa uma casa da grade, do tamanho do maior quadro. Num personagem grande, quase toda a casa é transparente: o braço erguido do golpe deixa espaço vazio em todos os outros quadros. E o adesivo é pior: ele é uma folha do mesmo tamanho, quase toda vazia. No Godot, o vazio pesa igual ao desenho na memória de vídeo.
+
+Com `pack=tight` na linha `godot`, cada quadro guarda só a caixa em volta do desenho, e os pedaços vão para uma folha apertada. Os quadros iguais (o personagem parado repete muitos) dividem o mesmo pedaço:
+
+```
+godot body=character root=180,352 name=Cobaia pack=tight
+```
+
+A Cobaia do jogo de exemplo, exportada com `-s 0.5 --overlay`:
+
+```
+sem pack=tight:  na memória de vídeo: 2 texturas de 2056×2264, 36 MB sem compressão
+com pack=tight:  salvo cobaia.png  1332×1322, 162 quadros de 156×172, recortados em 142 pedaços (pack=tight)
+                 salvo cobaia_alerta.png  274×270, recortados em 95 pedaços (pack=tight), adesivo da variante alerta: …
+                 na memória de vídeo: 2 texturas, a maior de 1332×1322, 7 MB sem compressão
+```
+
+No Godot, nada muda para o jogo. Cada pedaço é um `AtlasTexture` com o `margin`: o espaço em volta, que devolve o quadro ao tamanho de sempre. O `Sprite`, os adesivos, o `mostrar_quadro()` e o `variante()` funcionam igual, também com o lado espelhado e com o filtro linear.
+
+- **Onde vale:** no `.tscn` por quadros, no `--overlay` (a base, cada adesivo e cada folha inteira, cada um com a sua folha apertada) e no `-f godot`. O JSON do `-f sheet` continua em grade.
+- **Conferir:** o `--diff` de duas folhas lê o `margin` do `.tres`, então a folha apertada se compara com a de antes: `node cli/weasel.js godot/cobaia.png --diff antes/cobaia.png` deve dizer "nada mudou". O `--godot-check` diz "com os quadros recortados (pack=tight)" na linha das texturas.
+- **Sem a palavra, nada muda:** a grade continua sendo o padrão.
+
 ## Opções dos recursos avançados
 
 | Linha | Opção | O que faz | Valores | Se não escrever |
@@ -827,6 +852,7 @@ Cada erro sai numa linha, com a animação e o quadro, e a saída é 1:
 | `anim` | `frames=`, `fps=`, `every=` | os quadros, o fps e o espaço entre as peças | 1 a 600; 1 a 60; 1 a 600 | 4; o do `from=`; 2 |
 | `anim` | `turn`, `pairs=`, `born=` | a virada e o casamento das partes | palavra; pares `parte->parte` | casamento automático |
 | `godot` | `rig=` | por quadros ou com esqueleto | `frames` ou `bones` | `frames` |
+| `godot` | `pack=` | os quadros numa grade ou recortados numa folha apertada | `grid` ou `tight` | `grid` |
 | `godot` | `ui=` | a peça vira o estilo de um controle da interface | `button`, `panel`, `progress` ou `separator` | uma cena de personagem |
 | `godot` | `slice=`, `pad=` | as margens que não esticam e o espaço até o texto | 1, 2 ou 4 números | nenhuma (estica tudo); as do `slice=` |
 | `godot` | `fontc=`, `stretch=`, `default` | a cor do texto, esticar ou repetir, a peça do tema | uma cor; `stretch`, `tile` ou `fit`; palavra | a cor do Godot; `stretch`; a primeira peça |

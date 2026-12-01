@@ -137,7 +137,9 @@ Traçado de imagem (a entrada é uma imagem .png, .jpg ou .webp):
 Godot:
   -o personagem.tscn     pacote pronto: folha, normal map, SpriteFrames (.tres), cena (.tscn)
                           com colisão, hitbox/hurtbox por quadro e eventos, e weasel_anim.gd
-  -f godot                só a folha e o SpriteFrames (.tres); num arquivo com tileset, o TileSet
+  -f godot                só a folha e o SpriteFrames (.tres); num arquivo com tileset, o TileSet.
+                          Com godot pack=tight no arquivo, a folha (do .tscn, do -f godot e do
+                          --overlay) sai apertada: cada quadro recortado, e os iguais num pedaço só
       --normal            gera o normal map também no -f godot (no .tscn já vem)
       --no-normal         .tscn sem normal map
       --no-mirror         .tscn sem gerar o lado espelhado (walk_right → walk_left)
@@ -970,14 +972,18 @@ async function exportModel(model, o, format, base, sfx) {
   const pngFile = out.replace(/\.(zip|json|png|tres)$/i, '') + '.png';
   opts.imageName = path.basename(pngFile);
   const r = X.sheetCanvas(model, names, opts);
-  const what = `${r.canvas.width}×${r.canvas.height}, ${r.frames} quadros de ${r.fw}×${r.fh}`;
   // normal map junto (--normal): mesma arrumação da folha; no Godot, o .tres usa os dois. Ele lê a folha, então as
   // duas imagens comprimem depois, juntas
-  const nm = o.normal ? W.normal.sheet(model, r, { strength: model.godot ? model.godot.normal : 1 }) : null;
-  const [png, nmBuf] = await Promise.all([r.canvas.encode('png'), nm && nm.encode('png')]);
+  let nm = o.normal ? W.normal.sheet(model, r, { strength: model.godot ? model.godot.normal : 1 }) : null;
+  // godot pack=tight: o .tres com a folha apertada (o JSON da folha continua em grade)
+  const T = format === 'godot' && model.godot && model.godot.pack === 'tight' ? W.godot.tightPack(r, nm ? [r.canvas, nm] : [r.canvas]) : null;
+  const sheetImg = T ? T.canvases[0] : r.canvas;
+  if (T && nm) nm = T.canvases[1];
+  const what = `${sheetImg.width}×${sheetImg.height}, ${r.frames} quadros de ${r.fw}×${r.fh}${T ? `, recortados em ${T.pieces.length} pedaço${T.pieces.length === 1 ? '' : 's'} (pack=tight)` : ''}`;
+  const [png, nmBuf] = await Promise.all([sheetImg.encode('png'), nm && nm.encode('png')]);
   const normal = nm ? { name: opts.imageName.replace(/\.png$/i, '_normal.png'), data: nmBuf } : null;
   const extra = format === 'godot'
-    ? { name: opts.imageName.replace(/\.png$/i, '.tres'), data: Buffer.from(X.godotText(model, r, opts.imageName, normal ? normal.name : undefined)), what: 'SpriteFrames do Godot 4' }
+    ? { name: opts.imageName.replace(/\.png$/i, '.tres'), data: Buffer.from(W.godot.spriteFramesText(model, r, opts.imageName, normal ? normal.name : undefined, T)), what: 'SpriteFrames do Godot 4' }
     : { name: opts.imageName.replace(/\.png$/i, '.json'), data: Buffer.from(r.json), what: 'JSON (TexturePacker/Phaser)' };
   if (zip) {
     const parts = [{ name: opts.imageName, data: new Uint8Array(png) }, { name: extra.name, data: new Uint8Array(extra.data) }];
@@ -989,7 +995,7 @@ async function exportModel(model, o, format, base, sfx) {
     if (normal) save(path.join(path.dirname(pngFile), normal.name), normal.data, 'normal map', o.quiet);
     save(path.join(path.dirname(pngFile), extra.name), extra.data, extra.what, o.quiet);
   }
-  vramReport(nm ? [r.canvas, nm] : [r.canvas], o);
+  vramReport(nm ? [sheetImg, nm] : [sheetImg], o);
 }
 
 // A memória de vídeo das texturas que o jogo carrega (docs/planos/chefe-grande.md, item 2): cada imagem vira uma
@@ -1006,7 +1012,7 @@ function vramReport(list, o) {
   const side = Math.max(...sizes.map(([w, h]) => Math.max(w, h)));
   if (side > 4096) {
     const k = Math.floor((4096 / side) * 100) / 100;
-    console.error(paint('33', 'aviso') + `: uma textura passa de 4096 pontos de lado (${big[0]}×${big[1]}); muitos celulares não abrem (alguns param em 2048). Diminua a escala (-s ${k} deixa o lado maior em ${Math.floor(side * k)}) ou separe as animações em mais de uma folha (-a)`);
+    console.error(paint('33', 'aviso') + `: uma textura passa de 4096 pontos de lado (${big[0]}×${big[1]}); muitos celulares não abrem (alguns param em 2048). Diminua a escala (-s ${k} deixa o lado maior em ${Math.floor(side * k)}), recorte os quadros (pack=tight na linha godot) ou separe as animações em mais de uma folha (-a)`);
   }
 }
 
@@ -1433,7 +1439,13 @@ async function sheetDiff(o) {
     const regions = new Map();
     for (const m of text.matchAll(/\[sub_resource type="AtlasTexture" id="([^"]+)"\]([^[]*)/g)) {
       const r = /region = Rect2\(([^)]+)\)/.exec(m[2]);
-      if (r) { const [x, y, w, h] = r[1].split(',').map((v) => Math.round(Number(v))); regions.set(m[1], { x, y, w, h }); }
+      if (!r) continue;
+      const [x, y, w, h] = r[1].split(',').map((v) => Math.round(Number(v)));
+      // a folha apertada (godot pack=tight): o margin diz onde o pedaço fica no quadro e quanto falta; o quadro é
+      // montado do tamanho de sempre, com o pedaço no lugar dele
+      const mg = /margin = Rect2\(([^)]+)\)/.exec(m[2]);
+      if (mg) { const [ox, oy, mw, mh] = mg[1].split(',').map((v) => Math.round(Number(v))); regions.set(m[1], { x: 0, y: 0, w: w + mw, h: h + mh, src: { x, y, w, h }, ox, oy }); }
+      else regions.set(m[1], { x, y, w, h });
     }
     const res = text.slice(text.indexOf('[resource]'));
     const frames = [];
@@ -1482,8 +1494,12 @@ async function sheetDiff(o) {
   const byName = new Map(gb.frames.map((x) => [x.name, x]));
   const rows = new Map(), anims = [];
   let frames = 0;
-  const inside = (r, img) => r && r.x >= 0 && r.y >= 0 && r.x + r.w <= img.w && r.y + r.h <= img.h;
-  const crop = (img, r) => { const out = new Uint8ClampedArray(r.w * r.h * 4); for (let y = 0; y < r.h; y++) out.set(img.data.subarray(((r.y + y) * img.w + r.x) * 4, ((r.y + y) * img.w + r.x + r.w) * 4), y * r.w * 4); return out; };
+  const inside = (r, img) => { const s = r && (r.src || r); return !!s && s.x >= 0 && s.y >= 0 && s.x + s.w <= img.w && s.y + s.h <= img.h; };
+  const crop = (img, r) => {
+    const out = new Uint8ClampedArray(r.w * r.h * 4), s = r.src || r, ox = r.src ? r.ox : 0, oy = r.src ? r.oy : 0;
+    for (let y = 0; y < s.h; y++) out.set(img.data.subarray(((s.y + y) * img.w + s.x) * 4, ((s.y + y) * img.w + s.x + s.w) * 4), ((oy + y) * r.w + ox) * 4);
+    return out;
+  };
   for (const fa of ga.frames) {
     if (!anims.includes(fa.anim)) anims.push(fa.anim);
     const fb = byName.get(fa.name);
@@ -1801,19 +1817,26 @@ async function overlayExport(o, format, source, parse) {
     } catch (e) { usage(e.message); }
     const bufs = await encodeAll(pkg.files);
     const textures = pkg.files.filter((f) => f.canvas).map((f) => f.canvas);
-    pkg.files.forEach((f, i) => save(path.join(dir, f.name), bufs[i], f.canvas ? `${f.canvas.width}×${f.canvas.height}${/_normal\.png$/.test(f.name) ? ', normal map' : `, ${pkg.sheet.frames} quadros de ${pkg.sheet.fw}×${pkg.sheet.fh}`}` : f.name.endsWith('.tscn') ? sceneSay() : f.name.endsWith('.gd') ? 'ajudante do AnimationPlayer' : 'SpriteFrames do Godot 4', o.quiet));
+    // pack=tight: cada folha (a base, os adesivos e as folhas inteiras) sai apertada, com os pedaços de cada quadro
+    const T0 = pkg.tight, packSay = (T) => (T ? `, recortados em ${T.pieces.length} pedaço${T.pieces.length === 1 ? '' : 's'} (pack=tight)` : '');
+    pkg.files.forEach((f, i) => save(path.join(dir, f.name), bufs[i], f.canvas ? `${f.canvas.width}×${f.canvas.height}${/_normal\.png$/.test(f.name) ? ', normal map' : `, ${pkg.sheet.frames} quadros de ${pkg.sheet.fw}×${pkg.sheet.fh}${packSay(T0)}`}` : f.name.endsWith('.tscn') ? sceneSay() : f.name.endsWith('.gd') ? 'ajudante do AnimationPlayer' : 'SpriteFrames do Godot 4', o.quiet));
     for (const v of vs) {
-      const pv = W.godot.packageFiles(v.model, Object.assign({ base: `${b}_${v.name}`, normal: v.sheet && normal, scene: false }, common));
+      // a grade de sempre, para as contas (o adesivo, o resto e as combinações); a folha apertada sai depois
+      const pv = W.godot.packageFiles(v.model, Object.assign({ base: `${b}_${v.name}`, normal: v.sheet && normal, scene: false, pack: 'grid' }, common));
       const r = pv.sheet, ov = X.overlayCanvas(pkg.sheet.canvas, r.canvas);
       const R = v.sheet ? null : restOfSheets(pkg.sheet.canvas, ov.canvas, r.canvas);
-      save(path.join(dir, `${b}_${v.name}.png`), await (v.sheet ? r.canvas : ov.canvas).encode('png'), say(r, v, ov, R), o.quiet);
-      textures.push(r.canvas);
+      const nf = pv.files.find((f) => /_normal\.png$/.test(f.name));
+      const own = v.sheet ? r.canvas : ov.canvas;
+      const T = T0 ? W.godot.tightPack(r, nf ? [own, nf.canvas] : [own]) : null;
+      const png = T ? T.canvases[0] : own;
+      save(path.join(dir, `${b}_${v.name}.png`), await png.encode('png'), say(r, v, ov, R).replace(/^\d+×\d+, /, `${png.width}×${png.height}${packSay(T)}, `), o.quiet);
+      textures.push(png);
       if (R) check(v, R, pkg.sheet);
       made.push({ name: v.name, sheet: v.sheet, over: ov.canvas, full: r.canvas });
-      save(path.join(dir, `${b}_${v.name}.tres`), Buffer.from(pv.files.find((f) => f.name.endsWith('.tres')).text), `SpriteFrames ${v.sheet ? 'da folha' : 'do adesivo'} ${v.name}`, o.quiet);
+      const text = T ? W.godot.spriteFramesText(v.model, r, `${b}_${v.name}.png`, nf ? nf.name : null, T) : pv.files.find((f) => f.name.endsWith('.tres')).text;
+      save(path.join(dir, `${b}_${v.name}.tres`), Buffer.from(text), `SpriteFrames ${v.sheet ? 'da folha' : 'do adesivo'} ${v.name}`, o.quiet);
       // a folha inteira leva o normal map dela, como a da base (o adesivo não tem: a luz vem do Sprite)
-      const nf = pv.files.find((f) => /_normal\.png$/.test(f.name));
-      if (nf) { save(path.join(dir, nf.name), await nf.canvas.encode('png'), `${nf.canvas.width}×${nf.canvas.height}, normal map da folha ${v.name}`, o.quiet); textures.push(nf.canvas); }
+      if (nf) { const nc = T ? T.canvases[1] : nf.canvas; save(path.join(dir, nf.name), await nc.encode('png'), `${nc.width}×${nc.height}, normal map da folha ${v.name}`, o.quiet); textures.push(nc); }
     }
     combos(made, pkg.sheet, pkg.sheet.canvas);
     vramReport(textures, o);
@@ -1825,9 +1848,13 @@ async function overlayExport(o, format, source, parse) {
   if (/\.zip$/i.test(o.out || '')) usage('--overlay grava os arquivos soltos: use -o x.png');
   const opts = { scale: o.scale, transparent: o.transparent, trim, margin: o.margin, layout: o.layout, cols: o.cols, padding: o.padding, rect, imageName: path.basename(pngFile) };
   const r = X.sheetCanvas(base, names, opts);
-  save(pngFile, await r.canvas.encode('png'), `${r.canvas.width}×${r.canvas.height}, ${r.frames} quadros de ${r.fw}×${r.fh} (sem variante)`, o.quiet);
+  // godot pack=tight (no -f godot): cada folha sai apertada, com o .tres dela
+  const tight = format === 'godot' && base.godot && base.godot.pack === 'tight';
+  const packSay = (T) => (T ? `, recortados em ${T.pieces.length} pedaço${T.pieces.length === 1 ? '' : 's'} (pack=tight)` : '');
+  const T0 = tight ? W.godot.tightPack(r, [r.canvas]) : null, img0 = T0 ? T0.canvases[0] : r.canvas, textures = [img0];
+  save(pngFile, await img0.encode('png'), `${img0.width}×${img0.height}, ${r.frames} quadros de ${r.fw}×${r.fh}${packSay(T0)} (sem variante)`, o.quiet);
   const side = format === 'godot'
-    ? { name: opts.imageName.replace(/\.png$/i, '.tres'), data: Buffer.from(X.godotText(base, r, opts.imageName)), what: 'SpriteFrames do Godot 4' }
+    ? { name: opts.imageName.replace(/\.png$/i, '.tres'), data: Buffer.from(W.godot.spriteFramesText(base, r, opts.imageName, undefined, T0)), what: 'SpriteFrames do Godot 4' }
     : { name: opts.imageName.replace(/\.png$/i, '.json'), data: Buffer.from(r.json), what: 'JSON (TexturePacker/Phaser), o mesmo para os adesivos' };
   save(path.join(path.dirname(pngFile), side.name), side.data, side.what, o.quiet);
   for (const v of vs) {
@@ -1835,13 +1862,15 @@ async function overlayExport(o, format, source, parse) {
     const rv = X.sheetCanvas(v.model, names, Object.assign({}, opts, { imageName: name }));
     const ov = X.overlayCanvas(r.canvas, rv.canvas);
     const R = v.sheet ? null : restOfSheets(r.canvas, ov.canvas, rv.canvas);
-    save(path.join(path.dirname(pngFile), name), await (v.sheet ? rv.canvas : ov.canvas).encode('png'), say(rv, v, ov, R), o.quiet);
+    const own = v.sheet ? rv.canvas : ov.canvas, T = tight ? W.godot.tightPack(rv, [own]) : null, img = T ? T.canvases[0] : own;
+    save(path.join(path.dirname(pngFile), name), await img.encode('png'), say(rv, v, ov, R).replace(/^\d+×\d+, /, `${img.width}×${img.height}${packSay(T)}, `), o.quiet);
+    textures.push(img);
     if (R) check(v, R, r);
     made.push({ name: v.name, sheet: v.sheet, over: ov.canvas, full: rv.canvas });
-    if (format === 'godot') save(path.join(path.dirname(pngFile), name.replace(/\.png$/i, '.tres')), Buffer.from(X.godotText(v.model, rv, name)), `SpriteFrames ${v.sheet ? 'da folha' : 'do adesivo'} ${v.name}`, o.quiet);
+    if (format === 'godot') save(path.join(path.dirname(pngFile), name.replace(/\.png$/i, '.tres')), Buffer.from(W.godot.spriteFramesText(v.model, rv, name, undefined, T)), `SpriteFrames ${v.sheet ? 'da folha' : 'do adesivo'} ${v.name}`, o.quiet);
   }
   combos(made, r, r.canvas);
-  vramReport([r.canvas, ...made.map((x) => x.over)], o);
+  vramReport(textures, o);
 }
 
 // --move dx,dy: o desenho inteiro dx pixels para a direita e dy para baixo, num .weasel novo (js/move.js). O canvas não

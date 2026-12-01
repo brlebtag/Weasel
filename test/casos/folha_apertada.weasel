@@ -1,0 +1,21 @@
+# Caso de teste da folha apertada (1.121.0, docs/planos/chefe-grande.md, item 3): com godot pack=tight, cada quadro
+# guarda só a caixa do que tem cor, e os quadros iguais dividem o mesmo pedaço. O pulo tem quadros parados (o 0 e o
+# 5 iguais ao 1 e ao 4: a bola no chão) e um quadro em que a bola sai do papel (vazio, um pedaço de 1×1). O teste
+# grava a folha apertada e o .tres dela (o region e o margin de cada pedaço).
+canvas 120 160 bg=none
+palette ink=#2b2a33 line=3 bola=#e0604a brilho=#ffd2a0
+
+godot root=60,150 pack=tight
+
+bone b pivot=60,130
+ellipse bola 60,130 18 c=bola ink=line bone=b
+ellipse luz 54,124 5 c=brilho bone=b
+
+anim pulo frames=8 fps=8
+key 0 b=0,0
+key 1 b=0,0
+key 3 b=0,-90
+key 4 b=0,0
+key 5 b=0,0
+key 6 b=0,-400
+key 7 b=0,-400
