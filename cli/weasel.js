@@ -1749,7 +1749,9 @@ async function overlayExport(o, format, source, parse) {
   // da folha inteira, sheet), e cada um foi feito contra a base sozinha. Nos quadros em que eles se cruzam, a soma como
   // o jogo mostra é comparada com a soma desenhada (a+b, de baixo para cima); só o que se vê vira aviso
   const made = [];
-  const combos = (list, sheet, baseCanvas) => {
+  // transparent: o fundo da folha (no -f sheet e no -f godot sem --transparent, a folha sai com o fundo do canvas, e a
+  // soma desenhada também tem de sair com ele; a cena .tscn é sempre transparente)
+  const combos = (list, sheet, baseCanvas, transparent = true) => {
     if (list.length < 2 || o.quiet) return;
     const w = sheet.canvas.width, h = sheet.canvas.height, fw = sheet.fw, fh = sheet.fh;
     const px = (cv) => cv.getContext('2d').getImageData(0, 0, w, h).data;
@@ -1782,7 +1784,7 @@ async function overlayExport(o, format, source, parse) {
           for (const u of ups) { const oa = u.O[p + 3] / 255; r = u.O[p] * oa + r * (1 - oa); g = u.O[p + 1] * oa + g * (1 - oa); bl = u.O[p + 2] * oa + bl * (1 - oa); ra = oa + ra * (1 - oa); }
           G[q] = ra ? r / ra : 0; G[q + 1] = ra ? g / ra : 0; G[q + 2] = ra ? bl / ra : 0; G[q + 3] = ra * 255;
         }
-        const cv = W.scene.renderImage(model, W.scene.makePose(model, c.name, c.f), { scale: sheet.scale, rect: sheet.rect, transparent: true, screen: false });
+        const cv = W.scene.renderImage(model, W.scene.makePose(model, c.name, c.f), { scale: sheet.scale, rect: sheet.rect, transparent, screen: false });
         T.set(cv.getContext('2d').getImageData(0, 0, fw, fh).data);
         C.fill(0); // sem base: G já é a soma
         const R = restOf(C, G, T, fw, fh, true);
@@ -1869,7 +1871,7 @@ async function overlayExport(o, format, source, parse) {
     made.push({ name: v.name, sheet: v.sheet, over: ov.canvas, full: rv.canvas });
     if (format === 'godot') save(path.join(path.dirname(pngFile), name.replace(/\.png$/i, '.tres')), Buffer.from(W.godot.spriteFramesText(v.model, rv, name, undefined, T)), `SpriteFrames ${v.sheet ? 'da folha' : 'do adesivo'} ${v.name}`, o.quiet);
   }
-  combos(made, r, r.canvas);
+  combos(made, r, r.canvas, opts.transparent);
   vramReport(textures, o);
 }
 

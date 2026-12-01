@@ -188,8 +188,8 @@ salvo 364×446, recortados em 10 pedaços (pack=tight), folha inteira da variant
 salvo SpriteFrames da folha apagada
 na memória de vídeo: 4 texturas, a maior de 364×446, 1,3 MB sem compressão (uns 0,3 MB com a VRAM Compressed do Godot)
 aviso: estes adesivos, ligados juntos no jogo, não dão a soma das variantes (cada um foi feito contra a base sozinha):
-  armado e noite por cima da base: 21402 pontos diferentes da soma (armado+noite), 6 manchas que se veem, em golpe_down (quadros 0–1); a maior em golpe_down, quadro 1, na caixa 0,0 a 120,110 do quadro, até 255 de 255
-  noite por cima da folha apagada: 65397 pontos diferentes da soma (apagada+noite), 18 manchas que se veem, em golpe_down (quadros 0–5); a maior em golpe_down, quadro 1, na caixa 0,0 a 120,110 do quadro, até 255 de 255
+  armado e noite por cima da base: 416 pontos diferentes da soma (armado+noite), 2 manchas que se veem, em golpe_down (quadros 0–1); a maior em golpe_down, quadro 0, na caixa 45,46 a 53,78 do quadro, até 146 de 255
+  noite por cima da folha apagada: 625 pontos diferentes da soma (apagada+noite), 6 manchas que se veem, em golpe_down (quadros 0–5); a maior em golpe_down, quadro 0, na caixa 66,31 a 75,49 do quadro, até 128 de 255
   para uma combinação que o jogo liga junto, faça o adesivo dela (--overlay --variant a+b) ou ponha sheet na variante de baixo
 
 DIR/inteira.weasel --overlay -f godot --quiet -o test/out/_adesivo/grade_godot/boneco.png: saída 0
