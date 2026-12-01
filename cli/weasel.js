@@ -86,8 +86,10 @@ Saída:
       --grid[=passo]      png/jpg: a régua por cima do desenho, uma linha a cada 10 unidades do arquivo
                           (na pixel art, a cada bloco), mais forte a cada 5, com os números em cima e
                           à esquerda, fora do desenho (as coordenadas do --at)
-      --joints            as juntas dos ossos: uma bolinha em cada uma e um traço até a do pai; nas
-                          três vistas, a junta de cada vista (em azul, a desenhada: side=x,y, back=)
+      --joints[=a,b]      as juntas dos ossos: uma bolinha em cada uma e um traço até a do pai; nas
+                          três vistas, a junta de cada vista (em azul, a desenhada: side=x,y, back=).
+                          Com nomes (--joints maoD,maoE): onde fica cada osso e a distância entre os
+                          dois, por quadro e por vista
       --refs              desenha as imagens guia (ref) por baixo, para conferir o traço
       --trajectory[=pontos]  png/jpg: a trajetória dos pés (anim feet=) em todos os quadros da
                           animação, numerada, por cima do personagem clarinho; =pe,mao segue
@@ -105,7 +107,8 @@ Saída:
       --compare[=vistas]  png/jpg: as vistas paradas lado a lado, na mesma escala, com uma linha na
                           altura de cada junta da principal (e no alto e no chão) e o quanto cada
                           junta sai dela (três vistas); =down,right escolhe as vistas (a principal
-                          entra sempre); com --variant all, uma faixa por variante
+                          entra sempre); com --variant all, uma faixa por variante. Com -a mira
+                          (e --frame), as vistas desse quadro da animação, e não as paradas
       --contact           png/jpg: folha de conferência, para achar um quadro: os quadros em grade,
                           numerados, uma linha por animação (todas, ou -a "idle walk"), com os
                           eventos, os pés no chão (feet=) e o escorregão em vermelho; -s muda o
@@ -236,6 +239,7 @@ Exemplos:
   weasel heroi.weasel --diff antes.gif -a walk --frames  -> os quadros do andar que mudaram
   weasel boneco.png --diff boneco_apagada.png           -> duas folhas prontas, por animação e quadro
   weasel godot/boneco.tscn --godot-check --godot C:/Godot -> a cena conferida no Godot
+  weasel heroi.weasel --compare -a mira --joints maoD,maoE -> as vistas de um quadro e a distância das mãos
   weasel botao.weasel --art "pixel size=2" -t -o botao_pixel.png
   weasel botao.weasel -o ui/botao.tres             -> botao.png, botao.tres, botao_hover.png…
   weasel build vitoriano                            -> vitoriano/assets/…, _folha.png e _tema.tres
@@ -359,7 +363,16 @@ function parseArgs(argv) {
       case '--speed': o.speed = num('--speed', val(), 0.05, 20); break;
       case '--dither': o.dither = true; break;
       case '--guides': o.guides = true; break;
-      case '--joints': o.joints = true; break;
+      case '--joints': {
+        // --joints a,b (ou --joints=a,b): além das bolinhas, onde ficam esses ossos e a distância entre os dois
+        // (docs/planos/acertar-uma-pose.md, item 2). O que vem depois só é lido como nomes quando parece uma lista de
+        // nomes e não é um arquivo
+        o.joints = true;
+        const nx = argv[i + 1], list = /^[A-Za-z_][\w-]*(,[A-Za-z_][\w-]*)*$/;
+        if (inline !== undefined) { if (!list.test(inline)) usage(`--joints=${inline}: use nomes de ossos separados por vírgula (--joints=maoD,maoE)`); o.jointNames = inline.split(','); }
+        else if (nx !== undefined && list.test(nx) && !fs.existsSync(nx)) { o.jointNames = nx.split(','); i++; }
+        break;
+      }
       case '--refs': o.refs = true; break;
       case '--trajectory': o.trajectory = inline !== undefined ? inline.split(',').filter(Boolean) : true; break;
       case '--contact': o.contact = inline || true; break;
@@ -770,16 +783,27 @@ async function exportModel(model, o, format, base, sfx) {
   if (o.compare) {
     if (format !== 'png' && format !== 'jpg') usage('--compare sai em png ou jpg');
     if (o.contact || o.trajectory) usage('use --compare sozinho (sem --contact nem --trajectory)');
-    if (o.anim) usage('--compare compara as vistas paradas, sem -a');
     const VW = model.views;
     if (!VW || !VW.p3) usage('--compare compara as vistas: o desenho não tem camadas com view=');
+    // com -a: as vistas de um quadro (o --frame) dessa animação; -a aim ou -a aim_down dão as vistas de aim
+    let fr = null;
+    if (o.anim) {
+      if (o.variantModels) usage('--compare -a mostra um quadro: use uma variante por vez (--variant nome)');
+      const sfx = new RegExp(`_(${Object.keys(W.views.ANG || {}).concat(['down', 'up', 'right', 'left', 'downright', 'downleft', 'upright', 'upleft']).join('|')})$`);
+      const baseName = VW.drawn.some((v) => model.animMap.has(`${o.anim}_${v}`)) ? o.anim : o.anim.replace(sfx, '');
+      if (!VW.drawn.some((v) => model.animMap.has(`${baseName}_${v}`))) usage(`--compare -a ${o.anim}: não é uma animação das vistas (uma anim que as três vistas geram: ${[...new Set(model.anims.filter((an) => an.view && an.name.endsWith('_' + VW.main)).map((an) => an.name.slice(0, -VW.main.length - 1)))].slice(0, 6).join(', ') || 'nenhuma'})`);
+      const n = model.animMap.get(`${baseName}_${VW.main}`) ? model.animMap.get(`${baseName}_${VW.main}`).frames : 1;
+      if (o.frame >= n) usage(`--frame ${o.frame} não existe em "${baseName}" (quadros 0 a ${n - 1})`);
+      fr = { anim: baseName, f: o.frame };
+    }
     const want = o.compare === true ? VW.drawn : o.compare;
     for (const v of want) if (!VW.drawn.includes(v)) usage(`a vista "${v}" não está desenhada (tem: ${VW.drawn.join(', ')})`);
-    const views = [VW.main, ...new Set(want.filter((v) => v !== VW.main))];
+    const views = [VW.main, ...new Set(want.filter((v) => v !== VW.main))].filter((v) => !fr || model.animMap.has(`${fr.anim}_${v}`));
     if (views.length < 2) usage(`--compare precisa de uma vista além da principal (${VW.main}); tem: ${VW.drawn.join(', ')}`);
-    const one = (m) => X.compareCanvas(m, views, { scale: o.scaleSet ? o.scale : null });
+    const one = (m) => X.compareCanvas(m, views, { scale: o.scaleSet ? o.scale : null, frame: fr, joints: o.joints });
+    if (o.jointNames) for (const v of views) jointReport(model, fr ? `${fr.anim}_${v}` : null, fr ? [fr.f] : [0], o.jointNames, fr ? null : VW.restPose(v), fr ? null : `${v} parada`);
     const cv = o.variantModels ? X.stackCanvas(o.variantModels.map((v) => ({ title: `variante: ${v.name}`, canvas: one(v.model) }))) : one(model);
-    save(named(o.out || `${base}_comparar.${format}`), format === 'jpg' ? cv.toBuffer('image/jpeg', o.quality) : cv.toBuffer('image/png'), `${cv.width}×${cv.height}, comparar vistas: ${views.join(', ')}${o.variantModels ? `, em ${o.variantModels.length} variantes` : ''}`, o.quiet);
+    save(named(o.out || `${base}_comparar.${format}`), format === 'jpg' ? cv.toBuffer('image/jpeg', o.quality) : cv.toBuffer('image/png'), `${cv.width}×${cv.height}, comparar vistas${fr ? ` de ${fr.anim}, quadro ${fr.f}` : ''}: ${views.join(', ')}${o.variantModels ? `, em ${o.variantModels.length} variantes` : ''}`, o.quiet);
     return;
   }
 
@@ -837,6 +861,7 @@ async function exportModel(model, o, format, base, sfx) {
       return { buf, what: `${cv.width}×${cv.height}` };
     };
     if (o.frames) {
+      if (o.jointNames) jointReport(model, anim, [...Array(a.frames).keys()], o.jointNames);
       opts.rect = o.trim ? X.contentRect(model, [anim], o.margin) : undefined;
       const pattern = named(o.out || `${base}_${anim}.${format}`);
       // os próximos quadros são desenhados enquanto os anteriores comprimem (até V.ENCODES por vez), salvos na ordem
@@ -851,6 +876,7 @@ async function exportModel(model, o, format, base, sfx) {
     }
     if (a && o.frame >= a.frames) usage(`--frame ${o.frame} não existe em "${anim}" (quadros 0 a ${a.frames - 1})`);
     if (!a && o.frame) usage('--frame precisa de --anim');
+    if (o.jointNames) jointReport(model, anim, [o.frame], o.jointNames);
     // --expr all: o desenho e uma imagem por expressão (sufixo _expressao, depois do da variante)
     const exprs = o.expr === 'all' ? [null, ...model.exprs.keys()] : [o.expr || null];
     for (const ex of exprs) {
@@ -1314,6 +1340,37 @@ async function sceneCheck(o) {
   if (r.errs.length > 8) console.log(paint('33', `  e mais ${r.errs.length - 8} mensagens do Godot`));
   console.log(r.ok ? 'a cena está certa' : paint('31', `a cena tem ${r.lines.filter((l) => l.kind === 'erro').length || 'algum'} erro${r.lines.filter((l) => l.kind === 'erro').length === 1 ? '' : 's'}${r.end === null || r.end === undefined ? ' (a conferência não terminou)' : ''}`));
   return { code: r.ok ? code : 1, watched };
+}
+
+// --joints a,b: onde fica cada osso numa pose, e a distância entre os dois primeiros (docs/planos/acertar-uma-pose.md,
+// item 2). O lugar de um osso é o meio das peças dele que aparecem na pose (a mão inteira, e não o pulso); sem peça à
+// mostra, a junta dele, e a linha diz "(junta)". Nas coordenadas do arquivo. Uma linha por quadro.
+function jointReport(model, anim, frames, names, restPose, restLabel) {
+  for (const n of names) if (!model.bones.has(n)) usage(`--joints: o osso "${n}" não existe (tem: ${[...model.bones.keys()].slice(0, 12).join(', ')}${model.bones.size > 12 ? ', …' : ''})`);
+  const S = W.scene, M = W.geom.M, n1 = (v) => String(Math.round(v * 10) / 10).replace('.', ',');
+  const width = Math.max(...frames.map((f) => (restLabel || (anim ? `${anim} quadro ${f}` : 'a pose parada')).length));
+  for (const f of frames) {
+    const pose = restPose || S.makePose(model, anim, f);
+    const box = new Map();
+    S.eachShown(model, pose, {}, (el, g) => {
+      if (!names.includes(el.bone)) return;
+      const b = S.segsBox(g.segs), q = box.get(el.bone);
+      if (!q) box.set(el.bone, [b.x, b.y, b.x + b.w, b.y + b.h]);
+      else box.set(el.bone, [Math.min(q[0], b.x), Math.min(q[1], b.y), Math.max(q[2], b.x + b.w), Math.max(q[3], b.y + b.h)]);
+    });
+    const at = names.map((n) => {
+      const q = box.get(n);
+      if (q) return { n, p: [(q[0] + q[2]) / 2, (q[1] + q[3]) / 2], joint: false };
+      const b = model.bones.get(n), wm = pose.bones.get(n);
+      return { n, p: wm ? M.apply(S.viewShift(pose, n, wm), b.pivot[0], b.pivot[1]) : b.pivot, joint: true };
+    });
+    let line = `${(restLabel || (anim ? `${anim} quadro ${f}` : 'a pose parada')).padEnd(width)}:  ${at.map((x) => `${x.n}${x.joint ? ' (junta)' : ''} ${Math.round(x.p[0])},${Math.round(x.p[1])}`).join('  ')}`;
+    if (at.length >= 2) {
+      const [A, B] = at, d = Math.hypot(B.p[0] - A.p[0], B.p[1] - A.p[1]), dy = B.p[1] - A.p[1];
+      line += `  distância ${n1(d)}; ${Math.abs(dy) < 0.5 ? `${B.n} na mesma altura` : `${B.n} ${n1(Math.abs(dy))} ${dy > 0 ? 'abaixo' : 'acima'} de ${A.n}`}`;
+    }
+    console.log(line);
+  }
 }
 
 // folha.png --diff outra.png: duas folhas prontas (as de agora e as de antes, a base e a de uma variante, uma

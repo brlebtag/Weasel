@@ -479,25 +479,44 @@
     return out;
   }
 
+  // o.frame = { anim, f }: as vistas de um quadro de animação (a animação base, aim: aim_down, aim_right, aim_up), e
+  // não paradas (docs/planos/acertar-uma-pose.md, item 1): o recorte das peças à mostra, as linhas nas juntas da
+  // principal naquele quadro, e o quanto cada junta das outras vistas sai delas
   function compareCanvas(model, views, o) {
     const V = model.views, main = V.main, others = views.filter((v) => v !== main);
     const font = '12px ui-monospace, Menlo, Consolas, monospace', bold = 'bold 13px ui-monospace, Menlo, Consolas, monospace', small = '11px ui-monospace, Menlo, Consolas, monospace';
-    // o recorte: as peças de todas as vistas escolhidas, com uma margem
+    const fr = o.frame || null, M = W.geom.M;
+    const poses = new Map(views.map((v) => [v, fr ? S.makePose(model, `${fr.anim}_${v}`, Math.min(fr.f, model.animMap.get(`${fr.anim}_${v}`).frames - 1)) : V.restPose(v)]));
+    const jointsOf = (pose) => { const out = new Map(); for (const b of model.bones.values()) { const wm = pose.bones.get(b.name); if (wm) out.set(b.name, M.apply(S.viewShift(pose, b.name, wm), b.pivot[0], b.pivot[1])); } return out; };
+    // o recorte: as peças de todas as vistas escolhidas, com uma margem (num quadro, as peças à mostra nele)
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-    for (const v of views) for (const b of model.bones.values()) { const bx = V.boxOf(v, b.name); if (bx) { x0 = Math.min(x0, bx[0]); y0 = Math.min(y0, bx[1]); x1 = Math.max(x1, bx[2]); y1 = Math.max(y1, bx[3]); } }
+    if (fr) for (const v of views) S.eachShown(model, poses.get(v), {}, (el, g) => { const bx = S.segsBox(g.segs); x0 = Math.min(x0, bx.x); y0 = Math.min(y0, bx.y); x1 = Math.max(x1, bx.x + bx.w); y1 = Math.max(y1, bx.y + bx.h); });
+    else for (const v of views) for (const b of model.bones.values()) { const bx = V.boxOf(v, b.name); if (bx) { x0 = Math.min(x0, bx[0]); y0 = Math.min(y0, bx[1]); x1 = Math.max(x1, bx[2]); y1 = Math.max(y1, bx[3]); } }
     const c = model.canvas, mg = 12;
     const rect = x0 === Infinity ? fullRect(model) : { x: Math.max(0, Math.floor(x0 - mg)), y: Math.max(0, Math.floor(y0 - mg)), w: 0, h: 0 };
     if (x0 !== Infinity) { rect.w = Math.min(c.w, Math.ceil(x1 + mg)) - rect.x; rect.h = Math.min(c.h, Math.ceil(y1 + mg)) - rect.y; }
     const z = o.scale || Math.max(0.1, Math.min(6, 420 / rect.h));
     const PW = Math.round(rect.w * z), PH = Math.round(rect.h * z);
-    const cmp = new Map(others.map((v) => [v, V.compare(v)]));
-    const panels = views.map((v) => ({ v, title: v === main ? `${v} (a principal)` : v, img: S.renderImage(model, V.restPose(v), { scale: z, rect, transparent: false, screen: false }) }));
+    // num quadro: cada junta da vista contra a mesma junta da principal, naquele quadro (de costas, o x espelhado)
+    const J = fr ? new Map(views.map((v) => [v, jointsOf(poses.get(v))])) : null;
+    const frameCmp = (v) => {
+      const out = [], jm = J.get(main), jv = J.get(v);
+      for (const b of model.bones.values()) {
+        const ref = jm.get(b.name), at = jv.get(b.name);
+        if (!ref || !at || !V.boxOf(v, b.name)) continue;
+        out.push({ bone: b.name, ref, at, drawn: true, est: null, dy: at[1] - ref[1], dx: v === 'up' ? at[0] - (2 * V.rootX - ref[0]) : 0 });
+      }
+      return out;
+    };
+    const cmp = new Map(others.map((v) => [v, fr ? frameCmp(v) : V.compare(v)]));
+    const panels = views.map((v) => ({ v, title: fr ? `${fr.anim}_${v}${v === main ? ' (a principal)' : ''}` : v === main ? `${v} (a principal)` : v, img: S.renderImage(model, poses.get(v), { scale: z, rect, transparent: false, screen: false, joints: !!o.joints }) }));
     if (views.length === 2 && others.length === 1) panels.push({ v: null, title: `${others[0]} sobre ${main}${others[0] === 'up' ? ' (espelhada)' : ''}`, over: others[0] });
     // as linhas: a altura de cada junta da principal; juntas a menos de 2 px da tela, uma linha só
     const lines = [];
     for (const b of model.bones.values()) {
       if (!V.boxOf(main, b.name)) continue;
-      const y = (b.pivot[1] - rect.y) * z, l = lines.find((q) => Math.abs(q.y - y) < 2);
+      const jy = fr ? (J.get(main).get(b.name) || b.pivot)[1] : b.pivot[1];
+      const y = (jy - rect.y) * z, l = lines.find((q) => Math.abs(q.y - y) < 2);
       if (l) l.names.push(b.name); else lines.push({ y, names: [b.name] });
     }
     // o alto do desenho e o chão: as pontas das peças, que não são juntas mas precisam bater (a cabeça mais curta)
@@ -506,7 +525,7 @@
       for (const b of model.bones.values()) { const bx = V.boxOf(v, b.name); if (bx) { t = Math.min(t, bx[1]); bt = Math.max(bt, bx[3]); l = Math.min(l, bx[0]); r = Math.max(r, bx[2]); } }
       return t === Infinity ? null : { t, b: bt, l, r };
     };
-    const mE = ends(main), edges = new Map();
+    const mE = fr ? null : ends(main), edges = new Map();
     if (mE) {
       for (const [name, y] of [['alto', mE.t], ['chão', mE.b]]) {
         // a menos de 2 px do arquivo de uma junta, na linha dela
@@ -524,7 +543,9 @@
     const LEFT = Math.min(220, Math.max(90, ...lines.map((l) => textW(l.names.join(' · '), small) + 16))), TOP = 76, GAP = 14;
     // embaixo: os números de cada vista, do maior para o menor
     const list = others.map((v) => ({ v, items: [...cmp.get(v).filter((r) => r.drawn || r.est), ...(edges.get(v) || [])].sort((a, b) => cmpOff(b) - cmpOff(a)) }));
-    const LEG = ['● a junta desenhada (side=x,y, back=x,y)   ○ sem ela, onde a junta cairia pelas peças (uma pista)   ― o alto e o chão das peças', 'o número: o quanto sai da linha da principal, em px do arquivo (verde até 4, amarelo até 8, vermelho acima)'];
+    const LEG = fr
+      ? [`● a junta de cada osso no quadro ${fr.f} de ${fr.anim}, em cada vista`, 'o número: o quanto sai da linha da principal, em px do arquivo (verde até 4, amarelo até 8, vermelho acima)']
+      : ['● a junta desenhada (side=x,y, back=x,y)   ○ sem ela, onde a junta cairia pelas peças (uma pista)   ― o alto e o chão das peças', 'o número: o quanto sai da linha da principal, em px do arquivo (verde até 4, amarelo até 8, vermelho acima)'];
     const W2 = Math.max(LEFT + panels.length * (PW + GAP) + GAP, ...LEG.map((t) => textW(t, small) + 20)), wrapW = W2 - 24;
     const listLines = [];
     for (const { v, items } of list) {
@@ -547,7 +568,7 @@
     g.fillStyle = CONTACT.ink;
     g.font = bold;
     g.textBaseline = 'alphabetic';
-    g.fillText('Comparar vistas, paradas', 10, 20);
+    g.fillText(fr ? `Comparar vistas, ${fr.anim}, quadro ${fr.f}` : 'Comparar vistas, paradas', 10, 20);
     g.font = small;
     g.fillStyle = CONTACT.soft;
     LEG.forEach((t, i) => g.fillText(t, 10, 38 + i * 16));
@@ -586,7 +607,7 @@
     panels.forEach((p, i) => {
       if (!p.v) return;
       const px = LEFT + GAP + i * (PW + GAP), at = (q) => [px + (q[0] - rect.x) * z, TOP + (q[1] - rect.y) * z];
-      if (p.v === main) { for (const b of model.bones.values()) if (V.boxOf(main, b.name)) { const [x, y] = at(b.pivot); dot(x, y, CMP.ref, '#ffffff', 3.5); } return; }
+      if (p.v === main) { for (const b of model.bones.values()) if (V.boxOf(main, b.name)) { const [x, y] = at(fr ? J.get(main).get(b.name) || b.pivot : b.pivot); dot(x, y, CMP.ref, '#ffffff', 3.5); } return; }
       g.font = small;
       // os números ao lado das bolinhas, sem cair um em cima do outro
       const placed = [];

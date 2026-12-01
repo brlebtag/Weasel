@@ -1,0 +1,33 @@
+test/casos/recorte_forma.weasel --compare -a golpe --frame 2 --joints braco,escudo -o test/out/_pose/vistas.png: saída 0
+golpe_down quadro 2:  braco 78,52  escudo 42,64  distância 37,9; escudo 12,5 abaixo de braco
+golpe_right quadro 2:  braco 52,56  escudo (junta) 56,60  distância 5,5; escudo 4,1 abaixo de braco
+salvo 1337×568, comparar vistas de golpe, quadro 2: down, right
+
+test/casos/recorte_forma.weasel --compare -a golpe_right --frame 4 -o test/out/_pose/vistas4.png --quiet: saída 0
+
+test/casos/recorte_forma.weasel -a golpe_right --frames --joints=braco,escudo -o test/out/_pose/q.png --quiet: saída 0
+golpe_right quadro 0:  braco 67,65  escudo (junta) 56,60  distância 11,7; escudo 5 acima de braco
+golpe_right quadro 1:  braco 59,63  escudo (junta) 56,60  distância 4,1; escudo 3,2 acima de braco
+golpe_right quadro 2:  braco 52,56  escudo (junta) 56,60  distância 5,5; escudo 4,1 abaixo de braco
+golpe_right quadro 3:  braco 56,62  escudo (junta) 56,60  distância 1,8; escudo 1,8 acima de braco
+golpe_right quadro 4:  braco 62,65  escudo (junta) 56,60  distância 7,5; escudo 4,7 acima de braco
+golpe_right quadro 5:  braco 62,65  escudo (junta) 56,60  distância 7,5; escudo 4,7 acima de braco
+
+test/casos/recorte_forma.weasel --compare --joints braco -o test/out/_pose/parada.png --quiet: saída 0
+down parada:  braco 79,65
+right parada:  braco 67,65
+
+test/casos/recorte_forma.weasel -a golpe_down --frame 1 --joints braco -o test/out/_pose/um.png --quiet: saída 0
+golpe_down quadro 1:  braco 79,60
+
+test/casos/recorte_forma.weasel --compare -a nada -o test/out/_pose/x.png: saída 2
+weasel: --compare -a nada: não é uma animação das vistas (uma anim que as três vistas geram: golpe)
+
+test/casos/recorte_forma.weasel --compare -a golpe --frame 9 -o test/out/_pose/x.png: saída 2
+weasel: --frame 9 não existe em "golpe" (quadros 0 a 5)
+
+test/casos/recorte_forma.weasel --joints mao -o test/out/_pose/x.png: saída 2
+weasel: --joints: o osso "mao" não existe (tem: corpo, braco, escudo)
+
+test/casos/recorte_forma.weasel --joints=mao.d -o test/out/_pose/x.png: saída 2
+weasel: --joints=mao.d: use nomes de ossos separados por vírgula (--joints=maoD,maoE)

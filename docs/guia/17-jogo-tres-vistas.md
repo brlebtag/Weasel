@@ -433,6 +433,7 @@ node cli/weasel.js bicho.weasel --compare -o comparar.png
 - **Com duas vistas** (`--compare=right`), um terceiro painel põe a segunda por cima da primeira, meio transparente (as costas, espelhadas).
 - **Embaixo,** os números de cada vista, do maior para o menor.
 - **No editor,** a mesma folha fica em **Exibir › Comparar vistas**, onde dá para arrastar a junta e mover a peça ([veja abaixo](#comparar-vistas)).
+- **Um quadro de animação:** com `-a`, a folha mostra as vistas daquele quadro (o `--frame`, ou o 0), e não as paradas: `--compare -a mira --frame 2` põe `mira_down`, `mira_right` e `mira_up` lado a lado, com as linhas nas juntas da principal naquele quadro e o quanto cada junta das outras vistas sai delas. Vale `-a mira` ou `-a mira_right`. Com `--joints`, as bolinhas também.
 
 Sem o `,82` e o `back=`, a bolinha do pescoço fica vazia, com `≈+10`: as peças dizem que o pescoço foi desenhado 10 pixels abaixo. O `--info` mostra as mesmas pistas, quando passam de 4 pixels, na linha `pelas peças`:
 
@@ -886,6 +887,22 @@ views tilt=30 lateral=flat
 - A pose parada não muda: o desenho de cada vista continua valendo.
 - O que se perde: um osso que anda de lado a lado numa vista de lado não sobe nem desce com a câmera. O desenho de lado já não mostra isso parado; com `lateral=flat`, a animação também não.
 - Sem a palavra (ou com `lateral=tilt`), a conta é a de sempre. Ela muda as animações que giram com `yaw` de lado e nas diagonais, por isso não é o padrão: use `lateral=flat` num personagem novo, ou quando as mãos não se encontrarem.
+
+**As mãos se encontram? Em número.** O `--joints` com os nomes de dois ossos diz, em cada vista, onde fica cada um e a distância entre os dois. Com o `--compare` de um quadro, uma linha por vista:
+
+```bash
+node cli/weasel.js soldado.weasel --compare -a aim --frame 0 --joints maoD,maoE -o mira.png
+```
+
+```
+aim_down quadro 0:  maoD 168,215  maoE 192,215  distância 24,4; maoE na mesma altura
+aim_right quadro 0:  maoD 261,162  maoE 250,154  distância 13,2; maoE 7,4 acima de maoD
+aim_up quadro 0:  maoD 186,120  maoE 186,118  distância 2,9; maoE 2,9 acima de maoD
+```
+
+- O lugar de um osso é o meio das peças dele naquele quadro (a mão inteira, e não o pulso), nas coordenadas do arquivo. Um osso sem peça à mostra usa a junta, e a linha diz `(junta)`.
+- Num quadro (`-a walk_aim_right --frame 3`), uma linha; com `--frames`, uma por quadro (as mãos ficam juntas no coice do tiro?); com o `--compare` parado, uma por vista.
+- Os nomes também podem vir com `=`: `--joints=maoD,maoE`.
 
 ### O lado esquerdo desenhado: `view=left`
 

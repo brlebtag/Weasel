@@ -450,7 +450,7 @@ Um SVG da coruja e um de cada variante de cor: `coruja.svg`, `coruja_neve.svg` e
 | `-q`, `--quality` | a qualidade do JPG: mais alta, melhor e maior | de 1 a 100 | 92 |
 | `--variant` | as cores de uma variante | o nome de uma `variant`; `a+b`: as duas somadas, na ordem (o `show=` e o `hide=` se juntam; a cor que as duas trocam é a da última, com um aviso); ou `all`: o desenho normal e um arquivo para cada variante | o desenho normal |
 | `--guides` | inclui as camadas `guide` | — | desligada: as camadas `guide` não saem |
-| `--joints` | as juntas dos ossos, para conferir os pivôs: uma bolinha em cada uma e um traço até a do pai. Nas [três vistas](17-jogo-tres-vistas.md#quando-as-vistas-não-batem-sidexy-e-backxy), a junta de cada vista (em azul, a desenhada: `side=x,y` ou `back=x,y`) | — | desligada |
+| `--joints` | as juntas dos ossos, para conferir os pivôs: uma bolinha em cada uma e um traço até a do pai. Nas [três vistas](17-jogo-tres-vistas.md#quando-as-vistas-não-batem-sidexy-e-backxy), a junta de cada vista (em azul, a desenhada: `side=x,y` ou `back=x,y`). Com nomes de ossos (`--joints maoD,maoE`), escreve também onde fica cada um (o meio das peças dele, ou a junta) e a distância entre os dois primeiros, por quadro e por vista ([capítulo 17](17-jogo-tres-vistas.md#as-duas-mãos-que-se-juntam-views-lateralflat)) | nomes de ossos, separados por vírgula | desligada |
 | `--refs` | desenha as imagens guia (`ref`) por baixo, para conferir o traço | — | desligada |
 | `--bg` | o fundo, no lugar do `bg=` do `canvas`: para olhar uma peça clara num fundo escuro | uma cor, com ou sem o `#` (`5a6070`); `none` = transparente | o `bg=` do `canvas` |
 | `--art` | pinta num estilo, no lugar da linha `art` do arquivo ([capítulo 13](13-estilos.md)) | o mesmo texto da linha `art`, entre aspas: `--art "pixel size=2 dither=bayer"`; `none` tira o estilo | a linha `art` do arquivo |
@@ -671,12 +671,14 @@ salvo comparar.png  1112×568, comparar vistas: down, right · 121 KB
 | Opção | O que faz | Valores | Padrão |
 |---|---|---|---|
 | `--compare` | a folha de comparar vistas, em PNG ou JPG | `--compare=right,up`: só essas vistas, separadas por vírgula (a principal entra sempre) | todas as vistas desenhadas |
+| `-a`, `--frame` | as vistas de um quadro de animação, e não as paradas | uma animação que as vistas geram (`-a mira` ou `-a mira_right`) e o número do quadro | as vistas paradas |
 | `-s`, `--scale` | o tamanho dos painéis | de 0.05 a 16 | automático: uns 420 pixels de altura |
 
 - Com duas vistas, um terceiro painel mostra a segunda por cima da primeira, meio transparente (as costas, espelhadas).
 - Uma vista que não está desenhada dá erro: `a vista "frente" não está desenhada (tem: down, right, up)`. Sem nenhuma vista além da principal, também.
 - Num desenho sem camadas com `view=`, a resposta é `--compare compara as vistas: o desenho não tem camadas com view=`.
 - Com `--variant all`, uma folha só, com uma faixa por variante (`variante: normal`, `variante: noite`…), uma embaixo da outra.
+- Com `-a` de uma animação que as vistas não geram, a resposta diz quais servem: `--compare -a nada: não é uma animação das vistas (uma anim que as três vistas geram: golpe)`. Com `--variant all`, use uma variante por vez.
 - Como ler a folha: [capítulo 17](17-jogo-tres-vistas.md#comparar-as-vistas---compare).
 
 ## Vídeo de um desenho

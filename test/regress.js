@@ -1618,6 +1618,32 @@ async function mirrorLayerCase() {
 // meio, até as mãos se encontrarem). A distância de altura entre as mãos em cada vista, com lateral=tilt (a conta de
 // sempre) e com lateral=flat; sem a palavra, igual a lateral=tilt (nada muda); de frente e de costas, as duas contas
 // dão o mesmo, quadro a quadro; e a folha da mira com lateral=flat, como referência.
+// --compare -a e --joints a,b (1.110.0, docs/planos/acertar-uma-pose.md, itens 1 e 2): as vistas de um quadro lado a
+// lado (a imagem fica como referência), onde fica cada osso e a distância entre os dois, num quadro, em todos os
+// quadros (--frames) e nas vistas paradas, e as mensagens de erro
+async function poseCase() {
+  console.log(paint('1', '_pose'));
+  const lines = [], dir = path.join(OUT, '_pose');
+  fs.mkdirSync(dir, { recursive: true });
+  const env = Object.assign({}, process.env, { NO_COLOR: '1' });
+  const run = (args) => {
+    const r = spawnSync(process.execPath, [CLI, ...args], { encoding: 'utf8', env, cwd: ROOT });
+    lines.push(`${args.join(' ')}: saída ${r.status}`, ...(r.stdout + r.stderr).split(/\r?\n/).filter((l) => l && !/^Use "weasel/.test(l)).map((l) => l.replace(/^salvo \S+\s+/, 'salvo ').replace(/ · \d+(\.\d+)? (KB|MB)$/, '')), '');
+    return r;
+  };
+  const c = 'test/casos/recorte_forma.weasel', o = (n) => 'test/out/_pose/' + n;
+  run([c, '--compare', '-a', 'golpe', '--frame', '2', '--joints', 'braco,escudo', '-o', o('vistas.png')]);
+  const img = await loadImage(fs.readFileSync(path.join(dir, 'vistas.png'))), cv = createCanvas(img.width, img.height);
+  cv.getContext('2d').drawImage(img, 0, 0);
+  run([c, '--compare', '-a', 'golpe_right', '--frame', '4', '-o', o('vistas4.png'), '--quiet']);
+  run([c, '-a', 'golpe_right', '--frames', '--joints=braco,escudo', '-o', o('q.png'), '--quiet']);
+  run([c, '--compare', '--joints', 'braco', '-o', o('parada.png'), '--quiet']);
+  run([c, '-a', 'golpe_down', '--frame', '1', '--joints', 'braco', '-o', o('um.png'), '--quiet']);
+  for (const args of [[c, '--compare', '-a', 'nada', '-o', o('x.png')], [c, '--compare', '-a', 'golpe', '--frame', '9', '-o', o('x.png')], [c, '--joints', 'mao', '-o', o('x.png')], [c, '--joints=mao.d', '-o', o('x.png')]]) run(args);
+  await check('_pose', 'vistas.png', 'png', cv);
+  await check('_pose', 'pose.txt', 'text', lines.join('\n'));
+}
+
 async function lateralCase() {
   console.log(paint('1', '_vistas_lateral'));
   const lines = [];
@@ -2190,6 +2216,7 @@ async function main() {
   if (!only.length || only.some((o) => '_vistas'.includes(o))) await viewsCase();
   if (!only.length || only.some((o) => '_vistas_escondida'.includes(o))) await hiddenViewCase();
   if (!only.length || only.some((o) => '_vistas_lateral'.includes(o))) await lateralCase();
+  if (!only.length || only.some((o) => '_pose'.includes(o))) await poseCase();
   if (!only.length || only.some((o) => '_costas_espelho'.includes(o))) await mirrorLayerCase();
   if (!only.length || only.some((o) => '_velocidade'.includes(o))) await speedCase();
   if (!only.length || only.some((o) => '_conferencia'.includes(o))) await contactCase();

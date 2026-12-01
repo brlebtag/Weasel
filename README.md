@@ -115,6 +115,7 @@ O formato sai da extensão de `-o` (`.png`, `.jpg`, `.gif`, `.webp`, `.svg`, `.t
 | O equipamento e as outras versões como adesivo: a folha base e, de cada variante, só o que ela muda (no Godot, `variante("armado", true)`) | `node cli/weasel.js meu.weasel --overlay -o godot/meu.tscn` |
 | A interface de um pacote conferida no Godot 4 (a foto e o estilo de cada controle) | `node cli/weasel.js build pacote --godot-check --godot C:/Godot` |
 | A cena do personagem conferida no Godot 4 (as pistas, os quadros, os adesivos) | `node cli/weasel.js godot/meu.tscn --godot-check --godot C:/Godot` |
+| As vistas de um quadro de animação lado a lado, e a distância entre as mãos em cada uma | `node cli/weasel.js meu.weasel --compare -a mira --joints maoD,maoE` |
 | Menos pontos num desenho vetorizado (grava `vetorizado_simple.weasel`) | `node cli/weasel.js vetorizado.weasel --simplify 1.5` |
 | Traçar uma imagem: vira um desenho `.weasel` (formas, cores e degradês da imagem) | `node cli/weasel.js imagem.png -o desenho.weasel` |
 | Olhar uma peça clara num fundo escuro, sem mexer no arquivo | `node cli/weasel.js icone.weasel --bg 5a6070 -s 4 -o olhar.png` |
