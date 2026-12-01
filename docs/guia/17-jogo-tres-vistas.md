@@ -903,6 +903,21 @@ key 0 view=down bracoD=0,0,-48 antebracoD=0,0,-50,0.4 maoD=0,0,98,2.5 bracoE=0,0
 - No soldado do ZombieEscapeRoom, as três animações de frente escritas à mão (`aim_down`, `walk_aim_down` e `shoot_down`, 16 linhas) viraram 6 linhas `key … view=down` nas animações de base, com a mesma pose; a cabeça e o coice do tronco, que as escritas à mão tinham deixado de fora, agora seguem a base, como nas outras vistas.
 - Avisos: a vista que o desenho não tem; uma animação que já é de uma vista (`mira_down` escrita à mão: lá, use a `key` sem `view=`, ou apague a `anim mira_down` para a `key … view=` valer); um arquivo sem vistas.
 
+**A mesma pose em várias animações:** a mira vale no `mira`, no andar mirando e no tiro. Escreva a pose uma vez, com nome, num `expr` (a linha do 3D e uma linha com a parte de cada vista), e use `key 0 expr=mira` em cada animação; o resto da linha vale por cima:
+
+```
+expr mira bracoD.pitch=100 bracoD.yaw=40 maoD.pitch=-10 bracoE.pitch=98 bracoE.yaw=-50 pistola.show=1
+expr mira view=down bracoD=0,0,-48 antebracoD=0,0,-50,0.4 maoD=0,0,98,2.5 bracoE=0,0,48 antebracoE=0,0,50,0.4 maoE=0,0,-98,2.5
+
+anim mira frames=4 fps=6
+key 0 expr=mira cabeca.pitch=-4
+
+anim atira frames=5 fps=15 once
+key 0 expr=mira clarao.show=1
+```
+
+No soldado do ZombieEscapeRoom, as nove animações das vistas (51 quadros) saem iguais, ponto a ponto, às com a pose escrita em cada uma, e uma mudança na pose é uma linha só. Para tentar uma pose guardada em outra animação: `--key "expr=mira"`; para ver a pose parada: `--expr mira`.
+
 Antes da 1.112.0, o jeito era escrever a vista inteira à mão: uma `anim mira_down` com a pose dela, que vale no lugar da gerada, e, para andar mirando, `anim walk_mira_down mix=walk_down,mira_down bones=bracoD,bracoE`. Ainda vale.
 
 **As mãos se encontram? Em número.** O `--joints` com os nomes de dois ossos diz, em cada vista, onde fica cada um e a distância entre os dois. Com o `--compare` de um quadro, uma linha por vista:

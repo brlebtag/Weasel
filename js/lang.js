@@ -2362,8 +2362,30 @@
       if (st.cmd === 'expr') {
         const name = ident(st, st.pos[0], 'da expressão');
         if (!name) continue;
-        if (m.exprs.has(name)) { err(st.line, `expressão "${name}" já existe`, st.pos[0].from, st.pos[0].to); continue; }
-        const ex = { name, line: st.line, frames: 1, fps: 1, loop: false, tracks: new Map(), ptracks: new Map(), events: [], expr: true };
+        // expr nome view=down …: a parte de uma vista, que só a key expr= usa, numa animação das vistas
+        // (docs/planos/pose-com-nome.md). Uma linha sem view= e uma por vista podem ter o mesmo nome
+        const va = A.get('view');
+        if (va) {
+          if (!W.views || !(va.text in W.views.ANG)) { bad(st, va, `view=${va.text}: use uma vista (${W.views ? Object.keys(W.views.ANG).join(', ') : 'down, right, up, left'})`); continue; }
+          let ex = m.exprs.get(name);
+          if (!ex) { ex = { name, line: st.line, frames: 1, fps: 1, loop: false, tracks: new Map(), ptracks: new Map(), events: [], expr: true, parts: [], based: false }; m.exprs.set(name, ex); }
+          if (ex.parts.some((p) => p.view === va.text)) { err(st.line, `a expressão "${name}" já tem a parte view=${va.text}`, va.from, va.to); continue; }
+          const attrs = [];
+          for (const a of A.values()) {
+            if (a === va) continue;
+            if (a.key.includes('.')) { bad(st, a, `na parte view=${va.text}, só a pose dos ossos (osso=dx,dy,rot,sx,sy): ${a.key} vai na linha do expr sem view=`, 'warn'); continue; }
+            if (!m.bones.has(a.key)) { bad(st, a, `osso "${a.key}" não existe`); continue; }
+            attrs.push(a);
+          }
+          ex.parts.push({ view: va.text, st, attrs });
+          info(st, { expr: ex });
+          continue;
+        }
+        if (m.exprs.has(name) && m.exprs.get(name).based !== false) { err(st.line, `expressão "${name}" já existe`, st.pos[0].from, st.pos[0].to); continue; }
+        const ex = m.exprs.get(name) || { name, line: st.line, frames: 1, fps: 1, loop: false, tracks: new Map(), ptracks: new Map(), events: [], expr: true, parts: [] };
+        ex.based = true;
+        ex.line = st.line;
+        ex.parts.unshift({ view: null, st, attrs: [...A.values()] });
         m.exprs.set(name, ex);
         info(st, { expr: ex });
         for (const f of st.pos.slice(1)) err(st.line, `valor solto "${f.text}" (use osso=dx,dy,rot ou forma.propriedade=valor)`, f.from, f.to, 'warn');
@@ -2411,18 +2433,41 @@
           if (!curAnim.viewKeys.has(vw)) curAnim.viewKeys.set(vw, { tracks: new Map(), line: st.line, st, a });
           into = curAnim.viewKeys.get(vw).tracks;
         }
-        for (const a of A.values()) {
-          if (a.key === 'ease' || (vw && a.key === 'view')) continue;
-          if (vw && a.key.includes('.')) { bad(st, a, `numa key view=${vw}, só a pose dos ossos (osso=dx,dy,rot,sx,sy): ${a.key} vai numa key sem view=`, 'warn'); continue; }
-          if (a.key.includes('.')) { pendingProps.push({ anim: curAnim, frame, ease, a, st }); continue; }
-          if (!m.bones.has(a.key)) { bad(st, a, `osso "${a.key}" não existe (para formas use nome.propriedade=valor)`); continue; }
-          const v = list(st, a, 1, 5, null);
-          if (!v) continue;
-          const full = [0, 0, 0, 1, 1];
-          v.forEach((x, i) => { full[i] = x; });
-          if (v.length === 4) full[4] = v[3];
-          upsertKey(into, a.key, { frame, v: full, ease });
+        // os valores de uma linha (desta key, ou de um expr) neste quadro: into, as tracks da animação ou as de uma vista
+        const putAttrs = (lst, attrs, view, tracks) => {
+          for (const a of attrs) {
+            if (view && a.key.includes('.')) { bad(lst, a, `numa key view=${view}, só a pose dos ossos (osso=dx,dy,rot,sx,sy): ${a.key} vai numa key sem view=`, 'warn'); continue; }
+            if (a.key.includes('.')) { pendingProps.push({ anim: curAnim, frame, ease, a, st: lst }); continue; }
+            if (!m.bones.has(a.key)) { bad(lst, a, `osso "${a.key}" não existe (para formas use nome.propriedade=valor)`); continue; }
+            const v = list(lst, a, 1, 5, null);
+            if (!v) continue;
+            const full = [0, 0, 0, 1, 1];
+            v.forEach((x, i) => { full[i] = x; });
+            if (v.length === 4) full[4] = v[3];
+            upsertKey(tracks, a.key, { frame, v: full, ease });
+          }
+        };
+        const viewTracks = (view, at) => {
+          if (!curAnim.viewKeys) curAnim.viewKeys = new Map();
+          if (!curAnim.viewKeys.has(view)) curAnim.viewKeys.set(view, { tracks: new Map(), line: at.line, st: at.st, a: at.a });
+          return curAnim.viewKeys.get(view).tracks;
+        };
+        // expr=nome (docs/planos/pose-com-nome.md): as linhas da expressão entram aqui, como se estivessem escritas
+        // nesta key (a parte view= de cada vista, como uma key … view=); o resto da linha vale por cima. Com um osso
+        // chamado expr, expr= é o osso, como antes
+        let useExpr = null;
+        if (A.has('expr') && m.bones.has('expr')) bad(st, A.get('expr'), 'expr= aqui é o osso "expr" (ele vale, como antes); para usar uma expressão numa key, dê outro nome ao osso', 'warn');
+        else if (A.has('expr')) {
+          useExpr = A.get('expr');
+          const ex = m.exprs.get(useExpr.text);
+          if (vw) bad(st, useExpr, `uma key view=${vw} não usa expr=: a parte de cada vista vai no próprio expr (expr ${useExpr.text} view=${vw} …)`, 'warn');
+          else if (!ex) bad(st, useExpr, `expressão "${useExpr.text}" não existe${m.exprs.size ? ` (tem: ${[...m.exprs.keys()].join(', ')})` : ''}; escreva a linha expr antes da anim`);
+          else for (const p of ex.parts) {
+            if (p.view) putAttrs(p.st, p.attrs, p.view, viewTracks(p.view, { line: st.line, st, a: useExpr }));
+            else putAttrs(p.st, p.attrs, null, curAnim.tracks);
+          }
         }
+        putAttrs(st, [...A.values()].filter((a) => a.key !== 'ease' && !(vw && a.key === 'view') && a !== useExpr), vw, into);
         info(st, { anim: curAnim, frame });
         continue;
       }

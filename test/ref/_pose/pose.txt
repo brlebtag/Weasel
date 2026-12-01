@@ -73,3 +73,19 @@ mira_down quadro 0:  mD 90,70  mE 30,70  distância 60; mE na mesma altura; mD p
 
 test/out/_pose/coluna.weasel -a mira_down --joints mD,mE -o test/out/_pose/coluna.png --quiet: saída 0
 mira_down quadro 0:  mD 60,70  mE 60,80  distância 10; mE 10 abaixo de mD; mD e mE uma em cima da outra, na mesma coluna: os braços se cruzam?
+
+expr na key: o golpe com key 2 expr=ergue igual ao escrito em 12 de 12 quadros; as expressões: ergue (sem view, right); avisos: nenhum
+expr: a expressão que não existe: expressão "nada" não existe; escreva a linha expr antes da anim
+expr: duas linhas sem view=: expressão "a" já existe
+expr: duas partes da mesma vista: a expressão "a" já tem a parte view=right
+expr: uma propriedade na parte de uma vista: na parte view=right, só a pose dos ossos (osso=dx,dy,rot,sx,sy): braco.pitch vai na linha do expr sem view=
+expr: uma vista que não existe: view=lado: use uma vista (down, down_right, right, up_right, up, up_left, left, down_left)
+expr: expr= numa key view=: uma key view=right não usa expr=: a parte de cada vista vai no próprio expr (expr a view=right …)
+um osso chamado expr: expr= aqui é o osso "expr" (ele vale, como antes); para usar uma expressão numa key, dê outro nome ao osso
+
+test/casos/recorte_forma.weasel -a golpe_right --frame 2 --key expr=nada -o test/out/_pose/x.png: saída 1
+--key: key 2 expr=nada, na animação golpe (a base de golpe_right)
+test/casos/recorte_forma.weasel:30:6: erro: --key:1: expressão "nada" não existe; escreva a linha expr antes da anim
+  30 | anim golpe frames=6 fps=8 once
+     |      ^^^^^
+weasel: 1 erro(s); nada foi exportado (use --force para exportar ignorando as linhas com erro).

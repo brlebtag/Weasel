@@ -1658,6 +1658,27 @@ async function poseCase() {
   fs.writeFileSync(path.join(dir, 'coluna.weasel'), maos + 'key 0 view=down mD=20,0 mE=-20,10\n');
   run(['test/out/_pose/troca.weasel', '-a', 'mira_down', '--joints', 'mD,mE', '-o', o('troca.png'), '--quiet']);
   run(['test/out/_pose/coluna.weasel', '-a', 'mira_down', '--joints', 'mD,mE', '-o', o('coluna.png'), '--quiet']);
+  // 1.113.0 (docs/planos/pose-com-nome.md): o expr na key. O golpe com key 2 expr=ergue (o caso expr_key) sai igual,
+  // ponto a ponto, ao golpe com as linhas escritas (o caso key_vista); e os avisos
+  const ka = W.lang.parse(fs.readFileSync(path.join(CASES, 'key_vista.weasel'), 'utf8'), { file: 'x' }), kb = W.lang.parse(fs.readFileSync(path.join(CASES, 'expr_key.weasel'), 'utf8'), { file: 'x' });
+  let same = 0, all = 0;
+  for (const an of ['golpe_down', 'golpe_right']) for (let f = 0; f < 6; f++) {
+    const p = X.imageCanvas(ka, an, f, { transparent: true }), q = X.imageCanvas(kb, an, f, { transparent: true });
+    all++;
+    if (p.toBuffer('image/png').equals(q.toBuffer('image/png'))) same++;
+  }
+  lines.push(`expr na key: o golpe com key 2 expr=ergue igual ao escrito em ${same} de ${all} quadros; as expressões: ${[...kb.exprs.values()].map((e) => `${e.name} (${e.parts.map((p) => p.view || 'sem view').join(', ')})`).join('; ')}; avisos: ${kb.errors.map((e) => e.msg).join(' | ') || 'nenhum'}`);
+  const ew = (extra) => W.lang.parse(base + extra, { file: 'x' }).errors.filter((e) => /expr|express|view/.test(e.msg)).map((e) => e.msg).join(' | ') || 'nenhum';
+  for (const [what, extra] of [
+    ['a expressão que não existe', 'anim x frames=2\nkey 0 expr=nada\n'],
+    ['duas linhas sem view=', 'expr a braco=0,0,9\nexpr a braco=0,0,8\n'],
+    ['duas partes da mesma vista', 'expr a view=right braco=0,0,9\nexpr a view=right braco=0,0,8\n'],
+    ['uma propriedade na parte de uma vista', 'expr a view=right braco.pitch=9\n'],
+    ['uma vista que não existe', 'expr a view=lado braco=0,0,9\n'],
+    ['expr= numa key view=', 'expr a braco=0,0,9\nanim x frames=2\nkey 0 view=right expr=a\n'],
+  ]) lines.push(`expr: ${what}: ${ew(extra)}`);
+  lines.push(`um osso chamado expr: ${W.lang.parse('canvas 50 50\nbone expr pivot=10,10\nrect r 0,0 5,5 bone=expr\nexpr a expr=0,0,9\nanim x frames=2\nkey 0 expr=0,0,5\n', { file: 'x' }).errors.map((e) => e.msg).join(' | ')}`, '');
+  run([c, '-a', 'golpe_right', '--frame', '2', '--key', 'expr=nada', '-o', o('x.png')]);
   await check('_pose', 'vistas.png', 'png', cv);
   await check('_pose', 'pose.txt', 'text', lines.join('\n'));
 }

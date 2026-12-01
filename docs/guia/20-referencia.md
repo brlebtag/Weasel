@@ -2401,6 +2401,7 @@ key 12 b=180,0,0,0.6 bola.c=#ff6b4a
 | `osso=dx,dy,rot,sx,sy` | a pose de um osso: anda `dx,dy` pixels, gira `rot` graus (positivo: sentido do relógio) e estica `sx,sy` vezes, em volta do pivô | de 1 a 5 números (veja abaixo) | `0,0,0,1,1` (a pose do desenho) | — |
 | `nome.propriedade=valor` | muda uma propriedade de uma forma, camada, luz, osso ou caixa | as tabelas abaixo | — | — |
 | `ease=` | a curva do trecho que sai desta `key` até a próxima; vale para todos os valores da linha | `smooth`, `linear`, `in`, `out`, `back` ou `step` | `smooth` | não |
+| `expr=` | as linhas de uma [`expr`](#expr) entram neste quadro, como se estivessem escritas aqui (a parte de cada vista também); o resto da linha vale por cima | o nome de uma `expr` escrita antes | — | não |
 | `view=` | numa animação das vistas (sem direção no nome), a pose dos ossos desta linha vale só nessa vista, em 2D, por cima do 3D ([capítulo 17](17-jogo-tres-vistas.md#as-duas-mãos-que-se-juntam-views-lateralflat)). Só a pose dos ossos (`osso=dx,dy,rot,sx,sy`) | o nome de uma vista desenhada: `down`, `right`, `up`, `left` | todas as vistas, pelo 3D | não |
 
 **Quantos números no osso:**
@@ -3028,10 +3029,11 @@ Ficam no arquivo do personagem, mas só servem no filme: o rosto que o ator faz 
 
 ### `expr`
 
-Uma expressão do personagem, com nome: a pose de alguns ossos e o jeito de algumas formas, como numa `key`, mas sem o número do quadro. No filme, o ator faz a expressão com `expr=` na linha [`actor`](#actor) ou com `ator.expr=` no [`at`](#at).
+Uma expressão do personagem, com nome: a pose de alguns ossos e o jeito de algumas formas, como numa `key`, mas sem o número do quadro. No filme, o ator faz a expressão com `expr=` na linha [`actor`](#actor) ou com `ator.expr=` no [`at`](#at). Numa animação, `key 2 expr=nome` põe a pose naquele quadro (a mesma pose em várias animações, escrita uma vez).
 
 ```
 expr nome osso=dx,dy,giro[,sx,sy] … forma.propriedade=valor …
+expr nome view=down osso=dx,dy,giro … (a parte de uma vista, só para a key expr=)
 ```
 
 <!-- conferir -->
@@ -3055,6 +3057,7 @@ expr bravo cabeca=0,6 cara.c=#ff9a8a
 | `osso=dx,dy,giro,sx,sy` | a pose do osso: quanto anda em x e em y (pixels), quanto gira (graus) e a escala em x e em y | de 1 a 5 números; os que faltam valem `0,0,0,1,1`; com 4 números, o quarto vale para `sx` e `sy` | — | não |
 | `forma.propriedade=valor` | muda uma forma, como na `key` | as propriedades da [`key` numa forma](#key-numa-forma): `opacity`, `show`, `c`, `inkc`, `w`, `ink`, `shape`, `draw`, `yaw`, `pitch`, `z` | — | não |
 | `osso.yaw=` e `osso.pitch=` | o giro 3D do osso | graus, qualquer número | — | não |
+| `view=` | numa linha a mais com o mesmo nome: a parte de uma vista, a pose em 2D que a `key expr=` usa nessa vista (como uma [`key … view=`](#key)). Só a pose dos ossos | o nome de uma vista: `down`, `right`, `up`, `left` | — | não |
 
 No filme, a troca de uma expressão para outra é aos poucos, do `at` anterior até o `at` da nova (com o `ease=` dele). `none` tira a expressão.
 
@@ -3063,6 +3066,9 @@ No filme, a troca de uma expressão para outra é aos poucos, do `at` anterior a
 - `ease=` não existe numa `expr` (o Weasel procura um osso chamado `ease` e dá erro).
 - A expressão aceita, mas não usa no filme: camadas (`camada.opacity=`…), luzes (`luz.power=`…), caixas (`caixa.show=`), `osso.along=` e a ordem (`above=`, `below=`). Nenhuma delas muda o ator, e o Weasel avisa.
 - A boca do lip sync ([`mouth`](#mouth)) vale por cima da expressão.
+- **Na `key`** (`key 2 expr=mira`), as linhas da expressão entram naquele quadro como se estivessem escritas ali (a parte `view=` de cada vista, como uma `key … view=`), e o resto da linha vale por cima: `key 2 expr=mira escudo.show=0`. A linha `expr` vem antes da `anim`. Uma `key … view=` não usa `expr=`: a parte de cada vista vai no próprio `expr`.
+- Uma linha sem `view=` e uma por vista podem ter o mesmo nome; duas sem `view=`, ou duas da mesma vista, dão erro. Uma expressão não usa outra.
+- Com um osso chamado `expr`, `expr=` numa `key` é o osso, como antes, e o Weasel avisa.
 
 **Para aprender:** [Expressões: `expr`](19-filme-atuacao.md#expressões-expr).
 
