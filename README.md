@@ -668,6 +668,7 @@ Lagarto (CharacterBody2D)
 - **O que muda de forma** troca de imagem: morph, `draw` e cores, presos ao osso (a imagem só troca quando a forma muda); partículas, rastro e sombra no chão, quadro a quadro no mundo.
 - **Normal map** por peça (`--no-normal` tira), **`above=`/`below=`** viram `z_index`, e o que as **luzes animadas** do Weasel iluminam troca de imagem quadro a quadro.
 - Caixas, pontos de encaixe, eventos, `tocar()` e as animações espelhadas funcionam como na cena por quadros.
+- **Três vistas:** o giro em 3D vira o giro, a escala e o `skew` de cada `Bone2D`, e o brilho das camadas (`glow=`) sai nas peças. Uma peça que o giro achata a menos de um terço da grossura (um braço que aponta para quem olha) dá aviso: no Godot, a imagem achata com o contorno junto e fica mais fina que no quadro do Weasel.
 
 O Furão, o Chefe, o Cavaleiro, o Fantasma e um lagarto de teste ([`test/casos/esqueleto.weasel`](test/casos/esqueleto.weasel)) foram abertos no Godot 4.7.2 e comparados quadro a quadro com o Weasel: ficam iguais, em todas as direções, com as pernas, a capa e o corpo do Fantasma dobrando no próprio Godot.
 

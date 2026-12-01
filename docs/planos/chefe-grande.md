@@ -1,6 +1,6 @@
 # Personagem grande no Godot: o peso das folhas, o `--move` e o esqueleto
 
-**Situação:** itens 1 e 2 feitos na 1.120.0, item 3 (a folha apertada, `pack=tight`) na 1.121.0 (01/12/2026, veja "Como ficaram" no fim); o item 4 (o brilho no esqueleto) espera você.
+**Situação:** feito (01/12/2026). Itens 1 e 2 na 1.120.0, item 3 (a folha apertada, `pack=tight`) na 1.121.0, item 4 (o aviso da peça que achata no esqueleto) na 1.122.0. Veja "Como ficaram" no fim.
 
 **Origem:** escrito pelo Claude no projeto ZombieEscapeRoom, ao desenhar o Carcereiro, o primeiro
 chefe (`arte/chefes/carcereiro/`). Ele tem o dobro da altura do soldado, as três vistas e 7
@@ -110,3 +110,24 @@ deram trabalho ou deixaram o resultado pesado.
 - **O `--diff` e o `--godot-check`:** o `--diff` de folhas lê o `margin` do `.tres` e monta cada quadro do tamanho de sempre. O `--godot-check` diz "com os quadros recortados (pack=tight)" na linha das texturas. Os avisos de 4096 lembram a palavra.
 - **Diferente do planejado:** o plano pensava no recorte só para os adesivos; a análise levou para a base e as folhas inteiras também, e o `-f godot` entrou junto, para a linha de comando e o editor saírem iguais. A palavra ficou só no arquivo (sem `--pack` na linha de comando): o comando de exportar fica o mesmo.
 - **Achado de passagem (fora deste item):** no `--overlay -f godot` (e `-f sheet`) sem `--transparent`, a conferência das combinações de adesivos compara a folha, que saiu com o fundo, com a soma desenhada sem fundo. Por isso dá um aviso falso, com o quadro inteiro diferente. Isso já acontecia antes da 1.121.0, e na cena (`.tscn`), que sai sempre transparente, não acontece. **Consertado na 1.121.1:** a soma desenhada sai com o mesmo fundo da folha, e o aviso do `-f godot` dá os mesmos números da cena (416 e 625 pontos no boneco do teste, em vez de 21402 e 65397).
+
+## Como ficou o item 4 (1.122.0, 01/12/2026)
+
+O protótipo (em `.claude/prototipos/brilho`) mudou o item. O Carcereiro foi exportado com `rig=bones` (`-s 0.5`). Depois, os 222 quadros foram fotografados no Godot 4.7.2 e comparados com os do Weasel, deixando cada ponto andar 1 para qualquer lado (assim, a borda que o filtro do Godot desloca não conta).
+
+- **O brilho (`glow=`) já sai no esqueleto.** As peças levam o brilho desenhado: os olhos, os olhos fortes e o aviso vermelho estão na folha de peças. No Godot, nos olhos e na ponta do pé de cabra, a foto bate com o quadro do Weasel. A peça a mais com o brilho não foi feita: não faz falta.
+- **De lado, no golpe erguido, a cabeça não deforma.** O `attack_right` 6 bate com o Weasel. As matrizes dos ossos que o esqueleto manda para o Godot (giro, escala e `skew`) são iguais às do Weasel em todos os ossos, conferido em três animações.
+- **A diferença de verdade está em outro lugar:** nas costas (`_up`) e na queda de frente, quando um osso achata muito. A mão e o pé de cabra apontados para quem olha ficam com 10% a 14% da grossura. O Godot achata a imagem pronta com o contorno junto, e a peça vira um fio. O Weasel desenha a forma de novo, com o contorno inteiro.
+  - **Medido** (pontos diferentes por quadro, contra quanto o osso mais achatado ficou):
+
+    | O osso mais achatado | Quadros | Média de pontos diferentes |
+    |---|---|---|
+    | 70% ou mais | 96 | 2 |
+    | 50% a 70% | 40 | 15 |
+    | 35% a 50% | 20 | 52 |
+    | 20% a 35% | 15 | 78 |
+    | menos de 20% | 51 | 177 |
+
+  - Não é o `pitch` passar de 90°, como o plano pensava: o que conta é quanto a peça achata.
+- **O que foi feito:** o aviso. Nas três vistas, uma peça que achata a menos de um terço da grossura (0,35) dá aviso na exportação com esqueleto, com os ossos, o quanto achatam e as animações. No Carcereiro, o aviso cita 8 ossos em 9 animações. No caso `vistas_giro` do teste, a lança e o braço do golpe aparecem, a 10% e 12% (a referência nova é `esqueleto_avisos.txt`).
+- **O que fica para depois, se valer a pena:** trocar a imagem da peça quando ela achata (uma imagem desenhada já achatada, como o `turns` faz com as vistas). Não está planejado.

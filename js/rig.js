@@ -419,6 +419,43 @@
       const sg = v[4] < 0 ? -1 : 1;
       return { pos, rot, sc: [v[3], sg * Math.hypot(v[5], v[4])], sk: Math.atan2(-v[5] * sg, v[4] * sg) };
     };
+    // três vistas: o osso que o giro 3D achata muito (o braço apontado para quem olha). A peça é uma imagem pronta, e o
+    // Godot a achata com o contorno junto; o quadro do Weasel desenha a forma de novo, com o contorno inteiro. Medido no
+    // Carcereiro: abaixo de um terço da grossura (0,35), a diferença se vê (docs/planos/chefe-grande.md, item 4)
+    if (an.views || model.has3d) {
+      const FLAT = 0.35, flat = new Map(), withPieces = new Set(parts.filter((p) => p.bone).map((p) => p.bone));
+      // a menor escala da matriz (o quanto a peça achata no lado mais fino), em relação à pose parada
+      const thin = (R, Q) => {
+        const det0 = R[0] * R[3] - R[1] * R[2];
+        if (!det0) return 1;
+        const i0 = R[3] / det0, i1 = -R[1] / det0, i2 = -R[2] / det0, i3 = R[0] / det0;
+        const a = Q[0] * i0 + Q[2] * i1, b = Q[1] * i0 + Q[3] * i1, c = Q[0] * i2 + Q[2] * i3, d = Q[1] * i2 + Q[3] * i3;
+        const t = a * a + b * b + c * c + d * d, det = Math.abs(a * d - b * c);
+        return Math.sqrt(Math.max(0, t / 2 - Math.sqrt(Math.max(0, (t * t) / 4 - det * det))));
+      };
+      for (const a of own) {
+        if (isTurn(a)) continue;
+        for (let f = 0; f < a.frames; f++) {
+          const mats = S.matsFrom(model, S.ikVals(model, S.boneLocal(model, a, f)));
+          for (const b of withPieces) {
+            const R = rest.bones.get(b), Q = mats.get(b);
+            if (!R || !Q) continue;
+            const s = thin(R, Q);
+            if (s >= FLAT) continue;
+            const x = flat.get(b) || { min: 1, anims: [] };
+            x.min = Math.min(x.min, s);
+            if (!x.anims.includes(a.name)) x.anims.push(a.name);
+            flat.set(b, x);
+          }
+        }
+      }
+      if (flat.size) {
+        const bs = [...flat.entries()].sort((p, q) => p[1].min - q[1].min), anims = [...new Set(bs.flatMap(([, x]) => x.anims))];
+        const names = bs.slice(0, 4).map(([b, x]) => `${b} (até ${Math.round(x.min * 100)}%)`);
+        const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} e ${names[names.length - 1]}` : names[0];
+        an.notes.add(`as peças ${bs.length === 1 ? 'do osso' : 'dos ossos'} ${list}${bs.length > 4 ? ` e de mais ${bs.length - 4}` : ''} achatam a menos de um terço da grossura em ${anims.length} animaç${anims.length === 1 ? 'ão' : 'ões'} (${anims.slice(0, 3).join(', ')}${anims.length > 3 ? '…' : ''}): no esqueleto, a imagem pronta achata e o contorno afina junto, e o quadro do Weasel desenha a forma de novo, com o contorno inteiro. Confira esses quadros no Godot, ou use a cena por quadros (--no-rig)`);
+      }
+    }
     const samples = new Map();
     for (const a of own) {
       const sub = Math.max(1, Math.ceil(RATE / a.fps)), n = a.frames * sub, rows = [], cl = clothAt(a);

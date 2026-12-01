@@ -559,7 +559,15 @@ Atirador (CharacterBody2D)
 - Um osso que nenhuma animação mexe fica livre para o código do jogo: `$Visual/Esqueleto/corpo/cabeca.rotation = …` faz a cabeça olhar para o mouse.
 - Caixas, pontos, eventos, `tocar()` e as animações espelhadas funcionam como na cena por quadros.
 
-**Cuidado:** os giros em 3D do [capítulo 14](14-profundidade.md) (`yaw=`, `pitch=`, `z=` e `iso`) não cabem nos ossos do Godot. Com eles, `rig=bones` dá aviso: exporte por quadros. Nas [três vistas](17-jogo-tres-vistas.md), sim: o giro em 3D vira o giro, a escala e o `skew` de cada `Bone2D`, a ordem que troca vira o `z_index` das peças, e o `turns` mostra e esconde as peças de cada vista.
+**Cuidado:** os giros em 3D do [capítulo 14](14-profundidade.md) (`yaw=`, `pitch=`, `z=` e `iso`) não cabem nos ossos do Godot. Com eles, `rig=bones` dá aviso: exporte por quadros. Nas [três vistas](17-jogo-tres-vistas.md), sim: o giro em 3D vira o giro, a escala e o `skew` de cada `Bone2D`, a ordem que troca vira o `z_index` das peças, e o `turns` mostra e esconde as peças de cada vista. O brilho das camadas (`glow=`) sai desenhado nas peças.
+
+Nas três vistas, o giro em 3D pode **achatar** uma peça: um braço que aponta para quem olha fica fino. A peça é uma imagem pronta, e o Godot a achata com o contorno junto. O quadro do Weasel, ao contrário, desenha a forma de novo, com o contorno inteiro. Quando uma peça achata a menos de um terço da grossura, a exportação avisa, com os ossos e as animações:
+
+```
+aviso: as peças dos ossos lanca (até 10%) e bracoD (até 12%) achatam a menos de um terço da grossura em 2 animações (attack_down, attack_up): no esqueleto, a imagem pronta achata e o contorno afina junto, …
+```
+
+Confira esses quadros no Godot. Se a peça fina incomodar, use a cena por quadros (`--no-rig`).
 
 ## Para outros motores: sprite sheet e `unity`
 

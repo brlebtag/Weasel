@@ -1,0 +1,1 @@
+as peças dos ossos lanca (até 10%) e bracoD (até 12%) achatam a menos de um terço da grossura em 2 animações (attack_down, attack_up): no esqueleto, a imagem pronta achata e o contorno afina junto, e o quadro do Weasel desenha a forma de novo, com o contorno inteiro. Confira esses quadros no Godot, ou use a cena por quadros (--no-rig)

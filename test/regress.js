@@ -221,6 +221,8 @@ async function drawingCases(file, prefix, svg) {
       else if (f.name.endsWith('.png')) await check(group, 'esqueleto.png', 'png', f.canvas);
       else if (f.name.endsWith('.tscn')) await check(group, 'esqueleto.tscn', 'text', f.text);
     }
+    // os avisos do esqueleto (1.122.0: a peça que o giro 3D achata, docs/planos/chefe-grande.md, item 4)
+    if (pkg.notes.length) await check(group, 'esqueleto_avisos.txt', 'text', pkg.notes.join('\n') + '\n');
   }
 
   // ordem da pintura passo a passo

@@ -1432,7 +1432,7 @@ node cli/weasel.js furao3d.weasel -o godot/furao3d.tscn
 
 A cena tem a `walk_down`, a `walk_right`, a `walk_up` e a `walk_left` (espelhada da direita), e o mesmo para o `idle` e o `attack`. No jogo, `$AnimationPlayer.tocar("walk", velocity)` escolhe a vista pela direção ([capítulo 15](15-jogo-personagem.md#no-jogo-o-ajudante-tocar)).
 
-- **Com `rig=bones`** ([capítulo 16](16-jogo-avancado.md#esqueleto-de-verdade-rigbones-experimental)), o Godot recebe os ossos: a inclinação das `key` vira o `skew` do `Bone2D`, a ordem que troca vira o `z_index` das peças, e as cópias do `turns` são peças que aparecem e somem (`visible`). Cada peça ganha essas trilhas em cada animação, então a cena fica maior: a do guarda tem uns 870 KB.
+- **Com `rig=bones`** ([capítulo 16](16-jogo-avancado.md#esqueleto-de-verdade-rigbones-experimental)), o Godot recebe os ossos: a inclinação das `key` vira o `skew` do `Bone2D`, a ordem que troca vira o `z_index` das peças, e as cópias do `turns` são peças que aparecem e somem (`visible`). Cada peça ganha essas trilhas em cada animação, então a cena fica maior: a do guarda tem uns 870 KB. Uma peça que o giro achata muito (o braço que aponta para quem olha) fica mais fina no Godot do que no quadro do Weasel, porque a imagem achata com o contorno junto: a exportação avisa.
 - **Uma animação escrita à mão numa vista** (`anim walk_up`) vale no lugar da gerada. Ela conta como `walk` no `only=` das caixas e das camadas. Nela, `osso.z=`, `osso.pitch=` e `osso.yaw=` não fazem nada (aviso): o 3D vale nas animações sem direção no nome.
 - **Uma animação combinada (`mix=`)** não sai em cada vista: escreva uma para cada vista, com os nomes gerados (`anim walk_atk_right mix=walk_right,attack_right bones=espada`).
 
@@ -1727,6 +1727,7 @@ As vistas são um jeito de **desenhar menos**, não um 3D completo. Estes são o
 | No jogo de plataforma, sem `lat=`, o lado é adivinhado | pela ordem do desenho, 8 pixels para perto ou para longe | escreva `lat=` |
 | Sem nenhuma camada `view=` | nada muda: `views` sozinho e `osso.z=` avisam | desenhe as vistas |
 | `rig=bones` com `turns` | cada peça ganha trilhas em cada animação, e a cena cresce (o guarda: 870 KB) | use `rig=frames`, ou poucos `turns` |
+| `rig=bones`: a peça achata a menos de um terço (aviso) | no Godot, a imagem achata com o contorno junto, e a peça fica mais fina que no quadro do Weasel | confira no Godot, ou use `rig=frames` (`--no-rig`) |
 
 E no editor:
 

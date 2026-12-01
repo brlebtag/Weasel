@@ -2928,7 +2928,7 @@ key 4 pe=0,-4 pe.z=12
 - **O pé no chão:** em cada quadro, o Weasel mede o ponto mais baixo das peças da vista principal; se ele afundar mais de 1 pixel abaixo do desenho parado, avisa.
 - Uma animação com direção no nome (`walk_up`) escrita à mão vale no lugar da gerada, e conta como a sem direção (`walk`) no `only=`.
 - Com os dois lados desenhados (`view=right` e `view=left`), nada sai espelhado no Godot.
-- Com `godot rig=bones`, o giro vira o giro, a escala e o `skew` de cada `Bone2D`, a ordem que troca vira o `z_index` das peças, e o `turns` mostra e esconde as peças.
+- Com `godot rig=bones`, o giro vira o giro, a escala e o `skew` de cada `Bone2D`, a ordem que troca vira o `z_index` das peças, e o `turns` mostra e esconde as peças. Uma peça que o giro achata a menos de um terço da grossura dá aviso: no Godot, a imagem achata com o contorno junto.
 - O `--info` mostra a câmera, a profundidade de cada osso e de onde veio, o ângulo das diagonais, a grossura, de onde veio a direção de cada osso (`aponta`), as juntas desenhadas (`junta de lado`, `junta de costas`), o pé no chão em cada quadro, as animações geradas, onde a ordem troca (quem passa na frente de quem, e em que quadros) e, com `turns`, o desenho de cada quadro (`vira`).
 
 **Cuidado:**

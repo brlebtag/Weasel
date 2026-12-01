@@ -1,0 +1,1 @@
+a virada (turn) sai quadro a quadro numa peça só ("virada"): enquanto ela toca, as outras peças se escondem

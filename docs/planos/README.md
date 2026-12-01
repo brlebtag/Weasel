@@ -14,7 +14,6 @@ Antes de fazer qualquer item, a proposta é explicada de novo, e o trabalho só 
 
 | Plano | Em uma frase | Situação |
 |---|---|---|
-| [Personagem grande no Godot](chefe-grande.md) | o `--move` que não move o `use` sem posição, o peso e o tamanho das folhas no Godot (o aviso acima de 4096 de lado), o adesivo e a folha recortados, e o brilho no esqueleto | proposta de 01/12/2026, do projeto ZombieEscapeRoom; itens 1 e 2 feitos na 1.120.0, o 3 (`pack=tight`) na 1.121.0; o 4 espera você |
 | [O tileset conferido no Godot](tileset-no-godot.md) | o `--godot-check` de um TileSet, e um personagem de outro arquivo dentro de um desenho (a sala de amostra) | proposta de 01/12/2026, do projeto ZombieEscapeRoom; analisada no mesmo dia; esperando você |
 | [Bocas por texto](bocas-por-texto.md) | você digita uma frase, em português ou inglês, e o personagem fala (pedido do seu irmão, para o storyboard) | proposta de 12/11/2026, ampliada para inglês em 13/11; esperando você ler o capítulo de filme |
 | [Limpeza da linguagem](limpeza-da-linguagem.md) | tirar o `finish inner=`, trocar nomes que confundem, componentes isolados | esperando você |
@@ -78,6 +77,7 @@ Riscados em 16/11/2026 (2, 5, 8 e 12). No mesmo dia, com a interface decidida, o
 | ✅ [Pose com nome](pose-com-nome.md) | a mesma pose (a mira) em várias animações, escrita uma vez: `key 0 expr=mira`, com a parte de cada vista no próprio `expr` | 1.113.0 (01/12/2026) |
 | ✅ [Posar em 3D no editor](posar-em-3d.md) | animar as três vistas no editor como se anima o 2D: arrastar um osso escreve a `key` em 3D (com o anel do `yaw`), as vistas lado a lado enquanto posa, o painel Pose (só nesta vista e as poses com nome) e os anéis na Vistas em 3D | 1.114.0 a 1.117.0 (01/12/2026; a etapa 3 com protótipo antes; a 5 já existia) |
 | ✅ [O osso que não muda nada](osso-que-nao-muda.md) | a Vistas em 3D diz por que girar um osso não muda a tela (as peças de cada vista, a `key … view=`, o nada à mostra) e acende nas placas o que segue o osso | 1.118.0 e 1.119.0 (01/12/2026) |
+| ✅ [Personagem grande no Godot](chefe-grande.md) | o `--move` do `use` sem posição, a memória de vídeo e o aviso acima de 4096, a folha apertada (`pack=tight`) e o aviso da peça que achata no esqueleto | 1.120.0 a 1.122.0 |
 
 A fila combinada de 10/11/2026 (ajudante do Godot, contas novas, folha de conferência e transições) está toda feita.
 
