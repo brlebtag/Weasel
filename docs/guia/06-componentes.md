@@ -592,6 +592,7 @@ A ficha completa está na [referência](20-referencia.md#variant).
 - Um nome que não está na `palette` dá aviso e vira um nome novo: um erro de digitação (`variant noite cue=#000`) aparece no `--check`.
 - Uma cor que copia outra (`sombra=cabelo`, do [capítulo 3](03-cores.md#um-nome-que-copia-outro-sombracabelo)) copiou a cor antes da variante. Então `variant ruivo cabelo=#c4512b` muda o cabelo e não muda a sombra. Para trocar as duas, cite as duas.
 - No `show=` e no `hide=`, um nome que não existe dá aviso.
+- Um nome que é forma **e** camada troca as duas: `hide=botao` esconde a forma `botao` e a camada `botao` inteira. Uma forma que o `show=` mostra numa camada escondida (pela própria variante, ou por um `layer … hidden`) não aparece, e o Weasel avisa. Dê nomes diferentes à forma e à camada, ou mostre a camada também.
 - O que some continua valendo para recortar com `clip=` e `cut=`, como qualquer forma `hidden`.
 
 ## Juntando tudo

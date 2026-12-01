@@ -79,6 +79,7 @@ Riscados em 16/11/2026 (2, 5, 8 e 12). No mesmo dia, com a interface decidida, o
 | ✅ [Personagem grande no Godot](chefe-grande.md) | o `--move` do `use` sem posição, a memória de vídeo e o aviso acima de 4096, a folha apertada (`pack=tight`) e o aviso da peça que achata no esqueleto | 1.120.0 a 1.122.0 |
 | ✅ [O tileset conferido no Godot](tileset-no-godot.md) | o `--godot-check` de um TileSet (os blocos, a colisão, os nomes e um `TileMapLayer`), e o personagem na fase de teste com um filme de um quadro | 1.123.0 |
 | ✅ [A forma recortada e a ordem](recorte-e-ordem.md) | o aviso quando uma forma escrita entre a base e a recortada (`clip=` na forma) pinta por cima dela, e o `--contact` sem animação apontando para o `--vary variant=all` | 1.124.0 |
+| ✅ [A variante que mostra o que ela mesma esconde](variante-que-se-desfaz.md) | o aviso quando o `show=` de uma variante (ou de uma soma `a+b`) mostra uma forma numa camada escondida | 1.125.0 |
 
 A fila combinada de 10/11/2026 (ajudante do Godot, contas novas, folha de conferência e transições) está toda feita.
 

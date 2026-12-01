@@ -1312,7 +1312,7 @@ ellipse estrela 240,40 4 c=#ffffff hidden
 - Duas variantes ao mesmo tempo: `--variant estagio2+apagada` (e `variant=estagio2+apagada` no `actor`) aplica as duas, na ordem escrita. O `show=` e o `hide=` se juntam (o que a última diz de uma peça vale), e uma cor que as duas trocam por valores diferentes fica com a da última, com um aviso.
 - A variante troca a `palette` antes de qualquer cor ser usada: chega aos gradientes, aos padrões, ao fundo, às luzes e às formas. Mas não chega às cores do `art` (`paper=`, `c=`, `inks=`).
 - Uma cópia (`variant noite sombra=ceu`) pega o valor final de `ceu`, com todas as linhas `palette`.
-- No `show=` e no `hide=`, um nome que não existe dá aviso. Um nome que é forma e camada troca as duas. Eles valem também dentro dos componentes.
+- No `show=` e no `hide=`, um nome que não existe dá aviso. Um nome que é forma e camada troca as duas. Uma forma que o `show=` mostra numa camada que fica escondida nessa variante (pelo `hide=` dela, ou por um `layer … hidden` que ela não mostra) não aparece, e dá aviso; numa soma (`a+b`), também quando uma parte mostra a forma e outra esconde a camada. Eles valem também dentro dos componentes.
 - Uma palavra a mais (`variant noite clara`) não dá aviso: o Weasel não liga para ela. A única palavra que ele entende é `sheet`.
 - Num filme, o `--variant` não vale: escolha a versão de cada ator com `variant=` no `actor` ou com `at ator.variant=`.
 

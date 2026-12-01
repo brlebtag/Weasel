@@ -1,0 +1,9 @@
+canvas   120 × 130, fundo transparente
+variantes apertado, festa, noite
+camadas  4
+  sombra           1 item(ns)
+  botao            4 item(ns)
+  enfeite          1 item(ns)  hidden
+  brilho           1 item(ns)
+formas   7 (3 ocultas)
+animações nenhuma

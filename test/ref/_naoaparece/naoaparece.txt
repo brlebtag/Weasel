@@ -37,3 +37,12 @@ sem erros (só avisos).
 a ordem do clip=: saída 0
 test/casos/recorte_ordem.weasel:12:6: aviso: a forma "vao_chao" fica por cima de "folha" (linha 14) e "faixa" (linha 15), que vêm depois dela no arquivo: o que é recortado em "vao" (clip=vao) é pintado logo depois da base (linha 10), e não na linha em que está escrito. Escreva esta forma antes da base, ou numa camada de cima, ou recorte-a também (clip=vao)
 sem erros (só avisos).
+--check: saída 0
+test/casos/variante_desfeita.weasel:24:34: aviso: variant apertado: o show= mostra botao_baixo e anel_baixo, mas elas ficam na camada botao, que esta variante esconde (o hide=botao vale para a forma e para a camada com esse nome), e não aparecem. Dê outro nome à camada (ou à forma botao), para o hide= esconder só a forma
+test/casos/variante_desfeita.weasel:25:15: aviso: variant festa: o show= mostra chapeu, mas ela fica na camada enfeite, que está escondida (layer enfeite hidden), e não aparece. Mostre a camada também (show=enfeite)
+sem erros (só avisos).
+--variant festa+noite --check: saída 0
+test/casos/variante_desfeita.weasel:24:34: aviso: variant apertado: o show= mostra botao_baixo e anel_baixo, mas elas ficam na camada botao, que esta variante esconde (o hide=botao vale para a forma e para a camada com esse nome), e não aparecem. Dê outro nome à camada (ou à forma botao), para o hide= esconder só a forma
+test/casos/variante_desfeita.weasel:25:15: aviso: variant festa: o show= mostra chapeu, mas ela fica na camada enfeite, que está escondida (layer enfeite hidden), e não aparece. Mostre a camada também (show=enfeite)
+test/casos/variante_desfeita.weasel:25:15: aviso: na soma festa+noite, variant festa: o show= mostra luz, mas ela fica na camada brilho, que a variante noite esconde inteira (hide=brilho), e não aparece. Para as duas juntas, a noite pode esconder só as formas (hide= com os nomes delas), ou dê outro nome à camada
+sem erros (só avisos).

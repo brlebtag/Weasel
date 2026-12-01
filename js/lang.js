@@ -2685,6 +2685,56 @@
         for (const n of a.text.split(',').filter(Boolean)) if (!m.layerMap.get(n) && !m.named.get(n)) bad(v.st, a, `${k}: "${n}" não é forma nem camada`, 'warn');
       }
     }
+    // a forma que o show= mostra numa camada que fica escondida na mesma variante: pelo hide= dela (um nome que é forma e
+    // camada esconde as duas) ou por um layer … hidden que ela não mostra. A forma não aparece
+    // (docs/planos/variante-que-se-desfaz.md). lost(shows, hides, ownL): Map(camada → [nomes das formas])
+    const namesOf = (v, k) => (v.st.attrs.get(k) ? v.st.attrs.get(k).text.split(',').filter(Boolean) : []);
+    const lostIn = (shows, hides, hiddenL) => {
+      const out = new Map();
+      for (const n of shows) {
+        if (hides.has(n)) continue;
+        for (const e of m.named.get(n) || []) {
+          const L = e.layer;
+          if (!L || !hiddenL(L)) continue;
+          if (!out.has(L)) out.set(L, []);
+          if (!out.get(L).includes(n)) out.get(L).push(n);
+        }
+      }
+      return out;
+    };
+    const and = (list) => (list.length > 1 ? `${list.slice(0, -1).join(', ')} e ${list[list.length - 1]}` : list[0]);
+    // why(L): [o porquê, o que fazer]
+    const lostSay = (lost, why) => [...lost].map(([L, ns]) => { const [r, fix] = why(L); return `o show= mostra ${and(ns)}, mas ${ns.length > 1 ? 'elas ficam' : 'ela fica'} na camada ${L.name}, ${r}, e não ${ns.length > 1 ? 'aparecem' : 'aparece'}. ${fix}`; }).join('; ');
+    const flagged = new Set();
+    for (const v of variantStmts) {
+      const shows = namesOf(v, 'show'), hides = new Set(namesOf(v, 'hide')), showSet = new Set(shows);
+      if (!shows.length) continue;
+      const lost = lostIn(shows, hides, (L) => hides.has(L.name) || (L.hidden && !showSet.has(L.name)));
+      if (!lost.size) continue;
+      for (const [L, ns] of lost) for (const n of ns) flagged.add(`${v.name}|${L.name}|${n}`);
+      // com o mesmo nome de uma forma, o hide= esconde as duas: o jeito é outro nome; só camada, ela saiu da lista de propósito
+      const why = (L) => (!hides.has(L.name) ? [`que está escondida (layer ${L.name} hidden)`, `Mostre a camada também (show=${L.name})`]
+        : m.named.get(L.name) ? [`que esta variante esconde (o hide=${L.name} vale para a forma e para a camada com esse nome)`, `Dê outro nome à camada (ou à forma ${L.name}), para o hide= esconder só a forma`]
+          : [`que esta variante esconde (hide=${L.name})`, `Tire a camada do hide= e esconda só as formas, ou ponha as formas mostradas noutra camada`]);
+      bad(v.st, v.st.attrs.get('show'), `variant ${v.name}: ${lostSay(lost, why)}`, 'warn');
+    }
+    // a soma (a+b): uma parte mostra a forma, e outra esconde a camada dela (cada parte sozinha já foi conferida acima)
+    if (chosenStmts.length > 1) {
+      const hides = new Map(), shownL = new Set();
+      for (const v of chosenStmts) {
+        for (const n of namesOf(v, 'show')) { hides.delete(n); shownL.add(n); }
+        for (const n of namesOf(v, 'hide')) { hides.set(n, v.name); shownL.delete(n); }
+      }
+      for (const v of chosenStmts) {
+        const later = chosenStmts.slice(chosenStmts.indexOf(v) + 1), hiddenAfter = new Set(later.flatMap((x) => namesOf(x, 'hide')));
+        const shows = namesOf(v, 'show').filter((n) => !hiddenAfter.has(n));
+        const lost = lostIn(shows, new Set(), (L) => hides.has(L.name) || (L.hidden && !shownL.has(L.name)));
+        for (const [L, ns] of [...lost]) { const keep = ns.filter((n) => !flagged.has(`${v.name}|${L.name}|${n}`)); if (keep.length) lost.set(L, keep); else lost.delete(L); }
+        if (!lost.size) continue;
+        const why = (L) => (hides.has(L.name) ? [`que a variante ${hides.get(L.name)} esconde inteira (hide=${L.name})`, `Para as duas juntas, a ${hides.get(L.name)} pode esconder só as formas (hide= com os nomes delas), ou dê outro nome à camada`] : [`que está escondida (layer ${L.name} hidden)`, `Mostre a camada também (show=${L.name})`]);
+        bad(v.st, v.st.attrs.get('show'), `na soma ${chosen.join('+')}, variant ${v.name}: ${lostSay(lost, why)}`, 'warn');
+      }
+    }
     for (const v of chosenStmts) {
       for (const k of ['show', 'hide']) {
         const a = v.st.attrs.get(k);

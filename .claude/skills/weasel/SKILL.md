@@ -78,7 +78,7 @@ line meio c=ouro w=1 : 100,28 140,28                 # linha reta
 | canto vivo no contorno | `join=miter` (ou `bevel`, cortado); o padrão é redondo |
 | traço de desenho à mão | `rough=força,tamanho` na forma (`rough=2,14`) ou na `layer`; `boil=2` faz o traço ferver numa animação |
 | um sorteio que sai sempre igual | `rand(i)` (de 0 a 1) ou `rand(i,a,b)`; para outra versão, some um `let seed` dentro: `rand(i+seed*100)` |
-| outra cor ou outro estado da mesma peça | `variant hover ouro=#f0d48a`; `hide=` e `show=` trocam peças |
+| outra cor ou outro estado da mesma peça | `variant hover ouro=#f0d48a`; `hide=` e `show=` trocam peças (não dê à forma o nome da camada dela: o `hide=` esconderia as duas) |
 | uma peça que só uma animação mostra (o clarão, a arma sacada) | `hidden` na forma ou na camada, e `key 2 clarao.show=1` nessa animação: a pose parada e as outras animações ficam sem ela |
 | texto provisório, que não sai no asset | uma camada `layer textos guide` (aparece no editor e com `--guides`) |
 | recortar por dentro ou furar | `clip=forma` (na camada) e `cut=forma` (na forma ou na camada) |

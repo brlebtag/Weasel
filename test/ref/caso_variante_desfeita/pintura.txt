@@ -1,0 +1,4 @@
+ellipse s @0.000 +0.868
+ellipse botao @0.868 +0.868
+ellipse anel @1.736 +0.837
+total 2.573

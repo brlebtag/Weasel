@@ -1,0 +1,26 @@
+# Caso de teste da variante que mostra o que ela mesma esconde (1.125.0, docs/planos/variante-que-se-desfaz.md): o
+# botão redondo do HUD. A camada e a forma de cima se chamam botao; o hide=botao da variante apertado esconde as duas,
+# e o show= mostra o botão de baixo dentro da camada escondida: ele não aparece, e o parse avisa. O chapéu da festa
+# fica numa camada hidden que a variante não mostra: também avisa. A noite esconde a camada inteira do chapéu: sozinha
+# ela não avisa, mas na soma festa+noite o chapéu some (o teste do aviso lê a soma também).
+canvas 120 130 bg=none
+palette ink=#141418 line=4 traco=2 painel=#3a4a40 osso=#e8e0c8 sombra=#00000060 festa=#c03030
+
+layer sombra
+ellipse s 60,66 58 c=sombra
+
+layer botao
+ellipse botao 60,60 58 c=painel ink=line
+ellipse anel 60,60 54 c=none ink=traco inkc=osso
+ellipse botao_baixo 60,64 58 c=painel ink=line hidden
+ellipse anel_baixo 60,64 54 c=none ink=traco inkc=osso hidden
+
+layer enfeite hidden
+rect chapeu 40,2 40,10 c=festa
+
+layer brilho
+ellipse luz 44,40 10,6 c=osso hidden
+
+variant apertado hide=botao,anel show=botao_baixo,anel_baixo
+variant festa show=chapeu,luz
+variant noite hide=brilho

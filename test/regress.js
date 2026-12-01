@@ -1353,6 +1353,12 @@ async function unseenCase() {
   // dela; o trilho, fora da parte recortada, e a luz, recortada também, não avisam
   const ro = spawnSync(process.execPath, [CLI, 'test/casos/recorte_ordem.weasel', '--check'], { encoding: 'utf8', env, cwd: ROOT });
   lines.push(`a ordem do clip=: saída ${ro.status}`, ...(ro.stderr + ro.stdout).split(/\r?\n/).filter((l) => l && !/^\s+\d* ?\|/.test(l)));
+  // 1.125.0 (variante-que-se-desfaz.md): o show= que mostra uma forma numa camada escondida pela própria variante (o
+  // nome que é forma e camada) ou por um layer … hidden; na soma festa+noite, a noite esconde a camada da luz
+  for (const args of [['test/casos/variante_desfeita.weasel', '--check'], ['test/casos/variante_desfeita.weasel', '--variant', 'festa+noite', '--check']]) {
+    const rv = spawnSync(process.execPath, [CLI, ...args], { encoding: 'utf8', env, cwd: ROOT });
+    lines.push(`${args.slice(1).join(' ')}: saída ${rv.status}`, ...(rv.stderr + rv.stdout).split(/\r?\n/).filter((l) => l && !/^\s+\d* ?\|/.test(l)));
+  }
   await check('_naoaparece', 'naoaparece.txt', 'text', lines.join('\n') + '\n');
 }
 
