@@ -1088,3 +1088,10 @@ pre.ex u { color: var(--num); text-decoration: none; }
 .pose-item code { font-family: var(--mono); color: var(--text); }
 .pose-save { gap: 6px; margin-top: 6px; }
 .pose-save .pose-name { flex: 1; min-width: 0; }
+
+/* os anéis do osso escolhido na Vistas em 3D (js/ui-3d.js): o giro, o pitch e o yaw */
+.v3-ring { fill: none; stroke-width: 2.4; opacity: .85; pointer-events: none; }
+.v3-ring.on { stroke-width: 4; opacity: 1; }
+.v3-ring-rot { stroke: #4c8dff; }
+.v3-ring-pitch { stroke: #e5484d; }
+.v3-ring-yaw { stroke: #2fbf71; }

@@ -1,6 +1,6 @@
 # Posar em 3D no editor: animar as três vistas como se anima o 2D
 
-**Situação:** proposta de 01/12/2026. As etapas 1, 2 e 4 saíram na 1.114.0, 1.115.0 e 1.116.0 (veja "Como ficou"); a etapa 3 (os anéis na Vistas em 3D) espera você. A etapa 5 já existia.
+**Situação:** proposta de 01/12/2026. **pronto.** As etapas 1, 2, 4 e 3 saíram da 1.114.0 à 1.117.0 (veja "Como ficou"); a etapa 5 já existia.
 
 **Origem:** pedido seu, depois do 3D (as três vistas, a `key … view=` e o `expr`): poder editar as poses em 3D no editor web e fazer a animação como no 2D.
 
@@ -74,6 +74,14 @@ Conferir se a linha do tempo da animação base mostra as `key` de `osso.z=`, `o
 - **Guardar:** as `key` do quadro (a do 3D e as `key … view=`) viram `expr nome …` antes da `anim`, sem `ease=` e `expr=`. Conferido: o quadro 3 do `melee` virou `expr golpe_alto bracoD.pitch=165 antebracoD.pitch=55 …`, sem erro; o quadro 4, sem `key`, avisa.
 - **Achado no caminho:** desde a 1.114.0, o posar das vistas escrevia na primeira linha `key` do quadro, e ela podia ser uma `key … view=`: um valor do 3D iria parar na linha de uma vista. Agora a escrita separa as linhas com `view=` das sem.
 - **O que mudou em relação ao planejado:** o "Pôr" tira da linha o que a expressão manda (o plano só falava em escrever `expr=`), e o "Guardar" guarda as `key` do quadro, e não os ossos do Testar ossos (o posar direto não deixa teste para guardar).
+
+## Como ficou a etapa 3 (1.117.0, 01/12/2026)
+
+- **O protótipo** (`.claude/prototipos/posar/aneis.js`, fora do git): a dúvida era se o eixo de cada anel é o eixo certo. Pela conta do [js/views.js](../../js/views.js) (o osso gira `yaw · pitch · giro`, dentro do giro do pai), o eixo do `yaw` é o y do pai, o do `pitch` é o x depois do `yaw`, e o do giro é o z depois dos dois. Medido no herói, com o pai girado em 3D (quatro ossos, quadros 1 a 4 do `attack`, os três anéis, +25 e −40 graus, 96 giros): a ponta girada pelo Weasel e a girada em volta do eixo do anel diferem em menos de 10⁻¹³ pixel, e o pivô fica parado. Então girar pelo anel é exato, e o sentido também (a mão direita, de e1 para e2).
+- **Os anéis** ([js/ui-3d.js](../../js/ui-3d.js)): com uma animação no player, parado, o osso escolhido ganha três anéis em volta da bolinha, cada um no plano do seu giro (azul, o giro; vermelho, o `pitch`; verde, o `yaw`), com uns 34 pixels de raio. Num jogo de plataforma, o giro e o `pitch` são o mesmo eixo, e fica só o vermelho. O anel debaixo do mouse acende, e a barra diz o que ele faz.
+- **O arraste:** o mouse vira um ângulo no plano do anel (a projeção dele na tela); visto de perfil, o arraste anda ao longo da linha. O valor anda sem pular uma volta, com Shift de 15 em 15, e a barra mostra o valor e quanto mudou. A prévia é a do posar das vistas (`A.pose3.begin`, `set`, `end`, em [js/app.js](../../js/app.js)): o boneco e as placas acompanham (a Vistas em 3D refaz as placas com a pose do teste); ao soltar, a `key` vai para a animação base, com um Ctrl+Z. Fora dos anéis, arrastar continua girando a câmera.
+- **Conferido no editor** (o herói, quadro 2 do `attack`, o `bracoD`): arrastar ao longo de cada anel escreveu `bracoD.yaw=43.4` (45° do anel, visto quase de perfil), `bracoD.pitch=145.5` (+60,5 por 60°) e `bracoD=0,0,30.1` (+30,1 por 30°) na `key 2`, e cada Ctrl+Z voltou a linha como estava. Nenhum erro no console.
+- **O que mudou em relação ao planejado:** nada no jeito. Um anel visto bem de perfil conta pelo comprimento do arraste, e não pelo ângulo (a diferença dos 43,4 para os 45 do `yaw`).
 
 ## No Weasel e no jogo
 

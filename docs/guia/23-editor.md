@@ -429,6 +429,7 @@ Num desenho com três vistas ([capítulo 17](17-jogo-tres-vistas.md)), **Exibir 
 - **A barra de cima:** **Por fora** olha de lado e de cima; **De cima** mostra para onde cada osso vai (a espada que desce para a frente, o pé que avança); um botão para cada vista desenhada (**de frente**, **de lado**, **de costas**, **3/4**…) gira até ela e mostra só aquela vista, com as bolinhas em cima das peças; **Câmera do jogo** olha com a inclinação do `views tilt=`, na vista que o player está tocando. **Ctrl+0** alinha com a vista principal.
 - **Clique num osso:** a barra diz a profundidade dele, de onde ela veio e para onde ele aponta; o código vai até a linha do `bone`, e a vista desenha em amarelo o caminho da ponta dele na animação do player, com os números dos quadros.
 - O boneco segue o player: a animação base (`walk`) do que está tocando, no mesmo quadro.
+- **Os anéis:** com o player parado numa animação e um osso escolhido, três anéis em volta dele giram o osso em 3D (azul, o giro; vermelho, o `pitch`; verde, o `yaw`). Arrastar em volta mostra a pose no boneco e nas placas; ao soltar, a `key` vai para a animação base ([capítulo 17](17-jogo-tres-vistas.md#vistas-em-3d)).
 
 ## Comparar vistas
 

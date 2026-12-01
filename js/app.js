@@ -6873,6 +6873,13 @@
       onlyView: (on) => { if (on === undefined) return st.onlyView; st.onlyView = !!on; draw(); return st.onlyView; },
       apply: (name) => applyExpr(name),
       save: (name) => saveExpr(name),
+      // os anéis da Vistas em 3D (etapa 3): começar o giro de um osso, mudar o valor (o teste mostra), terminar (escreve
+      // a key na animação base, como o posar das vistas, com um Ctrl+Z para o gesto)
+      begin: (bone) => { if (!poseCtx() || !st.model.bones.has(bone)) return false; st.bt.vals.clear(); st.bt.at = testKey(); st.pose = { p3: true, test: true, bone, moved: false, mode: 'ring' }; return true; },
+      vals: (bone) => testVals(bone),
+      set: (bone, part) => { if (!(st.pose && st.pose.p3)) return; st.pose.moved = true; setTest(bone, part); },
+      end: () => { const d = st.pose; if (!(d && d.p3)) return; if (d.moved) writeTest(true); st.bt.vals.clear(); st.pose = null; draw(); },
+      testing: () => !!(st.pose && st.pose.p3 && st.bt.vals.size),
     },
     boneTest: {
       on: () => testOn(),

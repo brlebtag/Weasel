@@ -1581,6 +1581,8 @@ Com uma animação gerada no player (`walk_right`), a linha do tempo mostra as `
 
 ![A vista Vistas em 3D com o furão, vista de cima, no golpe: o osso da espada escolhido, a barra de baixo com a profundidade dele (14, do side=) e, em amarelo, o caminho da ponta da espada, que vai um pouco para trás e depois para a frente, com o número de cada quadro](fotos/17_vistas3d_cima.png)
 
+**Girar o osso pelos anéis:** com uma animação no player, parado, o osso escolhido ganha três anéis em volta da bolinha: **azul**, o giro; **vermelho**, o `pitch` (levantar e baixar para a frente); **verde**, o `yaw` (virar para um lado e para o outro). Cada anel fica no plano do giro dele, no espaço do osso pai, então girar pelo anel é girar em 3D de verdade, de qualquer ângulo da câmera, e com o pai já girado. Arraste em volta do anel: a barra diz o valor, o boneco e as placas de cada vista acompanham, e ao soltar a `key` vai para a animação base (um **Ctrl+Z** desfaz). Com **Shift**, de 15 em 15. Num jogo de plataforma, o giro e o `pitch` são o mesmo eixo, e fica só o vermelho. Fora dos anéis, arrastar continua girando a câmera.
+
 **De cima** é a melhor vista para conferir a profundidade. Nela, a frente do furão fica para baixo na imagem: a cauda vai para cima (para trás), e a espada vem para baixo no golpe (para a frente). As placas aparecem de lado, como linhas; a placa de frente fica no alto, atrás dele.
 
 ### Comparar vistas
@@ -1723,7 +1725,7 @@ E no editor:
 
 | Limite | O que acontece |
 |---|---|
-| A Vistas em 3D não mostra o Testar ossos | ela segue o player e o código; escreva a `key` para ver o teste em 3D |
+| A Vistas em 3D não mostra o Testar ossos | ela segue o player e o código; escreva a `key` para ver o teste em 3D (o giro pelos anéis dela aparece enquanto você arrasta) |
 | A ponta da haste gira em volta do eixo da vista | com o pai girado em 3D, o giro é aproximado; os campos do painel são exatos |
 | No teste, o `sway`, o `bob`, o `jitter` e o `spring` ficam de fora | as `key` da vista saem só das `key` da base |
 | Não dá para ver a pose parada de lado | os botões de direção precisam de uma animação: crie uma `anim parado frames=1` sem `key` |

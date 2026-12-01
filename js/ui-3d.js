@@ -315,7 +315,7 @@
       if (p) old.delete(id);
       else p = { id, cv: newCanvas('v3-plate') };
       const name = baseName && m.animMap.has(`${baseName}_${v}`) ? `${baseName}_${v}` : null;
-      const pose = name ? S.makePose(m, name, st.frame) : rest;
+      const pose = name ? (testing() && A.viewPose ? A.viewPose(v) : S.makePose(m, name, st.frame)) : rest;
       const layers = new Set(m.layers.filter((L) => L.view === v && !L.hidden));
       Object.assign(p, { view: v, anim: name, box: P, layer: null, lay: null, line: -1, items: null, els: null, kid: null, layerNames: [...layers].map((L) => L.name) });
       const x = sizeCanvas(p, k, 4e6);
@@ -329,7 +329,7 @@
     lays = [];
     const f = ban ? ((Math.round(st.frame) % ban.frames) + ban.frames) % ban.frames : 0;
     const same = VW && VW.m === m && VW.ban === ban;
-    VW = { m, V, ban, base: baseName, frame: f, Wf: ban ? V.world(ban, f) : null, worlds: same ? VW.worlds : null, chosen: VW ? VW.chosen : null, hover: VW ? VW.hover : null, hits: [], lines: new Map([...m.bones.values()].map((b) => [b.line, b.name])) };
+    VW = { m, V, ban, base: baseName, frame: f, Wf: ban ? V.world(ban, f, testing() ? st.bt.vals : undefined) : null, worlds: same ? VW.worlds : null, chosen: VW ? VW.chosen : null, hover: VW ? VW.hover : null, hits: [], lines: new Map([...m.bones.values()].map((b) => [b.line, b.name])) };
     if (VW.chosen && !m.bones.has(VW.chosen)) VW.chosen = null;
     built = { m, key: buildKey(), k };
     syncSel();
@@ -512,6 +512,37 @@
       hits.push({ name: o.b.name, line: o.b.line, q, qt, d: depthOf(B, o.piv) });
     }
     html += `<path class="v3-link" d="${links}"/><g class="v3-bone">${sticks}</g>${dots}`;
+    // os anéis do osso escolhido (docs/planos/posar-em-3d.md, etapa 3): com uma animação no player, parado, três
+    // anéis em volta do pivô, cada um no plano do giro dele, no espaço do pai: o giro (azul, em volta do eixo z do
+    // osso), o pitch (vermelho, o eixo x depois do yaw) e o yaw (verde, o eixo de pé do pai). Arrastar um anel muda
+    // aquele ângulo (é a ordem da conta do js/views.js: yaw · pitch · giro). Num jogo de plataforma, o giro e o pitch
+    // são o mesmo eixo: fica o pitch
+    VW.rings = [];
+    const can = VW.ban && Wf && !st.playing && A.pose3 && A.pose3.ctx(), ch0 = VW.chosen && byName.get(VW.chosen);
+    if (can && ch0) {
+      const I3 = [[1, 0, 0], [0, 1, 0], [0, 0, 1]], D = Math.PI / 180;
+      const mvv = (Mx, v) => [0, 1, 2].map((i) => Mx[i][0] * v[0] + Mx[i][1] * v[1] + Mx[i][2] * v[2]);
+      const mmm = (X, Y) => X.map((r) => [0, 1, 2].map((j) => r[0] * Y[0][j] + r[1] * Y[1][j] + r[2] * Y[2][j]));
+      const rX = (d) => { const c = Math.cos(d * D), s = Math.sin(d * D); return [[1, 0, 0], [0, c, -s], [0, s, c]]; };
+      const rY = (d) => { const c = Math.cos(d * D), s = Math.sin(d * D); return [[c, 0, s], [0, 1, 0], [-s, 0, c]]; };
+      const tv = A.pose3.vals(ch0.b.name), par = ch0.b.parent && Wf.get(ch0.b.parent), PQ = par ? par.Q : I3;
+      const axes = [['yaw', mvv(PQ, [0, 1, 0])], ['pitch', mvv(mmm(PQ, rY(tv.yaw || 0)), [1, 0, 0])]];
+      if (V.main !== 'right') axes.push(['rot', mvv(mmm(PQ, mmm(rY(tv.yaw || 0), rX(tv.pitch || 0))), [0, 0, 1])]);
+      const R = (34 * cam.dist) / cam.F, c = pr(ch0.piv);
+      let rings = '';
+      for (const [k, ax0] of axes) {
+        const ax = unit(ax0);
+        if (!ax || !c) continue;
+        const e1 = unit(cross(ax, Math.abs(ax[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0])), e2 = cross(ax, e1);
+        const pts = [];
+        for (let i = 0; i <= 48; i++) { const t = (i / 48) * Math.PI * 2, p = [0, 1, 2].map((j) => ch0.piv[j] + R * (Math.cos(t) * e1[j] + Math.sin(t) * e2[j])); const q = pr(p); if (q) pts.push(q); }
+        if (pts.length < 10) continue;
+        const ring = { k, ax, e1, e2, piv: ch0.piv, R, c, pts, bone: ch0.b.name };
+        VW.rings.push(ring);
+        rings += `<path class="v3-ring v3-ring-${k}${VW.ringHot === k ? ' on' : ''}" d="M${pts.map(ptS).join('L')}Z"/>`;
+      }
+      html += `<g class="v3-rings">${rings}</g>`;
+    }
     VW.hits = hits;
     // o caminho da ponta do osso escolhido
     const ch = VW.chosen && byName.get(VW.chosen), ws = ch && worldsOf();
@@ -547,6 +578,31 @@
     }
     return best;
   }
+  // o anel no ponto da tela (até 6 px do traço dele), ou null
+  function ringAt(sx, sy) {
+    if (!VW || !VW.rings || !VW.rings.length) return null;
+    let best = null, bd = 6;
+    for (const r of VW.rings) for (let i = 0; i + 1 < r.pts.length; i++) {
+      const a = r.pts[i], b = r.pts[i + 1], ex = b[0] - a[0], ey = b[1] - a[1], L2 = ex * ex + ey * ey;
+      const t = L2 > 1e-9 ? clamp(((sx - a[0]) * ex + (sy - a[1]) * ey) / L2, 0, 1) : 0, d = Math.hypot(a[0] + ex * t - sx, a[1] + ey * t - sy);
+      if (d < bd) { bd = d; best = r; }
+    }
+    return best;
+  }
+  // o ângulo (graus) do ponto da tela no plano do anel, em volta do eixo dele (de e1 para e2, a mão direita). De
+  // perfil (o anel quase uma linha), o arraste anda ao longo da linha
+  function ringAngle(r, B, sx, sy, grab) {
+    const p = (a) => project(B, a[0], a[1], a[2]), c = p(r.piv), at = (e) => { const q = p([0, 1, 2].map((j) => r.piv[j] + r.R * e[j])); return q ? [q[0] - c[0], q[1] - c[1]] : [0, 0]; };
+    const s1 = at(r.e1), s2 = at(r.e2), det = s1[0] * s2[1] - s1[1] * s2[0], mx = sx - c[0], my = sy - c[1];
+    const rs = Math.max(Math.hypot(...s1), Math.hypot(...s2), 1);
+    if (Math.abs(det) > 0.12 * rs * rs) {
+      const a = (mx * s2[1] - my * s2[0]) / det, b = (s1[0] * my - s1[1] * mx) / det;
+      return { deg: Math.atan2(b, a) / (Math.PI / 180), flat: false };
+    }
+    // de perfil: a tangente no ponto em que o anel foi pego, em pixels por grau
+    const g = grab || { a: 0 }, t = g.a * (Math.PI / 180), tx = -Math.sin(t) * s1[0] + Math.cos(t) * s2[0], ty = -Math.sin(t) * s1[1] + Math.cos(t) * s2[1], tl = Math.hypot(tx, ty) || 1;
+    return { deg: g.a + ((mx * tx + my * ty) / tl / rs) / (Math.PI / 180), flat: true };
+  }
   function hoverBone(h) {
     const name = h ? h.name : null;
     if (name !== VW.hover) { VW.hover = name; render(); }
@@ -571,7 +627,9 @@
     hot = null;
     VW = null;
   }
-  const buildKey = () => [st.anim, st.frame, st.show.guides, st.variant, hiddenVer, quantK()].join('|');
+  // (girando um osso pelos anéis, o teste também: as placas e o boneco acompanham o arraste)
+  const testing = () => !!(A.pose3 && A.pose3.testing());
+  const buildKey = () => [st.anim, st.frame, st.show.guides, st.variant, hiddenVer, quantK(), testing() ? JSON.stringify([...st.bt.vals]) : ''].join('|');
 
   // as molduras (o papel de cada camada) e os nomes, com o olho
   function makeFrames() {
@@ -973,11 +1031,25 @@
     if (st.space) st.space.panned = true;
     drag = { x: e.clientX, y: e.clientY, mode: pan ? 'pan' : st.tool === 'zoom' ? 'zoom' : 'orbit', moved: false, yaw: cam.yaw, pitch: cam.pitch, pan: cam.pan.slice(), B: basis() };
     if (pan) space.classList.add('grabbing');
+    // um anel do osso escolhido: o arraste gira o osso (não a câmera)
+    const q0 = !pan && views && VW ? localXY(e) : null, rg = q0 && ringAt(q0[0], q0[1]);
+    if (rg && A.pose3.begin(rg.bone)) {
+      const tv = A.pose3.vals(rg.bone), a0 = ringAngle(rg, drag.B, q0[0], q0[1]);
+      drag.mode = 'ring';
+      drag.ring = rg;
+      drag.a0 = a0.deg;
+      drag.prev = a0.deg;
+      drag.turn = 0;
+      drag.v = tv.v.slice();
+      drag.val0 = rg.k === 'rot' ? tv.v[2] : tv[rg.k] || 0;
+      info.textContent = `${rg.bone} · ${{ rot: 'giro', pitch: 'pitch', yaw: 'yaw' }[rg.k]} ${fmtN(drag.val0)}° · arraste em volta (Shift: de 15 em 15)`;
+      info.hidden = false;
+    }
   });
   space.addEventListener('pointermove', (e) => {
     if (!drag) {
       lastMove = e;
-      if (!hoverRaf) hoverRaf = requestAnimationFrame(() => { hoverRaf = 0; if (lastMove && !drag) { const q = localXY(lastMove); if (views) { if (VW) hoverBone(boneAt(q[0], q[1])); } else setHot(hitAt(q[0], q[1])); } });
+      if (!hoverRaf) hoverRaf = requestAnimationFrame(() => { hoverRaf = 0; if (lastMove && !drag) { const q = localXY(lastMove); if (views) { if (VW) { const rg = ringAt(q[0], q[1]), k = rg ? rg.k : null; if (k !== VW.ringHot) { VW.ringHot = k; render(); } if (rg) { info.textContent = `${rg.bone} · anel do ${{ rot: 'giro', pitch: 'pitch', yaw: 'yaw' }[rg.k]}: arraste em volta para girar (escreve a key ao soltar)`; info.hidden = false; } else hoverBone(boneAt(q[0], q[1])); } } else setHot(hitAt(q[0], q[1])); } });
       return;
     }
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
@@ -987,6 +1059,22 @@
       if (drag.mode === 'orbit') { space.classList.add('grabbing'); solo = null; }
     }
     if (!drag.moved) return;
+    if (drag.mode === 'ring') {
+      const q = localXY(e), r = drag.ring, a = ringAngle(r, drag.B, q[0], q[1], { a: drag.a0 }).deg;
+      // sem pular uma volta: o ângulo anda desde o último ponto
+      let da = a - drag.prev;
+      while (da > 180) da -= 360;
+      while (da < -180) da += 360;
+      drag.turn += da;
+      drag.prev = a;
+      let val = drag.val0 + drag.turn;
+      if (e.shiftKey) val = Math.round(val / 15) * 15;
+      val = Math.round(val * 10) / 10;
+      if (r.k === 'rot') { const v = drag.v.slice(); v[2] = val; A.pose3.set(r.bone, { v }); } else A.pose3.set(r.bone, { [r.k]: val });
+      info.textContent = `${r.bone} · ${{ rot: 'giro', pitch: 'pitch', yaw: 'yaw' }[r.k]} ${fmtN(val)}° (${drag.turn >= 0 ? '+' : ''}${fmtN(val - drag.val0)}) · solte para escrever a key`;
+      info.hidden = false;
+      return;
+    }
     if (drag.mode === 'orbit') {
       // arrastar para a direita gira o desenho para a direita (a câmera vai para a esquerda); nas Vistas em 3D, dá
       // para olhar de cima de tudo (o De cima)
@@ -1004,6 +1092,7 @@
     const d = drag;
     drag = null;
     space.classList.remove('grabbing');
+    if (d.mode === 'ring') { A.pose3.end(); info.hidden = true; return; }
     if (d.moved || !e || e.type === 'pointercancel') return;
     const q = localXY(e);
     if (d.mode === 'zoom') { zoomAt(q[0], q[1], e.altKey ? 0.8 : 1.25); return; }
