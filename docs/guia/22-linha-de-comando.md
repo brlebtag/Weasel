@@ -1036,6 +1036,7 @@ include "estrela.weasel"
 | Opção | O que faz | Valores | Padrão |
 |---|---|---|---|
 | `--set` | o valor de um `let`, no lugar do que está no arquivo | `nome=número`; pode repetir | o do arquivo |
+| `--key` | uma `key` a mais no quadro do `--frame` da animação do `-a`, por cima das do arquivo, sem mexer nele ([capítulo 17](17-jogo-tres-vistas.md#as-duas-mãos-que-se-juntam-views-lateralflat)); numa animação das vistas, vale nas vistas que ela gera. Um erro nela aponta para a linha da `anim`, com `--key:` no texto | a pose, como numa `key`: `"bracoD.pitch=100 maoD=0,0,-10"` | — |
 | `--vary` | uma folha de opções: o desenho uma vez por valor, com o valor embaixo | `nome=a..b` (de 1 em 1), `nome=a..b:passo`, `nome=a,b,c` ou `variant=all` (as variantes lado a lado); no máximo dois `--vary` e 64 desenhos | — |
 
 - O `--vary` sai em PNG ou JPG. Com `-t`, os desenhos ficam sobre um fundo escuro; com `--bg`, sobre essa cor.

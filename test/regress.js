@@ -1639,6 +1639,10 @@ async function poseCase() {
   run([c, '-a', 'golpe_right', '--frames', '--joints=braco,escudo', '-o', o('q.png'), '--quiet']);
   run([c, '--compare', '--joints', 'braco', '-o', o('parada.png'), '--quiet']);
   run([c, '-a', 'golpe_down', '--frame', '1', '--joints', 'braco', '-o', o('um.png'), '--quiet']);
+  // 1.111.0 (item 3): o --key soma uma key ao quadro, sem mexer no arquivo; na animação das vistas, vale nas geradas
+  run([c, '--compare', '-a', 'golpe', '--frame', '2', '--key', 'braco=0,0,-60', '--joints', 'braco', '-o', o('key.png')]);
+  run([c, '-a', 'golpe_right', '--frame', '2', '--key', 'braco=0,0,-60', '--joints', 'braco', '-o', o('key1.png')]);
+  for (const args of [[c, '-a', 'golpe', '--frame', '2', '--key', 'mao=0,0,10', '-o', o('x.png')], [c, '--key', 'braco=1', '-o', o('x.png')], [c, '-a', 'golpe', '--key', '2 braco=1', '-o', o('x.png')], [c, '-a', 'nada', '--key', 'braco=1', '-o', o('x.png')]]) run(args);
   for (const args of [[c, '--compare', '-a', 'nada', '-o', o('x.png')], [c, '--compare', '-a', 'golpe', '--frame', '9', '-o', o('x.png')], [c, '--joints', 'mao', '-o', o('x.png')], [c, '--joints=mao.d', '-o', o('x.png')]]) run(args);
   await check('_pose', 'vistas.png', 'png', cv);
   await check('_pose', 'pose.txt', 'text', lines.join('\n'));

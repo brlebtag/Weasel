@@ -1,6 +1,6 @@
 # Acertar uma pose: as vistas de um quadro lado a lado, a distância entre duas juntas e a pose sem mexer no arquivo
 
-**Situação:** os itens 1 e 2 saíram na 1.110.0 (30/11/2026; veja "Como ficaram os itens 1 e 2"); os itens 3 a 5 esperam você.
+**Situação:** os itens 1 e 2 saíram na 1.110.0, e os itens 3 e 4 na 1.111.0 (30/11/2026; veja "Como ficaram"); o item 5 espera você.
 
 **Origem:** escrito pelo Claude no projeto ZombieEscapeRoom, ao fazer a mira do soldado com as duas mãos (`views tilt=30 lateral=flat`, 1.100.0). O `lateral=flat` funcionou como o capítulo 17 diz: de lado, as mãos se encontram, e só mudaram as vistas de lado das animações que giram com `yaw` (6 animações, todas certas no `--contact`). O trabalho foi achar os números da pose (`bracoD.pitch`, `bracoD.yaw`, `bracoE.yaw`, `maoD.pitch`) que servem nas três vistas ao mesmo tempo: cinco tentativas, cada uma conferida no olho.
 
@@ -76,6 +76,13 @@ key 0 bracoD=0,0,-48 antebracoD=0,0,-50,0.4 maoD=0,0,98,2.5 arma=14,-16 bracoE=0
 - **O que mudou em relação ao planejado:** o lugar do osso é o **meio das peças dele** à mostra naquele quadro (a mão inteira), e não a ponta. Só os ossos com `tip=` ou `spring=` têm a ponta guardada, e escrever `tip=` numa mão mudaria a conta das vistas. Sem peça à mostra, a junta, e a linha diz `(junta)`.
 - **No soldado** (a cópia de hoje): `--compare -a aim --frame 0 --joints maoD,maoE` dá, de frente, as mãos a 24 pixels (o "mão, arma, mão" escrito à mão), de lado a 13 e de costas a 3, num comando, sem script.
 - **O teste** (`_pose`): a folha de um quadro (a imagem fica como referência), as linhas num quadro, com `--frames` e nas vistas paradas, e as mensagens de erro (a animação que as vistas não geram, o quadro que não existe, o osso que não existe, a lista mal escrita).
+
+## Como ficaram os itens 3 e 4 (1.111.0, 30/11/2026)
+
+- **Item 3, `--key`** ([js/lang.js](../../js/lang.js), [cli/weasel.js](../../cli/weasel.js)): `--key "bracoD.pitch=100 bracoD.yaw=40"` entra como uma linha `key` a mais no fim da animação do `-a` (antes da próxima `anim`), no quadro do `--frame`, como se estivesse escrita lá: vale por cima das keys do arquivo. Numa animação das vistas, `-a aim` ou `-a aim_down` (sem uma `anim aim_down` escrita) põem a key na `aim`, e ela vale nas vistas geradas; com a `anim aim_down` escrita à mão, só nela. A linha diz onde a key entrou (`--key: key 2 braco=0,0,-60, na animação golpe`). Um erro nela aponta para a linha da `anim`, com `--key:1:` no texto; as outras linhas continuam com o número certo. Sem `-a`, ou com o quadro escrito no `--key`, a resposta diz o que fazer.
+- **Item 4, a frase, corrigida** (capítulo 17, junto do `lateral=flat`): o `pitch` um pouco acima de 90 levanta a mão até o peito, e a mão girada de volta deixa a arma reta, para **uma** mão; com as duas mãos na frente do corpo, de frente, a vista sai melhor escrita em 2D (`anim mira_down` e o `mix=` para andar mirando).
+- **O que mudou em relação ao planejado:** a frase do item 4 ganhou o caso das duas mãos (do item 5).
+- **O teste** (`_pose`): o `--key` no `--compare` de um quadro e numa vista (as mãos mudam de lugar, em número), o osso que não existe (o erro na linha da `anim`) e o `--key` sem `-a`.
 
 ## No Weasel e no jogo
 

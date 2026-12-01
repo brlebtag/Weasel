@@ -20,6 +20,33 @@ right parada:  braco 67,65
 test/casos/recorte_forma.weasel -a golpe_down --frame 1 --joints braco -o test/out/_pose/um.png --quiet: saída 0
 golpe_down quadro 1:  braco 79,60
 
+test/casos/recorte_forma.weasel --compare -a golpe --frame 2 --key braco=0,0,-60 --joints braco -o test/out/_pose/key.png: saída 0
+golpe_down quadro 2:  braco 88,48
+golpe_right quadro 2:  braco 60,47
+salvo 1358×568, comparar vistas de golpe, quadro 2: down, right
+--key: key 2 braco=0,0,-60, na animação golpe
+
+test/casos/recorte_forma.weasel -a golpe_right --frame 2 --key braco=0,0,-60 --joints braco -o test/out/_pose/key1.png: saída 0
+golpe_right quadro 2:  braco 60,47
+salvo 120×110
+--key: key 2 braco=0,0,-60, na animação golpe (a base de golpe_right)
+
+test/casos/recorte_forma.weasel -a golpe --frame 2 --key mao=0,0,10 -o test/out/_pose/x.png: saída 1
+--key: key 2 mao=0,0,10, na animação golpe
+test/casos/recorte_forma.weasel:30:6: erro: --key:1: osso "mao" não existe (para formas use nome.propriedade=valor)
+  30 | anim golpe frames=6 fps=8 once
+     |      ^^^^^
+weasel: 1 erro(s); nada foi exportado (use --force para exportar ignorando as linhas com erro).
+
+test/casos/recorte_forma.weasel --key braco=1 -o test/out/_pose/x.png: saída 2
+weasel: --key soma uma key a uma animação: diga qual com -a (e o quadro com --frame)
+
+test/casos/recorte_forma.weasel -a golpe --key 2 braco=1 -o test/out/_pose/x.png: saída 2
+weasel: --key "2 braco=1": escreva só a pose (osso=dx,dy,rot ou osso.pitch=n); o quadro vem do --frame
+
+test/casos/recorte_forma.weasel -a nada --key braco=1 -o test/out/_pose/x.png: saída 2
+weasel: --key: a animação "nada" não existe (tem: golpe)
+
 test/casos/recorte_forma.weasel --compare -a nada -o test/out/_pose/x.png: saída 2
 weasel: --compare -a nada: não é uma animação das vistas (uma anim que as três vistas geram: golpe)
 

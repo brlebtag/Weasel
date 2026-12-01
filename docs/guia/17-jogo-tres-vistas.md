@@ -888,6 +888,8 @@ views tilt=30 lateral=flat
 - O que se perde: um osso que anda de lado a lado numa vista de lado não sobe nem desce com a câmera. O desenho de lado já não mostra isso parado; com `lateral=flat`, a animação também não.
 - Sem a palavra (ou com `lateral=tilt`), a conta é a de sempre. Ela muda as animações que giram com `yaw` de lado e nas diagonais, por isso não é o padrão: use `lateral=flat` num personagem novo, ou quando as mãos não se encontrarem.
 
+**Apontar para quem joga, de frente.** Com o braço apontado para a câmera (`bracoD.pitch=90`) e a câmera inclinada (`tilt=`), as mãos descem até o cinto. Um pouco mais que 90 (`bracoD.pitch=100`) as levanta até o peito, e a mão girada de volta (`maoD.pitch=-10`) deixa a arma reta de lado. Isso serve para **uma** mão. Com as **duas** na frente do corpo, de frente, os braços viram duas peças chapadas giradas, que se cruzam: nenhum `pitch` ou `yaw` dá "mão, arma, mão" (no soldado do ZombieEscapeRoom, 15 tentativas). Aí, escreva a vista de frente em 2D: uma `anim mira_down` com a pose dela vale no lugar da gerada (veja "Uma animação escrita à mão numa vista", no furão), e, para andar mirando, `anim walk_mira_down mix=walk_down,mira_down bones=bracoD,bracoE` junta o andar com os braços da mira.
+
 **As mãos se encontram? Em número.** O `--joints` com os nomes de dois ossos diz, em cada vista, onde fica cada um e a distância entre os dois. Com o `--compare` de um quadro, uma linha por vista:
 
 ```bash
@@ -903,6 +905,13 @@ aim_up quadro 0:  maoD 186,120  maoE 186,118  distância 2,9; maoE 2,9 acima de 
 - O lugar de um osso é o meio das peças dele naquele quadro (a mão inteira, e não o pulso), nas coordenadas do arquivo. Um osso sem peça à mostra usa a junta, e a linha diz `(junta)`.
 - Num quadro (`-a walk_aim_right --frame 3`), uma linha; com `--frames`, uma por quadro (as mãos ficam juntas no coice do tiro?); com o `--compare` parado, uma por vista.
 - Os nomes também podem vir com `=`: `--joints=maoD,maoE`.
+- **Tentar uma pose sem mexer no arquivo:** `--key "bracoD.pitch=100 bracoD.yaw=40"` soma essa `key` ao quadro do `--frame` da animação do `-a`, por cima das do arquivo. Numa animação das vistas (`-a mira` ou `-a mira_down`), ela entra na `mira` e vale nas vistas que ela gera; numa escrita à mão (`anim mira_down`), só nela. Com o `--compare` e o `--joints`, uma tentativa é um comando só:
+
+  ```bash
+  node cli/weasel.js soldado.weasel --compare -a aim --key "bracoD.pitch=100 bracoD.yaw=40" --joints maoD,maoE -o tenta.png
+  ```
+
+  Quando a pose fica boa, escreva a `key` no arquivo.
 
 ### O lado esquerdo desenhado: `view=left`
 

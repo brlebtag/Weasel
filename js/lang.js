@@ -768,6 +768,27 @@
       settleLets();
     }
     readLets(true);
+    // --key (a linha de comando; docs/planos/acertar-uma-pose.md, item 3): uma key a mais no fim da animação pedida
+    // (antes da próxima anim), como se estivesse escrita lá: vale por cima das keys do arquivo, e, numa animação das
+    // vistas (aim), nas vistas que ela gera. Sem a anim com esse nome, vale a da vista tirada do nome (aim_down: aim).
+    // Um erro nela aponta para a linha da anim, com o texto "--key:".
+    m.extraKeyAnim = null;
+    if (opts.extraKey) {
+      const animAt = (n) => L.findIndex((r) => { const w = r.text.trim().split(/\s+/); return w[0] === 'anim' && w[1] === n; });
+      let name = opts.extraKey.anim, at = animAt(name);
+      if (at < 0 && W.views) {
+        const vs = Object.keys(W.views.ANG).sort((p, q) => q.length - p.length), v = vs.find((x) => name.endsWith('_' + x));
+        if (v) { name = name.slice(0, -v.length - 1); at = animAt(name); }
+      }
+      if (at >= 0) {
+        let end = L.findIndex((r, k) => k > at && /^\s*anim\s/.test(r.text));
+        if (end < 0) end = L.length;
+        const a = L[at];
+        L = [...L.slice(0, end), { text: opts.extraKey.text, file: '--key', line: 0, main: a.file === X.mainFile ? a.line : a.main }, ...L.slice(end)];
+        X.repeated = true;
+        m.extraKeyAnim = name;
+      }
+    }
 
     // os nomes da palette que guardam número (line=3, linha={w}), lidos antes da palette de verdade: o padrão de
     // um parâmetro do def que é um deles (def moldura w=line) vale como número nas {contas} de dentro

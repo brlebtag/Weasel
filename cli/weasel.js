@@ -54,6 +54,9 @@ Saída:
       --art "<estilo>"    pinta neste estilo, no lugar da linha art do arquivo: --art "pixel size=2
                           dither=bayer" (o mesmo texto da linha art; "none" tira o estilo)
       --set <nome=n>      o valor de um let, no lugar do que está no arquivo (pode repetir)
+      --key "<pose>"      uma key a mais no quadro do --frame da animação do -a, por cima das do
+                          arquivo, sem mexer nele: --key "bracoD.pitch=100 bracoD.yaw=40"; numa animação
+                          das vistas (-a aim ou aim_down), vale nas vistas que ela gera
       --vary <nome=a..b>  png/jpg: a folha de opções, o desenho uma vez por valor, com o valor
                           embaixo (a..b, a..b:passo, a,b,c ou variant=all); dois --vary: uma
                           tabela. Para outro sorteio: let seed=0 e rand(i+seed*100), --vary seed=0..5
@@ -261,7 +264,7 @@ function parseArgs(argv) {
   const o = {
     input: null, code: null, out: null, format: null, anim: null, frame: 0, frameSet: false, frames: false, variant: null, scale: 1, transparent: false, trim: false, margin: 8, quality: 92,
     layout: 'grid', cols: 0, padding: 2, speed: 1, dither: false, guides: false, joints: false, watch: false, check: false, info: false, force: false, quiet: false,
-    simplify: null, move: null, overlay: false, godotCheck: false, godot: null, colors: null, tol: null, blur: null, noBg: null, outScale: null, prefix: null, bone: null, bones: null, time: null, shot: null, shots: false, from: null, to: null, jobs: null, crf: null, small: false, ffmpeg: null, minLength: null, sticker: false,
+    simplify: null, move: null, overlay: false, godotCheck: false, godot: null, key: null, colors: null, tol: null, blur: null, noBg: null, outScale: null, prefix: null, bone: null, bones: null, time: null, shot: null, shots: false, from: null, to: null, jobs: null, crf: null, small: false, ffmpeg: null, minLength: null, sticker: false,
     normal: null, mirror: true, audio: true, subs: 'srt', burnSubs: false, lang: null, edl: false, fcpxml: false, ext: 'mp4',
     bg: null, art: null, expr: null, sheet: true, sets: null, vary: [], at: null, grid: null, diff: null,
   };
@@ -363,6 +366,7 @@ function parseArgs(argv) {
       case '--speed': o.speed = num('--speed', val(), 0.05, 20); break;
       case '--dither': o.dither = true; break;
       case '--guides': o.guides = true; break;
+      case '--key': o.key = val().trim(); if (!o.key) usage('--key precisa de uma pose: --key "bracoD.pitch=100 bracoD.yaw=40"'); break;
       case '--joints': {
         // --joints a,b (ou --joints=a,b): além das bolinhas, onde ficam esses ossos e a distância entre os dois
         // (docs/planos/acertar-uma-pose.md, item 2). O que vem depois só é lido como nomes quando parece uma lista de
@@ -1029,11 +1033,23 @@ async function run(o) {
   // imagens guia (ref): relativas ao arquivo; só desenhadas com --refs
   const image = (file) => fs.existsSync(path.resolve(source.dir, file));
   const parse = (variant, sets) => {
-    const m = W.lang.parse(source.src, { file: path.basename(source.name), resolve, media: resolve.media, image, imageHint: 'o caminho é relativo ao arquivo .weasel', variant: variant || null, artLast: !!o.art, set: sets || o.sets });
+    const m = W.lang.parse(source.src, { file: path.basename(source.name), resolve, media: resolve.media, image, imageHint: 'o caminho é relativo ao arquivo .weasel', variant: variant || null, artLast: !!o.art, set: sets || o.sets, extraKey: o.key ? { anim: o.anim, text: `key ${o.frame} ${o.key}` } : null });
     if (o.bg && o.bg !== 'none') m.canvas.bg = o.bg;
     return m;
   };
+  // --key: uma pose por cima do quadro pedido, sem mexer no arquivo (precisa do -a: a key é daquela animação)
+  if (o.key) {
+    if (!o.anim || X.isSeq(o.anim) || o.anim === 'all') usage('--key soma uma key a uma animação: diga qual com -a (e o quadro com --frame)');
+    if (/^\d/.test(o.key)) usage(`--key "${o.key}": escreva só a pose (osso=dx,dy,rot ou osso.pitch=n); o quadro vem do --frame`);
+  }
   const model = parse(o.variant && o.variant !== 'all' ? o.variant : null);
+  if (o.key && !model.extraKeyAnim) {
+    // as animações escritas: as das vistas pelo nome da base (golpe, e não golpe_down e golpe_right)
+    const vs = Object.keys(W.views.ANG).sort((p, q) => q.length - p.length);
+    const names = [...new Set(model.anims.map((an) => { const v = an.view && vs.find((x) => an.name.endsWith('_' + x)); return v ? an.name.slice(0, -v.length - 1) : an.name; }))];
+    usage(`--key: a animação "${o.anim}" não existe${names.length ? ` (tem: ${names.slice(0, 8).join(', ')}${names.length > 8 ? ', …' : ''})` : ''}`);
+  }
+  if (o.key && !o.quiet) console.error(paint('2', `--key: key ${o.frame} ${o.key}, na animação ${model.extraKeyAnim}${model.extraKeyAnim !== o.anim ? ` (a base de ${o.anim})` : ''}`));
   if (o.art && model.film) usage('--art vale para desenhos; num filme, ponha a linha art no filme, no plano ou no ator');
   if (o.expr && model.film) usage('--expr vale para desenhos; num filme, use at ator.expr=');
   if (o.expr && o.expr !== 'all' && !model.exprs.has(o.expr)) usage(`expressão "${o.expr}" não existe${model.exprs.size ? ` (tem: ${[...model.exprs.keys()].join(', ')})` : ''}`);

@@ -14,7 +14,7 @@ Antes de fazer qualquer item, a proposta é explicada de novo, e o trabalho só 
 
 | Plano | Em uma frase | Situação |
 |---|---|---|
-| [Acertar uma pose](acertar-uma-pose.md) | uma pose que serve nas três vistas em poucos comandos: as vistas de um quadro lado a lado, a distância entre duas mãos em número, uma `key` na linha de comando e uma pose em 2D só numa vista | proposta de 30/11/2026, do projeto ZombieEscapeRoom; os itens 1 e 2 saíram na 1.110.0; os outros esperam você |
+| [Acertar uma pose](acertar-uma-pose.md) | uma pose que serve nas três vistas em poucos comandos: as vistas de um quadro lado a lado, a distância entre duas mãos em número, uma `key` na linha de comando e uma pose em 2D só numa vista | proposta de 30/11/2026, do projeto ZombieEscapeRoom; os itens 1 a 4 saíram na 1.110.0 e na 1.111.0; o item 5 espera você |
 | [Bocas por texto](bocas-por-texto.md) | você digita uma frase, em português ou inglês, e o personagem fala (pedido do seu irmão, para o storyboard) | proposta de 12/11/2026, ampliada para inglês em 13/11; esperando você ler o capítulo de filme |
 | [Limpeza da linguagem](limpeza-da-linguagem.md) | tirar o `finish inner=`, trocar nomes que confundem, componentes isolados | esperando você |
 
