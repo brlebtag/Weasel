@@ -2401,6 +2401,7 @@ key 12 b=180,0,0,0.6 bola.c=#ff6b4a
 | `osso=dx,dy,rot,sx,sy` | a pose de um osso: anda `dx,dy` pixels, gira `rot` graus (positivo: sentido do relógio) e estica `sx,sy` vezes, em volta do pivô | de 1 a 5 números (veja abaixo) | `0,0,0,1,1` (a pose do desenho) | — |
 | `nome.propriedade=valor` | muda uma propriedade de uma forma, camada, luz, osso ou caixa | as tabelas abaixo | — | — |
 | `ease=` | a curva do trecho que sai desta `key` até a próxima; vale para todos os valores da linha | `smooth`, `linear`, `in`, `out`, `back` ou `step` | `smooth` | não |
+| `view=` | numa animação das vistas (sem direção no nome), a pose dos ossos desta linha vale só nessa vista, em 2D, por cima do 3D ([capítulo 17](17-jogo-tres-vistas.md#as-duas-mãos-que-se-juntam-views-lateralflat)). Só a pose dos ossos (`osso=dx,dy,rot,sx,sy`) | o nome de uma vista desenhada: `down`, `right`, `up`, `left` | todas as vistas, pelo 3D | não |
 
 **Quantos números no osso:**
 

@@ -1644,6 +1644,20 @@ async function poseCase() {
   run([c, '-a', 'golpe_right', '--frame', '2', '--key', 'braco=0,0,-60', '--joints', 'braco', '-o', o('key1.png')]);
   for (const args of [[c, '-a', 'golpe', '--frame', '2', '--key', 'mao=0,0,10', '-o', o('x.png')], [c, '--key', 'braco=1', '-o', o('x.png')], [c, '-a', 'golpe', '--key', '2 braco=1', '-o', o('x.png')], [c, '-a', 'nada', '--key', 'braco=1', '-o', o('x.png')]]) run(args);
   for (const args of [[c, '--compare', '-a', 'nada', '-o', o('x.png')], [c, '--compare', '-a', 'golpe', '--frame', '9', '-o', o('x.png')], [c, '--joints', 'mao', '-o', o('x.png')], [c, '--joints=mao.d', '-o', o('x.png')]]) run(args);
+  // 1.112.0 (item 5): a key … view= (o caso key_vista desenha as imagens) e os avisos de quem a usa no lugar errado
+  const base = fs.readFileSync(path.join(CASES, 'recorte_forma.weasel'), 'utf8');
+  const warns = (extra) => W.lang.parse(base + extra, { file: 'x' }).errors.filter((e) => /view/.test(e.msg)).map((e) => e.msg).join(' | ') || 'nenhum';
+  for (const [what, extra] of [['numa vista que o desenho não tem', 'key 2 view=up braco=0,0,9\n'], ['um nome que não é vista', 'key 2 view=lado braco=0,0,9\n'], ['com uma propriedade', 'key 2 view=down braco.pitch=9\n'], ['numa animação escrita à mão', 'anim golpe_right frames=2 fps=8\nkey 0 view=right braco=0,0,9\n'], ['com a vista escrita à mão', 'key 2 view=down braco=0,0,9\nanim golpe_down frames=2 fps=8\nkey 0 braco=0,0,9\n']]) lines.push(`key view= ${what}: ${warns(extra)}`);
+  lines.push(`key view= sem vistas: ${W.lang.parse('canvas 50 50\nbone b pivot=10,10\nrect r 0,0 5,5 bone=b\nanim a frames=2\nkey 0 view=down b=0,0,9\n', { file: 'x' }).errors.map((e) => e.msg).join(' | ')}`, '');
+  const kv = W.lang.parse(fs.readFileSync(path.join(CASES, 'key_vista.weasel'), 'utf8'), { file: 'x' });
+  const rot = (an, f) => Math.round(W.scene.makePose(kv, an, f).bones.get('braco') ? Math.atan2(W.scene.makePose(kv, an, f).bones.get('braco')[1], W.scene.makePose(kv, an, f).bones.get('braco')[0]) * 180 / Math.PI : NaN);
+  lines.push(`key_vista: o giro do braço em golpe_right, quadros 0 a 5: ${[0, 1, 2, 3, 4, 5].map((f) => rot('golpe_right', f)).join(', ')}; em golpe_down (o 3D): ${[0, 2, 4].map((f) => rot('golpe_down', f)).join(', ')}`, '');
+  // os braços cruzados: de frente, as mãos trocadas de lado (uma key view=down que as troca) e uma em cima da outra
+  const maos = 'canvas 120 110\ngodot root=60,100\nbone corpo pivot=60,100\nbone mD parent=corpo pivot=40,60\nbone mE parent=corpo pivot=80,60\nlayer frente view=down\nrect t 50,40 20,60 bone=corpo\nellipse dm 40,70 5 bone=mD\nellipse em 80,70 5 bone=mE\nlayer lado view=right\nrect tl 52,40 16,60 bone=corpo\nellipse dml 60,70 5 bone=mD\nanim mira frames=2\nkey 0 mD.pitch=0\n';
+  fs.writeFileSync(path.join(dir, 'troca.weasel'), maos + 'key 0 view=down mD=50,0 mE=-50,0\n');
+  fs.writeFileSync(path.join(dir, 'coluna.weasel'), maos + 'key 0 view=down mD=20,0 mE=-20,10\n');
+  run(['test/out/_pose/troca.weasel', '-a', 'mira_down', '--joints', 'mD,mE', '-o', o('troca.png'), '--quiet']);
+  run(['test/out/_pose/coluna.weasel', '-a', 'mira_down', '--joints', 'mD,mE', '-o', o('coluna.png'), '--quiet']);
   await check('_pose', 'vistas.png', 'png', cv);
   await check('_pose', 'pose.txt', 'text', lines.join('\n'));
 }

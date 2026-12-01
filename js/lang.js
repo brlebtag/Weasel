@@ -2400,8 +2400,20 @@
           if (W.geom.EASE[a.text]) ease = a.text;
           else bad(st, a, `ease desconhecido "${a.text}" (use ${Object.keys(W.geom.EASE).join(', ')})`);
         }
+        // key … view=down (docs/planos/acertar-uma-pose.md, item 5): uma pose em 2D só nessa vista, numa animação
+        // das vistas. Os ossos dela seguem estas keys naquela vista; os outros, o 3D (js/views.js)
+        let into = curAnim.tracks, vw = null;
+        if (A.has('view')) {
+          const a = A.get('view');
+          if (!W.views || !(a.text in W.views.ANG)) { bad(st, a, `view=${a.text}: use uma vista (${W.views ? Object.keys(W.views.ANG).join(', ') : 'down, right, up, left'})`); info(st, { anim: curAnim, frame }); continue; }
+          vw = a.text;
+          if (!curAnim.viewKeys) curAnim.viewKeys = new Map();
+          if (!curAnim.viewKeys.has(vw)) curAnim.viewKeys.set(vw, { tracks: new Map(), line: st.line, st, a });
+          into = curAnim.viewKeys.get(vw).tracks;
+        }
         for (const a of A.values()) {
-          if (a.key === 'ease') continue;
+          if (a.key === 'ease' || (vw && a.key === 'view')) continue;
+          if (vw && a.key.includes('.')) { bad(st, a, `numa key view=${vw}, só a pose dos ossos (osso=dx,dy,rot,sx,sy): ${a.key} vai numa key sem view=`, 'warn'); continue; }
           if (a.key.includes('.')) { pendingProps.push({ anim: curAnim, frame, ease, a, st }); continue; }
           if (!m.bones.has(a.key)) { bad(st, a, `osso "${a.key}" não existe (para formas use nome.propriedade=valor)`); continue; }
           const v = list(st, a, 1, 5, null);
@@ -2409,7 +2421,7 @@
           const full = [0, 0, 0, 1, 1];
           v.forEach((x, i) => { full[i] = x; });
           if (v.length === 4) full[4] = v[3];
-          upsertKey(curAnim.tracks, a.key, { frame, v: full, ease });
+          upsertKey(into, a.key, { frame, v: full, ease });
         }
         info(st, { anim: curAnim, frame });
         continue;
@@ -3173,6 +3185,7 @@
     // três vistas: cada animação sem direção vira uma por vista (walk → walk_down, walk_right…)
     if (viewsOn && !isFilm) W.views.build(m, { warn: (line, msg) => { const r = m.byLine.get(line), t = r && r.st && r.st.cmdTok; err(line, msg, t ? t.from : 0, t ? t.to : 0, 'warn'); } });
     else if (m.viewsSpec) err(m.viewsSpec.line, 'views não muda nada sem camadas com view= (layer frente view=down)', 0, 0, 'warn');
+    if (!viewsOn || isFilm) for (const an of m.anims) if (an.viewKeys) for (const vk of an.viewKeys.values()) bad(vk.st, vk.a, 'key … view= vale num arquivo com vistas (layer … view=down): aqui, ela não faz nada', 'warn');
     if (!viewsOn || isFilm) for (const an of m.anims) if (an.ground) { const r = m.byLine.get(an.line), t = r && r.st && r.st.cmdTok; err(an.line, `ground vale nas três vistas (camadas com view=), onde o Weasel mede o pé no chão: em ${an.name}, nada muda`, t ? t.from : 0, t ? t.to : 0, 'warn'); }
     for (const an of m.anims) if (an.mixSpec) mixAnim(an);
     if (m.anims.some((an) => an.transSpec)) transAnims();

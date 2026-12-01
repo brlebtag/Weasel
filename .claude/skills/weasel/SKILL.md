@@ -30,6 +30,7 @@ node cli/weasel.js folha.png --diff outra.png     # duas folhas prontas, quadro 
 node cli/weasel.js godot/heroi.tscn --godot-check --godot C:/Godot  # a cena conferida no Godot 4
 node cli/weasel.js heroi.weasel --compare -a aim --joints maoD,maoE -o v.png  # as vistas de um quadro e a distância das mãos
 node cli/weasel.js heroi.weasel --compare -a aim --key "bracoD.pitch=100" --joints maoD,maoE -o t.png  # tentar uma pose sem mexer no arquivo
+# uma pose em 2D só numa vista, na própria animação: key 0 view=down bracoD=0,0,-48 … (a mira de frente com as duas mãos)
 node cli/weasel.js heroi.weasel --move 0,40 -o heroi2.weasel     # o desenho 40 px para baixo, num arquivo novo (depois, aumente o canvas)
 ```
 

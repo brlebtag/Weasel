@@ -888,7 +888,22 @@ views tilt=30 lateral=flat
 - O que se perde: um osso que anda de lado a lado numa vista de lado não sobe nem desce com a câmera. O desenho de lado já não mostra isso parado; com `lateral=flat`, a animação também não.
 - Sem a palavra (ou com `lateral=tilt`), a conta é a de sempre. Ela muda as animações que giram com `yaw` de lado e nas diagonais, por isso não é o padrão: use `lateral=flat` num personagem novo, ou quando as mãos não se encontrarem.
 
-**Apontar para quem joga, de frente.** Com o braço apontado para a câmera (`bracoD.pitch=90`) e a câmera inclinada (`tilt=`), as mãos descem até o cinto. Um pouco mais que 90 (`bracoD.pitch=100`) as levanta até o peito, e a mão girada de volta (`maoD.pitch=-10`) deixa a arma reta de lado. Isso serve para **uma** mão. Com as **duas** na frente do corpo, de frente, os braços viram duas peças chapadas giradas, que se cruzam: nenhum `pitch` ou `yaw` dá "mão, arma, mão" (no soldado do ZombieEscapeRoom, 15 tentativas). Aí, escreva a vista de frente em 2D: uma `anim mira_down` com a pose dela vale no lugar da gerada (veja "Uma animação escrita à mão numa vista", no furão), e, para andar mirando, `anim walk_mira_down mix=walk_down,mira_down bones=bracoD,bracoE` junta o andar com os braços da mira.
+**Apontar para quem joga, de frente.** Com o braço apontado para a câmera (`bracoD.pitch=90`) e a câmera inclinada (`tilt=`), as mãos descem até o cinto. Um pouco mais que 90 (`bracoD.pitch=100`) as levanta até o peito, e a mão girada de volta (`maoD.pitch=-10`) deixa a arma reta de lado. Isso serve para **uma** mão. Com as **duas** na frente do corpo, de frente, os braços viram duas peças chapadas giradas, que se cruzam: nenhum `pitch` ou `yaw` dá "mão, arma, mão" (no soldado do ZombieEscapeRoom, 15 tentativas). Aí, escreva a pose da vista de frente em 2D, numa `key` com `view=down`:
+
+```
+anim mira frames=4 fps=6
+key 0 bracoD.pitch=100 bracoD.yaw=40 maoD.pitch=-10 bracoE.pitch=98 bracoE.yaw=-50 pistola.show=1
+key 0 view=down bracoD=0,0,-48 antebracoD=0,0,-50,0.4 maoD=0,0,98,2.5 bracoE=0,0,48 antebracoE=0,0,50,0.4 maoE=0,0,-98,2.5
+```
+
+- **Só naquela vista:** os ossos da `key … view=down` seguem a pose escrita em 2D na `mira_down` (a pose de cada um, como numa `key` comum, a partir do desenho de frente); os outros ossos, e as outras vistas, seguem o 3D. O resto da animação (o tempo, o clarão, o evento, as pernas do andar) fica escrito uma vez.
+- **No tempo:** antes da primeira `key … view=` de um osso, vale a pose dela; depois, as `key … view=` daquela vista, com o `ease=` de cada uma. Um osso que aparece numa delas segue só elas naquela vista.
+- **Fora da principal** (`view=right`), o giro e a escala são em volta do lugar do osso nessa vista, como numa animação escrita à mão nela.
+- A ordem das peças continua a do 3D. Numa `key … view=` vai só a pose dos ossos: `pistola.show=1` e `maoD.pitch=` vão na `key` sem `view=`.
+- No soldado do ZombieEscapeRoom, as três animações de frente escritas à mão (`aim_down`, `walk_aim_down` e `shoot_down`, 16 linhas) viraram 6 linhas `key … view=down` nas animações de base, com a mesma pose; a cabeça e o coice do tronco, que as escritas à mão tinham deixado de fora, agora seguem a base, como nas outras vistas.
+- Avisos: a vista que o desenho não tem; uma animação que já é de uma vista (`mira_down` escrita à mão: lá, use a `key` sem `view=`, ou apague a `anim mira_down` para a `key … view=` valer); um arquivo sem vistas.
+
+Antes da 1.112.0, o jeito era escrever a vista inteira à mão: uma `anim mira_down` com a pose dela, que vale no lugar da gerada, e, para andar mirando, `anim walk_mira_down mix=walk_down,mira_down bones=bracoD,bracoE`. Ainda vale.
 
 **As mãos se encontram? Em número.** O `--joints` com os nomes de dois ossos diz, em cada vista, onde fica cada um e a distância entre os dois. Com o `--compare` de um quadro, uma linha por vista:
 
@@ -904,6 +919,7 @@ aim_up quadro 0:  maoD 186,120  maoE 186,118  distância 2,9; maoE 2,9 acima de 
 
 - O lugar de um osso é o meio das peças dele naquele quadro (a mão inteira, e não o pulso), nas coordenadas do arquivo. Um osso sem peça à mostra usa a junta, e a linha diz `(junta)`.
 - Num quadro (`-a walk_aim_right --frame 3`), uma linha; com `--frames`, uma por quadro (as mãos ficam juntas no coice do tiro?); com o `--compare` parado, uma por vista.
+- **Os braços cruzados:** de frente e de costas, a linha avisa quando o primeiro osso passa para o outro lado do segundo (comparado com a pose parada; de costas, espelhado), ou quando os dois ficam um em cima do outro, na mesma coluna: `maoD e maoE uma em cima da outra, na mesma coluna: os braços se cruzam?`. É o sinal da mira de frente em 3D, com os braços chapados que se cruzam. De lado, a ordem das mãos é a profundidade, e não há conta.
 - Os nomes também podem vir com `=`: `--joints=maoD,maoE`.
 - **Tentar uma pose sem mexer no arquivo:** `--key "bracoD.pitch=100 bracoD.yaw=40"` soma essa `key` ao quadro do `--frame` da animação do `-a`, por cima das do arquivo. Numa animação das vistas (`-a mira` ou `-a mira_down`), ela entra na `mira` e vale nas vistas que ela gera; numa escrita à mão (`anim mira_down`), só nela. Com o `--compare` e o `--joints`, uma tentativa é um comando só:
 

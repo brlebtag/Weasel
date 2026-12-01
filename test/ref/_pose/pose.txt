@@ -58,3 +58,18 @@ weasel: --joints: o osso "mao" não existe (tem: corpo, braco, escudo)
 
 test/casos/recorte_forma.weasel --joints=mao.d -o test/out/_pose/x.png: saída 2
 weasel: --joints=mao.d: use nomes de ossos separados por vírgula (--joints=maoD,maoE)
+
+key view= numa vista que o desenho não tem: key … view=up: o desenho não tem a vista up (tem: down, right)
+key view= um nome que não é vista: view=lado: use uma vista (down, down_right, right, up_right, up, up_left, left, down_left)
+key view= com uma propriedade: numa key view=down, só a pose dos ossos (osso=dx,dy,rot,sx,sy): braco.pitch vai numa key sem view=
+key view= numa animação escrita à mão: key … view= vale numa animação que as vistas geram (sem direção no nome): golpe_right já é de uma vista; use a key sem view=
+key view= com a vista escrita à mão: key … view=down: golpe_down está escrita à mão e vale no lugar da gerada; a key view=down não muda nada (escreva a pose nela, ou apague a anim golpe_down)
+key view= sem vistas: key … view= vale num arquivo com vistas (layer … view=down): aqui, ela não faz nada
+
+key_vista: o giro do braço em golpe_right, quadros 0 a 5: 90, 90, 90, 60, 30, 30; em golpe_down (o 3D): 0, 0, 0
+
+test/out/_pose/troca.weasel -a mira_down --joints mD,mE -o test/out/_pose/troca.png --quiet: saída 0
+mira_down quadro 0:  mD 90,70  mE 30,70  distância 60; mE na mesma altura; mD passou para o outro lado de mE: os braços se cruzam?
+
+test/out/_pose/coluna.weasel -a mira_down --joints mD,mE -o test/out/_pose/coluna.png --quiet: saída 0
+mira_down quadro 0:  mD 60,70  mE 60,80  distância 10; mE 10 abaixo de mD; mD e mE uma em cima da outra, na mesma coluna: os braços se cruzam?

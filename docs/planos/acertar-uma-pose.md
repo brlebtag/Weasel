@@ -1,6 +1,6 @@
 # Acertar uma pose: as vistas de um quadro lado a lado, a distância entre duas juntas e a pose sem mexer no arquivo
 
-**Situação:** os itens 1 e 2 saíram na 1.110.0, e os itens 3 e 4 na 1.111.0 (30/11/2026; veja "Como ficaram"); o item 5 espera você.
+**Situação:** pronto. Os itens 1 e 2 saíram na 1.110.0, os itens 3 e 4 na 1.111.0, e o item 5 na 1.112.0 (30/11/2026; veja "Como ficaram"). O `reach=` e o `upright` ficaram de fora, com a razão no item 5.
 
 **Origem:** escrito pelo Claude no projeto ZombieEscapeRoom, ao fazer a mira do soldado com as duas mãos (`views tilt=30 lateral=flat`, 1.100.0). O `lateral=flat` funcionou como o capítulo 17 diz: de lado, as mãos se encontram, e só mudaram as vistas de lado das animações que giram com `yaw` (6 animações, todas certas no `--contact`). O trabalho foi achar os números da pose (`bracoD.pitch`, `bracoD.yaw`, `bracoE.yaw`, `maoD.pitch`) que servem nas três vistas ao mesmo tempo: cinco tentativas, cada uma conferida no olho.
 
@@ -83,6 +83,15 @@ key 0 bracoD=0,0,-48 antebracoD=0,0,-50,0.4 maoD=0,0,98,2.5 arma=14,-16 bracoE=0
 - **Item 4, a frase, corrigida** (capítulo 17, junto do `lateral=flat`): o `pitch` um pouco acima de 90 levanta a mão até o peito, e a mão girada de volta deixa a arma reta, para **uma** mão; com as duas mãos na frente do corpo, de frente, a vista sai melhor escrita em 2D (`anim mira_down` e o `mix=` para andar mirando).
 - **O que mudou em relação ao planejado:** a frase do item 4 ganhou o caso das duas mãos (do item 5).
 - **O teste** (`_pose`): o `--key` no `--compare` de um quadro e numa vista (as mãos mudam de lugar, em número), o osso que não existe (o erro na linha da `anim`) e o `--key` sem `-a`.
+
+## Como ficou o item 5 (1.112.0, 30/11/2026)
+
+- **O protótipo** (`.claude/prototipos/avisos/vista_key.js`, fora do git): o soldado de hoje, com as três animações de frente escritas à mão (`aim_down`, `walk_aim_down`, `shoot_down`), contra uma cópia em que elas saem e as animações de base ganham `key … view=down` com a mesma pose (16 linhas viram 6). Quadro a quadro, a pose dos braços sai igual ("mão, arma, mão", a pistola na frente das mãos); as diferenças (1600 a 5400 pontos por quadro) são da própria base, que as escritas à mão tinham deixado de fora: a cabeça inclinada da `aim`, o coice do tronco da `shoot` e as pernas da `walk_aim`. A ordem das peças, que continua a do 3D, não atrapalhou.
+- **A `key … view=`** ([js/lang.js](../../js/lang.js), [js/views.js](../../js/views.js)): numa animação das vistas, `key 0 view=down bracoD=0,0,-48 …` guarda a pose à parte, por vista. Ao gerar a animação daquela vista, cada osso citado segue essas keys (interpoladas como as outras, com o `ease=`), e os outros, o 3D. Fora da principal, o giro e a escala são em volta do lugar do osso na vista (a mesma conta de uma animação escrita à mão nela). Antes da primeira key da vista, vale a pose dela.
+- **Os avisos:** uma vista que não existe ou que o desenho não tem; uma propriedade (`braco.pitch=`, `pistola.show=`) numa `key … view=`; a `key … view=` numa animação que já é de uma vista ou que mistura outras; a vista escrita à mão, que vale no lugar da gerada (a `key … view=` não muda nada); um arquivo sem vistas.
+- **O aviso de braços cruzados** ([cli/weasel.js](../../cli/weasel.js), `jointReport`): com `--joints a,b`, de frente e de costas, a linha avisa quando `a` passa para o outro lado de `b` (contra a pose parada; de costas, espelhado) e quando os dois ficam na mesma coluna, um em cima do outro. No soldado sem a vista de frente em 2D, a mira de frente dá `maoD e maoE uma em cima da outra, na mesma coluna: os braços se cruzam?`; com a `key … view=down`, nada.
+- **O que ficou de fora, como o plano recomendava:** o `reach=` (encolher sem passar a escala) e o `upright` (desfazer o giro dos pais). O protótipo mostrou que a `key … view=` basta para a mira; os dois mexeriam na conta da pose de todos os desenhos, e as contas que eles tirariam (o `0.4` e o `2.5`, o `98`) já estão escritas no soldado. Ficam para quando outra pose pedir. A ordem da pistola (`above=` numa cópia de `def`) também ficou de fora: com a `key … view=`, a ordem do 3D já pôs a pistola na frente.
+- **O teste:** o caso novo `key_vista` (o braço de lado nas keys view=right, as imagens como referência) e, no `_pose`, o giro do braço quadro a quadro, os seis avisos e os dois jeitos de braços cruzados.
 
 ## No Weasel e no jogo
 

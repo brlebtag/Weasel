@@ -14,7 +14,6 @@ Antes de fazer qualquer item, a proposta é explicada de novo, e o trabalho só 
 
 | Plano | Em uma frase | Situação |
 |---|---|---|
-| [Acertar uma pose](acertar-uma-pose.md) | uma pose que serve nas três vistas em poucos comandos: as vistas de um quadro lado a lado, a distância entre duas mãos em número, uma `key` na linha de comando e uma pose em 2D só numa vista | proposta de 30/11/2026, do projeto ZombieEscapeRoom; os itens 1 a 4 saíram na 1.110.0 e na 1.111.0; o item 5 espera você |
 | [Bocas por texto](bocas-por-texto.md) | você digita uma frase, em português ou inglês, e o personagem fala (pedido do seu irmão, para o storyboard) | proposta de 12/11/2026, ampliada para inglês em 13/11; esperando você ler o capítulo de filme |
 | [Limpeza da linguagem](limpeza-da-linguagem.md) | tirar o `finish inner=`, trocar nomes que confundem, componentes isolados | esperando você |
 
@@ -73,6 +72,7 @@ Riscados em 16/11/2026 (2, 5, 8 e 12). No mesmo dia, com a interface decidida, o
 | ✅ [Personagem com equipamento](personagem-com-equipamento.md) | o que o soldado pediu: o que está escondido não muda as vistas, a peça escondida que a animação mostra, `clip=` na forma, conferir todas as animações e variantes de uma vez, `--move`, o equipamento como adesivo (`--overlay`), `views lateral=flat` e as costas a partir da frente (`mirror=` na camada) | 1.94.1 a 1.101.0 (as etapas 1 a 8, todas em 30/11/2026; a 6 e a 7 com protótipo antes) |
 | ✅ [Variantes no jogo](variantes-no-jogo.md) | o que o soldado achou depois do adesivo: o escondido que ainda mudava as vistas, a variante que apaga como folha inteira (`variant … sheet`), duas variantes juntas (`--variant a+b`), o `--diff` de duas folhas PNG, a cena conferida no Godot (`--godot-check`) e o `copy=` no `mirror=` | 1.101.1 a 1.107.0 (o item 1 e as etapas 2 a 7, todas em 30/11/2026; de quebra, o `mostrar_quadro()` na 1.104.1) |
 | ✅ [Avisos do adesivo](avisos-do-adesivo.md) | o aviso do `--overlay` diz onde e se a diferença se vê (a regra medida no soldado), as variantes que o jogo liga uma de cada vez (`one-of=`), o erro de verdade dos adesivos ligados juntos, o `--diff` de folhas pela grade do `.tres`, e como conferir uma troca de versão | 1.108.0 e 1.109.0 (todos os itens, em 30/11/2026, com protótipo antes) |
+| ✅ [Acertar uma pose](acertar-uma-pose.md) | uma pose que serve nas três vistas em poucos comandos: as vistas de um quadro lado a lado (`--compare -a`), a distância entre duas mãos e os braços cruzados (`--joints a,b`), uma pose na linha de comando (`--key`), e uma pose em 2D só numa vista (`key … view=`) | 1.110.0 a 1.112.0 (todos os itens, em 30/11/2026, com protótipo antes do 5; o `reach=` e o `upright` ficaram de fora) |
 
 A fila combinada de 10/11/2026 (ajudante do Godot, contas novas, folha de conferência e transições) está toda feita.
 

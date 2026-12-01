@@ -1,0 +1,33 @@
+# Caso de teste da key … view= (1.112.0): uma pose em 2D só numa vista, numa animação das vistas. No golpe, o braço
+# de lado segue as keys view=right (na horizontal no quadro 2, e volta no 4), girando em volta da junta de lado; de frente,
+# segue o 3D.
+canvas 120 110 bg=#eef0e6
+palette ink=#2a1d16 line=2.5 pele=#e8b48c peleS=#c98a62 peleB=#f6d6bc roupa=#4a7ab0 roupaS=#35597f metal=#b9c1cc metalS=#8d96a3
+godot root=60,100 rig=bones
+views tilt=30
+bone corpo pivot=60,100
+bone braco parent=corpo pivot=74,50 tip=74,80,10
+bone escudo parent=corpo pivot=44,60 side=56
+
+layer frente view=down
+ellipse furo 60,58 4 hidden
+rect tronco 44,30 32,66 r=8 c=roupa ink=line cut=furo bone=corpo
+shape troncoS c=roupaS clip=tronco bone=corpo : 62,24 90,24 90,100 54,100
+rect bracoF 70,46 9,36 r=4 c=pele ink=line bone=braco
+shape bracoFS c=peleS clip=bracoF bone=braco : 75,40 84,40 84,90 75,90
+ellipse bracoFB 72,52 2,6 c=peleB clip=bracoF bone=braco
+ellipse escudoF 40,62 12,16 c=metal ink=line hidden bone=escudo
+ellipse escudoFS 46,68 10,14 c=metalS clip=escudoF bone=escudo
+
+layer lado view=right
+rect troncoL 48,30 24,66 r=8 c=roupa ink=line bone=corpo
+shape troncoLS c=roupaS clip=troncoL bone=corpo : 48,24 56,24 56,100 48,100
+rect bracoL 58,46 9,36 r=4 c=pele ink=line bone=braco
+shape bracoLS c=peleS clip=bracoL bone=braco : 63,40 72,40 72,90 63,90
+
+anim golpe frames=6 fps=8 once
+key 0 braco.pitch=0
+key 2 braco.pitch=-70 escudoF.show=1
+key 2 view=right braco=0,0,90
+key 4 view=right braco=0,0,30
+key 4 braco.pitch=-20 escudoF.show=0

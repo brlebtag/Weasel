@@ -819,6 +819,7 @@
     for (const an of m.anims) {
       if (!isBase(an)) {
         const d = dirOf(an.name);
+        if (an.viewKeys) for (const vk of an.viewKeys.values()) warn(vk.line, `key … view= vale numa animação que as vistas geram (sem direção no nome): ${an.name} ${d && !an.mixSpec && !an.transSpec ? 'já é de uma vista; use a key sem view=' : 'mistura outras; ponha a key view= nelas'}`);
         if (an.ground) warn(an.line, d && !an.mixSpec && !an.transSpec ? `ground vale nas animações sem direção no nome (o Weasel gera uma por vista): em ${an.name}, escrita à mão, nada muda` : `ground vale numa animação com key: em ${an.name}, que mistura outras, nada muda (ponha ground nelas)`);
         if (d && !an.mixSpec && !an.transSpec) {
           // walk_up escrita à mão conta como walk (only=walk numa caixa ou numa camada sem view=)
@@ -848,6 +849,10 @@
         warn(an.line, sink.length === 1 ? `${an.name}, quadro ${sink[0][0]}: o pé afunda ${fmt(-worst)} px no chão` : `${an.name}, quadros ${sink.map((p) => p[0]).join(', ')}: o pé afunda no chão (até ${fmt(-worst)} px)`);
       }
       const names = [];
+      if (an.viewKeys) for (const [v, vk] of an.viewKeys) {
+        if (!drawn.includes(v)) warn(vk.line, `key … view=${v}: o desenho não tem a vista ${v} (tem: ${drawn.join(', ')})`);
+        else if (hand.has(`${an.name}_${v}`)) warn(vk.line, `key … view=${v}: ${an.name}_${v} está escrita à mão e vale no lugar da gerada; a key view=${v} não muda nada (escreva a pose nela, ou apague a anim ${an.name}_${v})`);
+      }
       for (const v of drawn) {
         const name = `${an.name}_${v}`;
         if (hand.has(name)) continue;
@@ -859,6 +864,24 @@
         for (const b of bones) gen.tracks.set(b.name, []);
         const last = new Map();
         for (let f = 0; f <= N; f++) for (const [b, v6] of keysOf(v, WF[f], last, WH[f])) gen.tracks.get(b).push({ frame: f, v: v6, ease: 'linear' });
+        // key … view=v: os ossos dela seguem a pose escrita em 2D nesta vista (como numa animação escrita à mão nela),
+        // e os outros, o 3D. A ordem das peças continua a do 3D
+        const vk = an.viewKeys && an.viewKeys.get(v);
+        if (vk) {
+          const pseudo = { tracks: vk.tracks, frames: N, loop: an.loop }, off = v !== main ? V.off.get(v) : null;
+          for (const [bn] of vk.tracks) {
+            const b = m.bones.get(bn), o = off && off.get(bn), keys = [];
+            for (let f = 0; f <= N; f++) {
+              const x = valOf(pseudo, b, f);
+              // fora da principal, o giro e a escala em volta do lugar do osso nesta vista (como no handWritten)
+              if (o && (Math.abs(o[0]) > 1e-9 || Math.abs(o[1]) > 1e-9)) {
+                const c = Math.cos(x[2] * D2R), s = Math.sin(x[2] * D2R), ro = [c * x[3] * o[0] - s * x[4] * o[1], s * x[3] * o[0] + c * x[4] * o[1]];
+                keys.push({ frame: f, v: [x[0] + o[0] - ro[0], x[1] + o[1] - ro[1], x[2], x[3], x[4]], ease: 'linear' });
+              } else keys.push({ frame: f, v: x, ease: 'linear' });
+            }
+            gen.tracks.set(bn, keys);
+          }
+        }
         // turns: o desenho de cada quadro (as peças da vista com show=, as cópias das outras vistas com reveal=)
         for (const t of TURN.get(v)) {
           const picks = [];
