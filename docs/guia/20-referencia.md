@@ -1283,7 +1283,7 @@ rect chao 0,130 300,20 c=pedra
 Outra versão do mesmo desenho: troca valores da `palette` e mostra ou esconde peças. Você escolhe a versão ao exportar (`--variant nome`) ou no editor.
 
 ```
-variant nome [sheet] [nome=valor …] [show=peças] [hide=peças]
+variant nome [sheet] [one-of=grupo] [nome=valor …] [show=peças] [hide=peças]
 ```
 
 <!-- conferir -->
@@ -1303,6 +1303,7 @@ ellipse estrela 240,40 4 c=#ffffff hidden
 | `show=` | mostra peças que têm `hidden` | nomes de formas ou de camadas, separados por vírgula | — | não |
 | `hide=` | esconde peças | nomes de formas ou de camadas, separados por vírgula | — | não |
 | `sheet` | palavra solta: no `--overlay`, esta versão sai como folha inteira, no lugar do adesivo (a que apaga alguma coisa da base); no Godot, o `variante()` troca a folha do `Sprite`. Veja [o adesivo](16-jogo-avancado.md#equipamento-e-outras-versões-no-jogo-o-adesivo---overlay) | — | desligada | não |
+| `one-of=` | o grupo: das variantes do mesmo grupo, o jogo liga uma de cada vez (os estágios). No `--overlay`, os pares do mesmo grupo ficam de fora da conferência dos adesivos que se cruzam. Se a `palette` tem uma cor `one-of`, ele troca essa cor, como antes (com um aviso) | um nome | — | não |
 
 **Cuidado:**
 - Sem escolher a versão, nenhuma vale. Na linha de comando, `--variant all` exporta todas.

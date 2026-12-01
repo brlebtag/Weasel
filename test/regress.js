@@ -550,6 +550,16 @@ async function overlayCase() {
   await check('_adesivo', 'folha_apagada.png', 'png', fc);
   run([rel(inteira), '--overlay', '--variant', 'apagada', '-f', 'sheet', '-o', rel(path.join(dir, 'inteira_folha', 'boneco.png'))]);
   run([rel(inteira), '--overlay', '--variant', 'apagada+armado', '-f', 'sheet', '-o', rel(path.join(dir, 'inteira_soma', 'boneco.png'))]);
+  // 1.108.0 (docs/planos/avisos-do-adesivo.md, itens 1 a 3): o aviso diz onde e se se vê (as linhas acima já
+  // mostram), e o one-of=: das variantes do mesmo grupo, o jogo liga uma por vez, e os pares delas ficam de fora
+  const grupo = path.join(dir, 'grupo.weasel');
+  fs.writeFileSync(grupo, fs.readFileSync(file, 'utf8').replace('variant armado show=escudoF', 'variant armado one-of=roupa show=escudoF').replace('variant noite roupa=', 'variant noite one-of=roupa roupa='));
+  lines.push('', `one-of: os grupos ${JSON.stringify([...load(grupo).variantGroups])}; avisos: ${load(grupo).errors.map((e) => e.msg).join(' | ') || 'nenhum'}`);
+  const pg = (src) => W.lang.parse(src, { file: 'x', variant: 'x' });
+  const gp = pg('canvas 20 20\npalette a=#f00 one-of=#00f\nrect r 0,0 5,5 c=a\nvariant x one-of=#fff\n');
+  lines.push(`com uma cor "one-of" na palette: ${gp.errors.map((e) => e.msg).join(' | ')}; a cor fica ${gp.palette.get('one-of')}; os grupos ${JSON.stringify([...gp.variantGroups])}`);
+  lines.push(`dois grupos para a mesma variante: ${pg('canvas 20 20\nvariant x one-of=a\nvariant x one-of=b\n').errors.map((e) => e.msg).join(' | ')}`);
+  run([rel(grupo), '--overlay', '-o', rel(path.join(dir, 'grupo', 'boneco.tscn'))]);
   // 1.105.0 (etapa 5): o --diff entre duas folhas PNG, quadro a quadro pela grade do JSON (a da base serve para a folha
   // da variante, que não tem JSON); a mesma folha montada com outra grade (--cols 3, com o JSON dela) dá o mesmo
   const fd = path.join(dir, 'inteira_folha');

@@ -12,13 +12,13 @@ salvo 362×278, adesivo da variante armado: 1540 pontos mudam; por cima da base,
 salvo SpriteFrames do adesivo armado
 salvo 362×278, adesivo da variante noite: 16886 pontos mudam; por cima da base, dá a variante
 salvo SpriteFrames do adesivo noite
-salvo 362×278, adesivo da variante apagada: 3543 pontos mudam; por cima da base, 2417 ficam diferentes da variante
+salvo 362×278, adesivo da variante apagada: 3543 pontos mudam; por cima da base, 2417 pontos ficam diferentes da variante, 6 manchas que se veem
 salvo SpriteFrames do adesivo apagada
-aviso: o adesivo da variante apagada não dá a variante por cima da base: 2417 pontos ficam diferentes (até 200 de 255; até 144 de transparência a mais, onde a variante apaga alguma coisa da base, e o adesivo só pinta por cima). Para ela, use a folha inteira: ponha a palavra sheet na linha dela (variant apagada sheet …), e o --overlay grava a folha dela no lugar do adesivo
-aviso: estes adesivos mudam os mesmos pontos; ligados juntos no jogo, não se somam certo (cada um foi feito contra a base sozinha):
-  armado e noite: 428 pontos, em golpe_down
-  noite e apagada: 629 pontos, em golpe_down
-  para uma combinação que o jogo liga junto, faça o adesivo dela: --overlay --variant a+b (ou uma variante com as duas)
+aviso: o adesivo da variante apagada não dá a variante por cima da base: 6 manchas que se veem, em golpe_down (quadros 0–5); a maior em golpe_down, quadro 0, na caixa 52,8 a 80,40 do quadro (até 200 de 255; até 144 de transparência a mais, onde a variante apaga alguma coisa da base, e o adesivo só pinta por cima). Para ela, use a folha inteira: ponha a palavra sheet na linha dela (variant apagada sheet …), e o --overlay grava a folha dela no lugar do adesivo
+aviso: estes adesivos, ligados juntos no jogo, não dão a soma das variantes (cada um foi feito contra a base sozinha):
+  armado e noite por cima da base: 416 pontos diferentes da soma (armado+noite), 2 manchas que se veem, em golpe_down (quadros 0–1); a maior em golpe_down, quadro 0, na caixa 27,30 a 35,62 do quadro, até 146 de 255
+  noite e apagada por cima da base: 3036 pontos diferentes da soma (noite+apagada), 12 manchas que se veem, em golpe_down (quadros 0–5); a maior em golpe_down, quadro 0, na caixa 52,8 a 80,40 do quadro, até 200 de 255
+  para uma combinação que o jogo liga junto, faça o adesivo dela (--overlay --variant a+b) ou ponha sheet na variante de baixo
 na cena: 3 nós Adesivo_, 4 pistas Adesivo_armado:frame, 3 escondidos
 
 DIR/boneco.weasel --overlay --variant noite -f sheet -o test/out/_adesivo/folha/boneco.png: saída 0
@@ -54,10 +54,10 @@ salvo SpriteFrames do adesivo noite
 salvo 362×278, folha inteira da variante apagada (sheet): 3543 pontos mudam da base
 salvo SpriteFrames da folha apagada
 salvo 362×278, normal map da folha apagada
-aviso: estes adesivos mudam os mesmos pontos; ligados juntos no jogo, não se somam certo (cada um foi feito contra a base sozinha):
-  armado e noite: 428 pontos, em golpe_down
-  noite e apagada (a folha): 629 pontos, em golpe_down
-  para uma combinação que o jogo liga junto, faça o adesivo dela: --overlay --variant a+b (ou uma variante com as duas)
+aviso: estes adesivos, ligados juntos no jogo, não dão a soma das variantes (cada um foi feito contra a base sozinha):
+  armado e noite por cima da base: 416 pontos diferentes da soma (armado+noite), 2 manchas que se veem, em golpe_down (quadros 0–1); a maior em golpe_down, quadro 0, na caixa 27,30 a 35,62 do quadro, até 146 de 255
+  noite por cima da folha apagada: 625 pontos diferentes da soma (apagada+noite), 6 manchas que se veem, em golpe_down (quadros 0–5); a maior em golpe_down, quadro 0, na caixa 48,15 a 57,33 do quadro, até 128 de 255
+  para uma combinação que o jogo liga junto, faça o adesivo dela (--overlay --variant a+b) ou ponha sheet na variante de baixo
 na cena: 2 nós Adesivo_; metadata/folhas = { "apagada": ExtResource("5_folha") }; com folha_base
 arquivos: boneco.png, boneco.tres, boneco.tscn, boneco_apagada.png, boneco_apagada.tres, boneco_apagada_normal.png, boneco_armado.png, boneco_armado.tres, boneco_noite.png, boneco_noite.tres, boneco_normal.png, weasel_anim.gd
 
@@ -70,6 +70,28 @@ DIR/inteira.weasel --overlay --variant apagada+armado -f sheet -o test/out/_ades
 salvo 490×338, 12 quadros de 120×110 (sem variante)
 salvo JSON (TexturePacker/Phaser), o mesmo para os adesivos
 salvo 490×338, folha inteira da variante apagada+armado (sheet): 5079 pontos mudam da base
+
+one-of: os grupos [["armado","roupa"],["noite","roupa"]]; avisos: nenhum
+com uma cor "one-of" na palette: a palette tem uma cor "one-of": aqui, one-of= troca essa cor, e não diz o grupo da variante (para o grupo, mude o nome da cor); a cor fica #fff; os grupos []
+dois grupos para a mesma variante: a variante x já está no grupo a: vale o primeiro
+
+DIR/grupo.weasel --overlay -o test/out/_adesivo/grupo/boneco.tscn: saída 0
+salvo 362×278, 12 quadros de 88×90
+salvo 362×278, normal map
+salvo SpriteFrames do Godot 4
+salvo cena do Godot 4, com 3 adesivos (Adesivo_armado, Adesivo_noite, Adesivo_apagada)
+salvo ajudante do AnimationPlayer
+salvo 362×278, adesivo da variante armado: 1540 pontos mudam; por cima da base, dá a variante
+salvo SpriteFrames do adesivo armado
+salvo 362×278, adesivo da variante noite: 16886 pontos mudam; por cima da base, dá a variante
+salvo SpriteFrames do adesivo noite
+salvo 362×278, adesivo da variante apagada: 3543 pontos mudam; por cima da base, 2417 pontos ficam diferentes da variante, 6 manchas que se veem
+salvo SpriteFrames do adesivo apagada
+1 par de variantes do mesmo grupo (one-of=) ficou de fora da conferência: o jogo liga uma de cada vez
+aviso: o adesivo da variante apagada não dá a variante por cima da base: 6 manchas que se veem, em golpe_down (quadros 0–5); a maior em golpe_down, quadro 0, na caixa 52,8 a 80,40 do quadro (até 200 de 255; até 144 de transparência a mais, onde a variante apaga alguma coisa da base, e o adesivo só pinta por cima). Para ela, use a folha inteira: ponha a palavra sheet na linha dela (variant apagada sheet …), e o --overlay grava a folha dela no lugar do adesivo
+aviso: estes adesivos, ligados juntos no jogo, não dão a soma das variantes (cada um foi feito contra a base sozinha):
+  noite e apagada por cima da base: 3036 pontos diferentes da soma (noite+apagada), 12 manchas que se veem, em golpe_down (quadros 0–5); a maior em golpe_down, quadro 0, na caixa 52,8 a 80,40 do quadro, até 200 de 255
+  para uma combinação que o jogo liga junto, faça o adesivo dela (--overlay --variant a+b) ou ponha sheet na variante de baixo
 
 DIR/inteira_folha/boneco.png --diff test/out/_adesivo/inteira_folha/boneco_apagada.png: saída 0
 test/out/_adesivo/inteira_folha/boneco.png contra test/out/_adesivo/inteira_folha/boneco_apagada.png (a grade de boneco.json, para as duas): 1 de 2 animações mudou, 3539 pontos ao todo; a caixa fica no quadro (0,0 é o canto de cima, à esquerda)

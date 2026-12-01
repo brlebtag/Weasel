@@ -24,7 +24,7 @@ node cli/weasel.js peca.weasel --diff antes.weasel      # o que mudou desde a c�
 node cli/weasel.js heroi.weasel --diff antes.gif -a walk --frames   # os quadros do andar que mudaram
 node cli/weasel.js heroi.weasel --diff antes.weasel --frames     # todas as animações que mudaram, cada uma com a caixa
 node cli/weasel.js heroi.weasel --contact --variant all -o v.png  # todas as variantes numa folha (também --compare)
-node cli/weasel.js heroi.weasel --overlay -o godot/heroi.tscn    # a folha base e um adesivo por variante (o equipamento; variant x sheet: folha inteira)
+node cli/weasel.js heroi.weasel --overlay -o godot/heroi.tscn    # a folha base e um adesivo por variante (o equipamento; variant x sheet: folha inteira; variant x one-of=estagio: um de cada vez)
 node cli/weasel.js heroi.weasel --variant estagio2+apagada -o v.png  # duas variantes juntas, na ordem (também no --overlay)
 node cli/weasel.js folha.png --diff outra.png     # duas folhas prontas, quadro a quadro pela grade do JSON
 node cli/weasel.js godot/heroi.tscn --godot-check --godot C:/Godot  # a cena conferida no Godot 4

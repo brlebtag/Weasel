@@ -14,6 +14,7 @@ Antes de fazer qualquer item, a proposta é explicada de novo, e o trabalho só 
 
 | Plano | Em uma frase | Situação |
 |---|---|---|
+| [Avisos do adesivo](avisos-do-adesivo.md) | o aviso do `--overlay` diz onde e se a diferença se vê, só fala das combinações que o jogo liga (`one-of=` na `variant`), dá o erro de verdade da combinação, e o `--diff` de folhas lê a grade do `.tres` | proposta de 30/11/2026, do projeto ZombieEscapeRoom; os itens 1 a 3 saíram na 1.108.0; os itens 4 e 5 esperam você |
 | [Bocas por texto](bocas-por-texto.md) | você digita uma frase, em português ou inglês, e o personagem fala (pedido do seu irmão, para o storyboard) | proposta de 12/11/2026, ampliada para inglês em 13/11; esperando você ler o capítulo de filme |
 | [Limpeza da linguagem](limpeza-da-linguagem.md) | tirar o `finish inner=`, trocar nomes que confundem, componentes isolados | esperando você |
 

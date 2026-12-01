@@ -46,7 +46,9 @@ Saída:
                           inteira e, de cada variante, um adesivo na mesma grade, só com os pontos que
                           ela muda (sufixo _variante); na cena, o nó Adesivo_variante, que o ajudante
                           liga com variante("nome", true); a variante com a palavra sheet (variant
-                          apagada sheet …) sai como folha inteira, e o variante() troca a folha do Sprite
+                          apagada sheet …) sai como folha inteira, e o variante() troca a folha do Sprite.
+                          Avisa só do que se vê, com a animação e o quadro; as variantes do mesmo grupo
+                          (variant … one-of=estagio) ficam de fora da conferência dos pares
       --expr <nome>       png/jpg/svg: o desenho com essa expressão (expr) do arquivo; "all" =
                           o desenho e uma imagem por expressão (sufixo _expressao)
       --art "<estilo>"    pinta neste estilo, no lugar da linha art do arquivo: --art "pixel size=2
@@ -1512,6 +1514,68 @@ function simplifyFile(o, source, nErr, parseText, watched) {
 // --variant), um adesivo: a folha só com os pontos que ela muda, na mesma grade (X.overlayCanvas). O recorte junta o
 // de todas, para tudo caber na mesma grade. Na cena (.tscn), cada adesivo é um AnimatedSprite2D escondido
 // (Adesivo_nome), com as mesmas pistas do Sprite; no jogo, variante("nome", true) liga.
+// O resto de um adesivo (docs/planos/avisos-do-adesivo.md). B, O e V em RGBA, w×h: a base, o adesivo como fica no
+// PNG (lido de volta do canvas) e a variante. Em cada ponto, a diferença entre o adesivo pintado por cima da base e a
+// variante (a maior entre as três cores e a transparência). pts: os pontos com mais de 2; worst: a maior; extra: a
+// transparência a mais (onde a variante apaga). seen: os grupos de pontos vizinhos (os 8 lados) que passam de 24 e em
+// que o que passa de 24, somado, chega a um ponto inteiro (255): esses se veem. Medido no soldado do ZombieEscapeRoom e
+// no boneco do teste: o que não se vê fica abaixo de 0,4 ponto; o que se vê, acima de 12.
+const REST_LIMIT = 24;
+function restOf(B, O, V, w, h) {
+  const E = new Float32Array(w * h);
+  let pts = 0, worst = 0, extra = 0;
+  for (let p = 0, i = 0; p < w * h; p++, i += 4) {
+    if (!O[i + 3] && B[i] === V[i] && B[i + 1] === V[i + 1] && B[i + 2] === V[i + 2] && B[i + 3] === V[i + 3]) continue;
+    const a = O[i + 3] / 255, b = B[i + 3] / 255, ra = a + b * (1 - a);
+    let e = Math.abs(ra * 255 - V[i + 3]);
+    if (V[i + 3]) for (let k = 0; k < 3; k++) { const c = ra ? (O[i + k] * a + B[i + k] * b * (1 - a)) / ra : 0; e = Math.max(e, Math.abs(c - V[i + k])); }
+    E[p] = e;
+    if (e > 2) pts++;
+    if (e > worst) worst = e;
+    if (ra * 255 - V[i + 3] > extra) extra = ra * 255 - V[i + 3];
+  }
+  const seen = [], done = new Uint8Array(w * h);
+  for (let p = 0; p < w * h; p++) {
+    if (E[p] <= REST_LIMIT || done[p]) continue;
+    const st = [p], g = { mass: 0, worst: 0, x0: Infinity, y0: Infinity, x1: -1, y1: -1 };
+    done[p] = 1;
+    while (st.length) {
+      const q = st.pop(), x = q % w, y = (q - x) / w;
+      g.mass += E[q] - REST_LIMIT;
+      g.worst = Math.max(g.worst, E[q]);
+      if (x < g.x0) g.x0 = x;
+      if (x > g.x1) g.x1 = x;
+      if (y < g.y0) g.y0 = y;
+      if (y > g.y1) g.y1 = y;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        const nx = x + dx, ny = y + dy, r = ny * w + nx;
+        if ((dx || dy) && nx >= 0 && ny >= 0 && nx < w && ny < h && E[r] > REST_LIMIT && !done[r]) { done[r] = 1; st.push(r); }
+      }
+    }
+    if (g.mass >= 255) seen.push(g);
+  }
+  return { pts, worst: Math.round(worst), extra: Math.round(extra), seen };
+}
+// o mesmo, com três folhas (canvas) do mesmo tamanho
+function restOfSheets(base, over, vari) {
+  const w = base.width, h = base.height, px = (cv) => cv.getContext('2d').getImageData(0, 0, w, h).data;
+  return restOf(px(base), px(over), px(vari), w, h);
+}
+// onde ficam as manchas que se veem: as animações e os quadros, e a caixa da maior (nas coordenadas do quadro)
+function restWhere(R, sheet) {
+  const cellOf = (x, y) => sheet.cells.find((c) => x >= c.x && x < c.x + sheet.fw && y >= c.y && y < c.y + sheet.fh);
+  const by = new Map();
+  for (const g of R.seen) {
+    const c = cellOf(g.x0, g.y0), k = c ? c.name || 'pose' : '?';
+    if (!by.has(k)) by.set(k, new Set());
+    if (c) by.get(k).add(c.f);
+  }
+  const parts = [...by].map(([k, fs]) => `${k} (${frameRuns([...fs].sort((p, q) => p - q))})`);
+  const big = R.seen.reduce((p, q) => (q.mass > p.mass ? q : p)), c = cellOf(big.x0, big.y0);
+  const box = c ? `; a maior em ${c.name || 'pose'}, quadro ${c.f}, na caixa ${big.x0 - c.x},${big.y0 - c.y} a ${big.x1 + 1 - c.x},${big.y1 + 1 - c.y} do quadro` : '';
+  return `em ${parts.slice(0, 4).join(', ')}${parts.length > 4 ? ` e mais ${parts.length - 4} animações` : ''}${box}`;
+}
+
 async function overlayExport(o, format, source, parse) {
   if (!['tscn', 'godot', 'sheet', 'png'].includes(format)) usage('--overlay sai na folha (-f sheet, ou -o x.png) e no Godot (-o x.tscn, ou -f godot)');
   const base = parse(null);
@@ -1537,39 +1601,78 @@ async function overlayExport(o, format, source, parse) {
       rect.h = y1 - rect.y;
     }
   }
-  // a linha de cada adesivo e a conferência (X.overlayCanvas): por cima da base, ele dá a variante? Quando não dá (a
-  // variante apaga alguma coisa da base), um aviso à parte diz quanto sobra e o que fazer
-  const say = (r, v, ov) => v.sheet
-    ? `${r.canvas.width}×${r.canvas.height}, folha inteira da variante ${v.name} (sheet): ${ov.changed} pontos mudam da base`
-    : `${r.canvas.width}×${r.canvas.height}, adesivo da variante ${v.name}: ${ov.changed} pontos mudam; ${ov.off ? `por cima da base, ${ov.off} ficam diferentes da variante` : 'por cima da base, dá a variante'}`;
-  // os adesivos que mudam os mesmos pontos: ligados juntos, não se somam certo (cada um foi feito contra a base
-  // sozinha). Um aviso só, com cada par, quantos pontos e em que animações (as que o jogo nunca liga juntas, como dois
-  // estágios, podem ficar como estão)
-  const made = [];
-  const overlaps = (list, sheet) => {
-    if (list.length < 2 || o.quiet) return;
-    const w = sheet.canvas.width, h = sheet.canvas.height;
-    const A = list.map((x) => { const d = x.canvas.getContext('2d').getImageData(0, 0, w, h).data, a = new Uint8Array(w * h); for (let i = 0; i < a.length; i++) a[i] = d[i * 4 + 3] > 0 ? 1 : 0; return a; });
-    const rows = [];
-    for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
-      let n = 0;
-      const by = new Map();
-      for (const c of sheet.cells) {
-        let k = 0;
-        for (let y = c.y; y < c.y + sheet.fh; y++) for (let x = c.x; x < c.x + sheet.fw; x++) { const p = y * w + x; if (A[i][p] && A[j][p]) k++; }
-        if (k) { n += k; by.set(c.name || 'pose', (by.get(c.name || 'pose') || 0) + k); }
-      }
-      if (n) rows.push(`  ${list[i].name} e ${list[j].name}: ${n} pontos, em ${[...by.keys()].slice(0, 4).join(', ')}${by.size > 4 ? ` e mais ${by.size - 4}` : ''}`);
-    }
-    if (!rows.length) return;
-    console.error(paint('33', 'aviso') + ': estes adesivos mudam os mesmos pontos; ligados juntos no jogo, não se somam certo (cada um foi feito contra a base sozinha):');
-    for (const l of rows) console.error(l);
-    console.error('  para uma combinação que o jogo liga junto, faça o adesivo dela: --overlay --variant a+b (ou uma variante com as duas)');
+  // a linha de cada adesivo e a conferência: o adesivo, como fica no PNG, pintado por cima da base, dá a variante? O
+  // resto se vê? (restOf: os grupos de pontos vizinhos que passam de 24 de 255; um grupo se vê quando o que passa de 24
+  // soma um ponto inteiro; o resto são pontos de borda, do antialias, que não se veem). Só o que se vê vira aviso, com
+  // as animações e os quadros (docs/planos/avisos-do-adesivo.md)
+  const say = (r, v, ov, R) => {
+    const head = `${r.canvas.width}×${r.canvas.height}, `;
+    if (v.sheet) return `${head}folha inteira da variante ${v.name} (sheet): ${ov.changed} pontos mudam da base`;
+    const tail = !R.pts ? 'por cima da base, dá a variante'
+      : !R.seen.length ? `por cima da base, ${R.pts} pontos de borda, até ${R.worst}: não se vê`
+        : `por cima da base, ${R.pts} pontos ficam diferentes da variante, ${R.seen.length} mancha${R.seen.length === 1 ? '' : 's'} que se ve${R.seen.length === 1 ? '' : 'em'}`;
+    return `${head}adesivo da variante ${v.name}: ${ov.changed} pontos mudam; ${tail}`;
   };
-  const check = (v, ov) => {
-    if (v.sheet || !ov.off || o.quiet) return;
+  const check = (v, R, sheet) => {
+    if (v.sheet || !R.seen.length || o.quiet) return;
     const word = v.name.includes('+') ? `a palavra sheet na linha de uma das variantes (${v.name.split('+').join(', ')})` : `a palavra sheet na linha dela (variant ${v.name} sheet …)`;
-    console.error(paint('33', 'aviso') + `: o adesivo da variante ${v.name} não dá a variante por cima da base: ${ov.off} pontos ficam diferentes (até ${ov.worst} de 255${ov.extra > 2 ? `; até ${ov.extra} de transparência a mais, onde a variante apaga alguma coisa da base, e o adesivo só pinta por cima` : ''}). Para ela, use a folha inteira: ponha ${word}, e o --overlay grava a folha dela no lugar do adesivo`);
+    console.error(paint('33', 'aviso') + `: o adesivo da variante ${v.name} não dá a variante por cima da base: ${R.seen.length} mancha${R.seen.length === 1 ? '' : 's'} que se ve${R.seen.length === 1 ? '' : 'em'}, ${restWhere(R, sheet)} (até ${R.worst} de 255${R.extra > 2 ? `; até ${R.extra} de transparência a mais, onde a variante apaga alguma coisa da base, e o adesivo só pinta por cima` : ''}). Para ela, use a folha inteira: ponha ${word}, e o --overlay grava a folha dela no lugar do adesivo`);
+  };
+  // os adesivos que se cruzam (mudam os mesmos pontos): ligados juntos, o jogo pinta um por cima do outro (ou por cima
+  // da folha inteira, sheet), e cada um foi feito contra a base sozinha. Nos quadros em que eles se cruzam, a soma como
+  // o jogo mostra é comparada com a soma desenhada (a+b, de baixo para cima); só o que se vê vira aviso
+  const made = [];
+  const combos = (list, sheet, baseCanvas) => {
+    if (list.length < 2 || o.quiet) return;
+    const w = sheet.canvas.width, h = sheet.canvas.height, fw = sheet.fw, fh = sheet.fh;
+    const px = (cv) => cv.getContext('2d').getImageData(0, 0, w, h).data;
+    const B = px(baseCanvas);
+    for (const x of list) { x.O = px(x.over); x.F = x.sheet ? px(x.full) : null; }
+    const seenRows = [], quiet = [], G0 = base.variantGroups;
+    let same = 0;
+    for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
+      const a = list[i], b = list[j];
+      if (a.sheet && b.sheet) continue; // duas folhas inteiras: o Sprite mostra uma de cada vez
+      // o mesmo grupo (variant … one-of=grupo): o jogo liga uma de cada vez
+      if (G0.has(a.name) && G0.get(a.name) === G0.get(b.name)) { same++; continue; }
+      const cells = sheet.cells.filter((c) => {
+        for (let y = c.y; y < c.y + fh; y++) for (let x = c.x; x < c.x + fw; x++) { const p = (y * w + x) * 4 + 3; if (a.O[p] && b.O[p]) return true; }
+        return false;
+      });
+      if (!cells.length) continue;
+      // de baixo para cima: a folha inteira (ou a base) e os adesivos na ordem dos nós
+      const low = a.sheet ? a : b.sheet ? b : null, ups = [a, b].filter((x) => !x.sheet);
+      const sumName = [...(low ? [low] : []), ...ups].map((x) => x.name).join('+');
+      let model;
+      try { model = parse(sumName); } catch (e) { continue; }
+      const G = new Uint8ClampedArray(fw * fh * 4), T = new Uint8ClampedArray(fw * fh * 4), C = new Uint8ClampedArray(fw * fh * 4);
+      const acc = { pts: 0, worst: 0, extra: 0, seen: [] };
+      for (const c of cells) {
+        // a soma como o jogo mostra, só neste quadro
+        for (let y = 0; y < fh; y++) for (let x = 0; x < fw; x++) {
+          const p = ((c.y + y) * w + c.x + x) * 4, q = (y * fw + x) * 4, S0 = low ? low.F : B;
+          let ra = S0[p + 3] / 255, r = S0[p] * ra, g = S0[p + 1] * ra, bl = S0[p + 2] * ra;
+          for (const u of ups) { const oa = u.O[p + 3] / 255; r = u.O[p] * oa + r * (1 - oa); g = u.O[p + 1] * oa + g * (1 - oa); bl = u.O[p + 2] * oa + bl * (1 - oa); ra = oa + ra * (1 - oa); }
+          G[q] = ra ? r / ra : 0; G[q + 1] = ra ? g / ra : 0; G[q + 2] = ra ? bl / ra : 0; G[q + 3] = ra * 255;
+        }
+        const cv = W.scene.renderImage(model, W.scene.makePose(model, c.name, c.f), { scale: sheet.scale, rect: sheet.rect, transparent: true, screen: false });
+        T.set(cv.getContext('2d').getImageData(0, 0, fw, fh).data);
+        C.fill(0); // sem base: G já é a soma
+        const R = restOf(C, G, T, fw, fh, true);
+        acc.pts += R.pts; acc.worst = Math.max(acc.worst, R.worst); acc.extra = Math.max(acc.extra, R.extra);
+        for (const s of R.seen) acc.seen.push(Object.assign(s, { x0: s.x0 + c.x, y0: s.y0 + c.y, x1: s.x1 + c.x, y1: s.y1 + c.y }));
+      }
+      const label = `${ups.map((x) => x.name).join(' e ')} por cima ${low ? `da folha ${low.name}` : 'da base'}`;
+      if (acc.seen.length) seenRows.push(`  ${label}: ${acc.pts} pontos diferentes da soma (${sumName}), ${acc.seen.length} mancha${acc.seen.length === 1 ? '' : 's'} que se ve${acc.seen.length === 1 ? '' : 'em'}, ${restWhere(acc, sheet)}, até ${acc.worst} de 255`);
+      else quiet.push(`${label}: ${acc.pts ? `${acc.pts} pontos de borda, até ${acc.worst}` : 'igual à soma'}`);
+    }
+    if (seenRows.length) {
+      console.error(paint('33', 'aviso') + ': estes adesivos, ligados juntos no jogo, não dão a soma das variantes (cada um foi feito contra a base sozinha):');
+      for (const l of seenRows) console.error(l);
+      console.error('  para uma combinação que o jogo liga junto, faça o adesivo dela (--overlay --variant a+b) ou ponha sheet na variante de baixo');
+    }
+    if (quiet.length) console.log(`${quiet.length === 1 ? `o${seenRows.length ? ' outro' : ''} par` : `os ${quiet.length}${seenRows.length ? ' outros' : ''} pares`} de adesivos que se cruzam ${quiet.length === 1 ? 'dá' : 'dão'} a soma das variantes, ligados juntos (o que muda não se vê): ${quiet.slice(0, 3).join('; ')}${quiet.length > 3 ? `; e mais ${quiet.length - 3}` : ''}`);
+    if (same) console.log(`${same} par${same === 1 ? '' : 'es'} de variantes do mesmo grupo (one-of=) ficou de fora da conferência: o jogo liga uma de cada vez`.replace('pares de variantes do mesmo grupo (one-of=) ficou', 'pares de variantes do mesmo grupo (one-of=) ficaram'));
   };
   if (format === 'tscn') {
     const out = o.out || `${source.base}.tscn`, dir = path.dirname(out), b = path.basename(out).replace(/\.[^.]+$/, '');
@@ -1590,15 +1693,16 @@ async function overlayExport(o, format, source, parse) {
     for (const v of vs) {
       const pv = W.godot.packageFiles(v.model, Object.assign({ base: `${b}_${v.name}`, normal: v.sheet && normal, scene: false }, common));
       const r = pv.sheet, ov = X.overlayCanvas(pkg.sheet.canvas, r.canvas);
-      save(path.join(dir, `${b}_${v.name}.png`), await (v.sheet ? r.canvas : ov.canvas).encode('png'), say(r, v, ov), o.quiet);
-      check(v, ov);
-      made.push({ name: v.sheet ? `${v.name} (a folha)` : v.name, canvas: ov.canvas });
+      const R = v.sheet ? null : restOfSheets(pkg.sheet.canvas, ov.canvas, r.canvas);
+      save(path.join(dir, `${b}_${v.name}.png`), await (v.sheet ? r.canvas : ov.canvas).encode('png'), say(r, v, ov, R), o.quiet);
+      if (R) check(v, R, pkg.sheet);
+      made.push({ name: v.name, sheet: v.sheet, over: ov.canvas, full: r.canvas });
       save(path.join(dir, `${b}_${v.name}.tres`), Buffer.from(pv.files.find((f) => f.name.endsWith('.tres')).text), `SpriteFrames ${v.sheet ? 'da folha' : 'do adesivo'} ${v.name}`, o.quiet);
       // a folha inteira leva o normal map dela, como a da base (o adesivo não tem: a luz vem do Sprite)
       const nf = pv.files.find((f) => /_normal\.png$/.test(f.name));
       if (nf) save(path.join(dir, nf.name), await nf.canvas.encode('png'), `${nf.canvas.width}×${nf.canvas.height}, normal map da folha ${v.name}`, o.quiet);
     }
-    overlaps(made, pkg.sheet);
+    combos(made, pkg.sheet, pkg.sheet.canvas);
     return;
   }
   // a folha (PNG + JSON) ou o Godot (PNG + .tres): a da base e um adesivo por variante, com o mesmo JSON (a grade)
@@ -1616,12 +1720,13 @@ async function overlayExport(o, format, source, parse) {
     const name = opts.imageName.replace(/\.png$/i, `_${v.name}.png`);
     const rv = X.sheetCanvas(v.model, names, Object.assign({}, opts, { imageName: name }));
     const ov = X.overlayCanvas(r.canvas, rv.canvas);
-    save(path.join(path.dirname(pngFile), name), await (v.sheet ? rv.canvas : ov.canvas).encode('png'), say(rv, v, ov), o.quiet);
-    check(v, ov);
-    made.push({ name: v.sheet ? `${v.name} (a folha)` : v.name, canvas: ov.canvas });
+    const R = v.sheet ? null : restOfSheets(r.canvas, ov.canvas, rv.canvas);
+    save(path.join(path.dirname(pngFile), name), await (v.sheet ? rv.canvas : ov.canvas).encode('png'), say(rv, v, ov, R), o.quiet);
+    if (R) check(v, R, r);
+    made.push({ name: v.name, sheet: v.sheet, over: ov.canvas, full: rv.canvas });
     if (format === 'godot') save(path.join(path.dirname(pngFile), name.replace(/\.png$/i, '.tres')), Buffer.from(X.godotText(v.model, rv, name)), `SpriteFrames ${v.sheet ? 'da folha' : 'do adesivo'} ${v.name}`, o.quiet);
   }
-  overlaps(made, r);
+  combos(made, r, r.canvas);
 }
 
 // --move dx,dy: o desenho inteiro dx pixels para a direita e dy para baixo, num .weasel novo (js/move.js). O canvas não

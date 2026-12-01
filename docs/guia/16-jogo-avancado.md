@@ -735,12 +735,20 @@ $AnimationPlayer.variante("armado", false)  # some
 - O recorte é o de todas as versões juntas, para tudo caber na mesma grade. `--variant nome` faz só o adesivo daquela variante.
 
 **Cuidado:**
-- Dois adesivos que mudam os mesmos pontos (a máscara e o elmo, os dois na cabeça) não se somam certo: cada um foi feito contra a base sozinha. O `--overlay` avisa, num bloco só, cada par que se cruza, com quantos pontos e em que animações. Os que o jogo nunca liga juntos (dois estágios) podem ficar como estão. Para uma combinação que o jogo liga junto, faça o adesivo dela: `--overlay --variant elmo+mascara` sai com o nó `Adesivo_elmo+mascara`, que o jogo liga no lugar dos dois (`variante("elmo+mascara", true)`).
-- Para **ver** duas variantes juntas, sem exportar: `--variant elmo+mascara` vale no PNG, no `--compare`, no `--contact` e no `--diff`.
-- **O adesivo só pinta por cima: ele não apaga.** Uma variante que esconde alguma coisa que passa do corpo (a lanterna apagada, sem o brilho em volta da lente) não sai certa como adesivo: o brilho da base continua lá. O `--overlay` confere cada adesivo (ele pinta o adesivo por cima da base, em números, e compara com a variante) e diz na linha dele: `por cima da base, dá a variante`, ou quantos pontos ficam diferentes. Quando não dá, sai um aviso com o quanto sobra e o que fazer:
+- **Dois adesivos que se cruzam** (a máscara e o elmo, os dois na cabeça) podem não dar a soma: cada um foi feito contra a base sozinha. Nos quadros em que eles se cruzam, o `--overlay` pinta um por cima do outro, como o jogo faz, e compara com as duas variantes juntas, desenhadas (`elmo+mascara`). Só o que se vê vira aviso, com as animações e os quadros:
 
   ```
-  aviso: o adesivo da variante apagada não dá a variante por cima da base: 2417 pontos ficam diferentes (até 200 de 255; até 144 de transparência a mais, onde a variante apaga alguma coisa da base, e o adesivo só pinta por cima). Para ela, use a folha inteira: ponha a palavra sheet na linha dela (variant apagada sheet …), e o --overlay grava a folha dela no lugar do adesivo
+  aviso: estes adesivos, ligados juntos no jogo, não dão a soma das variantes (cada um foi feito contra a base sozinha):
+    armado e noite por cima da base: 416 pontos diferentes da soma (armado+noite), 2 manchas que se veem, em golpe_down (quadros 0–1); …
+  ```
+
+  Os pares em que nada se vê ficam numa linha de informação. Para uma combinação que o jogo liga junto, faça o adesivo dela: `--overlay --variant elmo+mascara` sai com o nó `Adesivo_elmo+mascara`, que o jogo liga no lugar dos dois (`variante("elmo+mascara", true)`).
+- **As variantes que o jogo liga uma de cada vez** (os estágios de um personagem) ganham um grupo: `variant estagio1 one-of=estagio show=…`. Os pares do mesmo grupo ficam de fora dessa conferência: ela não avisa deles e não gasta tempo desenhando a soma. No soldado do ZombieEscapeRoom, com 7 estágios, saem 21 pares da conta, e a exportação cai de 272 s para 108 s. Se a `palette` tiver uma cor chamada `one-of`, o `one-of=` troca essa cor, como antes, e um aviso diz.
+- Para **ver** duas variantes juntas, sem exportar: `--variant elmo+mascara` vale no PNG, no `--compare`, no `--contact` e no `--diff`.
+- **O adesivo só pinta por cima: ele não apaga.** Uma variante que esconde alguma coisa que passa do corpo (a lanterna apagada, sem o brilho em volta da lente) não sai certa como adesivo: o brilho da base continua lá. O `--overlay` confere cada adesivo: ele pinta o adesivo, como fica no PNG, por cima da base, e compara com a variante. A linha do adesivo diz `por cima da base, dá a variante`; ou `18 pontos de borda, até 62: não se vê`, quando sobram só pontos soltos na borda (o antialias de uma peça nova por cima de uma borda meio transparente); ou quantas manchas se veem. Uma mancha é um grupo de pontos vizinhos que passam de 24 (de 255) e em que o que passa de 24, somado, chega a um ponto inteiro. Só quando uma mancha se vê sai um aviso, com onde e o que fazer:
+
+  ```
+  aviso: o adesivo da variante apagada não dá a variante por cima da base: 6 manchas que se veem, em golpe_down (quadros 0–5); a maior em golpe_down, quadro 0, na caixa 52,8 a 80,40 do quadro (até 200 de 255; até 144 de transparência a mais, onde a variante apaga alguma coisa da base, e o adesivo só pinta por cima). Para ela, use a folha inteira: ponha a palavra sheet na linha dela (variant apagada sheet …), e o --overlay grava a folha dela no lugar do adesivo
   ```
 
 - **A variante que apaga sai como folha inteira**, com a palavra `sheet` na linha dela:

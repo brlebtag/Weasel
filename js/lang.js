@@ -707,7 +707,7 @@
       bones: new Map(), cloths: new Map(), iks: [],
       anims: [], animMap: new Map(),
       elements: [], named: new Map(),
-      defs: new Map(), variants: [], variantSheets: new Set(), variant: null, vars: null, files: X.files,
+      defs: new Map(), variants: [], variantSheets: new Set(), variantGroups: new Map(), variant: null, vars: null, files: X.files,
       film: null,
       boxes: new Map(), points: new Map(), exprs: new Map(), refs: [], exports: [], godot: null, tileset: null, mouth: null, has3d: false, viewsSpec: null, views: null,
       byLine: new Map(), lineMap: null,
@@ -1480,11 +1480,24 @@
       }
     }
 
+    // one-of=grupo (docs/planos/avisos-do-adesivo.md, item 2): das variantes do mesmo grupo, o jogo liga uma por vez
+    // (os estágios); o --overlay não confere os pares do mesmo grupo. Uma palette com a cor "one-of" continua valendo
+    // como antes: lá, one-of= troca a cor (com um aviso)
+    const groupKey = (a) => a.key === 'one-of' && !m.palette.has('one-of');
+    for (const v of variantStmts) {
+      const a = v.st.attrs.get('one-of');
+      if (!a) continue;
+      if (m.palette.has('one-of')) { bad(v.st, a, 'a palette tem uma cor "one-of": aqui, one-of= troca essa cor, e não diz o grupo da variante (para o grupo, mude o nome da cor)', 'warn'); continue; }
+      if (!IDENT.test(a.text)) { bad(v.st, a, `one-of: "${a.text}" não é um nome de grupo (letras, números, _ e -)`); continue; }
+      const was = m.variantGroups.get(v.name);
+      if (was && was !== a.text) bad(v.st, a, `a variante ${v.name} já está no grupo ${was}: vale o primeiro`, 'warn');
+      else m.variantGroups.set(v.name, a.text);
+    }
     // a variante troca cores que a palette já tem: um nome novo é quase sempre erro de digitação
     // (sem um include, a palette dele falta, e o aviso seria de todos os nomes)
     for (const v of L.some((r) => r.incErr) ? [] : variantStmts) {
       for (const a of v.st.attrs.values()) {
-        if (a.key !== 'show' && a.key !== 'hide' && !m.palette.has(a.key)) bad(v.st, a, `"${a.key}" não está na palette: a variante só troca cores que a palette já tem`, 'warn');
+        if (a.key !== 'show' && a.key !== 'hide' && !groupKey(a) && !m.palette.has(a.key)) bad(v.st, a, `"${a.key}" não está na palette: a variante só troca cores que a palette já tem`, 'warn');
       }
     }
     // variante escolhida: troca valores da palette antes de qualquer cor ser usada. Com a+b (docs/planos/
@@ -1495,7 +1508,7 @@
     const setBy = new Map();
     for (const v of chosenStmts) {
       for (const a of v.st.attrs.values()) {
-        if (a.key === 'show' || a.key === 'hide') continue;
+        if (a.key === 'show' || a.key === 'hide' || groupKey(a)) continue;
         const val = paletteValue(v.st, a);
         if (val === undefined) continue;
         const was = setBy.get(a.key);
