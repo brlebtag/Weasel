@@ -267,6 +267,7 @@
       { label: 'Camadas em 3D', visible: () => drawing() && !viewsOn(), on: () => st.view3d, run: () => A.set3d(!st.view3d) },
       { label: 'Vistas em 3D', visible: viewsOn, on: () => st.view3d, run: () => A.set3d(!st.view3d) },
       { label: 'Comparar vistas', visible: viewsOn, on: () => st.compare, run: () => A.setCompare(!st.compare) },
+      { label: 'Vistas lado a lado', visible: viewsOn, on: () => !!(W.strip && W.strip.on()), run: () => W.strip && W.strip.toggle() },
       { label: 'Palco em 3D', visible: () => A.isFilm(), on: () => st.view3d, run: () => A.set3d(!st.view3d) },
       '-',
       Object.assign({ label: 'Réguas', key: 'Ctrl+R', visible: drawing }, chk('tRulers')),

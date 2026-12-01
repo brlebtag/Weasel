@@ -3825,7 +3825,7 @@
   }
   let vtMemo = null;
   function viewsTestPose(vt, base) {
-    const key = `${st.anim}|${st.frame}|${JSON.stringify([...st.bt.vals])}`;
+    const key = `${st.anim}|${vt.view}|${st.frame}|${JSON.stringify([...st.bt.vals])}`;
     if (vtMemo && vtMemo.m === st.model && vtMemo.key === key) return vtMemo.pose;
     const r = vt.V.testOf(vt.view, vt.base, st.frame, st.bt.vals), vals = new Map();
     for (const [n, v6] of r.keys) { const t = st.bt.vals.get(n); vals.set(n, t && t.along !== undefined ? { v: v6, along: t.along } : { v: v6 }); }
@@ -3838,6 +3838,17 @@
     }
     vtMemo = { m: st.model, key, pose };
     return pose;
+  }
+  // a pose de uma vista no quadro do player (a faixa das vistas, js/ui-strip.js): a animação daquela vista (walk_right),
+  // com o teste aplicado (o Testar ossos, ou o osso sendo arrastado); sem animação das vistas, a pose parada da vista
+  function viewPose(v) {
+    const m = st.model, V = viewsOf(), an = currentAnim();
+    if (!m || !V) return null;
+    const name = an && an.viewOf ? `${an.viewOf}_${v}` : null;
+    if (!name || !m.animMap.has(name)) return V.restPose(v);
+    const base = S.makePose(m, name, st.frame);
+    if ((testOn() || (st.pose && st.pose.p3)) && st.bt.vals.size) { testBase(); return viewsTestPose({ V, base: an.baseAnim, view: v }, base); }
+    return base;
   }
   // os valores do osso agora, como numa key: { v: [dx, dy, rot, sx, sy], along (null sem path=/key), yaw, pitch } (e,
   // nas três vistas, z: os da animação base)
@@ -6677,7 +6688,7 @@
 
   // o que a casca (js/ui-shell.js: menus, barra de ferramentas, vistas) usa daqui
   W.app = {
-    st, editor, draw, reparse, parseFor, hint,
+    st, editor, draw, reparse, parseFor, hint, viewPose,
     // o que o editor mostra agora (para conferir sem olhar a tela): o arquivo, a animação (e a base, nas três vistas), o
     // quadro, a vista, a variante e a linha do cursor
     state: () => { const a = currentAnim(), V = viewsOf(); return { file: st.current, anim: st.anim || null, base: (a && groupOf(a)) || null, frame: st.frame, view: V ? st.vdir || V.main : null, variant: st.variant || null, line: st.caret.line + 1, playing: !!st.playing }; },

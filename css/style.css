@@ -1065,3 +1065,19 @@ pre.ex u { color: var(--num); text-decoration: none; }
 @media (max-width: 640px) {
   .dock { display: none; }
 }
+
+/* a faixa das vistas (Exibir › Vistas lado a lado, js/ui-strip.js): as vistas do quadro, embaixo do desenho */
+.vstrip { position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 3; display: flex; flex-direction: column; gap: 4px; padding: 4px 8px 6px; font-size: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 6px 20px var(--shadow); user-select: none; -webkit-user-select: none; }
+.vstrip[hidden] { display: none; }
+.vstrip-bar { display: flex; align-items: center; gap: 8px; color: var(--dim); }
+.vstrip-bar b { color: var(--text); }
+.vstrip-bar label { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; white-space: nowrap; }
+.vstrip-bar select { font: inherit; font-size: 12px; }
+.vstrip-x { padding: 0 7px; }
+.vstrip-row { flex: none; display: flex; gap: 10px; justify-content: safe center; overflow-x: auto; overflow-y: hidden; }
+.vstrip-panel { flex: none; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 2px; border-radius: 6px; border: 1px solid transparent; }
+.vstrip-panel.on { border-color: var(--accent); }
+.stage .vstrip-panel canvas { position: static; inset: auto; display: block; border-radius: 4px; touch-action: auto; }
+.vstrip-cap { font-family: var(--mono); font-size: 11px; line-height: 1.3; color: var(--dim); text-align: center; }
+.vstrip-v { color: var(--text); }
+.vstrip-bad { color: #e5484d; }

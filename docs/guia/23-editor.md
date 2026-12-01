@@ -432,7 +432,7 @@ Num desenho com três vistas ([capítulo 17](17-jogo-tres-vistas.md)), **Exibir 
 
 ## Comparar vistas
 
-Num desenho com três vistas, **Exibir › Comparar vistas** põe a vista principal e uma outra lado a lado, na mesma escala, no lugar do desenho ([capítulo 17](17-jogo-tres-vistas.md#comparar-vistas)). É a folha do [`--compare`](22-linha-de-comando.md#comparar-as-vistas---compare), para mexer.
+Num desenho com três vistas, **Exibir › Comparar vistas** põe a vista principal e uma outra lado a lado, na mesma escala, no lugar do desenho ([capítulo 17](17-jogo-tres-vistas.md#comparar-vistas)). É a folha do [`--compare`](22-linha-de-comando.md#comparar-as-vistas---compare), para mexer. **Exibir › Vistas lado a lado** é outra coisa: uma faixa embaixo do desenho, com todas as vistas do quadro, que acompanha o arraste dos ossos e diz a distância entre as mãos ([capítulo 17](17-jogo-tres-vistas.md#as-vistas-lado-a-lado)).
 
 - **A barra de cima:** **Comparar com** escolhe a outra vista; **Sobrepor** põe a outra por cima da principal, meio transparente (as costas, espelhadas), com o quanto ela aparece ao lado; **Parado** volta o player para a pose parada.
 - **Parada:** uma linha tracejada na altura de cada junta da principal, mais o alto e o chão das peças. Na outra vista, a bolinha da junta (cheia: a desenhada, `side=x,y` ou `back=x,y`; vazia: a pista, onde ela cairia pelas peças) com o quanto ela sai da linha: verde até 4 pixels, amarelo até 8, vermelho acima.

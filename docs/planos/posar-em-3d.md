@@ -1,6 +1,6 @@
 # Posar em 3D no editor: animar as três vistas como se anima o 2D
 
-**Situação:** proposta de 01/12/2026. A etapa 1 saiu na 1.114.0 (veja "Como ficou a etapa 1"); as outras esperam você.
+**Situação:** proposta de 01/12/2026. A etapa 1 saiu na 1.114.0 e a etapa 2 na 1.115.0 (veja "Como ficou"); as outras esperam você.
 
 **Origem:** pedido seu, depois do 3D (as três vistas, a `key … view=` e o `expr`): poder editar as poses em 3D no editor web e fazer a animação como no 2D.
 
@@ -57,6 +57,14 @@ Conferir se a linha do tempo da animação base mostra as `key` de `osso.z=`, `o
 - **Conferido no editor** (o herói, `npm run web`, com eventos de mouse e um arraste de verdade): de frente (`attack_down`), o anel do `bracoD` arrastado 30 pixels escreveu `bracoD.yaw=30` na `key 0` da `anim attack`, e o arraste com o mouse no quadro 2 escreveu `bracoD.yaw=-39` (a espada foi para a esquerda); a haste do `corpo` escreveu `corpo=0,0,45`; de lado (`attack_right`, quadro 2), a bolinha do `escudo` arrastada 20 pixels escreveu `escudo.z=19.9`. Cada Ctrl+Z voltou a linha como estava. Nenhum erro no console.
 - **O que mudou em relação ao planejado:** a conta exata do giro com o pai girado em 3D ficou como estava (aproximada pela haste; os campos do Testar ossos são exatos). E a etapa 5 (a linha do tempo com o 3D) já existe: a linha do tempo da animação base mostra as linhas `corpo.yaw`, `bracoD.pitch`, `bracoD.yaw`, como as outras.
 - **O guia:** o capítulo 17 ganhou "Posar nas três vistas", e o 23, uma linha em "Ossos no desenho".
+
+## Como ficou a etapa 2 (1.115.0, 01/12/2026)
+
+- **Decidido, como recomendado:** a faixa embaixo do desenho (decisão 2).
+- **A faixa** ([js/ui-strip.js](../../js/ui-strip.js), **Exibir › Vistas lado a lado**): cada vista desenhada no quadro do player, lado a lado e na mesma escala, com o recorte de todas as vistas da animação em todos os quadros (a faixa não pula de um quadro para o outro). A pose de cada vista vem do editor (`A.viewPose`, em [js/app.js](../../js/app.js)), com o teste aplicado: o osso que está sendo arrastado (no posar das vistas e no Testar ossos) aparece em todas as vistas enquanto o mouse anda. A vista do player fica marcada. Sem animação, as vistas paradas. A faixa some com a Vistas em 3D e a Comparar vistas, que tomam o lugar do desenho.
+- **As mãos:** duas caixas na barra da faixa escolhem os ossos (os nomes com `mao` ou `hand` vêm escolhidos). Cada vista ganha a linha entre os dois, a distância e a altura, e a legenda vermelha dos braços cruzados. A conta saiu da linha de comando para o [js/export.js](../../js/export.js) (`X.jointPlaces` e `X.jointInfo`): o `--joints` e a faixa usam a mesma, e a saída do `--joints` ficou igual (o teste `_pose` não mudou).
+- **Conferido no editor** (o herói, seis vistas): no quadro 2 do `attack`, a faixa deu as mesmas distâncias do `--compare -a attack --frame 2 --joints bracoD,bracoE` (31,2; 17,8; 16,7; 33,7; 15,3; 33,8). Com o anel do `bracoD` apertado e arrastado, a faixa mudou antes de soltar (de frente, 31,2 → 22) e ficou igual depois de escrita a `key`.
+- **O que mudou em relação ao planejado:** nada no jeito. A faixa pinta uma vez por quadro de tela (com uma reserva para a página escondida, em que o navegador não pinta).
 
 ## No Weasel e no jogo
 

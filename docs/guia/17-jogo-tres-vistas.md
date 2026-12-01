@@ -1620,6 +1620,14 @@ Com **Exibir › Ossos** ligado, uma animação das vistas no player (`walk`, nu
 
 O **Testar ossos**, abaixo, continua: ele mexe só na tela, para experimentar, e o anel do `yaw` vale nele também.
 
+### As vistas lado a lado
+
+**Exibir › Vistas lado a lado** liga uma faixa embaixo do desenho com cada vista desenhada no quadro do player, lado a lado e na mesma escala. Ela acompanha o arraste: enquanto você posa (ou testa) um osso de frente, a faixa mostra o mesmo quadro de lado e de costas, e a pose que serve numa vista e quebra na outra aparece na hora, sem trocar de vista.
+
+- A vista que o player mostra fica marcada na faixa. Sem animação no player, a faixa mostra as vistas paradas.
+- **As mãos:** escolha dois ossos nas caixas da faixa (os nomes com `mao` ou `hand` vêm escolhidos). Cada vista ganha uma linha entre os dois e diz a distância e a altura (`de lado 13,2 px · maoE 7,4 acima`). De frente e de costas, quando um passa para o outro lado do outro, ou quando os dois ficam um em cima do outro, a legenda fica vermelha: `os braços se cruzam?`. É a mesma conta do `--joints maoD,maoE` da linha de comando, com os mesmos números.
+- A faixa só mostra: nada nela escreve no código. Ligada ou não, e os dois ossos, ficam guardados no navegador.
+
 ### Testar ossos nas três vistas
 
 O **Testar ossos** (**O**) mexe nos ossos só na tela ([capítulo 23](23-editor.md#testar-ossos)). Num arquivo com vistas, o teste mexe na animação base (`walk`), e a vista do player mostra o que o Weasel gera dela, com a ordem das peças e os `turns` como ficariam:

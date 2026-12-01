@@ -1363,38 +1363,20 @@ async function sceneCheck(o) {
 // mostra, a junta dele, e a linha diz "(junta)". Nas coordenadas do arquivo. Uma linha por quadro.
 function jointReport(model, anim, frames, names, restPose, restLabel) {
   for (const n of names) if (!model.bones.has(n)) usage(`--joints: o osso "${n}" não existe (tem: ${[...model.bones.keys()].slice(0, 12).join(', ')}${model.bones.size > 12 ? ', …' : ''})`);
-  const S = W.scene, M = W.geom.M, n1 = (v) => String(Math.round(v * 10) / 10).replace('.', ',');
+  const S = W.scene, n1 = (v) => String(Math.round(v * 10) / 10).replace('.', ',');
   const width = Math.max(...frames.map((f) => (restLabel || (anim ? `${anim} quadro ${f}` : 'a pose parada')).length));
-  const where = (pose) => {
-    const box = new Map();
-    S.eachShown(model, pose, {}, (el, g) => {
-      if (!names.includes(el.bone)) return;
-      const b = S.segsBox(g.segs), q = box.get(el.bone);
-      if (!q) box.set(el.bone, [b.x, b.y, b.x + b.w, b.y + b.h]);
-      else box.set(el.bone, [Math.min(q[0], b.x), Math.min(q[1], b.y), Math.max(q[2], b.x + b.w), Math.max(q[3], b.y + b.h)]);
-    });
-    return names.map((n) => {
-      const q = box.get(n);
-      if (q) return { n, p: [(q[0] + q[2]) / 2, (q[1] + q[3]) / 2], joint: false };
-      const b = model.bones.get(n), wm = pose.bones.get(n);
-      return { n, p: wm ? M.apply(S.viewShift(pose, n, wm), b.pivot[0], b.pivot[1]) : b.pivot, joint: true };
-    });
-  };
-  // os braços cruzados (item 5): de frente e de costas, o lado de cada um contra o lado na pose parada da principal
-  // (de costas, espelhado). De lado e nas diagonais, a ordem das mãos é a profundidade: não há conta
-  const VW = model.views, rest = names.length >= 2 ? where(S.makePose(model, null, 0)) : null;
+  // a conta (o lugar de cada osso, a distância e os braços cruzados) é a do X.jointInfo, a mesma da faixa do editor
+  const rest = names.length >= 2 ? X.jointPlaces(model, S.makePose(model, null, 0), names) : null;
   const restSide = rest ? Math.sign(rest[1].p[0] - rest[0].p[0]) : 0;
   for (const f of frames) {
     const pose = restPose || S.makePose(model, anim, f);
-    const at = where(pose);
+    const J = X.jointInfo(model, pose, names, restSide), at = J.at;
     let line = `${(restLabel || (anim ? `${anim} quadro ${f}` : 'a pose parada')).padEnd(width)}:  ${at.map((x) => `${x.n}${x.joint ? ' (junta)' : ''} ${Math.round(x.p[0])},${Math.round(x.p[1])}`).join('  ')}`;
     if (at.length >= 2) {
-      const [A, B] = at, d = Math.hypot(B.p[0] - A.p[0], B.p[1] - A.p[1]), dy = B.p[1] - A.p[1];
-      line += `  distância ${n1(d)}; ${Math.abs(dy) < 0.5 ? `${B.n} na mesma altura` : `${B.n} ${n1(Math.abs(dy))} ${dy > 0 ? 'abaixo' : 'acima'} de ${A.n}`}`;
-      const a = pose.src ? pose.src.anim : pose.anim, view = (a && a.view) || (VW ? VW.main : null);
-      const want = view === 'up' ? -restSide : view === 'down' || !VW ? restSide : 0, dx = B.p[0] - A.p[0];
-      if (want && Math.abs(dx) > 2 && Math.sign(dx) !== want) line += `; ${A.n} passou para o outro lado de ${B.n}: os braços se cruzam?`;
-      else if (want && Math.abs(dx) <= 2 && Math.abs(dy) > 4) line += `; ${A.n} e ${B.n} uma em cima da outra, na mesma coluna: os braços se cruzam?`;
+      const [A, B] = at, dy = J.dy;
+      line += `  distância ${n1(J.d)}; ${Math.abs(dy) < 0.5 ? `${B.n} na mesma altura` : `${B.n} ${n1(Math.abs(dy))} ${dy > 0 ? 'abaixo' : 'acima'} de ${A.n}`}`;
+      if (J.cross === 'lado') line += `; ${A.n} passou para o outro lado de ${B.n}: os braços se cruzam?`;
+      else if (J.cross === 'coluna') line += `; ${A.n} e ${B.n} uma em cima da outra, na mesma coluna: os braços se cruzam?`;
     }
     console.log(line);
   }

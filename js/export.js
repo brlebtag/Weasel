@@ -927,6 +927,41 @@
     return { canvas: out, changed, inexact, off, worst: Math.round(worst), extra: Math.round(extra) };
   }
 
+  // Onde ficam alguns ossos numa pose (o --joints a,b e a faixa das vistas do editor; docs/planos/acertar-uma-pose.md e
+  // posar-em-3d.md): o lugar de cada um é o meio das peças dele que aparecem na pose (a mão inteira, e não o pulso);
+  // sem peça à mostra, a junta (joint: true). Com dois ou mais: a distância entre os dois primeiros, o quanto o segundo
+  // está abaixo (dy) e, de frente e de costas, os braços cruzados (cross: 'lado', o primeiro passou para o outro lado do
+  // segundo, contra a pose parada, de costas espelhado; 'coluna', os dois um em cima do outro). De lado, a ordem das
+  // mãos é a profundidade, e não há conta
+  function jointPlaces(model, pose, names) {
+    const M = W.geom.M, box = new Map();
+    S.eachShown(model, pose, {}, (el, g) => {
+      if (!names.includes(el.bone)) return;
+      const b = S.segsBox(g.segs), q = box.get(el.bone);
+      if (!q) box.set(el.bone, [b.x, b.y, b.x + b.w, b.y + b.h]);
+      else box.set(el.bone, [Math.min(q[0], b.x), Math.min(q[1], b.y), Math.max(q[2], b.x + b.w), Math.max(q[3], b.y + b.h)]);
+    });
+    return names.map((n) => {
+      const q = box.get(n);
+      if (q) return { n, p: [(q[0] + q[2]) / 2, (q[1] + q[3]) / 2], joint: false };
+      const b = model.bones.get(n), wm = pose.bones.get(n);
+      return { n, p: wm ? M.apply(S.viewShift(pose, n, wm), b.pivot[0], b.pivot[1]) : b.pivot, joint: true };
+    });
+  }
+  function jointInfo(model, pose, names, restSide) {
+    const at = jointPlaces(model, pose, names), out = { at, d: null, dy: null, cross: null };
+    if (at.length < 2) return out;
+    const [A, B] = at, VW = model.views;
+    out.d = Math.hypot(B.p[0] - A.p[0], B.p[1] - A.p[1]);
+    out.dy = B.p[1] - A.p[1];
+    if (restSide === undefined) { const r = jointPlaces(model, S.makePose(model, null, 0), names); restSide = Math.sign(r[1].p[0] - r[0].p[0]); }
+    const a = pose.src ? pose.src.anim : pose.anim, view = (a && a.view) || (VW ? VW.main : null);
+    const want = view === 'up' ? -restSide : view === 'down' || !VW ? restSide : 0, dx = B.p[0] - A.p[0];
+    if (want && Math.abs(dx) > 2 && Math.sign(dx) !== want) out.cross = 'lado';
+    else if (want && Math.abs(dx) <= 2 && Math.abs(out.dy) > 4) out.cross = 'coluna';
+    return out;
+  }
+
   function sheetCanvas(model, names, o) {
     const list = names.length ? names : [null];
     // art pixel … small: a folha sai com 1 pixel por bloco, e o recorte cai na grade do pixel art
@@ -1608,5 +1643,5 @@
     return out;
   }
 
-  W.exporter = { imageCanvas, gridCanvas, diffImages, overlayCanvas, trajectoryCanvas, contactCanvas, uiContactCanvas, compareCanvas, stackCanvas, cmp: { color: cmpColor, num: cmpNum, off: cmpOff, colors: CMP }, filmContactCanvas, contactTime, svgText, gifBytes, webpBytes, videoFrames, frameList, parseSeq, isSeq, sheetCanvas, godotText, image, gif, sheet, contentRect, buildFiles, exportJob, download, setupDialog, BUILD, ALL, SEQ, solidBg, artTarget, artThumb };
+  W.exporter = { imageCanvas, gridCanvas, diffImages, overlayCanvas, jointPlaces, jointInfo, trajectoryCanvas, contactCanvas, uiContactCanvas, compareCanvas, stackCanvas, cmp: { color: cmpColor, num: cmpNum, off: cmpOff, colors: CMP }, filmContactCanvas, contactTime, svgText, gifBytes, webpBytes, videoFrames, frameList, parseSeq, isSeq, sheetCanvas, godotText, image, gif, sheet, contentRect, buildFiles, exportJob, download, setupDialog, BUILD, ALL, SEQ, solidBg, artTarget, artThumb };
 })(window.Weasel = window.Weasel || {});
