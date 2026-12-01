@@ -14,6 +14,7 @@ Antes de fazer qualquer item, a proposta é explicada de novo, e o trabalho só 
 
 | Plano | Em uma frase | Situação |
 |---|---|---|
+| [Posar em 3D no editor](posar-em-3d.md) | animar as três vistas no editor como se anima o 2D: arrastar um osso escreve a `key` em 3D, a alça do `yaw`, as três vistas juntas enquanto posa, a pose de uma vista e as poses com nome, e girar na Vistas em 3D | proposta de 01/12/2026, pedido seu; a etapa 1 saiu na 1.114.0; as outras esperam você |
 | [Bocas por texto](bocas-por-texto.md) | você digita uma frase, em português ou inglês, e o personagem fala (pedido do seu irmão, para o storyboard) | proposta de 12/11/2026, ampliada para inglês em 13/11; esperando você ler o capítulo de filme |
 | [Limpeza da linguagem](limpeza-da-linguagem.md) | tirar o `finish inner=`, trocar nomes que confundem, componentes isolados | esperando você |
 

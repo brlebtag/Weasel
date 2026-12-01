@@ -1607,6 +1607,19 @@ Com uma animação gerada no player (`walk_right`), a linha do tempo mostra as `
 - **Clique numa bolinha ou num nome da lista** escolhe o osso e leva o código à linha do `bone`.
 - A roda do mouse aproxima e afasta; **Espaço** (ou o botão do meio, ou a Mão) move a folha; **Ctrl+0** ajusta à tela.
 
+### Posar nas três vistas
+
+Com **Exibir › Ossos** ligado, uma animação das vistas no player (`walk`, numa direção) e o player **pausado**, arraste os ossos como no 2D ([capítulo 23](23-editor.md#ossos-no-desenho)). O editor escreve a `key` daquele quadro na animação base (`anim walk`, e não na `walk_right`), em 3D, e as três vistas mudam juntas:
+
+- **A bolinha** move o osso no plano da vista. De frente, para os lados e para cima e para baixo; de lado, para a frente e para trás, que é a profundidade (`osso.z=`); de costas, com o lado invertido. Numa diagonal, pelo ângulo dela.
+- **A ponta da haste** gira em volta do eixo que aponta para a câmera: de frente e de costas, o giro; de lado, o `pitch` (levantar e baixar o braço para a frente). Numa diagonal, ela não gira: use o anel e os campos do Testar ossos.
+- **O anel azul** deitado em volta de cada bolinha gira o `yaw`, o giro em volta do eixo de pé (levar o braço esticado para um lado ou para o outro): arraste para os lados, um grau por pixel da tela. De costas, o sentido é o contrário, como a vista. Com **Shift**, de 15 em 15.
+- Durante o arraste, a vista mostra a pose calculada; ao soltar, a `key` vai para o código. Um **Ctrl+Z** desfaz o gesto inteiro. Se o quadro já tem uma `key`, o editor troca só o valor daquele osso nela (`bracoD.yaw=30`).
+- Um osso que segue uma [`key … view=`](#as-duas-mãos-que-se-juntam-views-lateralflat) na vista mostrada (a mira de frente em 2D) não muda ali: o arraste muda o 3D, que vale nas outras vistas, e o editor avisa.
+- Na esquerda espelhada (o **←** sem `view=left`), não dá para posar: ela é só para ver.
+
+O **Testar ossos**, abaixo, continua: ele mexe só na tela, para experimentar, e o anel do `yaw` vale nele também.
+
 ### Testar ossos nas três vistas
 
 O **Testar ossos** (**O**) mexe nos ossos só na tela ([capítulo 23](23-editor.md#testar-ossos)). Num arquivo com vistas, o teste mexe na animação base (`walk`), e a vista do player mostra o que o Weasel gera dela, com a ordem das peças e os `turns` como ficariam:
@@ -1710,6 +1723,6 @@ E no editor:
 - `ground` na `anim` encosta o pé no chão em cada quadro; `ground=floor` só não deixa afundar.
 - A ordem das peças troca sozinha, dentro de cada camada; `turns` troca o desenho do osso que gira; `tip=` diz para onde ele aponta.
 - O `--info` mostra a profundidade, a grossura, a direção, o pé no chão, as geradas, as juntas desenhadas, as pistas das juntas pelas peças e a ordem que troca; o `--compare` põe as vistas paradas lado a lado, com as linhas das juntas, do alto e do chão; no editor, **Exibir › Comparar vistas** faz o mesmo, e nela se arrasta a junta (`side=x,y`, `back=x,y`), se move a peça e se vê a fresta de cada junta na animação.
-- No editor: os botões de direção no player, a **Vistas em 3D**, o **Testar ossos** com `z`, `yaw` e `pitch`, e o `side=` arrastado no **Prender**.
+- No editor: os botões de direção no player, a **Vistas em 3D**, posar arrastando em 3D (com o anel do `yaw`), o **Testar ossos** com `z`, `yaw` e `pitch`, e o `side=` arrastado no **Prender**.
 
 [← Jogo: fases e recursos avançados](16-jogo-avancado.md) · [Índice](README.md) · [Próximo: Filme: atores, planos e câmera →](18-filme.md)

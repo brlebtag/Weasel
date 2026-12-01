@@ -2441,7 +2441,7 @@
     if (P) return S.makePose(P, null, 0);
     const base = S.makePose(st.model, st.build ? '' : st.anim, st.frame);
     // Testar ossos: os ossos mexidos só na tela, por cima do quadro em que o teste começou
-    if (testOn()) { testBase(); if (st.bt.vals.size) { const vt = viewsTest(); return vt ? viewsTestPose(vt, base) : S.testPose(st.model, base, st.bt.vals); } }
+    if (testOn() || (st.pose && st.pose.p3)) { testBase(); if (st.bt.vals.size) { const vt = viewsTest(); return vt ? viewsTestPose(vt, base) : S.testPose(st.model, base, st.bt.vals); } }
     return base;
   }
 
@@ -2913,6 +2913,11 @@
   // as peças de uma transição (anim … from= to=) são geradas: não têm key para escrever
   // (o Prender só prende, e o Testar ossos não escreve: nos dois, arrastar um osso não escreve key)
   const posing = () => !!(st.show.bones && !pinOn() && !testOn() && !isFilm() && st.anim && !st.playing && !st.build && st.model && st.model.animMap.has(st.anim) && !st.model.animMap.get(st.anim).blendOf && !st.model.animMap.get(st.anim).viewOf);
+  // três vistas (docs/planos/posar-em-3d.md, etapa 1): com uma animação das vistas no player (walk_down), parado,
+  // arrastar um osso posa em 3D, como no 2D. Durante o arraste, a vista mostra a pose calculada (a conta do Testar
+  // ossos, sem reler o arquivo); ao soltar, a key vai para a animação base (anim walk), com um Ctrl+Z para o gesto.
+  // A esquerda espelhada (sem view=left) é só para ver
+  const posing3 = () => !!(st.show.bones && !pinOn() && !testOn() && !isFilm() && st.anim && !st.playing && !st.build && st.model && st.model.animMap.has(st.anim) && st.model.animMap.get(st.anim).viewOf && !st.vflip && viewsTest());
   // para onde o osso aponta parado: o meio das formas presas a ele (ou dos ossos filhos); sem nada, para baixo
   function boneDir(m, b) {
     m._boneDir = m._boneDir || new Map();
@@ -2944,20 +2949,25 @@
       let dx = wm[0] * Math.cos(a) + wm[2] * Math.sin(a), dy = wm[1] * Math.cos(a) + wm[3] * Math.sin(a);
       const l = Math.hypot(dx, dy) || 1;
       dx /= l; dy /= l;
-      return { b, p, a, dir: [dx, dy], knob: [p[0] + (dx * 30) / z, p[1] + (dy * 30) / z], sq: [p[0] + (dx * 15) / z, p[1] + (dy * 15) / z] };
+      return { b, p, a, dir: [dx, dy], knob: [p[0] + (dx * 30) / z, p[1] + (dy * 30) / z], sq: [p[0] + (dx * 15) / z, p[1] + (dy * 15) / z], ring: [16 / z, 5 / z] };
     });
   }
   // a alça de osso sob o mouse: { bone, mode: 'rot' | 'move' | 'scale', here }. here são as alças no mesmo lugar
   // que ela (dois ossos com o mesmo pivô, como o braço de perto e o de longe), na ordem do arquivo
   function hitBone(e) {
-    const test = testOn();
-    if (!posing() && !test) return null;
-    const [x, y] = toCanvas(e), z = st.view.z, r = 8 / z, found = [];
+    const test = testOn(), p3 = !test && posing3();
+    if (!posing() && !test && !p3) return null;
+    const [x, y] = toCanvas(e), z = st.view.z, r = 8 / z, found = [], ring = (test && viewsTest()) || p3;
     boneGrips(st.model, currentPose(), z).forEach((g, i) => {
       let bm = null;
       for (const [mode, q] of [['rot', g.knob], ['move', g.p]].concat(test ? [['scale', g.sq]] : [])) {
         const d = Math.hypot(q[0] - x, q[1] - y);
         if (d < r && (!bm || d < bm.d)) bm = { bone: g.b.name, mode, d, q, i };
+      }
+      // o anel do yaw: a elipse deitada em volta da bolinha (fora dela)
+      if (!bm && ring) {
+        const k = Math.hypot((x - g.p[0]) / g.ring[0], (y - g.p[1]) / g.ring[1]);
+        if (k > 0.75 && k < 1.45) bm = { bone: g.b.name, mode: 'yaw', d: r * 0.9, q: g.p, i };
       }
       if (bm) found.push(bm);
     });
@@ -3004,12 +3014,22 @@
     if (tip && !tip.target) { hint(`O pé do ik ${tip.name} fica no chão (foot=): ${test ? 'mexa no corpo e veja a perna dobrar' : 'para animar o pé, use target= com um osso de alvo'}.`, 3600); draw(); return; }
     if (tip && st.model.bones.has(tip.target)) { hint(`A ponta do ik ${tip.name} segue o alvo: ${test ? `o teste move ${tip.target}` : `a key vai para ${tip.target}`}.`, 2400); hb = { bone: tip.target, mode: 'move' }; if (test) st.bt.sel = tip.target; }
     const m = st.model, b = m.bones.get(hb.bone), pose = currentPose(), wm = pose.bones.get(b.name), parent = b.parent ? pose.bones.get(b.parent) : null;
-    const common = { bone: b.name, mode: hb.mode, p: bonePt(pose, b), flip: M.det(wm) < 0, start: toCanvas(e), parentInv: parent ? M.invert(parent) : null };
+    const common = { bone: b.name, mode: hb.mode, p: bonePt(pose, b), flip: M.det(wm) < 0, start: toCanvas(e), cx: e.clientX, parentInv: parent ? M.invert(parent) : null };
+    // posar nas três vistas: começa um teste de um osso só, escrito ao soltar
+    const p3 = !test && posing3();
+    if (p3) {
+      st.bt.vals.clear();
+      st.bt.at = testKey();
+      const vt = viewsTest(), vk = vt.base && vt.base.viewKeys && vt.base.viewKeys.get(vt.view);
+      if (vk && vk.tracks.has(b.name)) hint(`Nesta vista, ${b.name} segue a key … view=${vt.view} de ${vt.base.name}: o arrastar muda o 3D, que vale nas outras vistas. Para mudar a pose daqui, mude a key view=${vt.view} no código.`, 4200);
+    }
     // Testar ossos: só na tela. Esticar puxa ao longo da alça: estica no eixo do osso mais perto dela (sx ou sy)
-    if (test) {
-      const g = boneGrips(m, pose, st.view.z).find((q) => q.b === b), vt = viewsTest(), vd = vt ? viewsDrag(vt, b, hb.mode) : null;
+    if (test || p3) {
+      const g = boneGrips(m, pose, st.view.z).find((q) => q.b === b), vt = viewsTest();
+      // o anel: arrastar para os lados gira o yaw (de costas, ao contrário: a mesma volta, vista do outro lado)
+      const vd = !vt ? null : hb.mode === 'yaw' ? { yaw0: testVals(b.name).yaw, sign: Math.cos(((vt.V.ang[vt.view] || 0) * Math.PI) / 180) >= -1e-9 ? 1 : -1 } : viewsDrag(vt, b, hb.mode);
       if (vt && !vd) { draw(); return; }
-      st.pose = Object.assign(common, { test: true, v0: testVals(b.name).v, dir: g.dir, axis: Math.abs(Math.cos(g.a)) >= Math.abs(Math.sin(g.a)) ? 3 : 4, moved: false, vt: vd });
+      st.pose = Object.assign(common, { test: true, p3, v0: testVals(b.name).v, dir: g.dir, axis: Math.abs(Math.cos(g.a)) >= Math.abs(Math.sin(g.a)) ? 3 : 4, moved: false, vt: vd });
       draw();
       return;
     }
@@ -3044,6 +3064,14 @@
   function movePose(e) {
     const d = st.pose, [x, y] = toCanvas(e);
     const v = d.v0.slice(), q = d.vt;
+    // o anel do yaw: um pixel da tela para o lado, um grau (Shift: de 15 em 15)
+    if (d.mode === 'yaw') {
+      let yaw = q.yaw0 + q.sign * (e.clientX - d.cx);
+      if (e.shiftKey) yaw = Math.round(yaw / 15) * 15;
+      d.moved = true;
+      setTest(d.bone, { yaw });
+      return;
+    }
     if (q && d.mode === 'move') {
       // a tela anda para o lado da vista (c, s) e para baixo; visto do pai, em 3D. Num jogo de plataforma, a key anda
       // para a frente (dx) no z do mundo, e osso.z= para perto da câmera
@@ -3121,9 +3149,17 @@
     ctx.save();
     // posando (ou testando ossos): a alça de girar de cada osso; testando, também o quadradinho de esticar, e o osso
     // na mão fica laranja
-    const test = testOn(), hand = test ? st.bt.sel : null;
-    if (posing() || test) {
+    const test = testOn(), hand = test ? st.bt.sel : null, p3 = !test && posing3(), ring = (test && viewsTest()) || p3;
+    if (posing() || test || p3) {
       for (const g of boneGrips(m, pose, z)) {
+        // nas três vistas, o anel do yaw: arrastar para os lados gira o osso em volta do eixo de pé
+        if (ring) {
+          ctx.strokeStyle = 'rgba(138,180,255,.9)';
+          ctx.lineWidth = 1.4 / z;
+          ctx.beginPath();
+          ctx.ellipse(g.p[0], g.p[1], g.ring[0], g.ring[1], 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
         const col = g.b.name === hand ? '#ff9f43' : '#7fe0d0';
         ctx.strokeStyle = col;
         ctx.lineWidth = (g.b.name === hand ? 2.2 : 1.5) / z;
@@ -3817,7 +3853,7 @@
     return { v, along: t.along !== undefined ? t.along : al, yaw: t.yaw !== undefined ? t.yaw : tn.yaw, pitch: t.pitch !== undefined ? t.pitch : tn.pitch, changed: st.bt.vals.has(name) };
   }
   function setTest(name, part) {
-    if (!testOn() || !st.model.bones.has(name)) return;
+    if (!(testOn() || (st.pose && st.pose.p3)) || !st.model.bones.has(name)) return;
     testBase();
     st.bt.vals.set(name, Object.assign({}, st.bt.vals.get(name) || {}, part));
     draw();
@@ -3942,8 +3978,8 @@
   // Testar ossos › Escrever como key: os ossos mexidos viram uma key. Com uma animação no player, no quadro dele;
   // sem animação, numa anim nova (teste, teste2…) no fim do arquivo, na key 0. Um Ctrl+Z desfaz tudo. Depois, o
   // player fica naquele quadro e o teste recomeça dali (os valores já estão no código).
-  function writeTest() {
-    if (!testOn()) return;
+  function writeTest(direct) {
+    if (!testOn() && !direct) return;
     const m = st.model, an = st.anim ? m.animMap.get(st.anim) : null, vt = viewsTest();
     if (an && an.blendOf) { hint(`A animação ${an.name} é feita pelo Weasel (from= e to=): escolha outra no player, ou nenhuma.`, 3200); return; }
     if (an && an.viewOf && !vt) { hint(`A animação ${an.name} é gerada pelas vistas, a partir de anim ${an.viewOf}: escreva as key em ${an.viewOf} (osso=dx,dy e osso.z=), ou escolha nenhuma no player.`, 3600); return; }
@@ -3959,7 +3995,7 @@
       if (t.yaw !== undefined && Math.abs(t.yaw - tn.yaw) >= 0.05) parts.push([n, 'yaw', t.yaw]);
       if (t.pitch !== undefined && Math.abs(t.pitch - tn.pitch) >= 0.05) parts.push([n, 'pitch', t.pitch]);
     }
-    if (!parts.length) { hint('Nada mexido para escrever: mova, gire ou estique um osso primeiro.', 2400); return; }
+    if (!parts.length) { if (!direct) hint('Nada mexido para escrever: mova, gire ou estique um osso primeiro.', 2400); return; }
     const key = 'btkey' + Date.now(), frame = an ? st.frame : 0;
     let anim = an ? an.viewOf || an.name : '';
     if (!anim) {
@@ -5095,7 +5131,7 @@
       // o osso sob o mouse acende o que vai com ele (com alças no mesmo lugar, o da mão, se ele está ali)
       const hv = hb ? (hb.here.some((h) => h.bone === st.bt.sel) ? st.bt.sel : hb.bone) : null;
       if (hv !== st.bt.hover) { st.bt.hover = hv; if (st.bt.glow) draw(); }
-      view.style.cursor = hb ? (hb.mode === 'rot' ? 'alias' : hb.mode === 'scale' ? 'nesw-resize' : 'move') : 'default';
+      view.style.cursor = hb ? (hb.mode === 'rot' ? 'alias' : hb.mode === 'scale' ? 'nesw-resize' : hb.mode === 'yaw' ? 'ew-resize' : 'move') : 'default';
       return;
     }
     if (st.measure && !isFilm()) { view.style.cursor = measureEnd(e) ? 'move' : 'crosshair'; return; }
@@ -5109,12 +5145,14 @@
     const hb = hitBone(e), hg = hb ? null : hitGroup(e), hs = hb || hg ? null : hitScale(e), hi = hb || hg || hs ? -1 : hitHandle(e);
     const hgd = hb || hg || hs || hi >= 0 ? null : hitGuide(e);
     const hr = hb || hg || hs || hi >= 0 || hgd ? null : hitRef(e);
-    view.style.cursor = hb ? (hb.mode === 'rot' ? 'alias' : 'move') : hg ? (hg === 'spin' ? 'alias' : hg.k ? scaleCursor(hg.k) : 'move') : hs ? scaleCursor(hs.k) : hi >= 0 ? handleCursor(st.model.byLine.get(st.caret.line).handles[hi]) : hgd ? (hgd.axis === 'v' ? 'ew-resize' : 'ns-resize') : hr ? (hr.mode === 'scale' ? 'nwse-resize' : 'move') : (e.ctrlKey || e.metaKey) && st.layout !== 'design' ? 'crosshair' : st.tool === 'text' ? 'text' : INSERT_TOOLS[st.tool] || st.tool === 'lasso' ? 'crosshair' : st.tool === 'wand' ? 'cell' : 'default';
+    view.style.cursor = hb ? (hb.mode === 'rot' ? 'alias' : hb.mode === 'yaw' ? 'ew-resize' : 'move') : hg ? (hg === 'spin' ? 'alias' : hg.k ? scaleCursor(hg.k) : 'move') : hs ? scaleCursor(hs.k) : hi >= 0 ? handleCursor(st.model.byLine.get(st.caret.line).handles[hi]) : hgd ? (hgd.axis === 'v' ? 'ew-resize' : 'ns-resize') : hr ? (hr.mode === 'scale' ? 'nwse-resize' : 'move') : (e.ctrlKey || e.metaKey) && st.layout !== 'design' ? 'crosshair' : st.tool === 'text' ? 'text' : INSERT_TOOLS[st.tool] || st.tool === 'lasso' ? 'crosshair' : st.tool === 'wand' ? 'cell' : 'default';
   });
 
   const endPointer = () => { st.tdrag = null; st.vpress = null; st.marq = null; st.drag = null; st.gdrag = null; st.refDrag = null; st.pose = null; st.pan = null; st.guideDrag = null; st.mdrag = null; st.guideHot = null; st.pin.box = null; st.pin.depth = null; stage.classList.remove('pan'); draw(); };
   view.addEventListener('pointerup', (e) => {
     const p = st.pan, pb = st.pin.box, pd = st.pin.depth, vp = st.vpress, mq = st.marq, gd = st.gdrag, td = st.tdrag, dg = st.drag, ps = st.pose;
+    // posar nas três vistas: ao soltar, o osso mexido vira key na animação base, e o teste some
+    if (ps && ps.p3) { if (ps.moved) writeTest(true); st.bt.vals.clear(); }
     // Testar ossos: um clique sem arrastar (também num osso que o ik não deixa mexer) conta para trocar de osso
     const tp = st.bt.pick && st.bt.pick.down ? st.bt.pick : null;
     if (tp) { tp.down = false; if (testOn() && !(ps && ps.moved) && Math.hypot(e.clientX - tp.x, e.clientY - tp.y) < 4) testClickUp(); }
