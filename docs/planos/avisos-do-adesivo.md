@@ -1,6 +1,6 @@
 # Avisos do adesivo: dizer onde, o quanto se vê e só das combinações que o jogo usa
 
-**Situação:** os itens 1, 2 e 3 saíram na 1.108.0 (30/11/2026; veja "Como ficaram os itens 1 a 3"); os itens 4 e 5 esperam você.
+**Situação:** pronto. Os itens 1 a 3 saíram na 1.108.0, e os itens 4 e 5 na 1.109.0 (30/11/2026; veja "Como ficaram").
 
 **Origem:** escrito pelo Claude no projeto ZombieEscapeRoom, ao passar o soldado para a 1.107.0 (depois do plano [Variantes no jogo](variantes-no-jogo.md)). O soldado ficou com a lanterna apagada no mesmo arquivo (`variant apagada sheet …`) e a cena passou no `--godot-check` de primeira (56 animações, 2092 pistas, 7 adesivos e a folha, tudo `ok`). O que ficou difícil foi ler os avisos do `--overlay`: eles disseram "não serve" onde servia, e "não se soma certo" para 28 pares, dos quais o jogo liga 3. Para decidir, o Claude escreveu três scripts por fora (com o `@napi-rs/canvas` do Weasel).
 
@@ -94,6 +94,12 @@ Em `.claude/prototipos/avisos/` (fora do git): uma cópia do `soldado.weasel` do
 - **O tempo:** desenhar a soma custa uns 6,7 s por par no soldado (a folha de 6310×7418). Sem o `one-of=`, a exportação foi de 112 s para 272 s, com 21 pares de estágios acusados; com `one-of=estagio` nos 7 estágios, 108 s, sem nenhum aviso, e sobram os 3 pares da máscara de gás com a `apagada` (os 4 outros estágios não se cruzam com ela), todos "não se vê". Desenhar só o pedaço do quadro em que os adesivos se cruzam seria mais rápido, mas não sai igual ao mesmo pedaço do quadro inteiro (medido nos exemplos e casos: até 255 de diferença): ficou o quadro inteiro.
 - **O que mudou em relação ao planejado:** o nome `one-of=`, e a regra da cor de mesmo nome; o "isolado e até 64" do plano deu lugar à regra do protótipo.
 - **O teste** (`_adesivo`): as linhas e os avisos novos (onde e se se vê), os pares com mancha, o `one-of=` (os grupos, a cor de mesmo nome, a variante em dois grupos, o par que sai da conta).
+
+## Como ficaram os itens 4 e 5 (1.109.0, 30/11/2026)
+
+- **Item 4** ([cli/weasel.js](../../cli/weasel.js), `sheetDiff`): sem JSON ao lado, o `--diff` de duas folhas lê o `.tres` do Godot: o `region` de cada `AtlasTexture` e, na lista `animations`, o nome e os quadros de cada animação. Os quadros ganham os nomes do JSON (`golpe_down_00`), então uma folha com JSON se compara com uma com `.tres`. O cabeçalho diz de onde veio cada grade (`cada uma com a grade dela: boneco.tres e boneco_apagada.tres`). Duas folhas de exportações diferentes, em que nenhum quadro tem o mesmo tamanho, dão erro (`nenhum quadro se compara`), e não "nada mudou nas 0 animações".
+- **Item 5, como recomendado:** sem entrada nova no `--diff`. O capítulo 22 ganhou "Depois de atualizar o Weasel": exportar de novo numa pasta ao lado e comparar as folhas. A skill global também. E o `CLAUDE.md` ganhou a regra: um conserto que pode mudar o desenho de quem já exportou passa pelo `npm run corpus`, e o commit diz "pode mudar …", mesmo sem imagem de teste mudando.
+- **O teste** (`_adesivo`): a cena contra a folha inteira, pelos dois `.tres`; a mesma folha pelas duas grades; a folha com JSON contra a com `.tres` de outra exportação (o erro).
 
 ## No Weasel e no jogo
 

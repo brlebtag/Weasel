@@ -26,6 +26,7 @@ Para **desenhar** num `.weasel` (peças, ícones, interface, pacotes de assets),
 - `npm test`: renderiza os exemplos e os casos de `test/casos/` e compara com `test/ref/` (pixels, sprite sheet, Godot, SVG, `--info`), e confere o guia (exemplos, links, a referência completa, os atalhos). Rode antes de todo commit.
 - Um exemplo do guia não pode dar aviso, nem os do `--check`; o que mostra um aviso de propósito leva `<!-- aviso: um pedaço do aviso -->` antes do bloco.
 - Uma mudança de propósito numa saída: `npm run test:update` regrava as referências; diga no commit o que mudou e por quê.
+- Um conserto que pode mudar o desenho de quem já exportou (a ordem das peças, uma conta das vistas) passa também pelo `npm run corpus`, e o commit diz "pode mudar …", mesmo quando nenhuma imagem dos testes muda: os desenhos dos projetos são maiores que os casos.
 - Uma função nova ganha um caso em `test/casos/`. `node test/regress.js nome` roda só os casos com esse nome.
 - `npm run docs` gera de novo as imagens do guia.
 

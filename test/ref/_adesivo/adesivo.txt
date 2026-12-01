@@ -98,14 +98,14 @@ test/out/_adesivo/inteira_folha/boneco.png contra test/out/_adesivo/inteira_folh
   golpe_down: 6 de 6 quadros (quadros 0–5), 3539 pontos, na caixa 66,24 a 98,56; maior diferença 120
 
 DIR/inteira_folha/boneco.png --diff test/out/_adesivo/inteira_folha/boneco.png: saída 0
-test/out/_adesivo/inteira_folha/boneco.png contra test/out/_adesivo/inteira_folha/boneco.png (cada uma com o JSON dela): nada mudou nas 2 animações (12 quadros)
+test/out/_adesivo/inteira_folha/boneco.png contra test/out/_adesivo/inteira_folha/boneco.png (cada uma com a grade dela: boneco.json e boneco.json): nada mudou nas 2 animações (12 quadros)
 
 DIR/inteira.weasel --variant apagada -f sheet --cols 3 -o test/out/_adesivo/outra_grade/apagada.png: saída 0
 salvo 368×450, 12 quadros de 120×110
 salvo JSON (TexturePacker/Phaser)
 
 DIR/inteira_folha/boneco.png --diff test/out/_adesivo/outra_grade/apagada.png -o test/out/_adesivo/outra_grade/dif.png: saída 0
-test/out/_adesivo/inteira_folha/boneco.png contra test/out/_adesivo/outra_grade/apagada.png (cada uma com o JSON dela): 1 de 2 animações mudou, 3539 pontos ao todo; a caixa fica no quadro (0,0 é o canto de cima, à esquerda)
+test/out/_adesivo/inteira_folha/boneco.png contra test/out/_adesivo/outra_grade/apagada.png (cada uma com a grade dela: boneco.json e apagada.json): 1 de 2 animações mudou, 3539 pontos ao todo; a caixa fica no quadro (0,0 é o canto de cima, à esquerda)
   golpe_down: 6 de 6 quadros (quadros 0–5), 3539 pontos, na caixa 66,24 a 98,56; maior diferença 120
 salvo 120×110
 salvo 120×110
@@ -119,10 +119,20 @@ test/out/_adesivo/solta.png contra test/out/_adesivo/inteira_folha/boneco.png (a
   golpe_down: 6 de 6 quadros (quadros 0–5), 3539 pontos, na caixa 66,24 a 98,56; maior diferença 120
 
 DIR/solta.png --diff test/out/_adesivo/outra_grade/apagada.png: saída 2
-weasel: test/out/_adesivo/solta.png contra test/out/_adesivo/outra_grade/apagada.png (a grade de apagada.json, para as duas): o tamanho é outro, 368×450 → 490×338, e só uma folha tem JSON; ponha o JSON da outra ao lado dela
+weasel: test/out/_adesivo/solta.png contra test/out/_adesivo/outra_grade/apagada.png (a grade de apagada.json, para as duas): o tamanho é outro, 368×450 → 490×338, e só uma folha tem a grade (o .json ou o .tres); ponha a grade da outra ao lado dela
 
 DIR/solta.png --diff test/out/_adesivo/inteira_folha/boneco.png --variant apagada: saída 2
 weasel: --variant vale para um .weasel; duas folhas PNG já estão prontas
+
+DIR/inteira/boneco.png --diff test/out/_adesivo/inteira/boneco_apagada.png: saída 0
+test/out/_adesivo/inteira/boneco.png contra test/out/_adesivo/inteira/boneco_apagada.png (cada uma com a grade dela: boneco.tres e boneco_apagada.tres): 1 de 2 animações mudou, 3543 pontos ao todo; a caixa fica no quadro (0,0 é o canto de cima, à esquerda)
+  golpe_down: 6 de 6 quadros (quadros 0–5), 3543 pontos, na caixa 48,8 a 80,40; maior diferença 255
+
+DIR/cena/boneco.png --diff test/out/_adesivo/inteira/boneco.png: saída 0
+test/out/_adesivo/cena/boneco.png contra test/out/_adesivo/inteira/boneco.png (cada uma com a grade dela: boneco.tres e boneco.tres): nada mudou nas 2 animações (12 quadros)
+
+DIR/inteira_folha/boneco.png --diff test/out/_adesivo/inteira/boneco_apagada.png --quiet: saída 2
+weasel: test/out/_adesivo/inteira_folha/boneco.png contra test/out/_adesivo/inteira/boneco_apagada.png (cada uma com a grade dela: boneco.json e boneco_apagada.tres): nenhum quadro se compara (outro tamanho ou outro nome em todos): as folhas são de exportações diferentes (o recorte, a escala ou as animações); exporte as duas do mesmo jeito
 
 DIR/boneco.weasel --variant armado+sumiu -o x.png: saída 2
 weasel: variante "sumiu" não existe (tem: armado, noite, apagada)

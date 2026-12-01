@@ -571,6 +571,11 @@ async function overlayCase() {
   run([rel(path.join(dir, 'solta.png')), '--diff', rel(path.join(fd, 'boneco.png'))]);
   run([rel(path.join(dir, 'solta.png')), '--diff', rel(path.join(dir, 'outra_grade', 'apagada.png'))]);
   run([rel(path.join(dir, 'solta.png')), '--diff', rel(path.join(fd, 'boneco.png')), '--variant', 'apagada']);
+  // 1.109.0 (avisos-do-adesivo.md, item 4): a folha da cena tem o .tres, e não o JSON: a grade vem dele; uma folha com
+  // .tres contra uma com JSON se compara pelo nome dos quadros; de exportações diferentes, nenhum quadro se compara
+  run([rel(path.join(dir, 'inteira', 'boneco.png')), '--diff', rel(path.join(dir, 'inteira', 'boneco_apagada.png'))]);
+  run([rel(path.join(dir, 'cena', 'boneco.png')), '--diff', rel(path.join(dir, 'inteira', 'boneco.png'))]);
+  run([rel(path.join(fd, 'boneco.png')), '--diff', rel(path.join(dir, 'inteira', 'boneco_apagada.png')), '--quiet']);
   run([rel(file), '--variant', 'armado+sumiu', '-o', 'x.png']);
   for (const args of [[rel(file), '--overlay', '-o', 'x.gif'], [rel(file), '--overlay', '--rig', '-o', 'x.tscn'], [rel(file), '--overlay', '--variant', 'dia', '-o', 'x.png'], ['test/casos/vistas_chao.weasel', '--overlay', '-o', 'x.tscn']]) run(args);
   await check('_adesivo', 'adesivo.txt', 'text', lines.join('\n') + '\n');

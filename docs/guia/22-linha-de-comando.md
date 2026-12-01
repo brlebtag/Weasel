@@ -392,13 +392,24 @@ boneco.png contra boneco_apagada.png (a grade de boneco.json, para as duas): 1 d
   golpe_down: 6 de 6 quadros (quadros 0–5), 3539 pontos, na caixa 66,24 a 98,56; maior diferença 120
 ```
 
-- A grade vem do JSON ao lado de cada folha (o `boneco.json` que o `-f sheet` grava). A folha sem JSON usa o da outra: o `--overlay` grava um JSON só, o da base, e ele serve para a folha da variante.
+- A grade vem do JSON ao lado de cada folha (o `boneco.json` que o `-f sheet` grava) ou, sem JSON, do `.tres` do Godot (o que a cena, `-o x.tscn`, e o `-f godot` gravam). A folha sem nenhum dos dois usa a grade da outra: o `--overlay -f sheet` grava um JSON só, o da base, e ele serve para a folha da variante.
 - Cada quadro é achado pelo nome dele no JSON, então duas folhas montadas de jeitos diferentes (outro `--cols`, outro `--layout`) também se comparam, cada uma com o JSON dela.
 - A caixa fica nas coordenadas do quadro, não do arquivo: as folhas não têm o `.weasel`.
 - Um quadro que só existe numa das folhas, ou que tem outro tamanho, vira aviso e fica de fora.
 - Sem JSON nenhum, compara a imagem inteira. Com tamanhos diferentes e só um JSON, é erro: ponha o JSON da outra ao lado dela.
 - Com `-o`, uma imagem para cada quadro que mudou: `dif_golpe_down_003.png`.
 - O `--variant`, o `--expr` e o `-a` valem para um `.weasel`: com duas folhas, é erro.
+- Duas folhas de exportações diferentes (uma com recorte e outra sem, outra escala) não têm nenhum quadro do mesmo tamanho: é erro, `nenhum quadro se compara`. Exporte as duas do mesmo jeito.
+
+**Depois de atualizar o Weasel:** uma versão nova pode mudar um desenho que já foi exportado (um conserto na ordem das peças, por exemplo), e o `--diff` de dois `.weasel` não mostra isso, porque o mesmo Weasel desenha os dois. Para saber o que mudou, exporte de novo numa pasta ao lado, com o mesmo comando de antes, e compare as folhas:
+
+```bash
+node cli/weasel.js soldado.weasel --overlay -o novo/soldado.tscn
+node cli/weasel.js novo/soldado.png --diff godot/soldado.png
+node cli/weasel.js novo/soldado_estagio4.png --diff godot/soldado_estagio4.png
+```
+
+A resposta diz em que animações e quadros a imagem mudou. Se nada mudou, a exportação de antes continua valendo.
 
 | Opção | O que faz | Valores | Padrão |
 |---|---|---|---|

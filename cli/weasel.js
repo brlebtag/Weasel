@@ -76,7 +76,7 @@ Saída:
                           --frames, todos os quadros da animação, contra um .weasel ou um .gif;
                           sem -a, contra um .weasel, todas as animações, com um resumo de cada uma.
                           Com uma folha PNG na entrada (folha.png --diff outra.png), as duas folhas
-                          quadro a quadro, pela grade do JSON ao lado de cada uma (ou da outra)
+                          quadro a quadro, pela grade do JSON (ou do .tres) ao lado de cada uma
       --godot-check       a cena do Godot conferida no Godot 4 (cena.tscn --godot-check, ou um .weasel
                           com -o cena.tscn): grava o weasel_check.gd ao lado da cena e, com o Godot,
                           roda: a cena carrega? as pistas acham os nós? o Sprite para no quadro
@@ -1318,7 +1318,8 @@ async function sceneCheck(o) {
 
 // folha.png --diff outra.png: duas folhas prontas (as de agora e as de antes, a base e a de uma variante, uma
 // exportada por fora), quadro a quadro. A grade vem do JSON ao lado de cada folha (o da TexturePacker/Phaser que o
-// -f sheet grava); a folha sem JSON usa o da outra (o --overlay grava um JSON só, o da base). Cada quadro é recortado
+// -f sheet grava) ou, sem ele, do .tres do Godot; a folha sem nenhum dos dois usa a da outra (o --overlay -f sheet grava
+// um JSON só, o da base). Cada quadro é recortado
 // de cada folha pelo nome dele, então duas folhas montadas de jeitos diferentes também se comparam. Responde por
 // animação, como o --diff de dois .weasel; a caixa fica nas coordenadas do quadro. Sem JSON, compara a imagem inteira.
 async function sheetDiff(o) {
@@ -1336,9 +1337,31 @@ async function sheetDiff(o) {
     c.getContext('2d').drawImage(img, 0, 0);
     return { w: img.width, h: img.height, data: c.getContext('2d').getImageData(0, 0, img.width, img.height).data };
   };
+  // a grade do .tres do Godot (o SpriteFrames que o -o x.tscn, o --overlay e o -f godot gravam): o region de cada
+  // AtlasTexture e, na lista animations, o nome de cada animação e os quadros dela, em ordem. Os quadros ganham os
+  // nomes do JSON (golpe_down_00), para uma folha com JSON se comparar com uma com .tres
+  // (docs/planos/avisos-do-adesivo.md, item 4)
+  const tresGrid = (t) => {
+    const text = fs.readFileSync(t, 'utf8');
+    const regions = new Map();
+    for (const m of text.matchAll(/\[sub_resource type="AtlasTexture" id="([^"]+)"\]([^[]*)/g)) {
+      const r = /region = Rect2\(([^)]+)\)/.exec(m[2]);
+      if (r) { const [x, y, w, h] = r[1].split(',').map((v) => Math.round(Number(v))); regions.set(m[1], { x, y, w, h }); }
+    }
+    const res = text.slice(text.indexOf('[resource]'));
+    const frames = [];
+    for (const m of res.matchAll(/"frames": \[([\s\S]*?)\],\s*"loop": \w+,\s*"name": &?"([^"]+)"/g)) {
+      [...m[1].matchAll(/SubResource\("([^"]+)"\)/g)].forEach((s, i) => {
+        const r = regions.get(s[1]);
+        if (r) frames.push({ name: `${m[2]}_${String(i).padStart(2, '0')}`, anim: m[2], f: i, r });
+      });
+    }
+    if (!frames.length) throw new Fail(`--diff: "${t}" não tem os quadros de uma folha (os AtlasTexture e a lista animations do SpriteFrames)`, 2);
+    return { file: t, frames };
+  };
   const grid = (file) => {
-    const j = file.replace(/\.[^.]+$/, '.json');
-    if (!fs.existsSync(j)) return null;
+    const j = file.replace(/\.[^.]+$/, '.json'), t = file.replace(/\.[^.]+$/, '.tres');
+    if (!fs.existsSync(j)) return fs.existsSync(t) ? tresGrid(t) : null;
     let g;
     try { g = JSON.parse(fs.readFileSync(j, 'utf8')); } catch (e) { throw new Fail(`--diff: "${j}" não é um JSON que dê para ler (${e.message})`, 2); }
     if (!g || !g.frames || typeof g.frames !== 'object') throw new Fail(`--diff: "${j}" não tem a lista "frames" de uma folha (o JSON do -f sheet)`, 2);
@@ -1366,9 +1389,9 @@ async function sheetDiff(o) {
     return { code: 0, watched: new Set() };
   }
   const ga = gA || gB, gb = gB || gA;
-  const same = gA && gB ? 'cada uma com o JSON dela' : `a grade de ${path.basename((gA || gB).file)}, para as duas`;
+  const same = gA && gB ? `cada uma com a grade dela: ${path.basename(gA.file)} e ${path.basename(gB.file)}` : `a grade de ${path.basename((gA || gB).file)}, para as duas`;
   const head = `${a} contra ${b} (${same})`;
-  if (!(gA && gB) && (A.w !== B.w || A.h !== B.h)) usage(`${head}: o tamanho é outro, ${B.w}×${B.h} → ${A.w}×${A.h}, e só uma folha tem JSON; ponha o JSON da outra ao lado dela`);
+  if (!(gA && gB) && (A.w !== B.w || A.h !== B.h)) usage(`${head}: o tamanho é outro, ${B.w}×${B.h} → ${A.w}×${A.h}, e só uma folha tem a grade (o .json ou o .tres); ponha a grade da outra ao lado dela`);
   const byName = new Map(gb.frames.map((x) => [x.name, x]));
   const rows = new Map(), anims = [];
   let frames = 0;
@@ -1392,6 +1415,7 @@ async function sheetDiff(o) {
   if (only.length) notes.push(`${only.length === 1 ? `o quadro ${only[0].name} só existe` : `${only.length} quadros só existem`} em ${b}`);
   for (const n of notes.slice(0, 8)) if (!o.quiet) console.error(paint('33', 'aviso') + `: ${n}`);
   if (notes.length > 8 && !o.quiet) console.error(paint('33', 'aviso') + `: e mais ${notes.length - 8} quadros que não se comparam`);
+  if (!frames) usage(`${head}: nenhum quadro se compara (outro tamanho ou outro nome em todos): as folhas são de exportações diferentes (o recorte, a escala ou as animações); exporte as duas do mesmo jeito`);
   const changed = [...rows].filter(([, r]) => r.changed.length);
   const nA = rows.size;
   if (!changed.length) { console.log(`${head}: nada mudou ${nA === 1 ? 'na animação' : `nas ${nA} animações`} (${frames} quadros)`); return { code: 0, watched: new Set() }; }

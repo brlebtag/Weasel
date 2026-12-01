@@ -14,7 +14,6 @@ Antes de fazer qualquer item, a proposta é explicada de novo, e o trabalho só 
 
 | Plano | Em uma frase | Situação |
 |---|---|---|
-| [Avisos do adesivo](avisos-do-adesivo.md) | o aviso do `--overlay` diz onde e se a diferença se vê, só fala das combinações que o jogo liga (`one-of=` na `variant`), dá o erro de verdade da combinação, e o `--diff` de folhas lê a grade do `.tres` | proposta de 30/11/2026, do projeto ZombieEscapeRoom; os itens 1 a 3 saíram na 1.108.0; os itens 4 e 5 esperam você |
 | [Bocas por texto](bocas-por-texto.md) | você digita uma frase, em português ou inglês, e o personagem fala (pedido do seu irmão, para o storyboard) | proposta de 12/11/2026, ampliada para inglês em 13/11; esperando você ler o capítulo de filme |
 | [Limpeza da linguagem](limpeza-da-linguagem.md) | tirar o `finish inner=`, trocar nomes que confundem, componentes isolados | esperando você |
 
@@ -72,6 +71,7 @@ Riscados em 16/11/2026 (2, 5, 8 e 12). No mesmo dia, com a interface decidida, o
 | ✅ [Ferramentas de trabalho](ferramentas-de-trabalho.md) | o que tira o improviso do trabalho no Weasel: a versão de uma vez (`npm run versao`), medir em todos os desenhos (`npm run corpus`), o aviso esperado no guia, o `--diff` numa animação inteira e o editor aberto num estado certo | 1.92.1 a 1.94.0 (as etapas 1 a 5, todas em 29/11/2026; da etapa 2 em diante, com as recomendações, a seu pedido) |
 | ✅ [Personagem com equipamento](personagem-com-equipamento.md) | o que o soldado pediu: o que está escondido não muda as vistas, a peça escondida que a animação mostra, `clip=` na forma, conferir todas as animações e variantes de uma vez, `--move`, o equipamento como adesivo (`--overlay`), `views lateral=flat` e as costas a partir da frente (`mirror=` na camada) | 1.94.1 a 1.101.0 (as etapas 1 a 8, todas em 30/11/2026; a 6 e a 7 com protótipo antes) |
 | ✅ [Variantes no jogo](variantes-no-jogo.md) | o que o soldado achou depois do adesivo: o escondido que ainda mudava as vistas, a variante que apaga como folha inteira (`variant … sheet`), duas variantes juntas (`--variant a+b`), o `--diff` de duas folhas PNG, a cena conferida no Godot (`--godot-check`) e o `copy=` no `mirror=` | 1.101.1 a 1.107.0 (o item 1 e as etapas 2 a 7, todas em 30/11/2026; de quebra, o `mostrar_quadro()` na 1.104.1) |
+| ✅ [Avisos do adesivo](avisos-do-adesivo.md) | o aviso do `--overlay` diz onde e se a diferença se vê (a regra medida no soldado), as variantes que o jogo liga uma de cada vez (`one-of=`), o erro de verdade dos adesivos ligados juntos, o `--diff` de folhas pela grade do `.tres`, e como conferir uma troca de versão | 1.108.0 e 1.109.0 (todos os itens, em 30/11/2026, com protótipo antes) |
 
 A fila combinada de 10/11/2026 (ajudante do Godot, contas novas, folha de conferência e transições) está toda feita.
 
