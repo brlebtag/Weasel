@@ -20,7 +20,6 @@ Antes de fazer qualquer item, a proposta é explicada de novo, e o trabalho só 
 | [A foto no Godot](foto-no-godot.md) | `--godot-check --foto`: o Godot desenha cada quadro da cena (por quadros e com esqueleto) e o Weasel compara com os seus; o TileSet numa foto, com os terrenos pintados | proposta de 09/12/2026, a partir do mesmo vídeo e das conferências feitas à mão nesta conversa; a etapa 1 (a cena por quadros) feita na 1.130.0, que achou o quadro em meio ponto do Carcereiro; as etapas 2 e 3 esperam você |
 | [Filme longo: sugestões do vídeo "A Lenda dos Homens Sombras"](filme-longo-lenda-homens-sombras.md) | cinco tropeços de um filme de 45 cenas: renderizar em paralelo, o texto com `opacity=0`, a troca de `expr` que dura o plano, o objeto na mão e a camada atrás do ator | proposta de 09/12/2026, de outro projeto; analisada no mesmo dia; os dois avisos e o guia da soma no ator feitos na 1.126.0; a duração no `at` (item 3) e a medida do `--jobs` (item 1) esperam você |
 | [Curvas sob medida](curvas-sob-medida.md) | o `ease=` com quatro números (a Bézier do `cubic-bezier` do CSS), na `key` e no `at`, e um editor de curva na linha do tempo | proposta de 09/12/2026, comparando com o Spine; a etapa 1 (o `ease=` com quatro números) feita na 1.132.0; a etapa 2 (o editor de curva) espera você |
-| [Pose com IK no editor](pose-com-ik.md) | Alt+arrastar a ponta de um osso gira o pai e o avô para ela chegar ao lugar, e escreve a `key`, sem `ik` no arquivo; e o `--reach`, a mesma conta na linha de comando | proposta de 09/12/2026, comparando com o Spine; o Alt+arrasto no editor feito na 1.133.0; o `--reach` espera você |
 
 ### Ordem sugerida para o editor (editor visual e ferramentas de desenho)
 
@@ -86,6 +85,7 @@ Riscados em 16/11/2026 (2, 5, 8 e 12). No mesmo dia, com a interface decidida, o
 | ✅ [A forma recortada e a ordem](recorte-e-ordem.md) | o aviso quando uma forma escrita entre a base e a recortada (`clip=` na forma) pinta por cima dela, e o `--contact` sem animação apontando para o `--vary variant=all` | 1.124.0 |
 | ✅ [A variante que mostra o que ela mesma esconde](variante-que-se-desfaz.md) | o aviso quando o `show=` de uma variante (ou de uma soma `a+b`) mostra uma forma numa camada escondida | 1.125.0 |
 | ✅ [O quadro em meio ponto](meio-ponto.md) | o `offset` do Sprite na cena do Godot sempre inteiro (o mais perto, o ,5 para baixo), sem mudar nenhuma imagem; e o aviso no `--godot-check` para as cenas antigas | 1.131.0 |
+| ✅ [Pose com IK no editor](pose-com-ik.md) | Alt+arrastar a mão gira o pai e o avô para ela chegar ao lugar, e escreve a `key`, sem `ik` no arquivo; o `--reach` faz a mesma conta na linha de comando | 1.133.0 a 1.134.0 |
 
 A fila combinada de 10/11/2026 (ajudante do Godot, contas novas, folha de conferência e transições) está toda feita.
 

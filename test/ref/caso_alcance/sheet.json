@@ -1,0 +1,301 @@
+{
+  "frames": {
+    "pega_00": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 11,
+        "h": 34
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 11,
+        "h": 34
+      },
+      "sourceSize": {
+        "w": 11,
+        "h": 34
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 83
+    },
+    "pega_01": {
+      "frame": {
+        "x": 15,
+        "y": 2,
+        "w": 11,
+        "h": 34
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 11,
+        "h": 34
+      },
+      "sourceSize": {
+        "w": 11,
+        "h": 34
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 83
+    },
+    "pega_02": {
+      "frame": {
+        "x": 28,
+        "y": 2,
+        "w": 11,
+        "h": 34
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 11,
+        "h": 34
+      },
+      "sourceSize": {
+        "w": 11,
+        "h": 34
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 83
+    },
+    "pega_03": {
+      "frame": {
+        "x": 41,
+        "y": 2,
+        "w": 11,
+        "h": 34
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 11,
+        "h": 34
+      },
+      "sourceSize": {
+        "w": 11,
+        "h": 34
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 83
+    },
+    "pega_04": {
+      "frame": {
+        "x": 54,
+        "y": 2,
+        "w": 11,
+        "h": 34
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 11,
+        "h": 34
+      },
+      "sourceSize": {
+        "w": 11,
+        "h": 34
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 83
+    },
+    "pega_05": {
+      "frame": {
+        "x": 67,
+        "y": 2,
+        "w": 11,
+        "h": 34
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 11,
+        "h": 34
+      },
+      "sourceSize": {
+        "w": 11,
+        "h": 34
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 83
+    },
+    "pega_06": {
+      "frame": {
+        "x": 80,
+        "y": 2,
+        "w": 11,
+        "h": 34
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 11,
+        "h": 34
+      },
+      "sourceSize": {
+        "w": 11,
+        "h": 34
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 83
+    },
+    "pega_07": {
+      "frame": {
+        "x": 93,
+        "y": 2,
+        "w": 11,
+        "h": 34
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 11,
+        "h": 34
+      },
+      "sourceSize": {
+        "w": 11,
+        "h": 34
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 83
+    },
+    "pega_08": {
+      "frame": {
+        "x": 106,
+        "y": 2,
+        "w": 11,
+        "h": 34
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 11,
+        "h": 34
+      },
+      "sourceSize": {
+        "w": 11,
+        "h": 34
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 83
+    },
+    "pega_09": {
+      "frame": {
+        "x": 119,
+        "y": 2,
+        "w": 11,
+        "h": 34
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 11,
+        "h": 34
+      },
+      "sourceSize": {
+        "w": 11,
+        "h": 34
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 83
+    }
+  },
+  "animations": {
+    "pega": [
+      "pega_00",
+      "pega_01",
+      "pega_02",
+      "pega_03",
+      "pega_04",
+      "pega_05",
+      "pega_06",
+      "pega_07",
+      "pega_08",
+      "pega_09"
+    ]
+  },
+  "meta": {
+    "app": "Weasel",
+    "version": "1.1",
+    "image": "caso_alcance.png",
+    "format": "RGBA8888",
+    "size": {
+      "w": 132,
+      "h": 38
+    },
+    "scale": "0.3",
+    "frameSize": {
+      "w": 11,
+      "h": 34
+    },
+    "padding": 2,
+    "frameTags": [
+      {
+        "name": "pega",
+        "from": 0,
+        "to": 9,
+        "direction": "forward",
+        "fps": 12,
+        "loop": true
+      }
+    ],
+    "events": [],
+    "sourceRect": {
+      "x": 53,
+      "y": 36,
+      "w": 37,
+      "h": 113
+    }
+  }
+}

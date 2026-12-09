@@ -1,0 +1,7 @@
+canvas   200 × 200, fundo #fff
+camadas  1
+  base             3 item(ns)
+formas   3
+ossos    ombro, cotovelo←ombro, mao←cotovelo
+animações 1
+  pega           10 quadros, 12 fps

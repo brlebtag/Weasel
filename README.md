@@ -120,6 +120,7 @@ O formato sai da extensão de `-o` (`.png`, `.jpg`, `.gif`, `.webp`, `.svg`, `.t
 | Os personagens na fase de teste, com a luz (um filme de um quadro, com a fase e os personagens como `actor`) | `node cli/weasel.js amostra.weasel -o amostra.png --frame 0` |
 | As vistas de um quadro de animação lado a lado, e a distância entre as mãos em cada uma | `node cli/weasel.js meu.weasel --compare -a mira --joints maoD,maoE` |
 | Tentar uma pose sem mexer no arquivo | `node cli/weasel.js meu.weasel --compare -a mira --key "bracoD.pitch=100" --joints maoD,maoE` |
+| Pôr a mão num lugar (o ombro e o cotovelo giram) | `node cli/weasel.js meu.weasel -a pega --frame 4 --reach "maoD=120,300" --joints maoD` |
 | Menos pontos num desenho vetorizado (grava `vetorizado_simple.weasel`) | `node cli/weasel.js vetorizado.weasel --simplify 1.5` |
 | Traçar uma imagem: vira um desenho `.weasel` (formas, cores e degradês da imagem) | `node cli/weasel.js imagem.png -o desenho.weasel` |
 | Olhar uma peça clara num fundo escuro, sem mexer no arquivo | `node cli/weasel.js icone.weasel --bg 5a6070 -s 4 -o olhar.png` |

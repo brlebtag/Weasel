@@ -1,0 +1,11 @@
+# Caso de teste do --reach (1.134.0, docs/planos/pose-com-ik.md): um braço de três ossos. O teste pede a mão em
+# 110,100 (perto) e em 250,40 (longe demais: o braço estica e avisa quanto faltou), e confere a key e o --joints.
+canvas 200 200 bg=#fff
+bone ombro pivot=60,40
+bone cotovelo pivot=60,90 parent=ombro
+bone mao pivot=60,140 parent=cotovelo
+line braco c=#333 w=6 bone=ombro : 60,40 60,90
+line ante c=#555 w=6 bone=cotovelo : 60,90 60,140
+ellipse m 60,140 8 c=#d33 bone=mao
+anim pega frames=10
+key 0 cotovelo=0,0,-20

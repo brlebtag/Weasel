@@ -64,6 +64,18 @@ ik2 alvo 110,100 bend=1: a ponta em 110.00,100.00, o meio em 108.99,50.01
 ik2 alvo 110,100 bend=-1: a ponta em 110.00,100.00, o meio em 61.01,89.99
 ik2 alvo 30,60 bend=1: a ponta em 30.00,60.00, o meio em 70.87,88.80
 ik2 alvo 200,40 bend=1: a ponta em 160.00,40.00, o meio em 110.00,40.00
+--reach mao=110,100: saída 0
+--reach: key 0 ombro=0,0,-1.2 cotovelo=0,0,-77.3
+--key: key 0 ombro=0,0,-1.2 cotovelo=0,0,-77.3, na animação pega
+pega quadro 0:  mao 110,100
+--reach mao=250,40: saída 0
+--reach: key 0 ombro=0,0,-90 cotovelo=0,0,0
+aviso: --reach: mao não alcança 250,40: o braço tem 100 e o lugar fica a 190 de ombro; ficou esticado, a 90 do lugar
+--key: key 0 ombro=0,0,-90 cotovelo=0,0,0, na animação pega
+pega quadro 0:  mao 160,40
+--reach cotovelo=10,10: saída 2
+weasel: --reach: cotovelo precisa de pai e avô (a mão, o cotovelo e o ombro): os dois de cima giram para ele chegar ao lugar
+Use "weasel --help" para ver as opções.
 terreno_atalho (terrain laje 0,0 solid) dá o mesmo TileSet do terreno (13 tiles à mão): true
 -e canvas 80 48;tileset size=16;terrain chao 1,0 --check: saída 1
 <-e>:3:14: erro: os 13 blocos não cabem: a arrumação ocupa 5 colunas e 3 linhas a partir de 1,0, e o tileset tem 5 colunas e 3 linhas

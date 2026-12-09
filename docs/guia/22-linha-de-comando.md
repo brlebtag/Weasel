@@ -1039,6 +1039,7 @@ include "estrela.weasel"
 |---|---|---|---|
 | `--set` | o valor de um `let`, no lugar do que está no arquivo | `nome=número`; pode repetir | o do arquivo |
 | `--key` | uma `key` a mais no quadro do `--frame` da animação do `-a`, por cima das do arquivo, sem mexer nele ([capítulo 17](17-jogo-tres-vistas.md#as-duas-mãos-que-se-juntam-views-lateralflat)); numa animação das vistas, vale nas vistas que ela gera. Um erro nela aponta para a linha da `anim`, com `--key:` no texto | a pose, como numa `key`: `"bracoD.pitch=100 maoD=0,0,-10"` | — |
+| `--reach` | gira o avô e o pai de um osso (o ombro e o cotovelo da mão) para a junta dele chegar ao lugar, no quadro do `--frame` da animação do `-a`, com a conta do `ik`. Diz a linha `key` pronta, e o desenho sai com ela, como um `--key`. O meio dobra para o lado de antes; longe demais, o braço estica e um aviso diz quanto faltou. Só em 2D ([capítulo 23](23-editor.md#puxar-o-braço-com-alt)) | `osso=x,y` nas coordenadas do arquivo; vários, separados por espaço: `"maoD=120,300 maoE=80,300"` | — |
 | `--vary` | uma folha de opções: o desenho uma vez por valor, com o valor embaixo | `nome=a..b` (de 1 em 1), `nome=a..b:passo`, `nome=a,b,c` ou `variant=all` (as variantes lado a lado); no máximo dois `--vary` e 64 desenhos | — |
 
 - O `--vary` sai em PNG ou JPG. Com `-t`, os desenhos ficam sobre um fundo escuro; com `--bg`, sobre essa cor.

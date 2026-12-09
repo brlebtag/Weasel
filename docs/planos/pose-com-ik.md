@@ -1,6 +1,6 @@
 # Pose com IK no editor: arrastar a mão e o braço vir junto
 
-**Situação:** o Alt+arrasto no editor feito na 1.133.0 (09/12/2026, veja "Como ficou a primeira parte"); o `--reach` da linha de comando espera você.
+**Situação:** feito. O Alt+arrasto no editor na 1.133.0 e o `--reach` na 1.134.0 (09/12/2026; veja "Como ficou").
 
 **Origem:** escrito pelo Claude no Weasel, comparando com a página de apresentação do Spine (`spine-in-depth`). O Spine tem uma ferramenta de pose que usa IK em vários ossos: você arrasta a mão, e o braço inteiro acompanha.
 
@@ -64,3 +64,16 @@ As conferências desta conversa mostram o mesmo trabalho:
   - no Testar ossos, a mão foi ao mouse e o código não mudou.
 - **O guia:** o capítulo 23 ganhou "Puxar o braço com Alt", com um braço para treinar. Também mudaram a tabela de atalhos, a ajuda F1, o README e a skill do repositório.
 - **O que falta:** o `--reach` na linha de comando (item 4), numa versão à parte, esperando o seu "pode fazer".
+
+## Como ficou o `--reach` (1.134.0, 09/12/2026)
+
+- **`--reach "maoD=120,300"`** gira o avô e o pai do osso para a junta dele chegar ao lugar, no quadro do `--frame` da animação do `-a`. A conta é a mesma do editor (`W.scene.ik2`), e o meio dobra para o lado de antes.
+- **O que ele diz:** a linha `key` pronta, por exemplo `--reach: key 0 ombro=0,0,-1.2 cotovelo=0,0,-77.3`. A `key` vira um `--key`, somada a um que já houver, e o desenho, o `--joints` e o `--compare` saem com ela.
+- **Vários ossos de uma vez:** `"maoD=… maoE=…"`, separados por espaço.
+- **Longe demais:** o braço estica, e um aviso diz o tamanho do braço e quanto faltou.
+- **Os erros:** um osso sem pai e avô, um osso de um `ik` do arquivo, e um desenho com três vistas (a conta é em 2D; ali o caminho continua o `--key` com o `--joints`).
+- **Conferido:**
+  - no braço de teste, a mão foi a 110,100;
+  - no cavaleiro dos exemplos, a junta da cabeça chegou a 420,1 e 405 (o pedido era 420,405; a diferença vem de arredondar o giro a uma casa).
+- **O teste:** o caso novo [test/casos/alcance.weasel](../../test/casos/alcance.weasel), e o `_naoaparece` guarda o que o `--reach` diz (perto, longe e o erro).
+- Com isso, o plano está completo.

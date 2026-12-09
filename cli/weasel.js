@@ -57,6 +57,9 @@ Saída:
       --key "<pose>"      uma key a mais no quadro do --frame da animação do -a, por cima das do
                           arquivo, sem mexer nele: --key "bracoD.pitch=100 bracoD.yaw=40"; numa animação
                           das vistas (-a aim ou aim_down), vale nas vistas que ela gera
+      --reach "<osso=x,y>" gira o avô e o pai do osso (o ombro e o cotovelo da mão) para a junta
+                          dele chegar ao lugar, no quadro do --frame do -a; diz a key pronta e o
+                          desenho sai com ela: --reach "maoD=120,300 maoE=80,300" (só em 2D)
       --vary <nome=a..b>  png/jpg: a folha de opções, o desenho uma vez por valor, com o valor
                           embaixo (a..b, a..b:passo, a,b,c ou variant=all); dois --vary: uma
                           tabela. Para outro sorteio: let seed=0 e rand(i+seed*100), --vary seed=0..5
@@ -372,6 +375,7 @@ function parseArgs(argv) {
       case '--speed': o.speed = num('--speed', val(), 0.05, 20); break;
       case '--dither': o.dither = true; break;
       case '--guides': o.guides = true; break;
+      case '--reach': o.reach = val().trim(); if (!o.reach) usage('--reach precisa de um osso e um lugar: --reach "maoD=120,300"'); break;
       case '--key': o.key = val().trim(); if (!o.key) usage('--key precisa de uma pose: --key "bracoD.pitch=100 bracoD.yaw=40"'); break;
       case '--joints': {
         // --joints a,b (ou --joints=a,b): além das bolinhas, onde ficam esses ossos e a distância entre os dois
@@ -1071,11 +1075,19 @@ async function run(o) {
     return m;
   };
   // --key: uma pose por cima do quadro pedido, sem mexer no arquivo (precisa do -a: a key é daquela animação)
+  if (o.reach && (!o.anim || X.isSeq(o.anim) || o.anim === 'all')) usage('--reach acha os giros de uma key: diga a animação com -a (e o quadro com --frame)');
   if (o.key) {
     if (!o.anim || X.isSeq(o.anim) || o.anim === 'all') usage('--key soma uma key a uma animação: diga qual com -a (e o quadro com --frame)');
     if (/^\d/.test(o.key)) usage(`--key "${o.key}": escreva só a pose (osso=dx,dy,rot ou osso.pitch=n); o quadro vem do --frame`);
   }
-  const model = parse(o.variant && o.variant !== 'all' ? o.variant : null);
+  let model = parse(o.variant && o.variant !== 'all' ? o.variant : null);
+  // --reach maoD=120,300: os giros do avô e do pai para a junta do osso chegar ao lugar (a conta do ik e do Alt+arrasto
+  // do editor); a key vira um --key (somada ao que já houver), e o desenho sai com ela (docs/planos/pose-com-ik.md)
+  if (o.reach) {
+    const text = reachKey(model, o);
+    o.key = o.key ? `${o.key} ${text}` : text;
+    model = parse(o.variant && o.variant !== 'all' ? o.variant : null);
+  }
   if (o.key && !model.extraKeyAnim) {
     // as animações escritas: as das vistas pelo nome da base (golpe, e não golpe_down e golpe_right)
     const vs = Object.keys(W.views.ANG).sort((p, q) => q.length - p.length);
@@ -1427,6 +1439,45 @@ async function scenePhoto(g, scene, tiles, shownF) {
   const iguais = p.fotos - p.diferentes.length;
   console.log(p.ok ? `${porMeio.length ? `${iguais} dos ${p.fotos} quadros batem com as folhas, e os outros ${porMeio.length} só diferem pelo meio ponto` : `os ${p.fotos} quadros batem com as folhas`} (cada ponto, até ${GC.TOL} de 255); a folha da foto: ${shownF(dest)}` : paint('31', `${erros.length} quadro${erros.length === 1 ? '' : 's'} diferente${erros.length === 1 ? '' : 's'} das folhas; veja ${shownF(dest)} (a foto, o quadro do Weasel e a diferença)`));
   return p.ok;
+}
+
+// --reach "maoD=120,300 maoE=80,300": para cada osso, gira o avô e o pai (com S.ik2) para a junta dele chegar ao
+// lugar, nas coordenadas do arquivo; o meio dobra para o lado de antes. Devolve o texto da key (avo=dx,dy,giro
+// pai=dx,dy,giro …) e diz no terminal a linha pronta e, longe demais, o quanto faltou
+function reachKey(model, o) {
+  const S = W.scene, M = W.geom.M, an = model.animMap.get(model.extraKeyAnim || o.anim) || model.animMap.get(o.anim);
+  if (model.views) usage('--reach faz a conta em 2D, e este desenho tem três vistas (views): gire os ossos com --key e confira as mãos com --joints');
+  if (!an) usage(`--reach: a animação "${o.anim}" não existe${model.anims.length ? ` (tem: ${model.anims.slice(0, 8).map((x) => x.name).join(', ')})` : ''}`);
+  const f1 = (n) => String(Number(n.toFixed(1))), f3 = (n) => String(Number(n.toFixed(3)));
+  const vals = new Map(S.boneLocal(model, an, o.frame)), touched = [], notes = [];
+  for (const item of o.reach.split(/\s+/).filter(Boolean)) {
+    const mm = /^([A-Za-z_][\w-]*)=(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/.exec(item);
+    if (!mm) usage(`--reach "${item}": escreva osso=x,y (o lugar, nas coordenadas do arquivo), como --reach "maoD=120,300"`);
+    const C = model.bones.get(mm[1]);
+    if (!C) usage(`--reach: o osso "${mm[1]}" não existe (tem: ${[...model.bones.keys()].slice(0, 12).join(', ')}${model.bones.size > 12 ? ', …' : ''})`);
+    const B = C.parent ? model.bones.get(C.parent) : null, A = B && B.parent ? model.bones.get(B.parent) : null;
+    if (!A) usage(`--reach: ${C.name} precisa de pai e avô (a mão, o cotovelo e o ombro): os dois de cima giram para ele chegar ao lugar`);
+    const ik = model.iks.find((k) => [A, B, C].some((x) => k.bones.includes(x.name)));
+    if (ik) usage(`--reach: ${C.name} está no ik ${ik.name}, que já gira esses ossos (${ik.target ? `mova o alvo, ${ik.target}` : 'o pé fica no chão'})`);
+    const mats = S.matsFrom(model, S.ikVals(model, vals)), at = (b) => M.apply(mats.get(b.name), b.pivot[0], b.pivot[1]);
+    const H = at(A), K = at(B), T = at(C), G = [Number(mm[2]), Number(mm[3])];
+    const side = (K[0] - H[0]) * (T[1] - H[1]) - (K[1] - H[1]) * (T[0] - H[0]);
+    const r = S.ik2(H, K, T, G, side < 0 ? -1 : 1);
+    if (!r) usage(`--reach: ${C.name}: um dos ossos não tem tamanho (o pivô dele está no do pai), ou o lugar é o próprio ${A.name}`);
+    const sign = (n) => { const q = n ? mats.get(n) : null; return q && M.det(q) < 0 ? -1 : 1; };
+    for (const [b, d] of [[A, r.da], [B, r.db]]) {
+      const v = (vals.get(b.name) || [0, 0, 0, 1, 1]).slice();
+      v[2] += (d * 180) / Math.PI * sign(b.parent);
+      vals.set(b.name, v);
+      if (!touched.includes(b.name)) touched.push(b.name);
+    }
+    const L = Math.hypot(K[0] - H[0], K[1] - H[1]) + Math.hypot(T[0] - K[0], T[1] - K[1]), d = Math.hypot(G[0] - H[0], G[1] - H[1]);
+    if (d > L + 0.05) notes.push(`${C.name} não alcança ${G.join(',')}: o braço tem ${f1(L)} e o lugar fica a ${f1(d)} de ${A.name}; ficou esticado, a ${f1(d - L)} do lugar`);
+  }
+  const text = touched.map((n) => { const v = vals.get(n); return `${n}=${[f1(v[0]), f1(v[1]), f1(v[2])].concat(v[3] !== 1 || v[4] !== 1 ? [f3(v[3]), f3(v[4])] : []).join(',')}`; }).join(' ');
+  console.error(`--reach: key ${o.frame} ${text}`);
+  for (const n of notes) console.error(paint('33', 'aviso') + `: --reach: ${n}`);
+  return text;
 }
 
 // --joints a,b: onde fica cada osso numa pose, e a distância entre os dois primeiros (docs/planos/acertar-uma-pose.md,

@@ -33,6 +33,7 @@ node cli/weasel.js blocos.weasel -o godot/blocos.tres --godot-check --godot C:/G
 node cli/weasel.js amostra.weasel -o amostra.png --frame 0  # um filme de um quadro: a fase e os personagens como actor, com a luz do filme
 node cli/weasel.js heroi.weasel --compare -a aim --joints maoD,maoE -o v.png  # as vistas de um quadro e a distância das mãos
 node cli/weasel.js heroi.weasel --compare -a aim --key "bracoD.pitch=100" --joints maoD,maoE -o t.png  # tentar uma pose sem mexer no arquivo
+node cli/weasel.js braco.weasel -a pega --frame 4 --reach "maoD=120,300" --joints maoD  # o ombro e o cotovelo giram para a mão chegar ali; diz a key pronta (só 2D)
 # uma pose em 2D só numa vista, na própria animação: key 0 view=down bracoD=0,0,-48 … (a mira de frente com as duas mãos)
 # a mesma pose em várias animações: expr mira … e expr mira view=down …, e key 0 expr=mira em cada uma
 node cli/weasel.js heroi.weasel --move 0,40 -o heroi2.weasel     # o desenho 40 px para baixo, num arquivo novo (depois, aumente o canvas)

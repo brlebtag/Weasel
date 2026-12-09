@@ -645,6 +645,17 @@ Para pôr a mão num lugar (no cabo da arma, na maçaneta, na cintura), girar o 
 - No **Testar ossos**, o mesmo gesto mexe só na tela.
 - Fica de fora: os ossos de um `ik` do arquivo (quem os gira é o `ik`), as [três vistas](17-jogo-tres-vistas.md#posar-nas-três-vistas) e correntes de mais de dois ossos.
 
+**Pela linha de comando**, a mesma conta é o `--reach`: ele acha os giros e diz a linha `key` pronta, e o desenho sai com ela, sem mexer no arquivo. O `--joints` confere onde a mão ficou:
+
+```
+node cli/weasel.js braco.weasel -a pega --frame 0 --reach "mao=110,100" --joints mao -o tenta.png
+```
+
+```
+--reach: key 0 ombro=0,0,-1.2 cotovelo=0,0,-77.3
+pega quadro 0:  mao 110,100
+```
+
 Para treinar, cole este braço num arquivo novo:
 
 <!-- conferir -->

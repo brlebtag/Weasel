@@ -1385,6 +1385,11 @@ async function unseenCase() {
       lines.push(`ik2 alvo ${G} bend=${bend}: a ponta em ${T1.map((v) => v.toFixed(2))}, o meio em ${K1.map((v) => v.toFixed(2))}`);
     }
   }
+  // 1.134.0 (pose-com-ik.md): o --reach acha os giros do ombro e do cotovelo e diz a key; o --joints confere a mão
+  for (const alvo of ['mao=110,100', 'mao=250,40', 'cotovelo=10,10']) {
+    const rv = spawnSync(process.execPath, [CLI, path.join(CASES, 'alcance.weasel'), '-a', 'pega', '--frame', '0', '--reach', alvo, '--joints', 'mao', '-o', path.join(OUT, '_alcance.png')], { encoding: 'utf8', env, cwd: ROOT });
+    lines.push(`--reach ${alvo}: saída ${rv.status}`, ...(rv.stderr + rv.stdout).split(/\r?\n/).filter((l) => l && !/^salvo /.test(l)));
+  }
   // 1.128.0 (etapa 2): a linha terrain cria os 13 blocos; o caso terreno_atalho (uma linha) dá o mesmo TileSet do caso
   // terreno (os 13 tiles à mão); e os avisos dela
   const tsOf = (f) => { const m = W.lang.parse(fs.readFileSync(path.join(CASES, f), 'utf8'), { file: f }); return W.godot.tilesetText(m, { scale: 1, imagePath: 'x.png' }).text; };

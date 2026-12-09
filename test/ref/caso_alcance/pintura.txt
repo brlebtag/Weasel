@@ -1,0 +1,4 @@
+line braco @0.000 +0.321
+line ante @0.321 +0.321
+ellipse m @0.643 +0.322
+total 0.965
