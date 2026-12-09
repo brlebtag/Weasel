@@ -273,6 +273,53 @@ Repare:
 - O raio tem que ser maior que 0. Escreva o raio sozinho (`round=110`) ou o raio e o centro (`round=110,200,200`): dois números é erro. Só com o raio, o centro é o meio das peças presas no osso.
 - Uma peça maior que a bola não tem onde ficar na superfície: quando a cabeça vira, ela passa por cima do rosto. O cabelo e as orelhas vão numa peça com `z=` (como as orelhas aqui) ou no osso de cima.
 
+## Cada ponto na sua profundidade: `x,y^z`
+
+O `round=` serve para o que é redondo. Um nariz que sai do rosto, a aba de um chapéu ou a quina de uma caixa não são bolas. Com `^z` no fim de um ponto, **cada ponto tem a sua profundidade**: quanto ele sai da forma para perto (positivo) ou vai para longe (negativo), em pixels. Quando a forma gira, o ponto mais perto anda mais, e a forma se deforma como um objeto de verdade.
+
+<!-- gerar: img/14_pontos.gif -a olha -s 0.5 -->
+```weasel
+canvas 300 300 bg=#f4efe6
+palette ink=#1c1f2b line=4 pele=#f2c9a0 nariz=#e0a77e chapeu=#5a4a8a
+
+bone pescoco pivot=150,280
+bone cabeca parent=pescoco pivot=150,250
+
+layer rosto zsort
+ellipse cranio 150,160 80 c=pele ink=line bone=cabeca z=-40
+ellipse olhoE 120,150 8,12 c=ink bone=cabeca z=20
+ellipse olhoD 180,150 8,12 c=ink bone=cabeca z=20
+# o nariz: a ponta sai 45 pixels; as asas, 30
+shape nariz c=nariz ink=3 bone=cabeca : 150,150^45 164,192^30 150,198^38 136,192^30
+stroke boca w=4 bone=cabeca : 125,215^22 150,225^28 175,215^22
+# a aba do chapéu: a frente vem para perto, os lados vão para trás
+shape aba c=chapeu ink=3 bone=cabeca : 60,100^-40 150,85^70 240,100^-40 150,118^60
+
+anim olha frames=24
+key 0 cabeca.yaw=-45
+key 12 cabeca.yaw=45
+key 24 cabeca.yaw=-45
+```
+
+![Uma cabeça vira de um lado para o outro; o nariz sai do rosto e anda mais que os olhos, e a aba do chapéu se inclina como um prato](img/14_pontos.gif)
+
+Repare:
+
+- **Parada, a forma fica como foi desenhada.** A profundidade só aparece quando algo gira: a forma (`yaw=`, `pitch=`), um osso dela (`cabeca.yaw=`) ou a camada.
+- **A ponta do nariz (`^45`) anda mais que as asas (`^30`).** Virada para a direita, ela passa da bochecha, e o nariz aparece de perfil.
+- **A aba do chapéu** tem a frente perto (`^70`) e os lados longe (`^-40`). Quando a cabeça vira, um lado da aba encurta e o outro estica.
+- **O `^z` vem no fim do ponto, antes do `@osso`:** `150,150^45`, `60,100!^-40`, `200,190~10,0^20`, `120,80^20@braco`. Um ponto sem `^` fica com 0.
+- **Entre os pontos,** a profundidade é uma mistura das dos pontos mais perto. Por isso a curva continua lisa, e o meio da forma fica com uma profundidade parecida com a das bordas.
+- **Com `zsort`,** a forma entra na ordem pela profundidade do meio dela: o nariz (em média uns 36) fica na frente dos olhos (`z=20`).
+- Junto com o `z=` da forma, as duas somam: `z=20` mais `^10` deixa o ponto a 30.
+
+**Experimente:** troque `150,150^45` por `150,150^90`. O nariz fica comprido, como o de um boneco de madeira. Depois troque a `key 12 cabeca.yaw=45` por `key 12 cabeca.pitch=-30`: a cabeça olha para baixo, e o nariz desce mais que os olhos.
+
+**Cuidado:**
+- A profundidade vale no `shape`, no `stroke` e na `line`. A `ellipse` e o `rect` não têm pontos: para eles, use `z=`.
+- Com `billboard`, a forma fica sempre de frente, e o `^` não vale (aviso).
+- Um giro grande mostra o que o desenho não tem: a 90°, o nariz é só uma linha. Para um giro grande, desenhe a outra vista (`turns`, no [capítulo 17](17-jogo-tres-vistas.md#6-o-desenho-que-vira-turns)).
+
 ## Chão em perspectiva: `floor`
 
 `floor` **deita a camada** como um chão: a linha de baixo do desenho fica onde está, e quanto menor o `y`, mais longe. O que está muito longe encosta no **horizonte**:
@@ -735,6 +782,7 @@ at 2.5s mapa.pitch=60 carta.yaw=180
 | `horizon=` | `layer` com `floor` | a altura do horizonte | pixels, de cima para baixo | 30% da altura |
 | `iso` | `layer` | mapa isométrico; `iso=x,y` põe o canto 0,0 em x,y | palavra, ou dois números | desligado (com `iso` sozinho, o canto fica em cima, no meio) |
 | `round=` | `bone` | as peças ficam numa bola | raio maior que 0, ou raio,x,y | desligado |
+| `^z` | o fim de um ponto (`x,y^z`) de `shape`, `stroke` e `line` | a profundidade do ponto no giro 3D | pixels (positivo: perto) | 0 |
 | `depth=` | `layer`, `actor` (filme) | a distância no filme | de 0.05 a 1000 | 1 |
 | `screen` | `layer`, `actor` (filme) | preso na tela | palavra | desligado |
 | `lens=` | `camera` (filme) | a lente | de 0.01 a 100 | 1 |
@@ -807,6 +855,7 @@ key 12 pula.z=0
 - `z=` é a distância da tela, e o `zsort` da camada faz o mais perto ficar por cima.
 - `yaw=` e `pitch=` giram formas, camadas e ossos em 3D. `persp=` é a distância do olho, e `shade=` escurece o que vira.
 - `thick=` dá espessura, `back=` dá um verso, e `round=` faz um rosto correr por uma bola.
+- `x,y^z` dá a cada ponto a sua profundidade: o nariz que sai do rosto, a aba do chapéu.
 - `floor` deita a camada como um chão, com `billboard` para o que fica de pé. `iso` faz um mapa isométrico, em que `thick=` e `z=` sobem.
 - No filme, `depth=` dá a paralaxe, `lens=` é a lente e `fog=` e `haze=` são a névoa da distância.
 

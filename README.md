@@ -448,6 +448,7 @@ key 36 carta.yaw=360 ease=linear
 | formas: `z= yaw= pitch= persp= [billboard]` | `z` é a profundidade (positivo = perto de você); `yaw` gira como uma porta e `pitch` deita para trás, em graus, em volta do meio da forma; `persp` é a distância do olho (padrão: o dobro do lado maior do desenho; 0 = sem perspectiva). `billboard` fica sempre de frente. A forma que vira de lado escurece (`shade=` da camada). |
 | formas fechadas: `thick= thickc= back=forma` | Espessura (os lados aparecem quando gira), a cor dos lados e a forma que aparece quando ela fica de costas (com `hidden`). |
 | `bone … yaw= pitch= persp= round=raio[,x,y]` | O osso gira em 3D em volta do pivô, levando as peças dele. Com `round=`, as peças ficam na superfície de uma bola: a cabeça desenhada de frente vira para os lados (os olhos correm e o que vai para trás some). |
+| `shape … : x,y^20 x,y!^-10` | A profundidade de cada ponto, para o que não é redondo: quando a forma ou o osso gira em 3D, o ponto que sai da forma anda mais (o nariz que sai do rosto, a aba do chapéu que se inclina). Vem no fim do ponto, antes do `@osso`; vale em `shape`, `stroke` e `line`. |
 | `use … z= [billboard]` | Profundidade do componente; `billboard` deixa o componente de pé, de frente, no ponto do `use` (árvores num chão). |
 | `layer … yaw= pitch= persp= pivot=x,y` | Gira a camada inteira. |
 | `layer … floor horizon= pivot=x,y` | Deita a camada como **chão**: a linha do pivô (padrão: a de baixo) fica parada e o que está mais acima vai para longe, até o horizonte (padrão: 30% da altura). |

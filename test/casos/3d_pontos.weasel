@@ -1,0 +1,33 @@
+# teste: a profundidade de cada ponto (x,y^z) — o nariz que sai do rosto, a aba do chapéu, a boca (stroke) e uma
+# line com ^; junto com ! (canto), ~ (alça) e @osso; numa bola (round=) a profundidade soma com a superfície; e uma
+# forma sem osso que gira com o próprio yaw=. Parado (quadro sem giro), tudo fica como foi desenhado.
+canvas 320 240 bg=#f4efe6
+palette ink=#1c1f2b line=4 pele=#f2c9a0 nariz=#e0a77e chapeu=#5a4a8a
+
+bone pescoco pivot=100,230
+bone cabeca parent=pescoco pivot=100,200
+bone queixo parent=cabeca pivot=100,180
+bone bola pivot=250,120 round=40,250,110
+
+layer rosto zsort
+ellipse cranio 100,120 60 c=pele ink=line bone=cabeca z=-30
+ellipse olhoE 78,112 6,9 c=ink bone=cabeca z=15
+ellipse olhoD 122,112 6,9 c=ink bone=cabeca z=15
+shape nariz c=nariz ink=3 bone=cabeca : 100,112^35 110,144!^24 100,150~-4,0^30 90,144!^24
+stroke boca w=3 bone=cabeca : 82,162^16 100,170^20@queixo 118,162^16
+shape aba c=chapeu ink=3 bone=cabeca : 30,74!^-30 100,62^50 170,74!^-30 100,88^45
+line fio c=ink w=2 bone=cabeca : 40,70^-20 40,50^-20
+
+layer bolinha zsort
+ellipse globo 250,110 40 c=#9ad0e8 ink=3 bone=bola
+shape pico c=#e86a5a ink=2 bone=bola : 250,95^20 258,112 242,112
+
+layer carta
+shape seta c=#4a8a5a ink=3 yaw=0 : 200,200^0 300,200^0 300,215^30 200,215^30
+
+anim olha frames=4
+key 0 cabeca.yaw=0 bola.yaw=0 seta.pitch=0
+key 1 cabeca.yaw=-40 bola.yaw=-30 seta.pitch=40
+key 2 cabeca.yaw=35 cabeca.pitch=-20 bola.pitch=30 seta.pitch=-40
+key 3 cabeca.yaw=0 cabeca.pitch=25 bola.yaw=40 seta.pitch=0
+key 4 cabeca.yaw=0 cabeca.pitch=0 bola.yaw=0 bola.pitch=0

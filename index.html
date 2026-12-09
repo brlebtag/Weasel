@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="64x64" href="docs/icone.png">
 <!-- o tema (Exibir › Tema) antes de pintar, para não piscar; a troca fica em js/ui-theme.js -->
 <script>try{var p=localStorage.getItem('weasel.theme');document.documentElement.dataset.theme=p==='dark'||(p==='system'&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'}catch(e){document.documentElement.dataset.theme='light'}</script>
-<link rel="stylesheet" href="css/style.css?v=1.139.0">
+<link rel="stylesheet" href="css/style.css?v=1.140.0">
 </head>
 <body>
 <header class="top">
@@ -218,6 +218,7 @@
       <tr><td><code>forma … z= yaw= pitch= persp= [billboard]</code></td><td><code>z</code> = profundidade (positivo = perto); <code>yaw</code> gira como porta, <code>pitch</code> deita para trás (graus, em volta do meio); <code>persp</code> = distância do olho (0 = sem perspectiva). <code>billboard</code> fica sempre de frente.</td></tr>
       <tr><td><code>forma fechada … thick= thickc= back=forma</code></td><td>Espessura, cor dos lados e a forma que aparece de costas (com <code>hidden</code>).</td></tr>
       <tr><td><code>bone … yaw= pitch= round=raio[,x,y]</code></td><td>O osso gira em 3D em volta do pivô. <code>round</code> põe as peças numa bola: a cabeça de frente olha para os lados.</td></tr>
+      <tr><td><code>shape … : x,y^20 x,y!^-10</code></td><td>A profundidade de cada ponto: quanto ele sai da forma (positivo) ou vai para trás (negativo). Quando a forma ou o osso gira em 3D, o ponto mais perto anda mais (o nariz que sai do rosto, a aba do chapéu). Vem antes do <code>@osso</code>. Vale em <code>shape</code>, <code>stroke</code> e <code>line</code>.</td></tr>
       <tr><td><code>use … z= [billboard]</code></td><td>O componente de pé, de frente, no ponto do <code>use</code> (árvores num chão).</td></tr>
       <tr><td><code>layer … yaw= pitch= persp= pivot=x,y</code></td><td>Gira a camada inteira.</td></tr>
       <tr><td><code>layer … floor horizon= pivot=x,y</code></td><td>Deita a camada como chão até o horizonte. Desenhe o chão comprido (até <code>y=-20000</code>).</td></tr>
@@ -435,53 +436,53 @@ at 3s heroi.pos=1400,900 camera.pos=1300,540 ease=out</pre>
   </div>
 </dialog>
 
-<script src="js/geom.js?v=1.139.0"></script>
-<script src="js/lang.js?v=1.139.0"></script>
-<script src="js/views.js?v=1.139.0"></script>
-<script src="js/simplify.js?v=1.139.0"></script>
-<script src="js/trace.js?v=1.139.0"></script>
-<script src="js/pathops.js?v=1.139.0"></script>
-<script src="js/art.js?v=1.139.0"></script>
-<script src="js/scene.js?v=1.139.0"></script>
-<script src="js/film.js?v=1.139.0"></script>
-<script src="js/audio.js?v=1.139.0"></script>
-<script src="js/nle.js?v=1.139.0"></script>
-<script src="js/webm.js?v=1.139.0"></script>
-<script src="js/svg.js?v=1.139.0"></script>
-<script src="js/gif.js?v=1.139.0"></script>
-<script src="js/webp.js?v=1.139.0"></script>
-<script src="js/mp4.js?v=1.139.0"></script>
-<script src="js/zip.js?v=1.139.0"></script>
-<script src="js/normal.js?v=1.139.0"></script>
-<script src="js/export.js?v=1.139.0"></script>
-<script src="js/godot.js?v=1.139.0"></script>
-<script src="js/rig.js?v=1.139.0"></script>
-<script src="js/editor.js?v=1.139.0"></script>
-<script src="js/examples.js?v=1.139.0"></script>
-<script src="js/ui-theme.js?v=1.139.0"></script>
-<script src="js/timeline.js?v=1.139.0"></script>
-<script src="js/keys.js?v=1.139.0"></script>
-<script src="js/app.js?v=1.139.0"></script>
-<script src="js/ui-menu.js?v=1.139.0"></script>
-<script src="js/ui-shell.js?v=1.139.0"></script>
-<script src="js/ui-3d.js?v=1.139.0"></script>
-<script src="js/ui-compare.js?v=1.139.0"></script>
-<script src="js/ui-strip.js?v=1.139.0"></script>
-<script src="js/ui-props.js?v=1.139.0"></script>
-<script src="js/ui-select.js?v=1.139.0"></script>
-<script src="js/ui-draw.js?v=1.139.0"></script>
-<script src="js/ui-pen.js?v=1.139.0"></script>
-<script src="js/ui-pencil.js?v=1.139.0"></script>
-<script src="js/ui-trace.js?v=1.139.0"></script>
-<script src="js/ui-paths.js?v=1.139.0"></script>
-<script src="js/ui-cut.js?v=1.139.0"></script>
-<script src="js/ui-layers.js?v=1.139.0"></script>
-<script src="js/ui-symbols.js?v=1.139.0"></script>
-<script src="js/ui-bones.js?v=1.139.0"></script>
-<script src="js/ui-pose.js?v=1.139.0"></script>
-<script src="js/ui-anim.js?v=1.139.0"></script>
-<script src="js/ui-film.js?v=1.139.0"></script>
-<script src="js/ui-style.js?v=1.139.0"></script>
-<script src="js/ui-keys.js?v=1.139.0"></script>
+<script src="js/geom.js?v=1.140.0"></script>
+<script src="js/lang.js?v=1.140.0"></script>
+<script src="js/views.js?v=1.140.0"></script>
+<script src="js/simplify.js?v=1.140.0"></script>
+<script src="js/trace.js?v=1.140.0"></script>
+<script src="js/pathops.js?v=1.140.0"></script>
+<script src="js/art.js?v=1.140.0"></script>
+<script src="js/scene.js?v=1.140.0"></script>
+<script src="js/film.js?v=1.140.0"></script>
+<script src="js/audio.js?v=1.140.0"></script>
+<script src="js/nle.js?v=1.140.0"></script>
+<script src="js/webm.js?v=1.140.0"></script>
+<script src="js/svg.js?v=1.140.0"></script>
+<script src="js/gif.js?v=1.140.0"></script>
+<script src="js/webp.js?v=1.140.0"></script>
+<script src="js/mp4.js?v=1.140.0"></script>
+<script src="js/zip.js?v=1.140.0"></script>
+<script src="js/normal.js?v=1.140.0"></script>
+<script src="js/export.js?v=1.140.0"></script>
+<script src="js/godot.js?v=1.140.0"></script>
+<script src="js/rig.js?v=1.140.0"></script>
+<script src="js/editor.js?v=1.140.0"></script>
+<script src="js/examples.js?v=1.140.0"></script>
+<script src="js/ui-theme.js?v=1.140.0"></script>
+<script src="js/timeline.js?v=1.140.0"></script>
+<script src="js/keys.js?v=1.140.0"></script>
+<script src="js/app.js?v=1.140.0"></script>
+<script src="js/ui-menu.js?v=1.140.0"></script>
+<script src="js/ui-shell.js?v=1.140.0"></script>
+<script src="js/ui-3d.js?v=1.140.0"></script>
+<script src="js/ui-compare.js?v=1.140.0"></script>
+<script src="js/ui-strip.js?v=1.140.0"></script>
+<script src="js/ui-props.js?v=1.140.0"></script>
+<script src="js/ui-select.js?v=1.140.0"></script>
+<script src="js/ui-draw.js?v=1.140.0"></script>
+<script src="js/ui-pen.js?v=1.140.0"></script>
+<script src="js/ui-pencil.js?v=1.140.0"></script>
+<script src="js/ui-trace.js?v=1.140.0"></script>
+<script src="js/ui-paths.js?v=1.140.0"></script>
+<script src="js/ui-cut.js?v=1.140.0"></script>
+<script src="js/ui-layers.js?v=1.140.0"></script>
+<script src="js/ui-symbols.js?v=1.140.0"></script>
+<script src="js/ui-bones.js?v=1.140.0"></script>
+<script src="js/ui-pose.js?v=1.140.0"></script>
+<script src="js/ui-anim.js?v=1.140.0"></script>
+<script src="js/ui-film.js?v=1.140.0"></script>
+<script src="js/ui-style.js?v=1.140.0"></script>
+<script src="js/ui-keys.js?v=1.140.0"></script>
 </body>
 </html>

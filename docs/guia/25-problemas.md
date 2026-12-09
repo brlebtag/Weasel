@@ -187,7 +187,7 @@ Até a versão 1.67.12, o nome com acento também dava `nome inválido` (e, numa
 **O que você vê:**
 
 ```
-erro: ponto inválido "20,x" (use x,y  x,y!  x,y~dx,dy  x,y~ax,ay~bx,by  ou  x,y@osso)
+erro: ponto inválido "20,x" (use x,y  x,y!  x,y~dx,dy  x,y~ax,ay~bx,by  x,y^z  ou  x,y@osso)
   2 | shape s c=#e8443a : 10,10 20,x 30,30
     |                           ^^^^
 ```

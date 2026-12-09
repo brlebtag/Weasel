@@ -1,6 +1,7 @@
 exemplos/noite.weasel: 26568 pontos mudam (em dash)
 test/casos/3d_cabeca.weasel: 255 pontos mudam (em olha)
 test/casos/3d_giro.weasel: 10 pontos mudam (em gira)
+test/casos/3d_pontos.weasel: 11167 pontos mudam (em olha)
 test/casos/efeitos_tela.weasel: 11993 pontos mudam (em pose)
 test/casos/estilo_ascii.weasel: 372 pontos mudam (em pose)
 test/casos/estilo_chalk.weasel: 104 pontos mudam (em gira)

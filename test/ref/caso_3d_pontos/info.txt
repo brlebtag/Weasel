@@ -1,0 +1,9 @@
+canvas   320 × 240, fundo #f4efe6
+camadas  3
+  rosto            7 item(ns)
+  bolinha          2 item(ns)
+  carta            1 item(ns)
+formas   10
+ossos    pescoco, cabeca←pescoco, queixo←cabeca, bola
+animações 1
+  olha           4 quadros, 12 fps, anima cabeca.yaw bola.yaw seta.pitch cabeca.pitch bola.pitch

@@ -465,11 +465,12 @@
   // Ponto: x,y  |  x,y!  (canto vivo)  |  x,y~dx,dy  (alça da curva, relativa ao ponto)  |
   // x,y~ax,ay~bx,by  (alça quebrada: a curva chega andando na direção a e sai na direção b; ~d é o mesmo que ~d~d)
   // Qualquer um deles pode terminar em @osso ou @osso:peso: o ponto segue esse osso (o peso, de 0 a 1, é quanto).
-  // to = onde termina o ponto sem o @osso (o editor reescreve só até ali); tokTo = o fim da palavra inteira.
+  // Antes do @, ^z dá a profundidade do ponto: quanto ele sai da forma para perto (z em pixels; negativo, para longe).
+  // to = onde termina o ponto sem o ^z e o @osso (o editor reescreve só até ali); tokTo = o fim da palavra inteira.
   // tan = a saída (a alça de c1); tin = a chegada, só na alça quebrada (sem ela, a chegada é o próprio tan).
   // tanFrom = onde começa o texto depois do primeiro ~; tan2From, depois do segundo (ou -1).
   function parsePoint(p) {
-    let t = p.text, corner = false, tan = null, tin = null, tan2From = -1, pin = null, pinW = 1, pinFrom = -1;
+    let t = p.text, corner = false, tan = null, tin = null, tan2From = -1, pin = null, pinW = 1, pinFrom = -1, depth = null, depthFrom = -1;
     const ai = topIndex(t, '@');
     if (ai >= 0) {
       const s = t.slice(ai + 1), ci = topIndex(s, ':');
@@ -478,6 +479,13 @@
       if (ci >= 0) { pinW = num(s.slice(ci + 1)); if (isNaN(pinW)) return null; }
       pinFrom = p.from + ai;
       t = t.slice(0, ai);
+    }
+    const di = topIndex(t, '^');
+    if (di >= 0) {
+      depth = num(t.slice(di + 1));
+      if (isNaN(depth)) return null;
+      depthFrom = p.from + di;
+      t = t.slice(0, di);
     }
     const end = p.from + t.length;
     const ti = topIndex(t, '~');
@@ -497,12 +505,15 @@
     const o = { x: v[0], y: v[1], corner, tan, from: p.from, to: end, tokTo: p.to, xyTo: p.from + t.length + (corner ? 1 : 0), tanFrom: ti >= 0 ? p.from + ti + 1 : -1, fixed: p.text.includes('{') };
     if (tin) Object.assign(o, { tin, tan2From });
     if (pin) Object.assign(o, { pin, pinW, pinFrom });
+    if (depth !== null) Object.assign(o, { depth, depthFrom });
     return o;
   }
 
   const badPoint = (t) => (t.includes('@')
-    ? `ponto inválido "${t}" (o osso vem depois do @: x,y@osso ou x,y@osso:0.5)`
-    : `ponto inválido "${t}" (use x,y  x,y!  x,y~dx,dy  x,y~ax,ay~bx,by  ou  x,y@osso)`);
+    ? `ponto inválido "${t}" (o osso vem depois do @: x,y@osso ou x,y@osso:0.5; a profundidade, antes dele: x,y^20@osso)`
+    : t.includes('^')
+      ? `ponto inválido "${t}" (a profundidade vem no fim do ponto, um número depois do ^: x,y^20  x,y!^20  x,y~dx,dy^20)`
+      : `ponto inválido "${t}" (use x,y  x,y!  x,y~dx,dy  x,y~ax,ay~bx,by  x,y^z  ou  x,y@osso)`);
 
   function readStatement(text, li, err) {
     const sp = splitLine(text);
@@ -1916,6 +1927,15 @@
         });
         if (el.bones) err(st.line, '@osso nos pontos não vale junto com bones=: a forma dobra pelos ossos da lista e os @ ficam parados (use um dos dois)', st.pts.find((p) => p.pin).pinFrom, st.pts.find((p) => p.pin).tokTo, 'warn');
         else if (pins.some(Boolean)) el.pins = pins;
+      }
+      // x,y^z: a profundidade de cada ponto (scene.js, make3). Só aparece quando a forma, um osso dela ou a camada
+      // gira em 3D; parada, a forma fica como foi desenhada.
+      if (st.pts.some((p) => p.depth !== undefined)) {
+        const dp = st.pts.find((p) => p.depth !== undefined);
+        if (st.cmd === 'shape' || st.cmd === 'stroke' || st.cmd === 'line') {
+          el.depths = st.pts.map((p) => (p.depth !== undefined ? p.depth : 0));
+          if (st.attrs.has('billboard')) err(st.line, 'a profundidade dos pontos (^) não vale com billboard: a forma fica sempre de frente', dp.depthFrom, dp.tokTo, 'warn');
+        }
       }
       if (A.has('cloth')) { const a = A.get('cloth'); if (m.cloths.has(a.text)) el.cloth = a.text; else bad(st, a, `tecido "${a.text}" não existe`); }
       // com bones=, a forma dobra pelos ossos e o tecido não mexe nela

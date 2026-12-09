@@ -1,0 +1,11 @@
+ellipse cranio @0.000 +0.883
+ellipse olhoE @0.883 +0.313
+ellipse olhoD @1.196 +0.313
+shape nariz @1.509 +0.447
+stroke boca @1.956 +0.287
+shape aba @2.243 +0.768
+line fio @3.011 +0.203
+ellipse globo @3.214 +0.721
+shape pico @3.935 +0.357
+shape seta @4.291 +0.700
+total 4.992

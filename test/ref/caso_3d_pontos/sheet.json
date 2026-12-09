@@ -1,0 +1,145 @@
+{
+  "frames": {
+    "olha_00": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 90,
+        "h": 60
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 90,
+        "h": 60
+      },
+      "sourceSize": {
+        "w": 90,
+        "h": 60
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 83
+    },
+    "olha_01": {
+      "frame": {
+        "x": 94,
+        "y": 2,
+        "w": 90,
+        "h": 60
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 90,
+        "h": 60
+      },
+      "sourceSize": {
+        "w": 90,
+        "h": 60
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 83
+    },
+    "olha_02": {
+      "frame": {
+        "x": 186,
+        "y": 2,
+        "w": 90,
+        "h": 60
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 90,
+        "h": 60
+      },
+      "sourceSize": {
+        "w": 90,
+        "h": 60
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 83
+    },
+    "olha_03": {
+      "frame": {
+        "x": 278,
+        "y": 2,
+        "w": 90,
+        "h": 60
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 90,
+        "h": 60
+      },
+      "sourceSize": {
+        "w": 90,
+        "h": 60
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 83
+    }
+  },
+  "animations": {
+    "olha": [
+      "olha_00",
+      "olha_01",
+      "olha_02",
+      "olha_03"
+    ]
+  },
+  "meta": {
+    "app": "Weasel",
+    "version": "1.1",
+    "image": "caso_3d_pontos.png",
+    "format": "RGBA8888",
+    "size": {
+      "w": 370,
+      "h": 64
+    },
+    "scale": "0.3",
+    "frameSize": {
+      "w": 90,
+      "h": 60
+    },
+    "padding": 2,
+    "frameTags": [
+      {
+        "name": "olha",
+        "from": 0,
+        "to": 3,
+        "direction": "forward",
+        "fps": 12,
+        "loop": true
+      }
+    ],
+    "events": [],
+    "sourceRect": {
+      "x": 9,
+      "y": 39,
+      "w": 301,
+      "h": 200
+    }
+  }
+}

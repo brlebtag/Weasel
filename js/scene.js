@@ -1124,10 +1124,13 @@
     }
     const nOwn = stages.length;
     if (L && !iso) { const s = layerStage(model, pose, L); if (s) stages.push(s); }
-    // z de cada ponto: o z= da forma (um cartão reto) ou, num osso com round=, a superfície da bola
+    // z de cada ponto: o z= da forma (um cartão reto) ou, num osso com round=, a superfície da bola; com x,y^z,
+    // mais a profundidade dos pontos (depthField)
     const sphere = ball && !hasZ && !src.billboard ? ball : null;
+    const field = src.depths && src.pts && !src.billboard ? depthField(model, pose, src, f) : null;
     const z0 = sign * (zc + dz);
-    const zOf = sphere ? (x, y) => { const dx = x - sphere.x, dy = y - sphere.y, q = sphere.r * sphere.r - dx * dx - dy * dy; return sign * ((q > 0 ? Math.sqrt(q) : 0) + zc + dz); } : () => z0;
+    const zFlat = sphere ? (x, y) => { const dx = x - sphere.x, dy = y - sphere.y, q = sphere.r * sphere.r - dx * dx - dy * dy; return sign * ((q > 0 ? Math.sqrt(q) : 0) + zc + dz); } : () => z0;
+    const zOf = field ? (x, y) => zFlat(x, y) + sign * field(x, y) : zFlat;
     if (!stages.length && !iso) return { on: false, depth: zOf(own[0], own[1]) };
     const map3 = (x, y, z) => {
       const p = [x, y, z, 1];
@@ -1173,7 +1176,24 @@
       for (const s of stages) { const x1 = x * s.ca + z * s.sa, z1 = -x * s.sa + z * s.ca, y1 = y * s.cb - z1 * s.sb; z = y * s.sb + z1 * s.cb; x = x1; y = y1; }
       return [x, y, z];
     };
-    return { on: true, map, map3, zOf, rotN, nz, fade, dark, depth, iso, curved: !!sphere };
+    return { on: true, map, map3, zOf, rotN, nz, fade, dark, depth, iso, curved: !!sphere || !!field };
+  }
+  // x,y^z: a profundidade em qualquer lugar da forma, a partir dos pontos dela (já levados pelo osso, como na
+  // curva). Num ponto, vale a dele; entre os pontos, a média pesada pelo inverso do quadrado da distância: a curva
+  // passa pela profundidade de cada ponto, e o meio da forma fica com uma mistura suave das de perto.
+  function depthField(model, pose, el, f) {
+    const fs = el.pins ? pinMaps(model, pose, el, f) : null;
+    const P = mapPts(el.pts, f, fs), D = el.depths, n = Math.min(P.length, D.length);
+    return (x, y) => {
+      let sw = 0, sd = 0;
+      for (let i = 0; i < n; i++) {
+        const d2 = (x - P[i].x) * (x - P[i].x) + (y - P[i].y) * (y - P[i].y);
+        if (d2 < 1e-6) return D[i];
+        const w = 1 / d2;
+        sw += w; sd += w * D[i];
+      }
+      return sw ? sd / sw : 0;
+    };
   }
   // coordenadas do código → tela, com o 3D (para gradientes, hachuras e alças)
   function fullMap(model, pose, el) {

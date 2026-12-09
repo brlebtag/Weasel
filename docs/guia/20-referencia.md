@@ -162,12 +162,14 @@ Os pontos vêm depois do `:`, separados por espaço, no `shape`, no `stroke` e n
 | `x,y~ax,ay~bx,by` | alça quebrada: a curva chega na direção `ax,ay` e sai na direção `bx,by` |
 | `x,y@osso` | o ponto segue o osso; vale no fim de qualquer um dos anteriores (`x,y!@braco`, `x,y~10,0@braco`) |
 | `x,y@osso:peso` | o ponto segue o osso só em parte: o peso vai de 0 (fica com a forma) a 1 (segue o osso inteiro) |
+| `x,y^z` | a profundidade do ponto: quanto ele sai da forma para perto (`z` positivo) ou vai para longe (negativo), em pixels. Só aparece quando a forma, um osso dela ou a camada gira em 3D (`yaw=`, `pitch=`). Vem no fim do ponto, antes do `@osso`: `x,y!^20`, `x,y~10,0^20`, `x,y^20@braco`. Veja [Cada ponto na sua profundidade](14-profundidade.md#cada-ponto-na-sua-profundidade-xyz) |
 
 - Sem peso, o `@osso` vale 1. Um peso fora de 0 a 1 dá aviso, e o Weasel usa o limite.
 - O `@osso` só vale nos pontos do `shape`, do `stroke` e da `line`. No centro de uma `ellipse` ele é erro: para a forma inteira seguir um osso, use `bone=`.
 - O `@osso` não vale junto com `bones=` na mesma forma (aviso).
 - Na `line`, o `!` e as alças `~` não mudam nada, e o Weasel avisa: a linha é sempre reta de ponto a ponto.
 - Os números do ponto aceitam contas: `{cx+10},{cy}`.
+- A profundidade (`^z`) só vale nos pontos do `shape`, do `stroke` e da `line`. Um ponto sem `^` fica com 0. Entre os pontos, a profundidade é uma mistura das dos pontos mais perto. Com `billboard`, ela não vale (aviso).
 
 ### Cores
 
@@ -1702,7 +1704,7 @@ shape estrela c=#ffd34d : 230,20! 242,52! 276,52! 248,72! 258,104! 230,84! 202,1
 
 | Opção | O que faz | Valores | Padrão | Anima? |
 |---|---|---|---|---|
-| os pontos (depois do `:`) | o contorno da forma | 3 ou mais pontos: `x,y` (liso), `x,y!` (canto), `x,y~dx,dy` (com alça), `x,y~ax,ay~bx,by` (alça quebrada), `x,y@osso` ou `x,y@osso:peso` (preso a um osso; peso de 0 a 1), em pixels | obrigatório | não |
+| os pontos (depois do `:`) | o contorno da forma | 3 ou mais pontos: `x,y` (liso), `x,y!` (canto), `x,y~dx,dy` (com alça), `x,y~ax,ay~bx,by` (alça quebrada), `x,y@osso` ou `x,y@osso:peso` (preso a um osso; peso de 0 a 1), `x,y^z` (a profundidade do ponto, no giro 3D), em pixels | obrigatório | não |
 | `smooth=` | quanto os pontos lisos arredondam a curva | de 0 a 2 (0: retas entre os pontos; 2: bem redondo) | 1 | não |
 
 Também aceita as [opções de todas as formas](#opções-de-todas-as-formas): `c=` `opacity=` `ink=` `inkc=` `weight=` `inkon=` `bone=` `bones=` `cloth=` `cut=` `clip=` `mirror=` `emit=` `z=` `yaw=` `pitch=` `persp=` `thick=` `thickc=` `back=` `hidden` `lock` `billboard` `rough=` `boil=` `join=`
@@ -1737,7 +1739,7 @@ stroke raio c=#ff6b4a w=6 cap=square : 180,20 230,60! 200,60! 260,100
 
 | Opção | O que faz | Valores | Padrão | Anima? |
 |---|---|---|---|---|
-| os pontos (depois do `:`) | o caminho do traço | 2 ou mais pontos, como no `shape` (`!`, `~` e `@osso` valem), em pixels | obrigatório (menos num membro) | não |
+| os pontos (depois do `:`) | o caminho do traço | 2 ou mais pontos, como no `shape` (`!`, `~`, `^z` e `@osso` valem), em pixels | obrigatório (menos num membro) | não |
 | `w=` | a grossura do traço | uma espessura, em pixels | 4 | `key` |
 | `taper=início,fim` | afina as pontas: 0 não afina, 1 afina até sumir | exatamente dois números, de 0 a 1 (fora disso, corta, com um aviso) | 0,0 | não |
 | `cap=` | o formato das pontas | `round` (redonda), `butt` (reta, no ponto) ou `square` (reta, passando do ponto) | `round` | não |
@@ -1780,7 +1782,7 @@ line regua c=#e8443a w=2 dash=8,5 : 170,50 280,50
 
 | Opção | O que faz | Valores | Padrão | Anima? |
 |---|---|---|---|---|
-| os pontos (depois do `:`) | onde a linha passa, sempre em retas | 2 ou mais pontos, em pixels (`@osso` vale; `!` e `~` não mudam nada) | obrigatório | não |
+| os pontos (depois do `:`) | onde a linha passa, sempre em retas | 2 ou mais pontos, em pixels (`@osso` e `^z` valem; `!` e `~` não mudam nada) | obrigatório | não |
 | `w=` | a grossura da linha | uma espessura, em pixels | 1 | `key` |
 | `dash=traço,vão,…` | tracejado: o comprimento de cada traço e de cada vão | de 1 a 8 números, 0 ou mais, em pixels; com um número ímpar deles, a lista se repete; `dash=0` (só zeros) desliga | sem tracejado | não |
 
