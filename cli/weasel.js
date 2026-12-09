@@ -1393,7 +1393,8 @@ async function sceneCheck(o) {
   for (const l of r.lines) console.log(l.kind === 'ok' ? `  ok: ${l.text}` : l.kind === 'aviso' ? paint('33', `  aviso: ${l.text}`) : paint('31', `  erro: ${l.text}`));
   for (const e of r.errs.slice(0, 8)) console.log(paint('33', `  o Godot disse: ${e}`));
   if (r.errs.length > 8) console.log(paint('33', `  e mais ${r.errs.length - 8} mensagens do Godot`));
-  console.log(r.ok ? `${what} está cert${tiles ? 'o' : 'a'}` : paint('31', `${what} tem ${r.lines.filter((l) => l.kind === 'erro').length || 'algum'} erro${r.lines.filter((l) => l.kind === 'erro').length === 1 ? '' : 's'}${r.end === null || r.end === undefined ? ' (a conferência não terminou)' : ''}`));
+  const nAv = r.lines.filter((l) => l.kind === 'aviso').length;
+  console.log(r.ok ? `${what} está cert${tiles ? 'o' : 'a'}${nAv ? `, com ${nAv} aviso${nAv === 1 ? '' : 's'}` : ''}` : paint('31', `${what} tem ${r.lines.filter((l) => l.kind === 'erro').length || 'algum'} erro${r.lines.filter((l) => l.kind === 'erro').length === 1 ? '' : 's'}${r.end === null || r.end === undefined ? ' (a conferência não terminou)' : ''}`));
   return { code: r.ok ? code : 1, watched };
 }
 

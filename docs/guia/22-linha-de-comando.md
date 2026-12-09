@@ -414,7 +414,7 @@ A resposta diz em que animações e quadros a imagem mudou. Se nada mudou, a exp
 | Opção | O que faz | Valores | Padrão |
 |---|---|---|---|
 | `--diff` | o desenho contra outra versão: quantos pontos mudaram, a caixa onde estão e a maior diferença de cor; com `-o`, a imagem da diferença. Com `--frames`, todos os quadros da animação (sem `-a`, de todas as animações) | um `.weasel` ou uma imagem (`.png`, `.jpg`, `.webp`); com `--frames`, um `.weasel` ou um `.gif`. Com uma folha PNG na entrada, outra folha: quadro a quadro, pela grade do JSON | — |
-| `--godot-check` | a cena do Godot conferida no Godot 4: carrega, as pistas, os quadros, os adesivos e as folhas inteiras ([capítulo 16](16-jogo-avancado.md#conferir-a-cena-no-godot---godot-check)); num TileSet, os blocos, a colisão, os nomes e um `TileMapLayer` ([capítulo 16](16-jogo-avancado.md#tileset-blocos-para-montar-fases)) | uma cena `.tscn` ou um TileSet `.tres` na entrada, ou um `.weasel` com `-o cena.tscn` (ou `-o blocos.tres`, com `tileset`) | — |
+| `--godot-check` | a cena do Godot conferida no Godot 4: carrega, as pistas, os quadros, os adesivos e as folhas inteiras ([capítulo 16](16-jogo-avancado.md#conferir-a-cena-no-godot---godot-check)); num TileSet, os blocos, a colisão, os nomes, um `TileMapLayer` e os terrenos pintados com o pincel de terreno ([capítulo 16](16-jogo-avancado.md#tileset-blocos-para-montar-fases)) | uma cena `.tscn` ou um TileSet `.tres` na entrada, ou um `.weasel` com `-o cena.tscn` (ou `-o blocos.tres`, com `tileset`) | — |
 | `--godot` | onde está o Godot 4, para o `--godot-check` | o executável, ou a pasta dele | a variável `WEASEL_GODOT`; sem nenhum dos dois, só grava o script e diz como rodar |
 
 ## Uma imagem

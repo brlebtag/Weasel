@@ -77,7 +77,7 @@ godot/blocos.tres no Godot 4.7.2 (num projeto temporário, com uma cópia da pas
 o TileSet está certo
 ```
 
-O Godot abre o `.tres` e confere três coisas:
+O Godot abre o `.tres` e confere três coisas (e os terrenos, quando há: veja [abaixo](#bordas-e-cantos-sozinhos-os-terrenos-terrain)):
 - **O que ele tem:** o tamanho dos blocos e da folha, e quantos blocos colidem.
 - **Os nomes:** cada bloco tem um nome, sem repetir, e os nomes são os dos `tile` do arquivo.
 - **No editor de fases:** num `TileMapLayer`, como no jogo, cada bloco é posto numa célula e devolve o nome dele.
@@ -150,7 +150,16 @@ laje_o   cc_ne    laje_n   laje_n   laje_n   laje_n   cc_no    laje_l
 laje_so  laje_s   laje_s   laje_s   laje_s   laje_s   laje_s   laje_se
 ```
 
-O `--godot-check` do TileSet conta os blocos de cada terreno ("terreno: laje com 13 blocos").
+O `--godot-check` do TileSet confere os terrenos no Godot. Ele pinta duas formas com o pincel de terreno: um retângulo cheio e um anel de grossura 2, que pedem as 4 bordas, os 4 cantos de fora e os 4 de dentro. Em cada célula, ele compara os vizinhos que ela tem com os do bloco que o Godot pôs. Sem o canto de dentro `laje_cc_se`, por exemplo:
+
+```
+  ok: terreno laje: 12 blocos, 12 das 47 combinações de vizinhos
+  aviso: terreno laje: falta o canto de dentro com o recorte embaixo à direita (os vizinhos n,ne,e,s,sw,w,nw); pintando o anel, o Godot pôs laje, que tem n,ne,e,se,s,sw,w,nw
+o TileSet está certo, com 1 aviso
+```
+
+- **47 combinações** é quantas existem com os lados e os cantos juntos. Os 13 blocos cobrem as formas de grossura 2 ou mais; um corredor de 1 bloco pede outros (não é aviso: o `--godot-check` só pinta as duas formas).
+- **Um bloco que falta é aviso, não erro:** o TileSet continua valendo, mas a fase pintada vai ter um bloco errado naquele lugar.
 
 **Numa linha só: `terrain`.** Os vizinhos dos 13 blocos são sempre os mesmos. Com os blocos nessa arrumação (os 9 em volta em 3×3 e, à direita, os 4 cantos de dentro em 2×2), a linha `terrain` faz as 13 linhas `tile` de uma vez:
 

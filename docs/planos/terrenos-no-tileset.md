@@ -1,6 +1,6 @@
 # Os terrenos do Godot no tileset: a borda certa sozinha
 
-**Situação:** etapa 1 feita na 1.127.0 e etapa 2 na 1.128.0 (09/12/2026, veja "Como ficou"); as etapas 3 e 4 esperam você.
+**Situação:** etapas 1 (1.127.0), 2 (1.128.0) e 3 (1.129.0) feitas (09/12/2026, veja "Como ficou"); a etapa 4 espera você.
 
 **Origem:** escrito pelo Claude no Weasel, a partir de um vídeo sobre fazer um jogo 2.5D com agentes de IA (no estilo de Don't Starve). No vídeo, a passagem de um piso para outro foi uma das partes que mais deu trabalho, e o mesmo trabalho aparece nas celas do ZombieEscapeRoom.
 
@@ -114,3 +114,21 @@ terrain_set_0/terrain_0/color = Color(0.4, 0.8, 0.3, 1)
   - a referência ganhou a ficha do `terrain`;
   - também mudaram a ajuda F1, o README e a skill do repositório.
 - **O que falta:** a etapa 3 (as combinações de vizinhos que faltam e a mancha pintada no `--godot-check`) e a etapa 4 (os blocos de passagem, com protótipo).
+
+## Como ficou a etapa 3 (1.129.0, 09/12/2026)
+
+- **A conferência dos terrenos no Godot:** o `--godot-check` do TileSet ([cli/weasel_check.gd](../../cli/weasel_check.gd), `_terrenos`), para cada terreno:
+  - conta os blocos e quantas das 47 combinações de vizinhos têm bloco (47 é quantas existem com os lados e os cantos juntos);
+  - pinta duas formas com o pincel de terreno (`set_cells_terrain_connect`): um retângulo cheio de 5 por 4 e um anel de 8 por 6 com grossura 2, que pedem as 4 bordas, os 4 cantos de fora e os 4 de dentro;
+  - em cada célula pintada, compara os vizinhos que ela tem de verdade com os do bloco que o Godot escolheu.
+- **O que sai:**
+  - uma célula sem bloco é erro;
+  - uma combinação sem bloco é aviso, dizendo qual falta ("falta o canto de dentro com o recorte embaixo à direita"), os vizinhos dela e o que o Godot pôs no lugar;
+  - a última linha conta os avisos ("o TileSet está certo, com 2 avisos").
+- **Diferente do planejado:** o plano pedia "quais combinações de vizinhos não têm bloco". As 47 de uma vez seriam 34 avisos para os 13 blocos de sempre, que estão certos. A conta ficou na pintura: só falta o que uma forma comum pede. Um corredor de 1 bloco pede outros blocos e não entra na pintura.
+- **Conferido no Godot 4.7.2:**
+  - as celas do jogo (numa cópia, com `terrain topo 0,1`) e o caso `terreno_atalho`: 13 das 47 combinações, e as duas formas pintadas sem nenhum aviso;
+  - o caso `terreno` sem o `laje_cc_se` e com um vizinho a menos na `laje_n`: os dois avisos certos ("falta a borda de cima…", "falta o canto de dentro com o recorte embaixo à direita…").
+- **O que saiu:** a linha "terreno: topo com 13 blocos" da etapa 1, que ficou repetida pela nova.
+- **Fica fora do `npm test`,** como todo o `--godot-check`: nem toda máquina tem o Godot.
+- **O que falta:** a etapa 4 (os blocos de passagem desenhados pelo Weasel), só com protótipo.

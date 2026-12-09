@@ -12,7 +12,8 @@
 # (Adesivo_*) tem a mesma grade do Sprite e acompanha o Sprite (a animação, o quadro, o lado espelhado)?
 # cada folha inteira (variant … sheet) tem a mesma grade, e o variante() troca a folha no mesmo quadro?
 # Num TileSet: ele carrega? quantos blocos e com colisão? cada bloco tem nome, sem repetir? num TileMapLayer, cada
-# bloco devolve o nome dele?
+# bloco devolve o nome dele? cada terreno, pintado com o pincel de terreno (um retângulo e um anel), dá a cada célula o
+# bloco dos vizinhos dela? (o que falta é aviso)
 # Cada linha começa com "weasel-check:"; no fim, o total. Sai com código 1 quando acha um erro.
 extends SceneTree
 
@@ -142,7 +143,6 @@ func _tileset(caminho: String) -> void:
 	var sem_nome: Array = []
 	var vistos := {}
 	var repetidos: Array = []
-	var terrenos := {}
 	for i in src.get_tiles_count():
 		var at := src.get_tile_id(i)
 		var dado := src.get_tile_data(at, 0)
@@ -155,16 +155,7 @@ func _tileset(caminho: String) -> void:
 			repetidos.append("o nome %s se repete" % nome)
 		vistos[nome] = true
 		blocos.append([at, nome])
-		# o terreno do bloco (tile … terrain=nome match=vizinhos): quantos blocos em cada um
-		if dado.terrain_set >= 0 and dado.terrain >= 0:
-			var tn := ts.get_terrain_name(dado.terrain_set, dado.terrain)
-			terrenos[tn] = terrenos.get(tn, 0) + 1
 	_diz("ok", "carrega: %d bloco%s de %dx%d, numa folha de %dx%d; %d com colisão" % [blocos.size(), "" if blocos.size() == 1 else "s", ts.tile_size.x, ts.tile_size.y, tex_size.x, tex_size.y, solidos])
-	if not terrenos.is_empty():
-		var partes: Array = []
-		for tn in terrenos:
-			partes.append("%s com %d bloco%s" % [tn, terrenos[tn], "" if terrenos[tn] == 1 else "s"])
-		_diz("ok", "terreno%s: %s" % ["" if terrenos.size() == 1 else "s", ", ".join(partes)])
 	if not tem_nome:
 		_erro("o TileSet não tem a camada de dados \"nome\" (o jogo acha os blocos por ela)")
 	_erros(sem_nome, "blocos sem nome")
@@ -201,6 +192,136 @@ func _tileset(caminho: String) -> void:
 		_diz("ok", "num TileMapLayer, cada um dos %d blocos devolve o nome dele" % blocos.size())
 	camada.queue_free()
 	await process_frame
+	await _terrenos(ts, tem_nome)
+
+
+# Os vizinhos de um bloco no terreno: o nome no Weasel (match=), a direção no Godot e o passo até a célula vizinha
+const VIZINHOS := [
+	["n", TileSet.CELL_NEIGHBOR_TOP_SIDE, Vector2i(0, -1)],
+	["ne", TileSet.CELL_NEIGHBOR_TOP_RIGHT_CORNER, Vector2i(1, -1)],
+	["e", TileSet.CELL_NEIGHBOR_RIGHT_SIDE, Vector2i(1, 0)],
+	["se", TileSet.CELL_NEIGHBOR_BOTTOM_RIGHT_CORNER, Vector2i(1, 1)],
+	["s", TileSet.CELL_NEIGHBOR_BOTTOM_SIDE, Vector2i(0, 1)],
+	["sw", TileSet.CELL_NEIGHBOR_BOTTOM_LEFT_CORNER, Vector2i(-1, 1)],
+	["w", TileSet.CELL_NEIGHBOR_LEFT_SIDE, Vector2i(-1, 0)],
+	["nw", TileSet.CELL_NEIGHBOR_TOP_LEFT_CORNER, Vector2i(-1, -1)],
+]
+# os 9 de fora pelo jeito de dizer, para o aviso falar do bloco que falta, e não só da lista de vizinhos
+const FORA := {"e,se,s": "o canto de cima à esquerda", "s,sw,w": "o canto de cima à direita", "n,ne,e": "o canto de baixo à esquerda", "n,w,nw": "o canto de baixo à direita",
+	"e,se,s,sw,w": "a borda de cima", "n,s,sw,w,nw": "a borda da direita", "n,ne,e,se,s": "a borda da esquerda", "n,ne,e,w,nw": "a borda de baixo", "n,ne,e,se,s,sw,w,nw": "o meio"}
+const RECORTE := {"ne": "em cima à direita", "se": "embaixo à direita", "sw": "embaixo à esquerda", "nw": "em cima à esquerda"}
+
+
+# Os terrenos (tile … terrain= match=, ou a linha terrain): quantas das 47 combinações de vizinhos têm bloco, e duas
+# formas pintadas com o pincel de terreno (um retângulo cheio e um anel de grossura 2, que pedem as 4 bordas, os 4
+# cantos de fora e os 4 de dentro). Em cada célula, os vizinhos que ela tem de verdade são comparados com os do bloco
+# que o Godot escolheu: quando não batem, falta um bloco para essa combinação. Isso é aviso: o TileSet é válido, só
+# não cobre a forma (docs/planos/terrenos-no-tileset.md, etapa 3)
+func _terrenos(ts: TileSet, tem_nome: bool) -> void:
+	if ts.get_terrain_sets_count() == 0:
+		return
+	for t in ts.get_terrains_count(0):
+		var nome_t := ts.get_terrain_name(0, t)
+		# as combinações que algum bloco do terreno tem
+		var tem := {}
+		var n_blocos := 0
+		for s in ts.get_source_count():
+			var src := ts.get_source(ts.get_source_id(s)) as TileSetAtlasSource
+			if src == null:
+				continue
+			for i in src.get_tiles_count():
+				var d := src.get_tile_data(src.get_tile_id(i), 0)
+				if d.terrain_set == 0 and d.terrain == t:
+					n_blocos += 1
+					tem[_vizinhos_do_bloco(d, t)] = true
+		var formas := {"o retângulo": _retangulo(), "o anel": _anel()}
+		var faltam := {}
+		var vazias: Array = []
+		for forma in formas:
+			var cells: Array[Vector2i] = formas[forma]
+			var camada := TileMapLayer.new()
+			camada.tile_set = ts
+			root.add_child(camada)
+			camada.set_cells_terrain_connect(cells, 0, t)
+			var pintadas := {}
+			for c in cells:
+				pintadas[c] = true
+			for c in cells:
+				var d := camada.get_cell_tile_data(c)
+				if d == null:
+					vazias.append("terreno %s: a célula %d,%d de %s ficou sem bloco" % [nome_t, c.x, c.y, forma])
+					continue
+				var quer := _vizinhos_da_celula(c, pintadas)
+				var veio := _vizinhos_do_bloco(d, t)
+				if quer != veio and not faltam.has(quer):
+					var posto := String(d.get_custom_data("nome")) if tem_nome else "outro"
+					faltam[quer] = "terreno %s: falta %s (os vizinhos %s); pintando %s, o Godot pôs %s, que tem %s" % [nome_t, _descreve(quer), quer, forma, posto, veio if veio != "" else "nenhum"]
+			camada.queue_free()
+		_diz("ok", "terreno %s: %d bloco%s, %d das 47 combinações de vizinhos" % [nome_t, n_blocos, "" if n_blocos == 1 else "s", tem.size()])
+		_erros(vazias, "células sem bloco")
+		var avisos: Array = faltam.values()
+		for i in mini(avisos.size(), MAX_LINHAS):
+			_diz("aviso", avisos[i])
+		if avisos.size() > MAX_LINHAS:
+			_diz("aviso", "terreno %s: e mais %d combinações sem bloco" % [nome_t, avisos.size() - MAX_LINHAS])
+		if vazias.is_empty() and avisos.is_empty():
+			_diz("ok", "terreno %s: pintado com o pincel de terreno (um retângulo e um anel), cada célula ganhou o bloco dos vizinhos dela" % nome_t)
+	await process_frame
+
+
+# os vizinhos de um bloco, como no match= ("e,se,s")
+func _vizinhos_do_bloco(d: TileData, t: int) -> String:
+	var lista: Array = []
+	for v in VIZINHOS:
+		if d.get_terrain_peering_bit(v[1]) == t:
+			lista.append(v[0])
+	return ",".join(lista)
+
+
+# os vizinhos que uma célula pintada tem de verdade: um lado, quando a célula do lado está pintada; um canto, quando a
+# célula da diagonal e as dos dois lados dele estão pintadas (um canto sem os lados não existe nos lados e cantos juntos)
+func _vizinhos_da_celula(c: Vector2i, pintadas: Dictionary) -> String:
+	var lista: Array = []
+	for v in VIZINHOS:
+		var nome: String = v[0]
+		var tem := pintadas.has(c + v[2])
+		if nome.length() == 2:
+			var a := Vector2i(v[2].x, 0)
+			var b := Vector2i(0, v[2].y)
+			tem = tem and pintadas.has(c + a) and pintadas.has(c + b)
+		if tem:
+			lista.append(nome)
+	return ",".join(lista)
+
+
+func _descreve(vizinhos: String) -> String:
+	if FORA.has(vizinhos):
+		return FORA[vizinhos]
+	var todos := ["n", "ne", "e", "se", "s", "sw", "w", "nw"]
+	var lista := vizinhos.split(",")
+	if lista.size() == 7:
+		for v in todos:
+			if not v in lista and RECORTE.has(v):
+				return "o canto de dentro com o recorte %s" % RECORTE[v]
+	return "um bloco"
+
+
+func _retangulo() -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	for y in 4:
+		for x in 5:
+			cells.append(Vector2i(x, y))
+	return cells
+
+
+# um anel de 8 por 6, com 2 de grossura, e o meio (4 por 2) vazio
+func _anel() -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	for y in 6:
+		for x in 8:
+			if x < 2 or x > 5 or y < 2 or y > 3:
+				cells.append(Vector2i(x, y))
+	return cells
 
 
 # Cada pista acha o nó e a propriedade; cada RemoteTransform2D (o esqueleto) acha a peça
