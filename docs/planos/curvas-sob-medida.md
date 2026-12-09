@@ -1,0 +1,52 @@
+# Curvas sob medida: o `ease=` com números e o editor de curva
+
+**Situação:** proposta (09/12/2026); esperando você.
+
+**Origem:** escrito pelo Claude no Weasel, comparando com a página de apresentação do Spine (`spine-in-depth`). No Spine, a curva entre duas keys é uma Bézier que se ajusta à mão num gráfico. No Weasel, há seis curvas prontas.
+
+## O problema
+
+O `ease=` da `key` (e do `at`, no filme) aceita seis nomes, em `W.geom.EASE` ([js/geom.js](../../js/geom.js)): `smooth`, `linear`, `in`, `out`, `back` e `step`. Na linha do tempo do editor, o botão direito mostra os seis, cada um com o desenho da curva ([js/ui-anim.js](../../js/ui-anim.js)).
+
+Muita coisa de animação mora entre essas seis:
+
+- **Um golpe que demora a sair e chega de uma vez:** mais forte que o `in`.
+- **Um pulo que fica no alto:** sobe rápido, para um instante e desce rápido. Hoje isso pede uma `key` a mais no meio.
+- **Uma parada macia que passa pouco do ponto:** um `back` mais suave, ou mais forte.
+- **O mesmo jeito de outro programa:** quem vem do CSS já pensa em `cubic-bezier(x1, y1, x2, y2)`, e o Spine usa uma Bézier com dois pontos de controle por `key`.
+
+Hoje, o jeito é pôr mais `key`, e cada `key` a mais é mais uma coisa para manter.
+
+## A proposta
+
+1. **O `ease=` com quatro números:** `ease=0.6,0,0.2,1`.
+   - É a curva Bézier do `cubic-bezier` do CSS: os dois pontos de controle, com o começo em 0,0 e o fim em 1,1.
+   - O x de cada ponto vai de 0 a 1 (o tempo). O y pode passar de 0 e de 1, e aí a curva passa do ponto e volta, como o `back`.
+   - Vale na `key` e no `at`, como os seis nomes. Os nomes continuam iguais.
+   - Para o que existe, nada muda: os seis nomes continuam dando as mesmas contas, byte a byte.
+2. **Um nome para uma curva** (talvez, para decidir): `curve golpe 0.6,0,0.2,1` no começo do arquivo, e `ease=golpe` nas `key`. Assim, a mesma curva fica num lugar só.
+3. **O editor de curva na linha do tempo:**
+   - no menu do botão direito, abaixo dos seis, a curva da `key` escolhida num gráfico pequeno, com as duas alças para arrastar;
+   - arrastar reescreve o `ease=` com os números, com duas casas;
+   - a barra entre os losangos já desenha a curva; com os números, desenha a curva deles.
+4. **O que já sai certo sem mudar nada:**
+   - a folha de quadros e o vídeo desenham cada quadro com a conta do Weasel;
+   - no esqueleto do Godot, os ossos são amostrados pelo menos 30 vezes por segundo (`RATE`, em [js/rig.js](../../js/rig.js)), então a curva vai junto.
+
+   Por isso, a curva nova não precisa de nada no Godot.
+
+## No Weasel e no jogo
+
+- **Weasel:**
+  - a conta da Bézier em `W.geom` (achar o t de um x e devolver o y), e o `ease=` aceitando os números na `key` e no `at`;
+  - o editor de curva na linha do tempo;
+  - o guia: o capítulo 9 (animação), a referência do `ease=`, o F1 e o capítulo 23 (editor).
+- **O que existe não muda:** os seis nomes, as contas e as imagens de hoje ficam iguais.
+- **Jogo:** golpes, pulos e paradas com o jeito certo em menos `key`. No Godot, nada muda.
+
+## Para decidir
+
+1. **A forma dos números:** `ease=0.6,0,0.2,1` (a mesma ordem do `cubic-bezier` do CSS) ou outra? Recomendo a do CSS: é a mais conhecida, e há muitos sites que mostram a curva de uns números.
+2. **O nome para a curva (item 2):** agora ou depois? Recomendo depois: primeiro ver se as curvas com números se repetem muito nos arquivos.
+3. **A ordem:** a curva com números no código (uma versão, com um caso de teste e a conta conferida contra a do CSS); depois o editor de curva (outra versão).
+4. **Um protótipo antes?** A conta é conhecida (a mesma do CSS). Recomendo conferir só a conta contra uns valores do CSS, sem protótipo à parte.
