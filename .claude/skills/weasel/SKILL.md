@@ -31,7 +31,7 @@ node cli/weasel.js godot/heroi.tscn --godot-check --foto --godot C:/Godot  # com
 node cli/weasel.js heroi.weasel -o godot/heroi.tscn --godot-check --foto --godot C:/Godot  # com rig=bones, a foto compara com o desenho (a peça que achata aparece)
 node cli/weasel.js godot/blocos.tres --godot-check --foto --godot C:/Godot  # o TileSet: cada bloco com o nome e os terrenos pintados (leia o blocos_foto.png)
 node cli/weasel.js godot/heroi.tscn --godot-check --godot C:/Godot  # a cena conferida no Godot 4 (e as texturas: avisa acima de 4096 de lado); com godot pack=tight, a folha sai apertada (bem menor)
-node cli/weasel.js blocos.weasel -o godot/blocos.tres --godot-check --godot C:/Godot  # o TileSet conferido no Godot 4 (blocos, colisão, nomes); tile … terrain=laje match=e,se,s põe o bloco num terreno do Godot (bordas e cantos sozinhos); terrain laje 0,0 faz os 13 de uma vez
+node cli/weasel.js blocos.weasel -o godot/blocos.tres --godot-check --godot C:/Godot  # o TileSet conferido no Godot 4 (blocos, colisão, nomes); tile … terrain=laje match=e,se,s põe o bloco num terreno do Godot (bordas e cantos sozinhos); terrain laje 0,0 faz os 13 de uma vez; layer … terrain=grama recorta a grama desenhada uma vez em cada um deles, com a beira ondulada (os blocos de passagem)
 node cli/weasel.js amostra.weasel -o amostra.png --frame 0  # um filme de um quadro: a fase e os personagens como actor, com a luz do filme
 node cli/weasel.js heroi.weasel --compare -a aim --joints maoD,maoE -o v.png  # as vistas de um quadro e a distância das mãos
 node cli/weasel.js heroi.weasel --compare -a aim --key "bracoD.pitch=100" --joints maoD,maoE -o t.png  # tentar uma pose sem mexer no arquivo

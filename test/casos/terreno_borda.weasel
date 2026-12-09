@@ -1,0 +1,15 @@
+# Caso de teste dos blocos de passagem (docs/planos/terrenos-no-tileset.md, etapa 4): a grama desenhada uma vez, por
+# cima da terra, e a layer com terrain=grama recorta a grama em cada um dos 13 blocos do terreno, com uma beira
+# ondulada do lado em que a grama acaba. A onda repete a cada bloco: dois blocos lado a lado no mapa sempre encaixam.
+canvas 160 96 bg=none
+palette terra=#8a6a48 folha=#7dbf4e
+pattern relvado speck c=#7dbf4e bg=#5f9e3a scale=6 amount=0.5
+
+tileset size=32
+terrain grama 0,0
+
+layer chao
+rect terra 0,0 160,96 c=terra
+
+layer relva terrain=grama,0.25,0.08
+rect g 0,0 160,96 c=relvado

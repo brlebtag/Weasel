@@ -1,6 +1,6 @@
 # Os terrenos do Godot no tileset: a borda certa sozinha
 
-**Situação:** etapas 1 (1.127.0), 2 (1.128.0) e 3 (1.129.0) feitas (09/12/2026, veja "Como ficou"); a etapa 4 espera você.
+**Situação:** feito. Etapas 1 (1.127.0), 2 (1.128.0), 3 (1.129.0) e 4 (1.138.0), em 09/12/2026 (veja "Como ficou").
 
 **Origem:** escrito pelo Claude no Weasel, a partir de um vídeo sobre fazer um jogo 2.5D com agentes de IA (no estilo de Don't Starve). No vídeo, a passagem de um piso para outro foi uma das partes que mais deu trabalho, e o mesmo trabalho aparece nas celas do ZombieEscapeRoom.
 
@@ -132,3 +132,16 @@ terrain_set_0/terrain_0/color = Color(0.4, 0.8, 0.3, 1)
 - **O que saiu:** a linha "terreno: topo com 13 blocos" da etapa 1, que ficou repetida pela nova.
 - **Fica fora do `npm test`,** como todo o `--godot-check`: nem toda máquina tem o Godot.
 - **O que falta:** a etapa 4 (os blocos de passagem desenhados pelo Weasel), só com protótipo.
+
+## Como ficou a etapa 4 (1.138.0, 09/12/2026)
+
+- **A palavra:** `layer … terrain=nome[,borda[,onda]]`. Nos blocos do terreno, a camada só aparece onde o terreno continua. A grama é desenhada uma vez, por cima da terra, e o Weasel recorta a grama em cada um dos 13 blocos (ou em qualquer bloco com `terrain=` e `match=`).
+- **A conta** ([js/scene.js](../../js/scene.js), `terrainMask`), ponto a ponto, depois de a camada ser desenhada:
+  - do lado em que o terreno acaba, a beira entra `borda` do bloco (0.25), com uma onda de até `onda` (0.08);
+  - num canto de dentro (os dois lados continuam e o canto não), sai só o cantinho;
+  - a beira é macia, de um ponto.
+- **A onda se repete a cada bloco** (uma soma de três senos com período de um bloco). Por isso dois blocos lado a lado sempre encaixam, em qualquer combinação do mapa, sem o Weasel saber o mapa.
+- **Conferido no Godot 4.7.2** com a foto do TileSet (1.137.0): o retângulo e o anel pintados com o pincel de terreno têm as beiras e os cantos de dentro encaixando, sem degrau entre os blocos.
+- **Um limite, visto na foto:** o desenho de dentro (um `pattern`) não se repete a cada bloco, e a emenda entre dois blocos aparece no mapa. O guia avisa e sugere cor lisa ou detalhes pequenos. Um `pattern` que se repete no tamanho do bloco seria o passo seguinte, se fizer falta.
+- **Ficou de fora:** as 47 variantes (só as 13, ou os blocos que o desenho já tem) e o iso (aviso, como o resto dos terrenos).
+- Com isso, o plano está completo.

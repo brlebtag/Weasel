@@ -1509,6 +1509,7 @@ rect tabua 190,15 90,40 r=4 c=#a0522d
 | `mirror=` | a camada começa com uma cópia de cada forma de outra camada, espelhada numa linha em pé (as costas a partir da frente); cada cópia fica no osso dela, e as formas escritas na camada vêm por cima | o nome de uma camada escrita antes; `camada@x` escolhe o x do espelho | a raiz: o x do `root=` do `godot`, ou o meio do `canvas` | não |
 | `hide=` | com `mirror=`, as formas da outra camada que não entram na cópia | nomes de formas, separados por vírgula (um nome que não está lá avisa) | todas entram | não |
 | `copy=` | com `mirror=`, só o que entra na cópia (quando a lista é mais curta que a do `hide=`); com os dois, o `hide=` tira formas do que o `copy=` levou | nomes de formas ou de componentes postos com `use` na outra camada (o componente leva todas as formas dele), separados por vírgula (um nome que não está lá avisa) | todas entram | não |
+| `terrain=nome,borda,onda` | nos blocos de um [terreno](#terrain), a camada só aparece onde o terreno continua: do lado em que ele acaba, a beira entra no bloco, ondulada; num canto de dentro, sai só o cantinho. Assim, a grama desenhada uma vez por cima da terra vira os 13 blocos de passagem | nome: um terreno do tileset (um nome que não existe avisa, e a camada fica inteira); borda: de 0 a 0.5 do bloco; onda: de 0 a 0.25 do bloco (fora disso, erro) | borda 0.25, onda 0.08 | não |
 
 **Cuidado:**
 - Dois `layer` com o mesmo nome dão erro ("camada já existe").
@@ -3073,6 +3074,7 @@ Os cantos de dentro (`cc`) têm o recorte no canto do nome: o `nome_cc_no` conti
 - Uma célula sem `tile` vira um bloco novo, com o nome da tabela acima e o `solid`/`oneway` da linha. Se o nome já é de outro bloco, a célula fica sem bloco (aviso).
 - Os 13 blocos precisam caber no tileset (erro).
 - Ainda não vale no tileset `iso` (aviso).
+- Para os blocos de passagem (a grama acabando na terra), desenhe a grama uma vez numa camada com [`terrain=`](#o-nome-a-visibilidade-e-o-recorte): o Weasel recorta a beira de cada bloco.
 
 **Para aprender:** [Bordas e cantos sozinhos: os terrenos](16-jogo-avancado.md#bordas-e-cantos-sozinhos-os-terrenos-terrain).
 

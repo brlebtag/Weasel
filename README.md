@@ -413,6 +413,7 @@ Com luz na cena, **toda camada é iluminada**, a não ser as marcadas com `unlit
 | `glow=cor,raio[,força]` | Brilho em volta de tudo da camada. |
 | `shadow=cor,dx,dy,desfoque` | Sombra deslocada. |
 | `tint=cor,quanto` `brightness=` `saturate=` `contrast=` `hue=` | Tingir, brilho, saturação, contraste e girar o matiz. |
+| `terrain=nome[,borda[,onda]]` | Nos blocos de um terreno do tileset, a camada só aparece onde o terreno continua, com a beira ondulada: a grama desenhada uma vez vira os 13 blocos de passagem. |
 | `trail=quadros,queda[,cor]` | Rastro de movimento: os quadros anteriores aparecem cada vez mais fracos. |
 | `cast=chão[,opacidade[,desfoque]]` `from=camadas` | Sombra projetada no chão (uma `line`), inclinada para longe de cada luz. `from=` usa a silhueta de outras camadas — útil para dar sombra a um personagem que vem de um `include`. |
 | `rim=cor[,largura]` `shade=` | Fio de luz na borda virada para a luz; `shade` controla o claro/escuro (padrão 0.5). |

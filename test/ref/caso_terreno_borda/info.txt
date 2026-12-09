@@ -1,0 +1,21 @@
+canvas   160 × 96, fundo transparente
+padrões  relvado (speck)
+camadas  2
+  chao             1 item(ns)
+  relva            1 item(ns)
+formas   2
+animações nenhuma
+tileset  blocos de 32×32, 5 × 3 células
+  grama_no       0,0
+  grama_n        1,0
+  grama_ne       2,0
+  grama_o        0,1
+  grama          1,1
+  grama_l        2,1
+  grama_so       0,2
+  grama_s        1,2
+  grama_se       2,2
+  grama_cc_no    3,0
+  grama_cc_ne    4,0
+  grama_cc_so    3,1
+  grama_cc_se    4,1

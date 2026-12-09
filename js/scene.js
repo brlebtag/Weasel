@@ -2767,6 +2767,46 @@
 
   const FX_KEYS = ['blur', 'glow', 'tint', 'brightness', 'saturate', 'contrast', 'hue'];
   // efeitos da camada nesta pose (os animados por key substituem os do código)
+  // layer … terrain=nome[,borda[,onda]] (docs/planos/terrenos-no-tileset.md, etapa 4): nos blocos do terreno, a camada
+  // fica só onde o terreno continua. Do lado em que ele acaba, a beira entra `inset` do bloco, com uma onda que repete
+  // a cada bloco (por isso dois blocos lado a lado no mapa sempre encaixam); num canto de dentro (os dois lados
+  // continuam e o canto não), sai só o cantinho. A beira é macia, de um ponto.
+  function terrainWave(t, w) {
+    const a = 2 * Math.PI * t;
+    return w * (0.55 * Math.sin(a) + 0.3 * Math.sin(2 * a + 1.3) + 0.15 * Math.sin(3 * a + 2.1));
+  }
+  function terrainMask(T, m, tc) {
+    const inv = M.invert(m), [sw, sh] = tc.size, k = scaleOf(m);
+    const cells = new Map(tc.tiles.map((t) => [t.col + ',' + t.row, new Set(t.bits)]));
+    const img = T.ctx.getImageData(0, 0, T.w, T.h), d = img.data;
+    const i0 = tc.inset, w = tc.wave, pu = sw * k, pv = sh * k;
+    for (let y = 0; y < T.h; y++) {
+      for (let x = 0; x < T.w; x++) {
+        const o = (y * T.w + x) * 4;
+        if (!d[o + 3]) continue;
+        const px = T.x + x + 0.5, py = T.y + y + 0.5;
+        const cx = inv[0] * px + inv[2] * py + inv[4], cy = inv[1] * px + inv[3] * py + inv[5];
+        const col = Math.floor(cx / sw), row = Math.floor(cy / sh), b = cells.get(col + ',' + row);
+        if (!b) continue;
+        const u = cx / sw - col, v = cy / sh - row;
+        // quanto o ponto está para dentro de cada beira, em pontos da tela (negativo = fora)
+        const mn = (v - i0 - terrainWave(u, w)) * pv, ms = (1 - i0 - terrainWave(u + 0.37, w) - v) * pv;
+        const mw = (u - i0 - terrainWave(v + 0.61, w)) * pu, me = (1 - i0 - terrainWave(v + 0.17, w) - u) * pu;
+        let in1 = Infinity;
+        if (!b.has('n')) in1 = Math.min(in1, mn);
+        if (!b.has('s')) in1 = Math.min(in1, ms);
+        if (!b.has('w')) in1 = Math.min(in1, mw);
+        if (!b.has('e')) in1 = Math.min(in1, me);
+        if (b.has('n') && b.has('w') && !b.has('nw')) in1 = Math.min(in1, Math.max(mn, mw));
+        if (b.has('n') && b.has('e') && !b.has('ne')) in1 = Math.min(in1, Math.max(mn, me));
+        if (b.has('s') && b.has('w') && !b.has('sw')) in1 = Math.min(in1, Math.max(ms, mw));
+        if (b.has('s') && b.has('e') && !b.has('se')) in1 = Math.min(in1, Math.max(ms, me));
+        const a = Math.max(0, Math.min(1, in1 + 0.5));
+        if (a < 1) d[o + 3] = Math.round(d[o + 3] * a);
+      }
+    }
+    T.ctx.putImageData(img, 0, 0);
+  }
   function layerFx(layer, lp) {
     let fx = layer.fx;
     for (const k of FX_KEYS) if (lp[k] !== undefined) { if (fx === layer.fx) fx = Object.assign({}, layer.fx); fx[k] = lp[k]; }
@@ -3114,7 +3154,7 @@
       const lit = !!lighting && !layer.unlit && !layer.guide;
       const fx = tex ? null : layerFx(layer, lp);
       const trail = !tex && !!layer.trail && !!pose.anim;
-      if (fx || trail || (!tex && whole(layer, alpha))) drawFxLayer(ctx, R, layer, items, alpha, lit, fx || {}, null, !fx && !trail);
+      if (fx || trail || layer.terrainCut || (!tex && whole(layer, alpha))) drawFxLayer(ctx, R, layer, items, alpha, lit, fx || {}, null, !fx && !trail);
       else drawLayer(ctx, R, layer, items, alpha, lit, pose, false);
     }
     if (lighting && opts.glows !== false) drawLightGlows(ctx, lighting);
@@ -3242,6 +3282,7 @@
       else drawLayer(T.ctx, R, layer, items, 1, lit, pose, true);
     } finally { ISO = was; }
     T.ctx.setTransform(1, 0, 0, 1, 0, 0);
+    if (layer.terrainCut && !body) terrainMask(T, m, layer.terrainCut);
     if (fx.tint > 0 && fx.tintc) {
       T.ctx.globalCompositeOperation = 'source-atop';
       T.ctx.globalAlpha = Math.min(1, fx.tint);

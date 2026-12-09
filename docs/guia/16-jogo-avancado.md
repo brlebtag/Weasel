@@ -173,6 +173,31 @@ terrain laje 0,0 solid
 
 A ficha completa, com a tabela da arrumação, está na [referência](20-referencia.md#terrain).
 
+**A passagem de um chão para outro: `terrain=` na layer.** Desenhar a grama acabando na terra, em 13 blocos, dá trabalho: cada borda e cada canto à mão. Com `terrain=` na `layer`, você desenha a grama uma vez, por cima da terra, e o Weasel recorta a grama em cada bloco do terreno: do lado em que ela acaba, a beira entra no bloco, ondulada.
+
+<!-- gerar: img/16_passagem.png -s 2 -->
+```weasel
+canvas 160 96 bg=none
+palette terra=#8a6a48
+pattern relvado speck c=#7dbf4e bg=#5f9e3a scale=6 amount=0.5
+
+tileset size=32
+terrain grama 0,0
+
+layer chao
+rect terra 0,0 160,96 c=terra
+
+layer relva terrain=grama,0.25,0.08
+rect g 0,0 160,96 c=relvado
+```
+
+![a grama recortada nos 13 blocos: as bordas e os cantos ondulados, e os 4 cantos de dentro à direita](img/16_passagem.png)
+
+- `0.25` é a borda: quanto a beira entra no bloco (de 0 a 0.5 do bloco). `0.08` é a onda: quanto ela sobe e desce.
+- A onda se repete a cada bloco. Por isso, no mapa, dois blocos lado a lado sempre encaixam, em qualquer combinação.
+- **Cuidado:** o desenho de dentro (o `pattern`) não se repete a cada bloco. No mapa, a emenda entre dois blocos pode aparecer. Com cor lisa, ou com detalhes pequenos e espalhados, ela quase some.
+- A foto no Godot (`--godot-check --foto`) pinta o terreno com o pincel de terreno, para ver as bordas encaixando.
+
 ### Enfeites e colisão sob medida: `auto`
 
 Numa fase, muita coisa é só enfeite (flores, pedrinhas, nuvens) e não precisa de `tile`. Com `auto`, toda célula desenhada que não tem `tile` vira um bloco **sem colisão**. E a forma do `collision=` pode ficar numa camada `guide`: ela dá o formato da colisão sem aparecer no bloco.

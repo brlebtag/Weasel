@@ -33,7 +33,7 @@
     finish: ['inner', 'pixel', 'bloom', 'vignette', 'grain', 'posterize', 'oldfilm', 'vhs', 'crt', 'glitch'],
     art: ['size', 'palette', 'dither', 'chars', 'steps', 'shadow', 'gap', 'angle', 'tones', 'c', 'w', 'inks', 'shift', 'lead', 'grout', 'levels', 'paper', 'boil', 'seed', 'actor'],
     unity: ['unit', 'root', 'collider'],
-    layer: ['clip', 'cut', 'rough', 'boil', 'only', 'view', 'angle', 'opacity', 'blend', 'blur', 'glow', 'shadow', 'tint', 'brightness', 'saturate', 'contrast', 'hue', 'trail', 'cast', 'from', 'rim', 'shade', 'depth', 'yaw', 'pitch', 'persp', 'pivot', 'horizon', 'iso', 'mirror', 'hide', 'copy'],
+    layer: ['terrain', 'clip', 'cut', 'rough', 'boil', 'only', 'view', 'angle', 'opacity', 'blend', 'blur', 'glow', 'shadow', 'tint', 'brightness', 'saturate', 'contrast', 'hue', 'trail', 'cast', 'from', 'rim', 'shade', 'depth', 'yaw', 'pitch', 'persp', 'pivot', 'horizon', 'iso', 'mirror', 'hide', 'copy'],
     bone: ['parent', 'pivot', 'sway', 'bob', 'jitter', 'spring', 'path', 'turn', 'yaw', 'pitch', 'persp', 'round', 'side', 'lat', 'tip', 'shorten', 'back'],
     // três vistas (docs/planos/tres-vistas.md): tilt= é o ângulo da câmera do jogo, em graus
     views: ['tilt', 'lateral'],
@@ -1694,6 +1694,14 @@
       for (const k of ['brightness', 'saturate', 'contrast']) if (A.has(k)) fx[k] = number(st, A.get(k), 1, 0, 10);
       if (A.has('hue')) fx.hue = number(st, A.get('hue'), 0);
       if (Object.keys(fx).length) Ly.fx = fx;
+      // layer … terrain=nome[,borda[,onda]]: nos blocos desse terreno, a camada só aparece onde o terreno continua, com
+      // uma borda ondulada (docs/planos/terrenos-no-tileset.md, etapa 4). A borda e a onda são partes do bloco
+      if (A.has('terrain')) {
+        const a = A.get('terrain'), p = parts(a), inset = nAt(p, 1, 0.25), wave = nAt(p, 2, 0.08);
+        if (!IDENT.test(p[0] || '') || isNaN(inset) || isNaN(wave)) bad(st, a, 'use terrain=nome[,borda[,onda]] (a borda e a onda em partes do bloco; ex.: terrain=grama,0.25,0.08)');
+        else if (inset < 0 || inset > 0.5 || wave < 0 || wave > 0.25) bad(st, a, `terrain=${a.text}: a borda vai de 0 a 0.5 e a onda de 0 a 0.25 (partes do bloco)`);
+        else Ly.terrainCut = { name: p[0], inset, wave, a, st };
+      }
       if (A.has('trail')) {
         const a = A.get('trail'), p = parts(a), n = Math.round(nAt(p, 0, NaN)), d = nAt(p, 1, 0.5);
         const c = p[2] ? plainColor(st, a, p[2]) : null;
@@ -2803,6 +2811,16 @@
     }
     for (const st of top) if (st.cmd === 'tile') readTile(st, st.attrs);
     for (const st of top) if (st.cmd === 'terrain') readTerrain(st, st.attrs);
+    // layer … terrain=nome: o terreno precisa existir (e não vale no iso)
+    for (const L of m.layers) {
+      const tc = L.terrainCut;
+      if (!tc) continue;
+      const T = m.tileset, names = (T && T.terrains) || [];
+      if (!T) { bad(tc.st, tc.a, 'terrain= na layer recorta a camada nos blocos de um terreno: o arquivo precisa de um tileset com terrain', 'warn'); L.terrainCut = null; }
+      else if (T.iso) { bad(tc.st, tc.a, 'terrain= na layer ainda não vale no tileset iso', 'warn'); L.terrainCut = null; }
+      else if (!names.includes(tc.name)) { bad(tc.st, tc.a, `o terreno "${tc.name}" não existe${names.length ? ` (tem: ${names.join(', ')})` : ' (crie com terrain nome coluna,linha, ou tile … terrain=nome match=…)'}`, 'warn'); L.terrainCut = null; }
+      else tc.tiles = T.tiles.filter((t) => t.terrain && t.terrain.name === tc.name).map((t) => ({ col: t.col, row: t.row, bits: t.terrain.bits })), tc.size = T.size;
+    }
     // godot ui=: as variantes que não são estados do tipo ficam de fora do Godot; o tileset ganha do ui=
     if (m.godot && m.godot.ui) {
       const g = m.godot, U = GODOT_UI[g.ui], st = top.find((s) => s.cmd === 'godot' && s.line === g.line), at = st ? [st.cmdTok.from, st.cmdTok.to] : [0, 0];
