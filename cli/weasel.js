@@ -91,7 +91,8 @@ Saída:
                           -o blocos.tres): os blocos, a colisão, os nomes contra os tile e um TileMapLayer
       --foto              com --godot-check: o Godot (com janela) fotografa cada quadro, e o Weasel
                           compara com o das folhas (na cena com esqueleto, com o do desenho: rode
-                          a partir do .weasel); grava cena_foto.png ao lado
+                          a partir do .weasel); no TileSet, cada bloco num TileMapLayer e os
+                          terrenos pintados; grava cena_foto.png (ou blocos_foto.png) ao lado
       --godot <caminho>   onde está o Godot 4 (o executável ou a pasta dele; ou a variável
                           WEASEL_GODOT); sem ele, o --godot-check diz como rodar o script no projeto
       --grid[=passo]      png/jpg: a régua por cima do desenho, uma linha a cada 10 unidades do arquivo
@@ -1427,7 +1428,7 @@ async function sceneCheck(o) {
 // montado a partir das folhas (docs/planos/foto-no-godot.md, etapa 1). Grava cena_foto.png ao lado da cena. Devolve se
 // os quadros batem
 async function scenePhoto(g, scene, tiles, shownF, drawing) {
-  if (tiles) { console.log('a foto do TileSet ainda não existe: por enquanto, a foto é da cena por quadros (docs/planos/foto-no-godot.md)'); return true; }
+  if (tiles) return tilesetPhoto(g, scene, shownF);
   // a cena com esqueleto (sem o Sprite das folhas): a foto compara com o desenho do .weasel
   const rig = /\[node name="[^"]*" type="(Skeleton2D|Bone2D)"/.test(fs.readFileSync(scene, 'utf8'));
   if (rig && !drawing) { console.log(paint('33', 'a foto da cena com esqueleto compara cada quadro com o desenho: rode a partir do .weasel, como weasel boneco.weasel -o cena.tscn --godot-check --foto')); return true; }
@@ -1449,6 +1450,21 @@ async function scenePhoto(g, scene, tiles, shownF, drawing) {
   fs.writeFileSync(dest, p.folha.toBuffer('image/png'));
   const iguais = p.fotos - p.diferentes.length;
   console.log(p.ok ? `${porMeio.length ? `${iguais} dos ${p.fotos} quadros batem com as folhas, e os outros ${porMeio.length} só diferem pelo meio ponto` : `os ${p.fotos} quadros batem com as folhas`} (cada ponto, até ${GC.TOL} de 255); a folha da foto: ${shownF(dest)}` : paint('31', `${erros.length} quadro${erros.length === 1 ? '' : 's'} diferente${erros.length === 1 ? '' : 's'} das folhas; veja ${shownF(dest)} (a foto, o quadro do Weasel e a diferença)`));
+  return p.ok;
+}
+
+// a foto do TileSet (docs/planos/foto-no-godot.md, etapa 3): cada bloco numa célula de um TileMapLayer, comparado com
+// o quadrado dele na folha, e os terrenos pintados com o pincel de terreno, para ver as bordas encaixando
+async function tilesetPhoto(g, tres, shownF) {
+  const p = await GC.runTilesetPhoto(g.exe, tres);
+  if (p.erro) { console.log(paint('31', `a foto: ${p.erro}`)); for (const e of p.errs || []) console.log(paint('33', `  o Godot disse: ${e}`)); return false; }
+  console.log(`a foto no Godot${p.version ? ` ${p.version}` : ''} (com janela, num projeto temporário): ${p.blocos} bloco${p.blocos === 1 ? '' : 's'} num TileMapLayer, comparados com os quadrados da folha${p.pinturas.length ? `; ${p.pinturas.length === 1 ? 'o terreno' : `os ${p.pinturas.length} terrenos`} pintado${p.pinturas.length === 1 ? '' : 's'} com o pincel de terreno` : ''}`);
+  for (const d of p.diferentes.slice(0, 8)) console.log(paint('31', `  ${d.nome}: ${d.semFolha ? 'não achei a folha do bloco' : `${d.n} ponto${d.n === 1 ? '' : 's'} diferente${d.n === 1 ? '' : 's'}, até ${d.worst} de 255`}`));
+  if (p.diferentes.length > 8) console.log(paint('31', `  e mais ${p.diferentes.length - 8} blocos diferentes`));
+  for (const t of p.pinturas) if (t.vazias) console.log(paint('33', `  aviso: terreno ${t.terreno}: ${t.vazias} célula${t.vazias === 1 ? '' : 's'} da pintura ficaram sem bloco (o --godot-check diz quais combinações faltam)`));
+  const dest = path.join(path.dirname(path.resolve(tres)), path.basename(tres).replace(/\.tres$/i, '') + '_foto.png');
+  fs.writeFileSync(dest, p.folha.toBuffer('image/png'));
+  console.log(p.ok ? `os ${p.blocos} blocos batem com a folha (cada ponto, até ${GC.TOL} de 255); a folha da foto, com os nomes${p.pinturas.length ? ' e a pintura dos terrenos' : ''}: ${shownF(dest)}` : paint('31', `${p.diferentes.length} bloco${p.diferentes.length === 1 ? '' : 's'} diferente${p.diferentes.length === 1 ? '' : 's'} da folha; veja ${shownF(dest)} (o quadro vermelho marca os diferentes)`));
   return p.ok;
 }
 

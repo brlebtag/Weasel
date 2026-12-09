@@ -117,6 +117,7 @@ O formato sai da extensão de `-o` (`.png`, `.jpg`, `.gif`, `.webp`, `.svg`, `.t
 | A cena do personagem conferida no Godot 4 (as pistas, os quadros, os adesivos) | `node cli/weasel.js godot/meu.tscn --godot-check --godot C:/Godot` |
 | A cena fotografada no Godot, quadro a quadro, e comparada com as folhas | `node cli/weasel.js godot/meu.tscn --godot-check --foto --godot C:/Godot` |
 | A cena com esqueleto fotografada no Godot e comparada com o desenho | `node cli/weasel.js meu.weasel -o godot/meu.tscn --godot-check --foto --godot C:/Godot` |
+| O TileSet fotografado no Godot: cada bloco com o nome, e os terrenos pintados | `node cli/weasel.js godot/blocos.tres --godot-check --foto --godot C:/Godot` |
 | O TileSet conferido no Godot 4 (os blocos, a colisão, os nomes contra os `tile`) | `node cli/weasel.js blocos.weasel -o godot/blocos.tres --godot-check --godot C:/Godot` |
 | Os personagens na fase de teste, com a luz (um filme de um quadro, com a fase e os personagens como `actor`) | `node cli/weasel.js amostra.weasel -o amostra.png --frame 0` |
 | As vistas de um quadro de animação lado a lado, e a distância entre as mãos em cada uma | `node cli/weasel.js meu.weasel --compare -a mira --joints maoD,maoE` |

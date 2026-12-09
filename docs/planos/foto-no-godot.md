@@ -1,6 +1,6 @@
 # A foto no Godot: a cena e o TileSet vistos de verdade, comparados com o Weasel
 
-**Situação:** etapa 1 (a cena por quadros) feita na 1.130.0 e etapa 2 (o esqueleto) na 1.136.0 (09/12/2026; veja "Como ficou"); a etapa 3 (o TileSet) vem a seguir.
+**Situação:** feito. A cena por quadros na 1.130.0, o esqueleto na 1.136.0 e o TileSet na 1.137.0 (09/12/2026; veja "Como ficou").
 
 **Origem:** escrito pelo Claude no Weasel, a partir de um vídeo sobre fazer um jogo 2.5D com agentes de IA. No vídeo, o agente dava as tarefas como "concluídas" mostrando imagens que pareciam certas, e o jogo, aberto, estava errado: a mão da frente atrás, a sombra no lugar errado, animações quebradas. Nesta mesma conversa, o Weasel teve o mesmo buraco, e ele foi tapado à mão, com scripts feitos por fora.
 
@@ -97,3 +97,20 @@ O `weasel build --godot-check` já tira uma foto, a da interface (`assets/_godot
 - **Diferente do planejado:**
   - o plano falava em usar "a mesma conta do aviso da peça achatada". Ficou a conta do protótipo (os 9 vizinhos e o limite de 50 pontos), que olha a imagem e pega também outros erros;
   - as variantes (adesivos) não são fotografadas no esqueleto.
+
+## Como ficou a etapa 3 (1.137.0, 09/12/2026)
+
+- **O TileSet:** `blocos.tres --godot-check --foto`, ou a partir do desenho com `-o blocos.tres`.
+- **No Godot** ([cli/weasel_foto.gd](../../cli/weasel_foto.gd), `_tileset`):
+  - cada bloco vai numa célula de um `TileMapLayer`, com o filtro de pixel e espaço entre um e outro. O lugar é escolhido em pontos, e a célula é a que cai ali: assim, no iso (onde as células correm na diagonal), os blocos também ficam lado a lado;
+  - cada terreno, numa camada só dele, é pintado com o pincel de terreno (um retângulo e um anel, as mesmas formas da conferência da 1.129.0);
+  - a foto tem o tamanho do que foi desenhado.
+- **A comparação** ([cli/godot-check.js](../../cli/godot-check.js), `runTilesetPhoto`) é de cada bloco com o quadrado dele na folha, ponto a ponto (até 8 de 255, e 32 nas bordas meio transparentes).
+- **A folha da foto** é a foto aumentada (os blocos pequenos ficam legíveis), com o nome embaixo de cada bloco, um quadro vermelho nos diferentes e a legenda de cada terreno.
+- **Conferido no Godot 4.7.2:**
+  - **o tileset dos terrenos** (`terreno.weasel`, 13 blocos): todos batem, e a pintura mostra as bordas e os cantos de dentro encaixando;
+  - **com uma cor (`modulate`) posta à mão num bloco do `.tres`:** 256 pontos diferentes, e o bloco sai marcado;
+  - **o tileset iso** (`3d_tiles.weasel`): os 3 blocos batem, lado a lado.
+- **Um limite, medido:** uma mancha posta na folha não aparece, porque o Godot e a comparação leem a mesma folha. A foto pega o que o Godot faz diferente da folha (a cor, o filtro, o `texture_origin` do iso), e não um erro no desenho; para esse, a folha da foto é para olhar.
+- **Achado na foto do iso:** a caixa de `3d_tiles.weasel` tem o contorno 1 ponto para fora da célula dela, e esse ponto aparece como uma linha fina na beira da grama e da água. É do desenho do teste, não do Godot, e ficou como está.
+- Com isso, o plano está completo.

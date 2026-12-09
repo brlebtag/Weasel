@@ -526,4 +526,75 @@ async function runRigPhoto(exe, scene, model, k) {
   }
 }
 
-module.exports = { findGodot, godotProject, compare, runCheck, STATES, projectOf, writeSceneScript, runSceneCheck, runScenePhoto, runRigPhoto, framesOf, TOL, RIG_TOL, RIG_LIMITE };
+// A foto do TileSet (docs/planos/foto-no-godot.md, etapa 3): o Godot põe cada bloco numa célula de um TileMapLayer (com
+// o filtro de pixel) e pinta cada terreno com o pincel de terreno (um retângulo e um anel), numa foto só. Cada bloco é
+// comparado com o quadrado dele na folha, ponto a ponto (TOL, e TOL_BORDA nas bordas meio transparentes). A folha da
+// foto é a foto aumentada, com o nome embaixo de cada bloco e um quadro vermelho nos diferentes. Devolve { ok, blocos,
+// diferentes: [{ nome, n, worst }], pinturas, folha, version, erro }
+async function runTilesetPhoto(exe, tres) {
+  const { loadImage, createCanvas } = require('./runtime');
+  const abs = path.resolve(tres), dirScene = path.dirname(abs);
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'weasel-foto-'));
+  try {
+    const into = path.join(tmp, 'cena'), fotos = path.join(tmp, 'fotos');
+    fs.cpSync(dirScene, into, { recursive: true, filter: (p) => !/[\/]\.godot([\/]|$)/.test(p) && !/\.import$/.test(p) });
+    fs.mkdirSync(fotos);
+    fs.writeFileSync(path.join(tmp, 'project.godot'), 'config_version=5\n\n[application]\nconfig/name="Weasel: a foto do TileSet"\n');
+    fs.writeFileSync(path.join(into, 'weasel_foto.gd'), fs.readFileSync(PHOTO_SCRIPT, 'utf8'));
+    const ver = spawnSync(exe, ['--version'], { encoding: 'utf8', timeout: 30000 });
+    if (ver.error) return { ok: false, erro: `não consegui abrir o Godot (${ver.error.code || ver.error.message})` };
+    const version = ((ver.stdout || '').match(/\d+\.\d+(\.\d+)?/) || ['?'])[0];
+    spawnSync(exe, ['--headless', '--path', tmp, '--import'], { encoding: 'utf8', timeout: 300000 });
+    const r = spawnSync(exe, ['--path', tmp, '-s', 'res://cena/weasel_foto.gd', '--', `res://cena/${path.basename(abs)}`, fotos], { encoding: 'utf8', timeout: 600000 });
+    const out = r.stdout || '';
+    if (!/weasel-foto: fim:/.test(out)) return { ok: false, version, erro: `o Godot ${version} não terminou a foto${r.error ? ` (${r.error.code || r.error.message})` : ''}`, errs: (String(r.stderr || '') + '\n' + out).split(/\r?\n/).filter((l) => /^\s*(ERROR|SCRIPT ERROR):/.test(l)).map((l) => l.trim()).slice(0, 6) };
+    const lines = out.split(/\r?\n/).filter((l) => /^weasel-foto: \{/.test(l)).map((l) => JSON.parse(l.slice('weasel-foto: '.length)));
+    if (process.env.WEASEL_FOTO_GUARDA) { fs.cpSync(fotos, process.env.WEASEL_FOTO_GUARDA, { recursive: true }); fs.writeFileSync(path.join(process.env.WEASEL_FOTO_GUARDA, 'fotos.json'), JSON.stringify(lines)); }
+    const blocos = lines.filter((l) => l.regiao), pinturas = lines.filter((l) => l.terreno);
+    const foto = await loadImage(fs.readFileSync(path.join(fotos, 'f_0.png')));
+    const fc = createCanvas(foto.width, foto.height);
+    fc.getContext('2d').drawImage(foto, 0, 0);
+    const F = fc.getContext('2d').getImageData(0, 0, foto.width, foto.height).data, FW = foto.width;
+    const imgs = new Map(), diferentes = [];
+    for (const b of blocos) {
+      const file = path.join(dirScene, b.folha.replace(/^res:\/\/cena\//, ''));
+      if (!imgs.has(file)) imgs.set(file, fs.existsSync(file) ? await loadImage(fs.readFileSync(file)) : null);
+      const im = imgs.get(file), [gx, gy, gw, gh] = b.regiao, [rx, ry] = b.rect.map((v) => Math.round(v));
+      if (!im) { diferentes.push({ nome: b.nome, semFolha: true, rect: b.rect }); continue; }
+      const want = createCanvas(gw, gh), w = want.getContext('2d');
+      w.fillStyle = `rgb(${FUNDO.join(',')})`;
+      w.fillRect(0, 0, gw, gh);
+      w.drawImage(im, gx, gy, gw, gh, 0, 0, gw, gh);
+      const cov = createCanvas(gw, gh);
+      cov.getContext('2d').drawImage(im, gx, gy, gw, gh, 0, 0, gw, gh);
+      const B = w.getImageData(0, 0, gw, gh).data, C = cov.getContext('2d').getImageData(0, 0, gw, gh).data;
+      let n = 0, worst = 0;
+      for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) {
+        const p = (y * gw + x) * 4, q = ((ry + y) * FW + rx + x) * 4, tol = C[p + 3] > 0 && C[p + 3] < 255 ? TOL_BORDA : TOL;
+        const e = Math.max(Math.abs(F[q] - B[p]), Math.abs(F[q + 1] - B[p + 1]), Math.abs(F[q + 2] - B[p + 2]));
+        if (e > tol) { n++; worst = Math.max(worst, e); }
+      }
+      if (n) diferentes.push({ nome: b.nome, n, worst, rect: b.rect });
+    }
+    // a folha: a foto aumentada (blocos pequenos ficam legíveis), com o nome embaixo de cada bloco
+    const k = Math.max(1, Math.min(8, Math.floor(1600 / foto.width), Math.floor(64 / Math.max(1, ...blocos.map((b) => b.rect[3]))) || 1));
+    const folha = createCanvas(foto.width * k, foto.height * k), fx = folha.getContext('2d');
+    fx.imageSmoothingEnabled = false;
+    fx.drawImage(foto, 0, 0, foto.width * k, foto.height * k);
+    fx.font = '11px sans-serif';
+    fx.textBaseline = 'top';
+    const ruins = new Set(diferentes.map((d) => d.nome));
+    for (const b of blocos) {
+      const [x, y, w, h] = b.rect.map((v) => v * k);
+      if (ruins.has(b.nome)) { fx.strokeStyle = '#ff3b30'; fx.lineWidth = 2; fx.strokeRect(x - 1, y - 1, w + 2, h + 2); }
+      fx.fillStyle = ruins.has(b.nome) ? '#ffb4a8' : '#e8e8e8';
+      fx.fillText(b.nome, x, y + h + 2, w * 2);
+    }
+    for (const p of pinturas) { fx.fillStyle = '#e8e8e8'; fx.fillText(`terreno ${p.terreno}: pintado com o pincel de terreno`, p.rect[0] * k, p.rect[1] * k - 14); }
+    return { ok: !diferentes.length, version, blocos: blocos.length, diferentes, pinturas, folha, k };
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+}
+
+module.exports = { findGodot, godotProject, compare, runCheck, STATES, projectOf, writeSceneScript, runSceneCheck, runScenePhoto, runRigPhoto, runTilesetPhoto, framesOf, TOL, RIG_TOL, RIG_LIMITE };

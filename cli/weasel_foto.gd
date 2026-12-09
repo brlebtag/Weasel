@@ -28,6 +28,14 @@ func _rodar() -> void:
 		return
 	var caminho: String = args[0] if args[0].begins_with("res://") else "res://" + args[0]
 	saida = args[1]
+	if caminho.ends_with(".tres"):
+		var ts := load(caminho) as TileSet
+		if ts == null:
+			print("weasel-foto: erro: o TileSet não carrega")
+			quit(1)
+			return
+		await _tileset(ts)
+		return
 	var pk := load(caminho) as PackedScene
 	if pk == null:
 		print("weasel-foto: erro: a cena não carrega")
@@ -158,6 +166,111 @@ func _esqueleto(raiz: Node, lista_res: String) -> void:
 			print("weasel-foto: " + JSON.stringify({"i": i, "anim": String(n), "f": f, "esqueleto": true}))
 			i += 1
 	print("weasel-foto: fim: %d fotos" % i)
+	quit(0)
+
+
+# O TileSet (etapa 3): cada bloco numa célula de um TileMapLayer, com uma célula vazia entre um e outro, e, para cada
+# terreno, um retângulo (5 por 4) e um anel (8 por 6) pintados com o pincel de terreno, numa foto só (f_0.png), com o
+# filtro de pixel. Uma linha por bloco diz o nome, o lugar na folha e o retângulo dele na foto; uma por terreno, onde
+# ficou a pintura. A linha de comando compara cada bloco com o quadrado dele na folha (docs/planos/foto-no-godot.md)
+func _tileset(ts: TileSet) -> void:
+	var tam := Vector2i(ts.tile_size)
+	var tem_nome := ts.get_custom_data_layers_count() > 0 and ts.get_custom_data_layer_name(0) == "nome"
+	var blocos: Array = []
+	var passo := 2
+	for s in ts.get_source_count():
+		var sid := ts.get_source_id(s)
+		var src := ts.get_source(sid) as TileSetAtlasSource
+		if src == null:
+			continue
+		for i in src.get_tiles_count():
+			var at := src.get_tile_id(i)
+			var sz := src.get_tile_size_in_atlas(at)
+			passo = maxi(passo, maxi(sz.x, sz.y) + 1)
+			blocos.append([sid, at, src])
+	var cols := mini(8, maxi(1, blocos.size()))
+	var linhas := (blocos.size() + cols - 1) / cols
+	var n_t := ts.get_terrains_count(0) if ts.get_terrain_sets_count() > 0 else 0
+	# o maior desenho de um bloco: o passo entre um bloco e outro, em pontos (no iso, as células correm na diagonal,
+	# então o lugar de cada bloco é escolhido em pontos, e a célula é a que cai ali)
+	var maior := Vector2(tam)
+	for b in blocos:
+		var reg0: Rect2i = b[2].get_tile_texture_region(b[1])
+		maior = Vector2(maxf(maior.x, reg0.size.x), maxf(maior.y, reg0.size.y))
+	var passo_px := maior + Vector2(tam)
+	var vp := SubViewport.new()
+	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	vp.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
+	root.add_child(vp)
+	var fundo := ColorRect.new()
+	fundo.color = FUNDO
+	vp.add_child(fundo)
+	var tudo := Node2D.new()
+	vp.add_child(tudo)
+	var camada := TileMapLayer.new()
+	camada.tile_set = ts
+	tudo.add_child(camada)
+	var infos: Array = []
+	var caixa := Rect2()
+	for k in blocos.size():
+		var b: Array = blocos[k]
+		var src: TileSetAtlasSource = b[2]
+		var at: Vector2i = b[1]
+		var cel := camada.local_to_map(Vector2(k % cols, k / cols) * passo_px)
+		camada.set_cell(cel, b[0], at)
+		var d := src.get_tile_data(at, 0)
+		var reg := src.get_tile_texture_region(at)
+		var r := Rect2(camada.map_to_local(cel) - Vector2(reg.size) / 2 - Vector2(d.texture_origin), Vector2(reg.size))
+		caixa = r if k == 0 else caixa.merge(r)
+		infos.append({"nome": String(d.get_custom_data("nome")) if tem_nome else "%d,%d" % [at.x, at.y], "folha": src.texture.resource_path if src.texture else "", "regiao": [reg.position.x, reg.position.y, reg.size.x, reg.size.y], "rect": r})
+	# cada terreno numa camada só dele, logo abaixo (com o espaço de um bloco para o nome e a legenda)
+	var pinturas: Array = []
+	var fundo_y := caixa.end.y + maior.y
+	for t in n_t:
+		var pc := TileMapLayer.new()
+		pc.tile_set = ts
+		tudo.add_child(pc)
+		var celas: Array[Vector2i] = []
+		for y in 4:
+			for x in 5:
+				celas.append(Vector2i(x, y))
+		for y in 6:
+			for x in 8:
+				if x < 2 or x > 5 or y < 2 or y > 3:
+					celas.append(Vector2i(6 + x, y))
+		pc.set_cells_terrain_connect(celas, 0, t)
+		var vazias := 0
+		var cx := Rect2()
+		var primeira := true
+		for c in celas:
+			if pc.get_cell_source_id(c) < 0:
+				vazias += 1
+				continue
+			var s2 := ts.get_source(pc.get_cell_source_id(c)) as TileSetAtlasSource
+			var a2 := pc.get_cell_atlas_coords(c)
+			var reg2 := s2.get_tile_texture_region(a2)
+			var r2 := Rect2(pc.map_to_local(c) - Vector2(reg2.size) / 2 - Vector2(s2.get_tile_data(a2, 0).texture_origin), Vector2(reg2.size))
+			cx = r2 if primeira else cx.merge(r2)
+			primeira = false
+		pc.position = Vector2(caixa.position.x - cx.position.x, fundo_y - cx.position.y)
+		var r3 := Rect2(cx.position + pc.position, cx.size)
+		pinturas.append({"terreno": ts.get_terrain_name(0, t), "rect": r3, "vazias": vazias})
+		caixa = caixa.merge(r3)
+		fundo_y = r3.end.y + maior.y
+	# tudo no meio da foto, com uma margem de meio bloco
+	var m := maior / 2
+	tudo.position = m - caixa.position
+	vp.size = Vector2i((caixa.size + m * 2).ceil())
+	fundo.size = Vector2(vp.size)
+	await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
+	vp.get_texture().get_image().save_png(saida.path_join("f_0.png"))
+	for i in infos + pinturas:
+		var r4: Rect2 = i["rect"]
+		r4.position += tudo.position
+		i["rect"] = [r4.position.x, r4.position.y, r4.size.x, r4.size.y]
+		print("weasel-foto: " + JSON.stringify(i))
+	print("weasel-foto: fim: %d blocos" % infos.size())
 	quit(0)
 
 

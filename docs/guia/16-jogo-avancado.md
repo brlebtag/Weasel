@@ -953,7 +953,6 @@ os 36 quadros batem com as folhas (cada ponto, até 8 de 255); a folha da foto: 
 - **A folha da foto** (`boneco_foto.png`, ao lado da cena): sem diferença, o primeiro quadro de cada animação, como o Godot desenhou. Com diferença, cada quadro diferente em três imagens: a foto, o quadro das folhas e a diferença em vermelho.
 - **A tolerância:** até 8 de 255 em cada ponto, e até 32 nas bordas meio transparentes, onde a mistura do Godot arredonda diferente.
 - **O quadro em meio ponto:** quando o `offset` do `Sprite` termina em ,5, o Godot desenha cada ponto entre dois da tela. Com o filtro linear, o quadro sai borrado; com o de pixel, o Godot pula uma coluna e repete outra. Desde a versão 1.131.0, a exportação deixa o `offset` sempre inteiro (o desenho anda no máximo meio ponto, e as imagens não mudam). Numa cena exportada antes, o `--godot-check` avisa, mesmo sem a foto, e a foto não conta como erro os quadros que diferem só por isso: exporte a cena de novo.
-- **Ainda não vale** no TileSet: a foto diz isso e não fotografa.
 
 **Na cena com esqueleto** (`rig=bones`), não há folhas para comparar: a foto compara cada quadro com o que o Weasel desenha do `.weasel`. Por isso, ela roda a partir do desenho, que é exportado antes:
 
@@ -970,6 +969,17 @@ os 100 quadros batem com o desenho (as peças giram no Godot: um ponto pode anda
 - **O que ela pega:** a peça que achata nas três vistas (a imagem pronta afina, e o contorno junto; veja [Esqueleto de verdade](#esqueleto-de-verdade-rigbones-experimental)), uma pista no osso errado, a espelhada virada do lado errado. No Carcereiro do jogo de exemplo, ela achou o pé de cabra achatado nas animações de costas, o mesmo que o aviso da exportação dizia.
 - **A folha da foto** mostra cada quadro recortado em volta do personagem: a foto, o quadro do Weasel e, em vermelho, só os pontos que ficaram fora.
 - **Numa cena pronta** (`boneco.tscn --godot-check --foto`), a foto do esqueleto não roda: ela precisa do desenho.
+
+**No TileSet** (`blocos.tres --godot-check --foto`, ou `-o blocos.tres` a partir do desenho), o Godot põe cada bloco numa célula de um `TileMapLayer`, com o nome embaixo, e pinta cada terreno com o pincel de terreno: um retângulo e um anel.
+
+```
+a foto no Godot 4.7.2 (com janela, num projeto temporário): 13 blocos num TileMapLayer, comparados com os quadrados da folha; o terreno pintado com o pincel de terreno
+os 13 blocos batem com a folha (cada ponto, até 8 de 255); a folha da foto, com os nomes e a pintura dos terrenos: godot/blocos_foto.png
+```
+
+- **A comparação** é de cada bloco com o quadrado dele na folha. Ela pega o que o Godot desenha diferente da folha: uma cor (`modulate`) no bloco, o filtro, o lugar do desenho no iso (`texture_origin`). Um erro no próprio desenho não aparece aqui, porque ele está na folha também: para isso, olhe a folha da foto.
+- **A pintura dos terrenos** mostra as bordas e os cantos encaixando, como no mapa. O `--godot-check` já confere, sem foto, se cada célula ganhou o bloco certo; a foto é para ver.
+- No iso, os blocos ficam lado a lado na foto, e a pintura vira um losango.
 - **Precisa de uma janela:** a foto não roda sem tela (`--headless`), e fica fora do `npm test`.
 
 ## A folha apertada (`pack=tight`)
