@@ -129,6 +129,7 @@ O formato sai da extensão de `-o` (`.png`, `.jpg`, `.gif`, `.webp`, `.svg`, `.t
 | A peça noutro estilo (no lugar da linha `art`) | `node cli/weasel.js botao.weasel --art "pixel size=2" -t -o botao_pixel.png` |
 | Uma imagem por expressão (`expr`): os retratos de um diálogo | `node cli/weasel.js goblin.weasel --expr all -t` |
 | O valor de um `let` só nesta exportação | `node cli/weasel.js estrela.weasel --set pontas=7 -o estrela7.png` |
+| Um ícone ou logo em vários tamanhos, no fundo claro e no escuro, e os pequenos ampliados para ver os pixels | `node cli/weasel.js logo.weasel --sizes 140,64,32,16 -o tamanhos.png` |
 | Uma folha de opções: o desenho uma vez por valor (dois `--vary`: uma tabela) | `node cli/weasel.js estrela.weasel --vary pontas=4..7 --vary seed=0,1 -o opcoes.png` |
 | Os estilos de um botão para o Godot (`godot ui=`): a imagem e o StyleBoxTexture de cada estado | `node cli/weasel.js botao.weasel -o ui/botao.tres` |
 | Um pacote de peças inteiro: `pasta/src/*.weasel` → `pasta/assets/`, com as linhas `export`, o relatório e a folha `_folha.png` ([guia, cap. 22](docs/guia/22-linha-de-comando.md#um-pacote-de-peças-weasel-build)) | `node cli/weasel.js build vitoriano` |

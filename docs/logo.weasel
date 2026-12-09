@@ -9,7 +9,7 @@ gradient pinta linear 0,0 1,0 box : #ffb45c #ff8a1f@0.6 #ff6a1f
 
 layer fundo
 rect placa 16,16 480,480 r=112 c=selo
-stroke pincel w=54 c=pinta cap=round taper=0.12,0.6 : 64,420 170,448 296,436 448,372
+stroke pincel w=54 c=pinta taper=0.12,0.6 : 64,420 170,448 296,436 448,372
 
 layer orelhas
 ellipse orelhaE 176,150 38,34 rot=-20 c=pelo ink=line

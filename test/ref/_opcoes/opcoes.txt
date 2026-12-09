@@ -2,6 +2,8 @@
 salvo 351×236, 6 opções
 --vary variant=all -t:
 salvo 196×124, 2 opções
+--sizes 64,16:
+salvo 430×344, 2 tamanhos em 2 fundos
 opcoes.weasel --set pontas=7 --set nada=1 --info: saída 0
 let      pontas=7 nada=1 raio=30 seed=0
 variantes noite
@@ -12,6 +14,10 @@ opcoes.weasel --vary raio=1.5..3 -o _x.png: saída 2
 weasel: --vary raio=1.5..3: com números quebrados, diga o passo (1.5..3:0.5)
 opcoes.weasel --vary raio=10,20 -f gif: saída 2
 weasel: --vary sai em png ou jpg (uma folha com as opções)
+opcoes.weasel --sizes 32,0: saída 2
+weasel: --sizes aceita tamanhos em pixels, de 1 a 2048, separados por vírgula (ex.: --sizes 512,64,32,16), não "32,0"
+opcoes.weasel --sizes 32 --vary raio=1,2: saída 2
+weasel: use --sizes ou --vary, um de cada vez
 -e canvas 60 60;palette strict ouro=#c9a75a;layer l glow=#ffffff,6;rect r 0,0 60,60 c=#ff0000 inkc=ouro ink=2;def d cor=#123456;rect q 0,0 5,5 c=cor;end;use d 0,0 cor=wheat;gradient g linear 0,0 0,1 box : #fff #000 --check: saída 0
 sem erros (só avisos).
 <-e>:3:9: aviso: cor fora da palette: #ffffff (com palette strict, use um nome da palette)

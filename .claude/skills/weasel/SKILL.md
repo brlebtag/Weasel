@@ -42,7 +42,7 @@ node cli/weasel.js heroi.weasel --move 0,40 -o heroi2.weasel     # o desenho 40 
 ```
 
 - Depois de renderizar, **leia o PNG** com a ferramenta Read: ela mostra a imagem. Nunca diga que uma peça está pronta sem ter olhado.
-- Olhe a peça no tamanho do jogo e ampliada (`-s 4`). Para ver um ícone de 48 px em 32 px, `-s 0.6667` (a escala é o tamanho que você quer dividido pelo do `canvas`). Uma peça que só fica bonita ampliada não serve.
+- Olhe a peça no tamanho do jogo e ampliada (`-s 4`). Num ícone ou logo, `--sizes 64,32,16 -o tamanhos.png` mostra todos os tamanhos de uma vez, no fundo claro e no escuro, e os pequenos ampliados sem suavizar. Para ver um ícone de 48 px em 32 px, `-s 0.6667` (a escala é o tamanho que você quer dividido pelo do `canvas`). Uma peça que só fica bonita ampliada não serve.
 - **A ferramenta Read mostra o transparente como branco**, e uma peça clara some. Para olhar, troque o fundo só na imagem: `node cli/weasel.js peca.weasel --bg 5a6070 -s 4 -o olhar.png` (sem o `#`, que no terminal começa um comentário; ou `--bg "#5a6070"`).
 - `--art "pixel size=2"` mostra a peça noutro estilo e `--expr feliz` (ou `all`) com uma expressão, sem mexer no arquivo.
 - **Para ler uma posição, não calcule no olho:** `--grid` põe a régua do arquivo por cima da imagem (uma linha a cada 10, ou a cada bloco na pixel art; `--grid=4` escolhe), com os números fora do desenho. Use para acertar o `slice=`, alinhar peças e saber onde um detalhe termina.

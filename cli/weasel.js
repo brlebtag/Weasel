@@ -60,6 +60,10 @@ Saída:
       --reach "<osso=x,y>" gira o avô e o pai do osso (o ombro e o cotovelo da mão) para a junta
                           dele chegar ao lugar, no quadro do --frame do -a; diz a key pronta e o
                           desenho sai com ela: --reach "maoD=120,300 maoE=80,300" (só em 2D)
+      --sizes <a,b,…>    png/jpg: a folha de tamanhos de um ícone ou logo: o desenho com o lado
+                          maior em cada tamanho (--sizes 512,64,32,16), no fundo claro e no
+                          escuro (--bg: um fundo só, nessa cor), e os de 64 px ou menos também
+                          ampliados sem suavizar, para ver os pixels (sem o fundo do canvas)
       --vary <nome=a..b>  png/jpg: a folha de opções, o desenho uma vez por valor, com o valor
                           embaixo (a..b, a..b:passo, a,b,c ou variant=all); dois --vary: uma
                           tabela. Para outro sorteio: let seed=0 e rand(i+seed*100), --vary seed=0..5
@@ -277,7 +281,7 @@ function parseArgs(argv) {
     layout: 'grid', cols: 0, padding: 2, speed: 1, dither: false, guides: false, joints: false, watch: false, check: false, info: false, force: false, quiet: false,
     simplify: null, move: null, overlay: false, godotCheck: false, foto: false, godot: null, key: null, colors: null, tol: null, blur: null, noBg: null, outScale: null, prefix: null, bone: null, bones: null, time: null, shot: null, shots: false, from: null, to: null, jobs: null, crf: null, small: false, ffmpeg: null, minLength: null, sticker: false,
     normal: null, mirror: true, audio: true, subs: 'srt', burnSubs: false, lang: null, edl: false, fcpxml: false, ext: 'mp4',
-    bg: null, art: null, expr: null, sheet: true, sets: null, vary: [], at: null, grid: null, diff: null,
+    bg: null, art: null, expr: null, sheet: true, sets: null, sizes: null, vary: [], at: null, grid: null, diff: null,
   };
   const num = (name, v, min, max) => {
     const n = Number(v);
@@ -340,6 +344,14 @@ function parseArgs(argv) {
         const v = val(), eq = v.indexOf('='), k = v.slice(0, eq), n = Number(v.slice(eq + 1));
         if (eq <= 0 || !/^[A-Za-z_]\w*$/.test(k) || v.slice(eq + 1) === '' || !Number.isFinite(n)) usage(`--set nome=número (ex.: --set raio=8), não "${v}"`);
         (o.sets = o.sets || new Map()).set(k, n);
+        break;
+      }
+      case '--sizes': {
+        // --sizes 512,64,32,16: a folha de tamanhos (o lado maior do canvas em cada tamanho)
+        const v = val(), list = v.split(',').map((x) => x.trim()).filter(Boolean).map(Number);
+        if (!list.length || list.some((n) => !Number.isInteger(n) || n < 1 || n > 2048)) usage(`--sizes aceita tamanhos em pixels, de 1 a 2048, separados por vírgula (ex.: --sizes 512,64,32,16), não "${v}"`);
+        if (list.length > 12) usage('--sizes: no máximo 12 tamanhos');
+        o.sizes = list;
         break;
       }
       case '--vary': {
@@ -759,6 +771,57 @@ async function varySheet(o, model, parse, source) {
   save(o.out || `${source.base}_opcoes.${format}`, format === 'jpg' ? out.toBuffer('image/jpeg', o.quality) : out.toBuffer('image/png'), `${W2}×${H2}, ${cells.length} opções`, o.quiet);
 }
 
+// --sizes: a folha de tamanhos de um ícone ou logo. Uma linha por fundo (o claro e o escuro, ou só o --bg); em
+// cada linha, o desenho com o lado maior do canvas em cada tamanho, sem o fundo do canvas, e os de 64 px ou menos
+// também ampliados sem suavizar (o mais perto de 128 px, no mínimo 2 vezes), com o tamanho embaixo.
+function sizesSheet(o, model, source) {
+  if (model.film) usage('--sizes vale para desenhos');
+  const format = (o.format || formatFromOut(o.out) || 'png').replace('jpeg', 'jpg');
+  if (format !== 'png' && format !== 'jpg') usage('--sizes sai em png ou jpg (uma folha com os tamanhos)');
+  if (o.frames || o.contact || o.trajectory || o.compare) usage('use --sizes sozinho (sem --frames, --contact, --trajectory nem --compare)');
+  if (o.grid !== null) usage('use --sizes sem --grid (a régua vale na imagem de um quadro)');
+  if (o.diff !== null) usage('use --sizes sem --diff');
+  if (o.scale !== 1 && !o.quiet) console.error(paint('33', 'aviso') + ': --sizes já escolhe a escala de cada tamanho: o -s não muda nada');
+  const anim = pickAnim(model, o.anim, false);
+  if (!anim && o.frame) usage('--frame precisa de --anim');
+  const side = Math.max(model.canvas.w, model.canvas.h), cells = [];
+  for (const size of o.sizes) {
+    const img = X.imageCanvas(model, anim, o.frame, { scale: size / side, transparent: true, trim: o.trim, margin: o.margin, format: 'png', expr: o.expr && o.expr !== 'all' ? o.expr : null });
+    cells.push({ img, label: `${size} px` });
+    if (size <= 64) {
+      const k = Math.max(2, Math.round(128 / size)), big = createCanvas(img.width * k, img.height * k), bx = big.getContext('2d');
+      bx.imageSmoothingEnabled = false;
+      bx.drawImage(img, 0, 0, big.width, big.height);
+      cells.push({ img: big, label: `${size} px ×${k}` });
+    }
+  }
+  const bgs = o.bg && o.bg !== 'none' ? [o.bg] : ['#e9eaee', '#3a3f4b'];
+  // o texto claro no fundo escuro (pela luz da cor)
+  const darkBg = (c) => { const h = c.replace('#', ''), f = h.length <= 4 ? (i) => parseInt(h[i] + h[i], 16) : (i) => parseInt(h.slice(i * 2, i * 2 + 2), 16); return 0.299 * f(0) + 0.587 * f(1) + 0.114 * f(2) < 140; };
+  const PAD = 16, LABEL = 20, ch = Math.max(...cells.map((c) => c.img.height));
+  const probe = createCanvas(1, 1).getContext('2d');
+  probe.font = '12px sans-serif';
+  const ws = cells.map((c) => Math.max(c.img.width, Math.ceil(probe.measureText(c.label).width)));
+  const W2 = PAD + ws.reduce((a, b) => a + b + PAD, 0), RH = ch + LABEL + PAD, H2 = PAD + bgs.length * RH;
+  const out = createCanvas(W2, H2), x = out.getContext('2d');
+  x.imageSmoothingEnabled = false;
+  x.font = '12px sans-serif';
+  bgs.forEach((bg, r) => {
+    const y0 = r * RH + (r ? PAD / 2 : 0);
+    x.fillStyle = bg;
+    x.fillRect(0, y0, W2, RH + (r ? PAD / 2 : PAD));
+    x.fillStyle = darkBg(bg) ? '#dfe3ea' : '#2b2a33';
+    let cx = PAD;
+    cells.forEach((c, i) => {
+      const cy = r * RH + PAD;
+      x.drawImage(c.img, cx + Math.round((ws[i] - c.img.width) / 2), cy + ch - c.img.height);
+      x.fillText(c.label, cx, cy + ch + 15);
+      cx += ws[i] + PAD;
+    });
+  });
+  save(o.out || `${source.base}_tamanhos.${format}`, format === 'jpg' ? out.toBuffer('image/jpeg', o.quality) : out.toBuffer('image/png'), `${W2}×${H2}, ${o.sizes.length} tamanhos em ${bgs.length} ${bgs.length > 1 ? 'fundos' : 'fundo'}`, o.quiet);
+}
+
 // Exporta um modelo (uma variante). sfx vai no fim do nome dos arquivos.
 async function exportModel(model, o, format, base, sfx) {
   const opts = { scale: o.scale, transparent: o.transparent && format !== 'jpg', trim: o.trim, margin: o.margin, quality: o.quality / 100, layout: o.layout, cols: o.cols, padding: o.padding, speed: o.speed, dither: o.dither, guides: o.guides, joints: o.joints, refs: o.refImages || null, format };
@@ -1131,6 +1194,8 @@ async function run(o) {
     return { code: 1, watched };
   }
   if (o.variant && o.variant !== 'all' && missingVariant(model, o.variant) !== null) usage(`variante "${missingVariant(model, o.variant)}" não existe${model.variants.length ? ` (tem: ${model.variants.join(', ')})` : ''}`);
+  if (o.sizes && o.vary.length) usage('use --sizes ou --vary, um de cada vez');
+  if (o.sizes) { sizesSheet(o, model, source); return { code: 0, watched }; }
   if (o.vary.length) { await varySheet(o, model, parse, source); return { code: 0, watched }; }
 
   let format = o.format || formatFromOut(o.out) || (model.film ? (o.frameSet || o.time !== null || o.contact ? 'png' : 'mp4') : 'png');

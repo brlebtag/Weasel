@@ -1040,12 +1040,42 @@ include "estrela.weasel"
 | `--set` | o valor de um `let`, no lugar do que está no arquivo | `nome=número`; pode repetir | o do arquivo |
 | `--key` | uma `key` a mais no quadro do `--frame` da animação do `-a`, por cima das do arquivo, sem mexer nele ([capítulo 17](17-jogo-tres-vistas.md#as-duas-mãos-que-se-juntam-views-lateralflat)); numa animação das vistas, vale nas vistas que ela gera. Um erro nela aponta para a linha da `anim`, com `--key:` no texto | a pose, como numa `key`: `"bracoD.pitch=100 maoD=0,0,-10"` | — |
 | `--reach` | gira o avô e o pai de um osso (o ombro e o cotovelo da mão) para a junta dele chegar ao lugar, no quadro do `--frame` da animação do `-a`, com a conta do `ik`. Diz a linha `key` pronta, e o desenho sai com ela, como um `--key`. O meio dobra para o lado de antes; longe demais, o braço estica e um aviso diz quanto faltou. Só em 2D ([capítulo 23](23-editor.md#puxar-o-braço-com-alt)) | `osso=x,y` nas coordenadas do arquivo; vários, separados por espaço: `"maoD=120,300 maoE=80,300"` | — |
+| `--sizes` | uma folha de tamanhos: o desenho com o lado maior em cada tamanho, no fundo claro e no escuro (ou só no `--bg`), sem o fundo do `canvas`; os de 64 px ou menos também ampliados sem suavizar | tamanhos em pixels, de 1 a 2048, separados por vírgula (`--sizes 512,64,32,16`); no máximo 12 | — |
 | `--vary` | uma folha de opções: o desenho uma vez por valor, com o valor embaixo | `nome=a..b` (de 1 em 1), `nome=a..b:passo`, `nome=a,b,c` ou `variant=all` (as variantes lado a lado); no máximo dois `--vary` e 64 desenhos | — |
 
 - O `--vary` sai em PNG ou JPG. Com `-t`, os desenhos ficam sobre um fundo escuro; com `--bg`, sobre essa cor.
 - **Para outro sorteio:** o `rand(x)` sai sempre igual para o mesmo `x`. Some um `let seed=0` dentro da conta, `rand(i+seed*100)`, e varie o `seed`: `--vary seed=0..5`.
 - Um nome que o arquivo não tem no `let` dá aviso, e as opções saem iguais.
 - Um intervalo com número quebrado precisa do passo: `--vary raio=1.5..3:0.5`.
+
+### Um ícone em vários tamanhos: `--sizes`
+
+Um logo ou um ícone aparece grande e pequeno: 512 px na loja, 140 px no README, 32 e 16 px na aba do navegador. `--sizes` mostra todos de uma vez, no fundo claro e no escuro:
+
+```
+node cli/weasel.js pocao.weasel --sizes 128,64,32,16 -o tamanhos.png
+```
+
+<!-- gerar: img/22_tamanhos.png --sizes 128,64,32,16 -->
+```weasel
+# pocao.weasel: o ícone de uma poção, desenhado em 256 px
+canvas 256 256 bg=none
+palette ink=#1c1f2b line=10 vidro=#cfe6f0 liquido=#e0445a brilho=#ffffff
+
+shape frasco c=vidro ink=line : 104,40! 152,40! 152,96 206,150 206,206 50,206 50,150 104,96
+shape suco c=liquido : 64,152 192,152 196,198 60,198
+rect rolha 96,20 64,30 r=8 c=#a0703a ink=line
+ellipse luz 86,170 10,22 rot=20 c=brilho opacity=0.7
+```
+
+![O ícone de uma poção vermelha em 128, 64, 32 e 16 pixels, numa linha de fundo claro e numa de fundo escuro; os de 64, 32 e 16 aparecem também ampliados, com os pixels quadrados](img/22_tamanhos.png)
+
+- **Cada número é o lado maior do `canvas`, em pixels.** Num canvas de 512×512, `--sizes 32` dá a imagem de 32×32.
+- **Os de 64 px ou menos aparecem também ampliados**, sem suavizar (`×2`, `×4`, `×8`), para você ver cada pixel. É ali que um traço fino some ou um olho vira borrão.
+- **O fundo do `canvas` não aparece:** cada tamanho fica sobre o fundo da linha, como um ícone na aba. Com `--bg 5a6070`, sai uma linha só, nessa cor.
+- Sai em PNG ou JPG, com o nome `arquivo_tamanhos.png` se você não der o `-o`. Com `-a` e `--frame`, mostra um quadro de uma animação.
+
+**Experimente:** troque `line=10` por `line=4` e rode de novo. Em 16 px, o contorno some, e o frasco se perde no fundo claro.
 
 ## Um pacote de peças: `weasel build`
 
@@ -1149,6 +1179,7 @@ Algumas opções só fazem sentido com um formato ou com um tipo de arquivo. For
 | `--art` | desenhos | num filme, erro: `--art vale para desenhos; num filme, ponha a linha art no filme, no plano ou no ator` |
 | `--bg` | qualquer formato de um desenho (no `build`, o fundo da folha) | com `-t`, erro |
 | `--no-sheet` | o `build` | ignorada |
+| `--sizes` | PNG e JPG de um desenho | noutro formato, erro: `--sizes sai em png ou jpg (uma folha com os tamanhos)`; com `--vary`, `--frames`, `--contact`, `--trajectory`, `--compare`, `--grid` ou `--diff`, erro; o `-s` não muda nada (aviso) |
 | `--vary` | PNG e JPG de um desenho | noutro formato, erro: `--vary sai em png ou jpg (uma folha com as opções)`; com `--frames`, `--contact`, `--trajectory` ou `--compare`, erro |
 | `--simplify` | um `-o` terminado em `.weasel` | erro: `--simplify grava código: use -o arquivo.weasel` |
 | `--move` | desenhos (não filmes nem `tileset`), com um `-o` terminado em `.weasel` | erro: `--move grava código: use -o arquivo.weasel`; com `--simplify` junto: `use --move ou --simplify, não os dois` |

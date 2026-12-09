@@ -1184,14 +1184,14 @@ async function uiCase() {
   await check('_interface', 'interface.txt', 'text', lines.join('\n') + '\n');
 }
 
-// --vary e --set (test/casos/opcoes.weasel): a folha de opções (pontas × sorteio) e a das variantes, o --set no
+// --vary e --set (test/casos/opcoes.weasel): a folha de opções (pontas × sorteio) e a das variantes, a de tamanhos (--sizes), o --set no
 // --info; e as mensagens da etapa 4 do pacote de assets: palette strict, rough=, corner=, join= e o if= do repeat.
 async function optionsCase() {
   console.log(paint('1', '_opcoes'));
   fs.mkdirSync(OUT, { recursive: true });
   const env = Object.assign({}, process.env, { NO_COLOR: '1' }), file = path.join(CASES, 'opcoes.weasel'), lines = [];
   const say = (r) => (r.stdout + r.stderr).split(/\r?\n/).filter((l) => l && !/^Use "weasel/.test(l) && !/^\s/.test(l)).map((l) => l.replace(/^salvo \S+\s+/, 'salvo ').replace(/ · \d+(\.\d+)? (KB|MB)$/, ''));
-  for (const [name, args] of [['opcoes.png', ['--vary', 'pontas=4..6', '--vary', 'seed=0,1']], ['variantes.png', ['--vary', 'variant=all', '-t']]]) {
+  for (const [name, args] of [['opcoes.png', ['--vary', 'pontas=4..6', '--vary', 'seed=0,1']], ['variantes.png', ['--vary', 'variant=all', '-t']], ['tamanhos.png', ['--sizes', '64,16']]]) {
     const out = path.join(OUT, `_opcoes_${name}`);
     const r = spawnSync(process.execPath, [CLI, file, ...args, '-o', out], { encoding: 'utf8', env });
     lines.push(`${args.join(' ')}:`, ...say(r));
@@ -1205,6 +1205,8 @@ async function optionsCase() {
     [file, '--set', 'pontas=7', '--set', 'nada=1', '--info'],
     [file, '--vary', 'raio=1.5..3', '-o', path.join(OUT, '_x.png')],
     [file, '--vary', 'raio=10,20', '-f', 'gif'],
+    [file, '--sizes', '32,0'],
+    [file, '--sizes', '32', '--vary', 'raio=1,2'],
     ['-e', 'canvas 60 60;palette strict ouro=#c9a75a;layer l glow=#ffffff,6;rect r 0,0 60,60 c=#ff0000 inkc=ouro ink=2;def d cor=#123456;rect q 0,0 5,5 c=cor;end;use d 0,0 cor=wheat;gradient g linear 0,0 0,1 box : #fff #000', '--check'],
     ['-e', 'canvas 60 60;rect a 0,0 60,60 corner=notch;rect b 0,0 60,60 r=6 corner=x;shape s join=pointy ink=2 weight=1 join=miter : 0,0 9,0 9,9;rect c 0,0 9,9 rough=a,b;rect d 0,0 9,9 rough=200;ellipse e 9,9 3 boil=2', '--check'],
     ['-e', 'canvas 60 60;repeat i 0..9 if={i%3==0};ellipse e{i} {i*6},30 2;end;repeat j 0..3 if={nada};ellipse f{j} 1,1 1;end', '--check'],
