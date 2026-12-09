@@ -637,7 +637,7 @@ _data = {
 sprite_frames = ExtResource("1_frames")
 animation = &"idle"
 centered = false
-offset = Vector2(-32.7, -76.8)
+offset = Vector2(-33, -77)
 
 [node name="corpo_em_pe" type="CollisionShape2D" parent="."]
 position = Vector2(0.3, -30.6)

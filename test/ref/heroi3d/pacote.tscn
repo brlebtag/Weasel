@@ -781,7 +781,7 @@ _data = {
 sprite_frames = ExtResource("1_frames")
 animation = &"idle_down"
 centered = false
-offset = Vector2(-21.6, -34.8)
+offset = Vector2(-22, -35)
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="."]
 libraries = {

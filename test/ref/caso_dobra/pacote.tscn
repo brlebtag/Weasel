@@ -135,7 +135,7 @@ _data = {
 sprite_frames = ExtResource("1_frames")
 animation = &"balanca"
 centered = false
-offset = Vector2(-38.4, -53.4)
+offset = Vector2(-38, -53)
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="."]
 libraries = {

@@ -110,6 +110,11 @@ func _conferir(caminho: String) -> void:
 		await _adesivos(ap, base, sp, nomes)
 		await _folhas(ap, sp, nomes)
 		_texturas(base, ap, sp)
+		# o quadro em meio ponto: o offset do Sprite com fração (as cenas exportadas antes da 1.131.0). O Godot borra o
+		# quadro (filtro linear) ou pula uma coluna e repete outra (filtro de pixel) (docs/planos/meio-ponto.md)
+		var o := sp.offset
+		if absf(o.x - roundf(o.x)) > 0.01 or absf(o.y - roundf(o.y)) > 0.01:
+			_diz("aviso", "o Sprite fica em meio ponto (offset %s, %s): o Godot borra o quadro (filtro linear) ou pula uma coluna e repete outra (filtro de pixel). Exporte a cena de novo com o Weasel 1.131.0 ou mais novo, que deixa o offset inteiro" % [o.x, o.y])
 	if ap.variante("weasel_check_nao_existe"):
 		_erro("o variante() diz que uma variante que não existe está ligada")
 	raiz.queue_free()

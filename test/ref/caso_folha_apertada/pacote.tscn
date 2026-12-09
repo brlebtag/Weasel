@@ -74,7 +74,7 @@ _data = {
 sprite_frames = ExtResource("1_frames")
 animation = &"pulo"
 centered = false
-offset = Vector2(-8.4, -41.4)
+offset = Vector2(-8, -41)
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="."]
 libraries = {

@@ -223,7 +223,11 @@
   function sceneText(model, r, o) {
     const s = r.scale, rect = r.rect, root = rootOf(model, rect);
     const T = (x, y) => [(x - root[0]) * s, (y - root[1]) * s];
-    const off = T(rect.x, rect.y), offFlip = [-(off[0] + r.fw), off[1]];
+    // o offset do Sprite sempre inteiro: com fração (o recorte ímpar com -s 0.5, o root padrão no meio de uma largura
+    // ímpar, uma escala como 0.3), o Godot borrava o quadro ou pulava uma coluna. Vai para o inteiro mais perto, e o ,5
+    // exato para baixo (o desenho sobe, e o pé não afunda no chão): ele anda no máximo meio ponto, e as imagens não
+    // mudam (docs/planos/meio-ponto.md)
+    const off = T(rect.x, rect.y).map((v) => Math.floor(v + 0.5 - 1e-6)), offFlip = [-(off[0] + r.fw), off[1]];
     const bodyType = (model.godot && model.godot.body) || 'character';
     const boxes = boxList(model);
     const allow = r.list.filter(Boolean);

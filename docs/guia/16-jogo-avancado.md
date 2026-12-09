@@ -952,7 +952,7 @@ os 36 quadros batem com as folhas (cada ponto, até 8 de 255); a folha da foto: 
 - **O que ela pega:** o que o Godot desenha diferente do que está nas folhas. Por exemplo, um adesivo fora do lugar (o adesivo é posto no quadro do `Sprite`), um quadro espelhado errado, ou o recorte da folha apertada (`pack=tight`) no lugar errado.
 - **A folha da foto** (`boneco_foto.png`, ao lado da cena): sem diferença, o primeiro quadro de cada animação, como o Godot desenhou. Com diferença, cada quadro diferente em três imagens: a foto, o quadro das folhas e a diferença em vermelho.
 - **A tolerância:** até 8 de 255 em cada ponto, e até 32 nas bordas meio transparentes, onde a mistura do Godot arredonda diferente.
-- **O quadro em meio ponto:** quando o `offset` do `Sprite` termina em ,5, o Godot desenha cada ponto entre dois da tela. Com o filtro linear, o quadro sai borrado; com o de pixel, o Godot pula uma coluna e repete outra. A foto avisa, e os quadros que diferem só por isso não contam como erro.
+- **O quadro em meio ponto:** quando o `offset` do `Sprite` termina em ,5, o Godot desenha cada ponto entre dois da tela. Com o filtro linear, o quadro sai borrado; com o de pixel, o Godot pula uma coluna e repete outra. Desde a versão 1.131.0, a exportação deixa o `offset` sempre inteiro (o desenho anda no máximo meio ponto, e as imagens não mudam). Numa cena exportada antes, o `--godot-check` avisa, mesmo sem a foto, e a foto não conta como erro os quadros que diferem só por isso: exporte a cena de novo.
 - **Ainda não vale** na cena com esqueleto (`rig=bones`) nem no TileSet: a foto diz isso e não fotografa.
 - **Precisa de uma janela:** a foto não roda sem tela (`--headless`), e fica fora do `npm test`.
 

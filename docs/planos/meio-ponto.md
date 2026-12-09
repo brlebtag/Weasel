@@ -1,6 +1,6 @@
 # O quadro em meio ponto: o `offset` do Sprite sempre inteiro
 
-**Situação:** proposta (09/12/2026); esperando você.
+**Situação:** feito na 1.131.0 (09/12/2026, veja "Como ficou").
 
 **Origem:** achado pela foto no Godot (1.130.0, plano [A foto no Godot](foto-no-godot.md)). Fotografando o Carcereiro do ZombieEscapeRoom, 40 dos 352 quadros saíram diferentes das folhas, sem nenhum erro nos dados.
 
@@ -66,3 +66,18 @@ Exemplos: o chefe (−54,5), o furão (−39,5 e −51,5), o fantasma (−185,5 
 2. **O lado do arredondamento:** recomendo para baixo (`Math.floor`): no y, o desenho sobe meio ponto, e o pé nunca fica abaixo do chão (−378,5 vira −379). Arredondar para o mais perto (`Math.round`) leva o ,5 sempre para cima (−378,5 vira −378), e aí o desenho desce meio ponto e o pé afunda no chão.
 3. **O aviso no `--godot-check` para as cenas antigas:** recomendo junto, na mesma versão.
 4. **Um protótipo antes?** Recomendo conferir direto na versão: exportar o Carcereiro (numa cópia) e ver, com `--foto`, que os 352 quadros batem sem aviso de meio ponto.
+
+## Como ficou (1.131.0, 09/12/2026)
+
+- **O conserto:** em `sceneText` ([js/godot.js](../../js/godot.js)), o `offset` do `Sprite` vai para o inteiro mais perto, e o ,5 exato para baixo (`Math.floor(v + 0.5)`). As pistas que espelham o Sprite usam a mesma conta e mudam junto. Os adesivos copiam o `offset` do Sprite.
+- **Diferente do planejado:** o plano dizia arredondar sempre para baixo, mas não previa que o `offset` pode ter outras frações. Com a escala 0,3 que o teste usa, ele chega a −38,4, e para baixo seriam 0,6 ponto. Com "o mais perto, e o ,5 para baixo":
+  - o desenho anda no máximo meio ponto;
+  - no meio ponto exato, o do Carcereiro, o pé continua sem afundar (−169,5 vira −170).
+- **O aviso para as cenas antigas:** o `--godot-check` diz quando o `offset` do Sprite tem fração, mesmo sem a foto: "o Sprite fica em meio ponto (offset -169.5, -378.0)… Exporte a cena de novo com o Weasel 1.131.0 ou mais novo".
+- **Conferido:**
+  - **O Carcereiro** (uma cópia), exportado de novo: o `offset` virou −170, e a foto mostra os 352 quadros batendo, sem o aviso de meio ponto (antes, 40 com coluna pulada). As duas folhas e os dois `.tres` saíram idênticos, byte a byte, aos de antes. No `.tscn`, só mudaram as 30 linhas do `offset` (as do Sprite e as das pistas que espelham).
+  - **A cópia antiga do Carcereiro:** o `--godot-check` dá o aviso.
+  - **No `npm test`,** 28 cenas (`pacote.tscn`) mudaram, 183 linhas, todas de `offset`, de um valor quebrado para um inteiro, com no máximo meio ponto de diferença. Nenhuma imagem e nenhum `.tres` mudou.
+- **O que muda para quem já exportou:** só o número do `offset` no `.tscn`, ao exportar de novo.
+- **A medida do corpus não foi refeita:** desenhar a folha dos 217 desenhos em duas escalas travou a sessão. O `offset` sai de um arredondamento, então é inteiro em todos.
+- **Para o jogo:** exportar de novo o Carcereiro, a Cobaia, a Rastejante e os objetos das celas com meio ponto, e conferir com `--godot-check --foto`. Os personagens param de borrar ou de pular colunas.

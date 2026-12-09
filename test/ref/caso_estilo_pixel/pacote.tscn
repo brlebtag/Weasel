@@ -77,7 +77,7 @@ _data = {
 sprite_frames = ExtResource("1_frames")
 animation = &"quica"
 centered = false
-offset = Vector2(-14, -36.5)
+offset = Vector2(-14, -37)
 texture_filter = 1
 
 [node name="corpo" type="CollisionShape2D" parent="."]
