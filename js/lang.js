@@ -39,7 +39,7 @@
     views: ['tilt', 'lateral'],
     cloth: ['pivot', 'tension', 'bone', 'swing', 'drag'],
     ik: ['bones', 'foot', 'target', 'bend'],
-    anim: ['frames', 'fps', 'mix', 'bones', 'feet', 'from', 'to', 'every', 'pairs', 'born', 'ground', 'wind'],
+    anim: ['frames', 'fps', 'mix', 'bones', 'feet', 'from', 'to', 'every', 'pairs', 'born', 'ground', 'wind', 'blend'],
     use: ['scale', 'rot', 'flip', 'bone', 'cloth', 'opacity', 'z'],
     light: ['c', 'power', 'radius', 'glow', 'bone', 'flicker', 'aim', 'cone', 'rim'],
     ambient: ['c', 'power'],
@@ -2381,6 +2381,11 @@
         if (name === 'pose') err(st.line, '"pose" já é o nome da pose parada (only=pose valeria nas duas): dê outro nome à animação', st.pos[0].from, st.pos[0].to, 'warn');
         const an ={ name, line: st.line, frames: 24, fps: 12, loop: true, tracks: new Map(), ptracks: new Map(), events: [] };
         if (A.has('mix')) an.mixSpec = { a: A.get('mix'), st };
+        // blend=a,b: a mistura de duas poses, quadro a quadro (o quadro 0 é a, o último é b); feita depois das key
+        if (A.has('blend')) {
+          if (an.mixSpec || A.has('from') || A.has('to')) bad(st, A.get('blend'), 'blend= não anda junto com mix=, from= e to= (escolha um jeito de misturar)');
+          else { an.blendSpec = { a: A.get('blend'), st }; if (!A.has('frames')) an.frames = 9; if (!st.pos.slice(1).some((f) => f.text === 'loop')) an.loop = false; }
+        }
         if (A.has('from') || A.has('to')) {
           if (an.mixSpec) { bad(st, A.get('mix'), 'mix= não anda junto com from= e to= (a transição já é uma mistura)'); an.mixSpec = null; }
           an.transSpec = { st };
@@ -3317,6 +3322,42 @@
       an.events.sort((p, q) => p.frame - q.frame);
     }
 
+    // anim nome blend=a,b [frames=9] — a mistura de duas poses: o quadro 0 é o quadro 0 de "a", o último é o
+    // quadro 0 de "b", e os do meio ficam entre as duas (duas key, linear). No Godot, misturar("nome", valor)
+    // mostra o quadro do valor (0 = a, 1 = b). Feita antes das vistas: com elas, cada vista ganha a sua mistura.
+    // As key escritas na própria animação valem por cima (o osso ou a propriedade que ela já tem fica como está).
+    function blendAnim(an) {
+      const { a, st } = an.blendSpec;
+      const mm = /^([\w-]+),([\w-]+)$/.exec(a.text);
+      if (!mm) { bad(st, a, 'use blend=a,b com o nome de duas animações (ex.: blend=mira_baixo,mira_cima)'); return; }
+      const A0 = m.animMap.get(mm[1]), B0 = m.animMap.get(mm[2]);
+      for (const [x, n] of [[A0, mm[1]], [B0, mm[2]]]) if (!x || x === an || x.blendSpec || x.mixSpec || x.transSpec) { bad(st, a, `blend=: animação "${n}" não existe (ou também é uma mistura; use animações com key)`); return; }
+      if (an.frames < 2) { bad(st, st.attrs.get('frames') || a, 'blend= precisa de frames=2 ou mais (o primeiro quadro é uma pose, o último é a outra)'); return; }
+      const L = an.frames - 1, lerpV = (s) => s.a.v.map((x, k) => x + (s.b.v[k] - x) * s.t);
+      const first = (src, tr) => lerpV(W.geom.segment(tr.slice().sort((p, q) => p.frame - q.frame), 0, src.frames, src.loop));
+      for (const name of new Set([...A0.tracks.keys(), ...B0.tracks.keys()])) {
+        if (an.tracks.has(name)) continue;
+        const va = A0.tracks.has(name) ? first(A0, A0.tracks.get(name)) : [0, 0, 0, 1, 1];
+        const vb = B0.tracks.has(name) ? first(B0, B0.tracks.get(name)) : [0, 0, 0, 1, 1];
+        an.tracks.set(name, [{ frame: 0, v: va, ease: 'linear' }, { frame: L, v: vb, ease: 'linear' }]);
+      }
+      const val = (src, tr) => {
+        const s = W.geom.segment(tr.keys.slice().sort((p, q) => p.frame - q.frame), 0, src.frames, src.loop);
+        if (tr.type === 'color') return typeof s.a.v === 'string' && typeof s.b.v === 'string' ? W.geom.lerpColor(s.a.v, s.b.v, s.t) : s.t < 1 ? s.a.v : s.b.v;
+        if (tr.type === 'step' || tr.type === 'order' || typeof s.a.v !== 'number') return s.a.v;
+        return s.a.v + (s.b.v - s.a.v) * s.t;
+      };
+      const one = [];
+      for (const key of new Set([...A0.ptracks.keys(), ...B0.ptracks.keys()])) {
+        if (an.ptracks.has(key)) continue;
+        const ta = A0.ptracks.get(key), tb = B0.ptracks.get(key);
+        if (!ta || !tb) { one.push([key, ta ? B0.name : A0.name]); continue; }
+        an.ptracks.set(key, Object.assign({}, ta, { keys: [{ frame: 0, v: val(A0, ta), ease: 'linear' }, { frame: L, v: val(B0, tb), ease: 'linear' }] }));
+      }
+      if (one.length) bad(st, a, `blend=: ${one[0][0]}= só muda numa das duas; escreva o valor também em ${one[0][1]} (key 0 ${one[0][0]}=…), para a mistura saber de onde partir${one.length > 1 ? ` (e mais ${one.length - 1})` : ''}`, 'warn');
+      an.aliases = [A0.name, B0.name];
+    }
+
     // anim nome from=a to=b frames=4 every=2 — a transição para a sprite sheet: o Weasel gera as peças, cada uma
     // partindo de um quadro de "a" (a cada every= quadros num loop; o último quadro num once) e chegando no
     // primeiro quadro de "b" em frames= quadros, no fps de "a". A linha não vira animação: as peças entram no
@@ -3457,6 +3498,7 @@
       }
       delete an.hiddenUse;
     }
+    for (const an of m.anims) if (an.blendSpec) blendAnim(an);
     // três vistas: cada animação sem direção vira uma por vista (walk → walk_down, walk_right…)
     if (viewsOn && !isFilm) W.views.build(m, { warn: (line, msg) => { const r = m.byLine.get(line), t = r && r.st && r.st.cmdTok; err(line, msg, t ? t.from : 0, t ? t.to : 0, 'warn'); } });
     else if (m.viewsSpec) err(m.viewsSpec.line, 'views não muda nada sem camadas com view= (layer frente view=down)', 0, 0, 'warn');

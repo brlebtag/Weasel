@@ -1,0 +1,295 @@
+{
+  "frames": {
+    "mira_baixo_00": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 40,
+        "h": 51
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 40,
+        "h": 51
+      },
+      "sourceSize": {
+        "w": 40,
+        "h": 51
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 83
+    },
+    "mira_cima_00": {
+      "frame": {
+        "x": 2,
+        "y": 55,
+        "w": 40,
+        "h": 51
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 40,
+        "h": 51
+      },
+      "sourceSize": {
+        "w": 40,
+        "h": 51
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 83
+    },
+    "mira_00": {
+      "frame": {
+        "x": 2,
+        "y": 108,
+        "w": 40,
+        "h": 51
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 40,
+        "h": 51
+      },
+      "sourceSize": {
+        "w": 40,
+        "h": 51
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 83
+    },
+    "mira_01": {
+      "frame": {
+        "x": 44,
+        "y": 108,
+        "w": 40,
+        "h": 51
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 40,
+        "h": 51
+      },
+      "sourceSize": {
+        "w": 40,
+        "h": 51
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 83
+    },
+    "mira_02": {
+      "frame": {
+        "x": 86,
+        "y": 108,
+        "w": 40,
+        "h": 51
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 40,
+        "h": 51
+      },
+      "sourceSize": {
+        "w": 40,
+        "h": 51
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 83
+    },
+    "mira_03": {
+      "frame": {
+        "x": 128,
+        "y": 108,
+        "w": 40,
+        "h": 51
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 40,
+        "h": 51
+      },
+      "sourceSize": {
+        "w": 40,
+        "h": 51
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 83
+    },
+    "mira_04": {
+      "frame": {
+        "x": 170,
+        "y": 108,
+        "w": 40,
+        "h": 51
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 40,
+        "h": 51
+      },
+      "sourceSize": {
+        "w": 40,
+        "h": 51
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 83
+    },
+    "mira_05": {
+      "frame": {
+        "x": 212,
+        "y": 108,
+        "w": 40,
+        "h": 51
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 40,
+        "h": 51
+      },
+      "sourceSize": {
+        "w": 40,
+        "h": 51
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 83
+    },
+    "mira_06": {
+      "frame": {
+        "x": 254,
+        "y": 108,
+        "w": 40,
+        "h": 51
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 40,
+        "h": 51
+      },
+      "sourceSize": {
+        "w": 40,
+        "h": 51
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 83
+    }
+  },
+  "animations": {
+    "mira_baixo": [
+      "mira_baixo_00"
+    ],
+    "mira_cima": [
+      "mira_cima_00"
+    ],
+    "mira": [
+      "mira_00",
+      "mira_01",
+      "mira_02",
+      "mira_03",
+      "mira_04",
+      "mira_05",
+      "mira_06"
+    ]
+  },
+  "meta": {
+    "app": "Weasel",
+    "version": "1.1",
+    "image": "caso_mistura_poses.png",
+    "format": "RGBA8888",
+    "size": {
+      "w": 296,
+      "h": 161
+    },
+    "scale": "0.3",
+    "frameSize": {
+      "w": 40,
+      "h": 51
+    },
+    "padding": 2,
+    "frameTags": [
+      {
+        "name": "mira_baixo",
+        "from": 0,
+        "to": 0,
+        "direction": "forward",
+        "fps": 12,
+        "loop": true
+      },
+      {
+        "name": "mira_cima",
+        "from": 1,
+        "to": 1,
+        "direction": "forward",
+        "fps": 12,
+        "loop": true
+      },
+      {
+        "name": "mira",
+        "from": 2,
+        "to": 8,
+        "direction": "forward",
+        "fps": 12,
+        "loop": false
+      }
+    ],
+    "events": [],
+    "sourceRect": {
+      "x": 53,
+      "y": 21,
+      "w": 132,
+      "h": 170
+    }
+  }
+}

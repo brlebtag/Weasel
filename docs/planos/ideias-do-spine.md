@@ -1,6 +1,6 @@
 # Ideias do Spine: a profundidade em cada ponto e o que mais vale trazer
 
-**Situação:** proposta de 09/12/2026. A parte 5 está feita (veja "Como ficou"); as outras esperam o seu "pode fazer".
+**Situação:** feito em 09/12/2026, nas versões 1.140.0 a 1.144.0 (a parte 5 sem versão). Veja "Como ficou" no fim.
 
 **Origem:** você pediu uma comparação do Weasel com o [Spine](https://pt.esotericsoftware.com/), a partir das transcrições de 52 lives de uma artista que ensina o Spine (em `C:\Users\brleb\Documents\Spine`). As perguntas eram duas: como o Spine faz o 2.5D e as 8 direções, e se vale adotar o jeito dele.
 
@@ -172,3 +172,45 @@ Isso entra na skill do repositório (e na global), num parágrafo.
 - **A skill global** (`~/.claude/skills/weasel/SKILL.md`) ganhou os mesmos três, curtos, na parte do personagem de jogo.
 - **O que mudou em relação ao plano:** o conselho das poses exageradas ganhou o comando pronto, conferido no herói: `-a walk --key "bracoD.pitch=100 cabeca.yaw=60" --compare -o tenta.png`. O `--key` precisa do `-a`, porque soma a pose a um quadro de uma animação.
 - Sem versão nova do Weasel: só a skill mudou.
+
+## Como ficou as partes 1 a 4 (09/12/2026)
+
+Você pediu todas as partes que faltavam de uma vez. Cada uma virou uma versão.
+
+### Parte 1: a profundidade em cada ponto (1.140.0)
+
+- **A escrita é a recomendada:** `x,y^z`, no fim do ponto e antes do `@osso` (`x,y!^20`, `x,y^20@braco`).
+- **A conta:** quando a forma, um osso dela ou a camada gira em 3D, cada ponto gira com a sua profundidade. Entre os pontos, a profundidade é a média pesada pelo inverso do quadrado da distância, e soma com o `z=` da forma ou com a bola do `round=`.
+- **Parada, a forma sai como foi desenhada**, e sem `^` nada muda. O editor reescreve o ponto só até o `^`: arrastar não perde a profundidade.
+- **O protótipo:** a cabeça com o nariz (`^40`) e a aba do chapéu, de 0° a 45°. O nariz sai do rosto e a aba se inclina.
+- Guia: capítulo 14, "Cada ponto na sua profundidade". Caso `test/casos/3d_pontos.weasel`.
+
+### Parte 1 nas vistas (1.141.0)
+
+- **Nas animações geradas pelas vistas**, a peça com `x,y^z` ganha duas trilhas por quadro (`dfx` e `dfy`): para onde a frente do desenho dela aponta na tela daquela vista. Cada ponto anda a profundidade dele vezes isso.
+- **O focinho acompanha a cabeça** que vira com `osso.yaw=` antes do `turns` trocar o desenho; na cópia de perfil, a conta usa o ângulo dela.
+- No Godot com `rig=bones`, a peça vira uma imagem por quadro.
+- Guia: capítulo 17, "O focinho que acompanha a cabeça". Caso `test/casos/vistas_pontos.weasel`.
+
+### Parte 2: a mola com mais controle (1.142.0)
+
+- **`spring=dureza,amortecimento,gravidade`:** o amortecimento vai de 0.02 a 1, e o padrão, 0.2, é a mola de antes (nenhuma referência mudou). A gravidade vai de 0 a 10; 1 é a de verdade, com 100 pixels por metro.
+- **O que mudou em relação ao plano:** o vento ficou na linha da `anim` (`wind=força,rajada`), e não numa linha do arquivo que muda numa `key`. Assim cada animação tem o seu vento, e a rajada (duas ondas, sem sorteio) dá voltas inteiras no loop. O vento sopra também nos tecidos (`cloth`).
+- **O protótipo:** a lanterna numa vara que balança. Com `spring=0.4,0.15,2`, ela fica pendurada para baixo; sem gravidade, gira junto com a vara.
+- Guia: capítulo 8, "Amortecimento, gravidade e vento". Caso `test/casos/mola_vento.weasel`.
+
+### Parte 3: um osso que segue outro (1.143.0)
+
+- **A escrita mudou:** `follow=osso,peso`, com vírgula, e não `follow=nariz:0.7`. O `:` fora de aspas começa os pontos de uma forma, e a linha dava erro.
+- **A conta:** o osso anda, na tela, o peso do quanto o pivô do outro andou desde o desenho (com o pai dele, as `key` e o `ik`), além do que o pai deste faz. O peso vai de −2 a 2; negativo anda ao contrário, como o osso inverso do Spine.
+- **Avisos:** um osso que segue a si mesmo ou um osso que depende dele (filho, ou que o segue); com `rig=bones` (o esqueleto do Godot não tem o `follow=`); nas três vistas (lá ele é feito em 2D, depois do 3D).
+- **O protótipo:** o rosto com um osso de controle só. O rosto anda 70%, o nariz tudo e o cabelo de trás −0.5, e a cabeça parece virar.
+- Guia: capítulo 8, "Um osso que segue outro". Casos `test/casos/segue.weasel` e `segue_ik.weasel` (o `ik` monta as matrizes por outro caminho).
+
+### Parte 4: misturar duas poses (1.144.0)
+
+- **A escrita é a do plano:** `anim mira blend=mira_baixo,mira_cima [frames=9]`.
+- **O que mudou em relação ao plano:** no Godot, não é um `AnimationTree` com `BlendSpace1D`. A cena padrão (`rig=frames`) troca a imagem inteira a cada quadro, e o `AnimationTree` não mistura duas imagens: ficaria uma ou outra. Então o Weasel faz os quadros do meio (o quadro 0 é a primeira pose, o último é a segunda), e a `mira` vai ao Godot como uma animação comum. O ajudante ganhou `misturar("mira", valor)`, com o valor de 0 a 1, que mostra o quadro certo e só troca quando o valor muda o bastante. Funciona igual com `rig=bones` e no editor (o player mostra a mira subindo).
+- **Mistura os ossos e as propriedades das formas** (a cor da mão vai de uma à outra). Uma propriedade escrita só numa das duas poses dá aviso.
+- **Com as três vistas, cada vista ganha a sua mistura** (`mira_down`, `mira_right`, `mira_up`), porque a mistura é feita antes das vistas.
+- Guia: capítulo 9, "Misturar duas poses", e o `misturar()` no capítulo 15. Caso `test/casos/mistura_poses.weasel`.

@@ -2913,7 +2913,7 @@
   // arrastar a alça (o traço que sai dele) gira. O Weasel escreve o osso na key daquele quadro (ou cria a key).
   // as peças de uma transição (anim … from= to=) são geradas: não têm key para escrever
   // (o Prender só prende, e o Testar ossos não escreve: nos dois, arrastar um osso não escreve key)
-  const posing = () => !!(st.show.bones && !pinOn() && !testOn() && !isFilm() && st.anim && !st.playing && !st.build && st.model && st.model.animMap.has(st.anim) && !st.model.animMap.get(st.anim).blendOf && !st.model.animMap.get(st.anim).viewOf);
+  const posing = () => !!(st.show.bones && !pinOn() && !testOn() && !isFilm() && st.anim && !st.playing && !st.build && st.model && st.model.animMap.has(st.anim) && !st.model.animMap.get(st.anim).blendOf && !st.model.animMap.get(st.anim).blendSpec && !st.model.animMap.get(st.anim).viewOf);
   // três vistas (docs/planos/posar-em-3d.md, etapa 1): com uma animação das vistas no player (walk_down), parado,
   // arrastar um osso posa em 3D, como no 2D. Durante o arraste, a vista mostra a pose calculada (a conta do Testar
   // ossos, sem reler o arquivo); ao soltar, a key vai para a animação base (anim walk), com um Ctrl+Z para o gesto.
@@ -4134,6 +4134,7 @@
     if (!testOn() && !direct) return;
     const m = st.model, an = st.anim ? m.animMap.get(st.anim) : null, vt = viewsTest();
     if (an && an.blendOf) { hint(`A animação ${an.name} é feita pelo Weasel (from= e to=): escolha outra no player, ou nenhuma.`, 3200); return; }
+    if (an && an.blendSpec) { hint(`A animação ${an.name} mistura outras duas (blend=): escreva as key nelas, ou escolha nenhuma no player.`, 3200); return; }
     if (an && an.viewOf && !vt) { hint(`A animação ${an.name} é gerada pelas vistas, a partir de anim ${an.viewOf}: escreva as key em ${an.viewOf} (osso=dx,dy e osso.z=), ou escolha nenhuma no player.`, 3600); return; }
     // três vistas: os valores são os da animação base, e as key vão para ela (anim walk, não walk_right)
     const base = testBase(), v0s = vt ? null : S.poseVals(m, base), parts = [];

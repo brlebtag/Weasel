@@ -1,0 +1,5 @@
+shape tronco @0.000 +0.767
+ellipse cabeca @0.767 +0.509
+line arma @1.276 +0.407
+ellipse mao @1.683 +0.322
+total 2.005

@@ -554,6 +554,52 @@ Repare:
 
 **Experimente:** troque `bones=braco` por `bones=corpo`. Agora o corpo **e os filhos dele** (o braço e a perna) vêm do `atk`, que não mexe na perna nem no corpo: o boneco para de andar e só golpeia.
 
+## Misturar duas poses: `blend=`
+
+Num jogo, a mira sobe e desce com o mouse, e o corpo se inclina na curva. Não dá para desenhar uma pose para cada ângulo. Com `blend=`, você desenha as duas pontas, e o Weasel faz as do meio:
+
+```
+anim nome blend=pose_a,pose_b [frames=9]
+```
+
+<!-- gerar: img/09_blend.png --contact -a mira -->
+```weasel
+canvas 260 200 bg=#eef0e6
+palette ink=#2b2a33 roupa=#4a7bd0 pele=#f2c9a0 arma=#3a3a44
+
+bone corpo pivot=90,180
+bone braco parent=corpo pivot=100,90
+bone cabeca parent=corpo pivot=90,70
+
+layer soldado
+shape tronco c=roupa ink=3 bone=corpo : 70,80 110,80 112,170 68,170
+ellipse cabeca 90,55 20 c=pele ink=3 bone=cabeca
+line arma c=arma w=10 bone=braco : 100,90 180,90
+ellipse mao 100,90 8 c=pele ink=2 bone=braco
+
+anim mira_baixo frames=1
+key 0 braco=0,0,40 cabeca=0,0,10 corpo=0,4
+anim mira_cima frames=1
+key 0 braco=0,0,-50 cabeca=0,0,-12 corpo=0,0
+anim mira blend=mira_baixo,mira_cima
+```
+
+![Nove quadros do soldado: no primeiro, a arma aponta para baixo; no último, para cima; nos do meio, ela sobe aos poucos](img/09_blend.png)
+
+Repare:
+
+- **As duas pontas são animações comuns**, com uma `key 0` cada: `mira_baixo` e `mira_cima`.
+- **`blend=mira_baixo,mira_cima` faz 9 quadros:** o quadro 0 é a primeira pose, o 8 é a segunda, e os do meio ficam entre as duas. `frames=` muda quantos são: mais quadros, a mira anda mais lisa.
+- **Tudo se mistura:** os ossos e as propriedades das formas (`mao.c=`, `opacity`…). Uma propriedade escrita só numa das duas dá aviso: escreva o valor dela também na outra, para a mistura saber de onde partir.
+- A mistura usa o quadro 0 de cada pose, e toca uma vez (`once`).
+- Com as três vistas, cada vista ganha a sua mistura: `mira_down`, `mira_right`, `mira_up`.
+
+No Godot, a `mira` é uma animação como as outras, e o ajudante tem `misturar("mira", valor)`: o valor vai de 0 (a primeira pose) a 1 (a segunda). Veja [o capítulo 15](15-jogo-personagem.md#no-jogo-o-ajudante-tocar).
+
+**Experimente:** escreva `frames=3`. Ficam só três quadros: para baixo, reto e para cima.
+
+**Cuidado:** o `blend=` não mistura animações que andam (um andar com outro). Ele mistura **poses**: o primeiro quadro de cada uma.
+
 ## Uma imagem guia para cada movimento
 
 A imagem guia ([capítulo 2](02-formas.md#desenhar-por-cima-de-uma-imagem-ref)) aceita o mesmo `only=`, e também `frames=`, para cada animação ter o seu rascunho por baixo:
@@ -654,7 +700,7 @@ event 62 estrela
 - `draw` de 0 a 1 desenha a forma aos poucos; `shape=outra` faz a forma virar outra (morph).
 - `event quadro nome` marca um momento para o jogo ou o editor de vídeo; o `--info` lista os eventos.
 - `path=` faz um osso andar por uma forma, com `key osso.along=`; `turn=0` não deixa o osso virar.
-- `only=` mostra uma camada só em algumas animações; `above=` e `below=` trocam quem fica na frente; `mix=base,ação bones=…` junta duas animações.
+- `only=` mostra uma camada só em algumas animações; `above=` e `below=` trocam quem fica na frente; `mix=base,ação bones=…` junta duas animações; `blend=pose_a,pose_b` faz os quadros entre duas poses (a mira que sobe e desce).
 - `-a` escolhe a animação na linha de comando: `-o x.gif`, `.webp`, `.mp4`, ou `--frame N` para um quadro.
 
 [← Ossos](08-ossos.md) · [Índice](README.md) · [Próximo: Luz e sombra →](10-luz.md)

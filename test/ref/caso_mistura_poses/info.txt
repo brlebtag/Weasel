@@ -1,0 +1,10 @@
+canvas   260 × 200, fundo #eef0e6
+camadas  1
+  soldado          4 item(ns)
+formas   4
+ossos    corpo, braco←corpo, cabeca←corpo
+animações 3
+  mira_baixo     1 quadros, 12 fps, anima mao.c
+  mira_cima      1 quadros, 12 fps, anima mao.c
+  mira           7 quadros, 12 fps, once, anima mao.c
+godot    character, raiz 90,180

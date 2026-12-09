@@ -413,7 +413,7 @@
   const SCRIPT = `# Weasel — ajudante do AnimationPlayer das cenas exportadas pelo Weasel.
 # Toca as animações pelo nome e pela direção (top-down), troca de animação na mesma fase da passada,
 # troca com as transições geradas (trocar()), diz quantos quadros e o fps de cada animação, mostra um
-# quadro parado e avisa os eventos (event).
+# quadro parado, mistura duas poses (misturar()) e avisa os eventos (event).
 # É o mesmo arquivo para todos os personagens; pode copiar e mudar à vontade.
 extends AnimationPlayer
 
@@ -583,6 +583,23 @@ func mostrar_quadro(acao: String, quadro: int, dir := Vector2.ZERO) -> void:
 	play(nome, 0.0)
 	seek((clampi(quadro, 0, n - 1) + 0.5) / fps(nome), true)
 	pause()
+
+
+## Mostra uma animação feita com blend= (anim mira blend=mira_baixo,mira_cima) no ponto da mistura:
+## misturar("mira", 0.3, velocity). O valor vai de 0 (a primeira do blend=) a 1 (a segunda); fora disso,
+## fica no limite. Pode chamar a cada quadro (com o ângulo do mouse, o volume do microfone...): só troca
+## de quadro quando o valor muda o bastante.
+func misturar(acao: String, valor: float, dir := Vector2.ZERO) -> void:
+	if dir.length_squared() > 0.0001:
+		direcao = dir.normalized()
+	var nome := String(nome_com_direcao(acao, direcao))
+	var n := quadros(nome)
+	if n <= 0:
+		return
+	var q := roundi(clampf(valor, 0.0, 1.0) * (n - 1))
+	if assigned_animation == nome and not is_playing() and _quadro_atual(nome) == q:
+		return
+	mostrar_quadro(nome, q)
 
 
 ## Liga ou desliga uma variante exportada com --overlay: o adesivo dela (o nó Adesivo_nome, por cima do

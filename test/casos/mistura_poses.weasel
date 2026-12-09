@@ -1,0 +1,22 @@
+# teste: anim … blend=a,b — a mistura de duas poses: o quadro 0 é mira_baixo, o último é mira_cima, e os do meio
+# ficam entre as duas (o braço, a cabeça e o corpo; a cor da mão vai de uma à outra). frames= diz quantos passos;
+# sem ele, 9. No Godot é uma animação como as outras, e misturar("mira", valor) mostra o quadro do valor.
+canvas 260 200 bg=#eef0e6
+palette ink=#2b2a33 roupa=#4a7bd0 pele=#f2c9a0 arma=#3a3a44
+
+bone corpo pivot=90,180
+bone braco parent=corpo pivot=100,90
+bone cabeca parent=corpo pivot=90,70
+
+layer soldado
+shape tronco c=roupa ink=3 bone=corpo : 70,80 110,80 112,170 68,170
+ellipse cabeca 90,55 20 c=pele ink=3 bone=cabeca
+line arma c=arma w=10 bone=braco : 100,90 180,90
+ellipse mao 100,90 8 c=pele ink=2 bone=braco
+
+anim mira_baixo frames=1
+key 0 braco=0,0,40 cabeca=0,0,10 corpo=0,4 mao.c=#f2c9a0
+anim mira_cima frames=1
+key 0 braco=0,0,-50 cabeca=0,0,-12 corpo=0,0 mao.c=#e05a4a
+anim mira blend=mira_baixo,mira_cima frames=7
+godot root=90,180

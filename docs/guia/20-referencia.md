@@ -283,7 +283,7 @@ Outra palavra dá o erro `ease desconhecido`; quatro números com o tempo fora d
 
 ### Misturas
 
-O `blend=` da [`layer`](#layer) diz como as cores da camada se juntam com as cores que já estão embaixo.
+O `blend=` da [`layer`](#layer) diz como as cores da camada se juntam com as cores que já estão embaixo. (O `blend=` da [`anim`](#anim) é outra coisa: mistura duas poses.)
 
 | `blend=` | O que faz |
 |---|---|
@@ -2322,6 +2322,7 @@ Começa uma animação com nome. As linhas `key` e `event` que vêm depois são 
 ```
 anim nome [frames=…] [fps=…] [once ou loop] [ground ou ground=floor]
 anim nome mix=base,ação bones=osso,… [frames=…] [fps=…]
+anim nome blend=pose_a,pose_b [frames=…]
 anim nome from=animação to=animação [frames=…] [fps=…] [every=…]
 anim nome from=animação to=animação turn [pairs=…] [born=…]
 ```
@@ -2349,11 +2350,12 @@ key 12 b2=0,0
 | Opção | O que faz | Valores | Padrão | Anima? |
 |---|---|---|---|---|
 | o nome | o nome da animação (para o `-a` da linha de comando, o jogo, o filme) | um nome sem acento, que não se repete; `pose` dá aviso (é o nome da pose parada) | obrigatório | não |
-| `frames=` | quantos quadros a animação tem | de 1 a 600 (arredondado) | 24; numa transição, 4; num `mix=`, o da ação | não |
+| `frames=` | quantos quadros a animação tem | de 1 a 600 (arredondado) | 24; numa transição, 4; num `mix=`, o da ação; num `blend=`, 9 (2 ou mais) | não |
 | `fps=` | quantos quadros por segundo | de 1 a 60 | 12; num `mix=`, o da ação; numa transição, o do `from=` | não |
 | `once` | toca uma vez e para no último quadro | — | sem ela, a animação repete (loop) | não |
 | `loop` | repete sem parar. Só precisa ser escrito num `mix=`, que copia o `once` da ação | — | ligado | não |
 | `mix=base,ação` | junta duas animações: a base inteira, com os ossos de `bones=` (e os filhos deles) vindos da ação | os nomes de duas animações do arquivo (nenhuma pode ser outro `mix=`) | — | não |
+| `blend=pose_a,pose_b` | os quadros entre duas poses: o quadro 0 é o quadro 0 de `pose_a`, o último é o de `pose_b`, e os do meio ficam entre as duas (os ossos e as propriedades das formas). Toca uma vez. No Godot, `misturar("nome", valor)` mostra o quadro do valor (0 a 1). Uma propriedade escrita só numa das duas dá aviso. Veja [Misturar duas poses](09-animacao.md#misturar-duas-poses-blend) | os nomes de duas animações com `key` (não um `mix=`, uma transição ou outro `blend=`); não anda junto com `mix=`, `from=` e `to=` | — | não |
 | `bones=` | no `mix=`, os ossos que vêm da ação | nomes de osso, separados por vírgula | obrigatório com `mix=` | não |
 | `feet=` | os pontos que são os pés: o Weasel mede quanto o personagem anda sem os pés escorregarem | nomes de [`point`](#point), separados por vírgula | nenhum | não |
 | `ground` | nas três vistas: em cada quadro, o corpo inteiro sobe ou desce para o pé mais baixo encostar no chão | — | o pé fica onde as `key` deixam | não |

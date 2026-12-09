@@ -12,4 +12,4 @@ a: 0s anda_right#0 · 0.2s anda_right#2 · 0.25s trote_right#5 · 0.3s trote_rig
 b: 0s anda_right#0 · 0.2s anda_right#2 · 0.25s trote_right#0 · 0.3s trote_right#0 · 0.5s trote_right#3 · 0.95s trote_right#2 · 1s trote_right#3 · 1.25s trote_right#0 · 1.5s trote_right#3 · 1.75s trote_right#0
 c: 0s anda_right#0 · 0.2s anda_right#2 · 0.25s voa_right#4 · 0.3s voa_right#5 · 0.5s voa_right#7 · 0.95s voa_right#0 · 1s voa_right#1 · 1.25s voa_right#4 · 1.5s voa_right#7 · 1.75s voa_right#10
 b (sem phase) igual com e sem os phase dos outros: true
-ajudante: func tocar sim, func quadros sim, func fps sim, func mostrar_quadro sim, @export var fases sim
+ajudante: func tocar sim, func quadros sim, func fps sim, func mostrar_quadro sim, func misturar sim, @export var fases sim

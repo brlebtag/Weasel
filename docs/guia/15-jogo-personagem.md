@@ -409,6 +409,7 @@ O `weasel_anim.gd` vai no nó `AnimationPlayer` da cena. O tocador tem uma anima
 | `velocidade()` | com `feet=`, quantos pixels por segundo o personagem anda na animação tocando agora ([abaixo](#no-jogo-a-velocidade-dos-pés)) |
 | `quadros("ataque")` e `fps("ataque")` | quantos quadros a animação tem e quantos toca por segundo, com a direção escolhida como no `tocar()`. Sem nome, valem para a animação tocando agora |
 | `mostrar_quadro("ataque", 3, velocity)` | para a animação no quadro 3 (de 0 a `quadros() - 1`). Os eventos não chegam, e o próximo `tocar()` da mesma animação continua dali. Serve quando o jogo escolhe o quadro: uma barra de força que enche, uma porta que abre conforme o jogador empurra |
+| `misturar("mira", valor, velocity)` | numa animação feita com [`blend=`](09-animacao.md#misturar-duas-poses-blend), mostra o quadro do valor: 0 é a primeira pose, 1 é a segunda, e 0.5 fica no meio. Pode chamar a cada quadro, com o ângulo do mouse ou o volume do microfone: só troca de quadro quando o valor muda o bastante |
 | `nome_com_direcao("anda", dir)` | o nome que o `tocar()` escolheria, sem tocar |
 | `trocar("parado", velocity)` | troca com as peças de transição ([capítulo 16](16-jogo-avancado.md#no-jogo-trocar)) |
 

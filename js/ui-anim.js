@@ -540,8 +540,8 @@
     });
     ctx.strokeStyle = C.line;
     ctx.beginPath(); ctx.moveTo(GUT + 0.5, 0); ctx.lineTo(GUT + 0.5, h); ctx.moveTo(0, RULER + 0.5); ctx.lineTo(w, RULER + 0.5); ctx.stroke();
-    if (D.an.blendOf || D.an.mixSpec || D.an.transSpec) {
-      if (!D.rows.length) { ctx.fillStyle = C.dim; ctx.fillText('Esta animação mistura outras (mix=, from= e to=): as key dela vêm das outras.', GUT + 8, RULER + RH / 2); }
+    if (D.an.blendOf || D.an.mixSpec || D.an.transSpec || D.an.blendSpec) {
+      if (!D.rows.length) { ctx.fillStyle = C.dim; ctx.fillText('Esta animação mistura outras (mix=, blend=, from= e to=): as key dela vêm das outras.', GUT + 8, RULER + RH / 2); }
     }
   }
 

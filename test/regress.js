@@ -1049,7 +1049,7 @@ async function phaseCase() {
   const same = ['b'].every((n) => [0, 0.3, 0.6, 1.2, 1.9].every((t) => sig(W.film.actorState(sp, sp.actorMap.get(n), t)) === sig(state(n, t))));
   lines.push(`b (sem phase) igual com e sem os phase dos outros: ${same}`);
   const gd = W.godot.SCRIPT;
-  lines.push(`ajudante: ${['func tocar(acao: String, dir := Vector2.ZERO, mesma_fase := false)', 'func quadros(', 'func fps(', 'func mostrar_quadro(', '@export var fases'].map((t) => `${t.split('(')[0]} ${gd.includes(t) ? 'sim' : 'não'}`).join(', ')}`);
+  lines.push(`ajudante: ${['func tocar(acao: String, dir := Vector2.ZERO, mesma_fase := false)', 'func quadros(', 'func fps(', 'func mostrar_quadro(', 'func misturar(acao: String, valor: float, dir := Vector2.ZERO)', '@export var fases'].map((t) => `${t.split('(')[0]} ${gd.includes(t) ? 'sim' : 'não'}`).join(', ')}`);
   await check('_fase', 'fase.txt', 'text', lines.join('\n') + '\n');
 }
 

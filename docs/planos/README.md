@@ -16,7 +16,6 @@ Antes de fazer qualquer item, a proposta é explicada de novo, e o trabalho só 
 |---|---|---|
 | [Bocas por texto](bocas-por-texto.md) | você digita uma frase, em português ou inglês, e o personagem fala (pedido do seu irmão, para o storyboard) | proposta de 12/11/2026, ampliada para inglês em 13/11; esperando você ler o capítulo de filme |
 | [Limpeza da linguagem](limpeza-da-linguagem.md) | tirar o `finish inner=`, trocar nomes que confundem, componentes isolados | esperando você |
-| [Ideias do Spine](ideias-do-spine.md) | a profundidade em cada ponto de uma forma (o 2.5D do Spine, com a conta certa), a mola com mais controle e as lições de desenho para a skill; o jeito do Spine para as 8 direções fica de fora | proposta de 09/12/2026; a parte 5 (as lições na skill) feita no mesmo dia; as outras esperam você |
 
 ### Ordem sugerida para o editor (editor visual e ferramentas de desenho)
 
@@ -87,6 +86,7 @@ Riscados em 16/11/2026 (2, 5, 8 e 12). No mesmo dia, com a interface decidida, o
 | ✅ [A foto no Godot](foto-no-godot.md) | `--godot-check --foto`: o Godot fotografa a cena por quadros, a com esqueleto e o TileSet, e o Weasel compara | 1.130.0 a 1.137.0 |
 | ✅ [Os terrenos do Godot no tileset](terrenos-no-tileset.md) | `tile … terrain= match=` e `terrain nome coluna,linha` gravam os terrenos no TileSet; o `--godot-check` confere; `layer … terrain=` recorta os blocos de passagem | 1.127.0 a 1.138.0 |
 | ✅ [Filme longo: sugestões do vídeo "A Lenda dos Homens Sombras"](filme-longo-lenda-homens-sombras.md) | os avisos do texto com `opacity=0` e da camada atrás do ator, a soma de variantes no guia, o `in=` no `at`; renderizar em processos foi medido e não ganha | 1.126.0 e 1.139.0 |
+| ✅ [Ideias do Spine](ideias-do-spine.md) | o 2.5D do Spine com a conta certa (`x,y^z`, também nas vistas), a mola com amortecimento, gravidade e vento, o `follow=`, o `blend=` com `misturar()` no Godot e as lições de desenho na skill | 1.140.0 a 1.144.0 |
 
 A fila combinada de 10/11/2026 (ajudante do Godot, contas novas, folha de conferência e transições) está toda feita.
 
