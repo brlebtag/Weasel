@@ -892,6 +892,26 @@
           for (const a of t.alts) for (const el of a.els) track(el, 'reveal', (p) => (p === a.cand.name ? 1 : 0));
           V.turned.push({ anim: name, bone: t.bone.name, picks });
         }
+        // x,y^z: a peça com profundidade nos pontos ganha, em cada quadro, para onde a frente do desenho dela aponta
+        // na tela desta vista (dfx, dfy). Cada ponto anda a profundidade dele vezes isso (scene.js, geometry): parado,
+        // ou com o osso virado para o desenho que aparece, a frente aponta para a câmera e nada anda.
+        for (const L of vl) {
+          if (L.view !== v) continue;
+          for (const it of L.items) {
+            const el = it.el;
+            if (!el.depths || !el.bone || el.bones || it.part === 'ink' || gen.ptracks.has(`#prof:${el.id}.dfx`)) continue;
+            const c = el.vclone ? cands.find((q) => q.name === el.vclone.view) : null;
+            const A = (c ? c.ang : ang[v]) * D2R, Av = ang[v] * D2R, d = [-Math.sin(A), 0, Math.cos(A)];
+            const fx = [], fy = [];
+            for (let f = 0; f < N; f++) {
+              const w = WF[f].get(el.bone), u = w ? mv(w.Q, d) : d;
+              fx.push(u[0] * Math.cos(Av) + u[2] * Math.sin(Av));
+              fy.push(u[1]);
+            }
+            if (fx.every((x) => Math.abs(x) < 1e-6) && fy.every((y) => Math.abs(y) < 1e-6)) continue;
+            for (const [prop, vals] of [['dfx', fx], ['dfy', fy]]) gen.ptracks.set(`#prof:${el.id}.${prop}`, { name: el.name || '', prop, kind: 'el', type: 'num', keys: vals.map((x, f) => ({ frame: f, v: x, ease: 'linear' })), targets: [el] });
+          }
+        }
         // a ordem de cada quadro: o lugar de cada peça na camada dela (só nas camadas em que algo troca)
         const per = [];
         const changed = new Set();

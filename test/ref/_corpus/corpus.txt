@@ -11,11 +11,12 @@ docs/guia/01-primeiros-passos.md:152: aviso: a forma "lua" fica fora do canvas: 
 test/casos/3d_pontos.weasel: 10 formas, 3 camadas
 test/casos/ponto/ponto.weasel: 8 formas, 4 camadas
 test/casos/ponto/tema.weasel: 0 formas, 0 camadas
-3 desenhos (3 casos de teste)
+test/casos/vistas_pontos.weasel: 42 formas, 3 camadas
+4 desenhos (4 casos de teste)
 0 erros; 0 avisos: 0 da linguagem, 0 fora do canvas, 0 escondidas, 0 menores que o bloco, 0 de texto sem contraste, 0 da ordem do clip=
-a medida: formas 18 · camadas 7
+a medida: formas 60 · camadas 10
 --only ponto --quiet: saída 0
-3 desenhos (3 casos de teste)
+4 desenhos (4 casos de teste)
 0 erros; 0 avisos: 0 da linguagem, 0 fora do canvas, 0 escondidas, 0 menores que o bloco, 0 de texto sem contraste, 0 da ordem do clip=
 --only nada_com_esse_nome: saída 2
 corpus: nenhum desenho com "nada_com_esse_nome" no nome

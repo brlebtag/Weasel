@@ -162,7 +162,7 @@ Os pontos vêm depois do `:`, separados por espaço, no `shape`, no `stroke` e n
 | `x,y~ax,ay~bx,by` | alça quebrada: a curva chega na direção `ax,ay` e sai na direção `bx,by` |
 | `x,y@osso` | o ponto segue o osso; vale no fim de qualquer um dos anteriores (`x,y!@braco`, `x,y~10,0@braco`) |
 | `x,y@osso:peso` | o ponto segue o osso só em parte: o peso vai de 0 (fica com a forma) a 1 (segue o osso inteiro) |
-| `x,y^z` | a profundidade do ponto: quanto ele sai da forma para perto (`z` positivo) ou vai para longe (negativo), em pixels. Só aparece quando a forma, um osso dela ou a camada gira em 3D (`yaw=`, `pitch=`). Vem no fim do ponto, antes do `@osso`: `x,y!^20`, `x,y~10,0^20`, `x,y^20@braco`. Veja [Cada ponto na sua profundidade](14-profundidade.md#cada-ponto-na-sua-profundidade-xyz) |
+| `x,y^z` | a profundidade do ponto: quanto ele sai da forma para perto (`z` positivo) ou vai para longe (negativo), em pixels. Só aparece quando a forma, um osso dela ou a camada gira em 3D (`yaw=`, `pitch=`); nas três vistas, quando o osso gira na animação base (`osso.yaw=`, `osso.pitch=`), com a profundidade medida para a câmera de cada vista. Vem no fim do ponto, antes do `@osso`: `x,y!^20`, `x,y~10,0^20`, `x,y^20@braco`. Veja [Cada ponto na sua profundidade](14-profundidade.md#cada-ponto-na-sua-profundidade-xyz) |
 
 - Sem peso, o `@osso` vale 1. Um peso fora de 0 a 1 dá aviso, e o Weasel usa o limite.
 - O `@osso` só vale nos pontos do `shape`, do `stroke` e da `line`. No centro de uma `ellipse` ele é erro: para a forma inteira seguir um osso, use `bone=`.

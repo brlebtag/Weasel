@@ -1,0 +1,41 @@
+# teste: x,y^z nas três vistas — o focinho tem profundidade nos pontos, de frente e de lado; a cabeça vira com yaw
+# e troca de desenho com turns. Em cada vista gerada, o focinho anda a profundidade de cada ponto na direção para
+# onde a frente do desenho aponta (as trilhas dfx e dfy); os olhos, sem ^, ficam como sempre. Parado, nada anda.
+canvas 120 120 bg=none
+palette ink=#2b2a33 pelo=#e0a050 claro=#f6e2c0 escuro=#b07a3a
+
+godot root=60,110
+views tilt=30
+
+bone corpo pivot=60,110
+bone cabeca parent=corpo pivot=60,72 turns
+bone peE pivot=50,106
+bone peD pivot=70,106
+
+layer frente view=down
+ellipse peE 50,106 8,5 c=escuro ink=2 bone=peE
+ellipse peD 70,106 8,5 c=escuro ink=2 bone=peD
+ellipse corpo 60,88 20,18 c=pelo ink=3 bone=corpo
+ellipse cabeca 60,56 17,15 c=pelo ink=3 bone=cabeca
+ellipse olhoE 54,53 3,3 c=ink bone=cabeca
+ellipse olhoD 66,53 3,3 c=ink bone=cabeca
+shape focinho c=claro ink=2 bone=cabeca : 60,56^14 65,63^9 60,65^10 55,63^9
+
+layer lado view=right
+ellipse peDl 60,106 8,5 c=escuro ink=2 bone=peD
+ellipse corpoL 60,88 17,18 c=pelo ink=3 bone=corpo
+ellipse peEl 60,106 8,5 c=escuro ink=2 bone=peE
+ellipse cabecaL 64,56 15,15 c=pelo ink=3 bone=cabeca
+shape focinhoL c=claro ink=2 bone=cabeca : 72,56^-4 82,60^4 72,64^-4
+ellipse olhoL 70,52 3,3 c=ink bone=cabeca
+
+layer costas view=up
+ellipse peEc 70,106 8,5 c=escuro ink=2 bone=peE
+ellipse peDc 50,106 8,5 c=escuro ink=2 bone=peD
+ellipse corpoC 60,88 20,18 c=pelo ink=3 bone=corpo
+ellipse cabecaC 60,56 17,15 c=pelo ink=3 bone=cabeca
+
+anim olha frames=8
+key 0 cabeca.yaw=-80
+key 4 cabeca.yaw=80
+key 8 cabeca.yaw=-80

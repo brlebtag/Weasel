@@ -1,0 +1,21 @@
+canvas   120 × 120, fundo transparente
+camadas  3
+  frente           7 item(ns)  view=down
+  lado             6 item(ns)  view=right
+  costas           4 item(ns)  view=up
+formas   17
+ossos    corpo, cabeca←corpo, peE, peD
+vistas   down, right, up (principal: down), câmera tilt=30 (o que vai para a frente desce 0.5 px por px)
+  profundidade corpo 0 (lado) · cabeca 5.4 (lado) · peE 0 (lado) · peD 0 (lado)
+  grossura     corpo 39.7/33.9 · cabeca 33.9/30.4 · peE 13.8/13.8 · peD 13.8/13.8  [de lado a lado / de frente para trás]
+  aponta       corpo (filho cabeca) · cabeca (as peças, de frente e de lado) · peE (para baixo: curto demais para medir) · peD (para baixo: curto demais para medir)
+  pé no chão   olha: 0 0 0 0 0 0 0 0
+  geradas      olha → olha_down, olha_right, olha_up
+  vira         olha_down: cabeca left left - right right right - left
+  vira         olha_right: cabeca down down - up up up - down
+  vira         olha_up: cabeca right right - left left left - right
+animações 3
+  olha_down      8 quadros, 12 fps, gerada de olha
+  olha_right     8 quadros, 12 fps, gerada de olha
+  olha_up        8 quadros, 12 fps, gerada de olha
+godot    character, raiz 60,110

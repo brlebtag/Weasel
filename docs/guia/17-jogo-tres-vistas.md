@@ -331,6 +331,64 @@ Repare:
 
 **Experimente:** apague o `turns` da linha `bone cabeca`. No `look_down`, a cabeça fica de frente o tempo todo. Depois troque `espada.pitch=-100` por `espada.yaw=-100`: o `yaw` gira em volta da vertical, e a espada quase em pé só leva a ponta para o lado.
 
+### O focinho que acompanha a cabeça: `x,y^z` nas vistas
+
+Uma cabeça que vira com `yaw` continua com o mesmo desenho até o `turns` trocar, aos 45°. Com a profundidade nos pontos (`x,y^z`, do [capítulo 14](14-profundidade.md#cada-ponto-na-sua-profundidade-xyz)), o que sai do rosto **acompanha o giro antes da troca**: o focinho vai para o lado para onde a cabeça vira.
+
+<!-- gerar: img/17_pontos.png --contact -a olha_down,olha_right -s 2 -->
+```weasel
+canvas 120 120 bg=none
+palette ink=#2b2a33 pelo=#e0a050 claro=#f6e2c0 escuro=#b07a3a
+
+godot root=60,110
+views tilt=30
+
+bone corpo pivot=60,110
+bone cabeca parent=corpo pivot=60,72 turns
+bone peE pivot=50,106
+bone peD pivot=70,106
+
+layer frente view=down
+ellipse peE 50,106 8,5 c=escuro ink=2 bone=peE
+ellipse peD 70,106 8,5 c=escuro ink=2 bone=peD
+ellipse corpo 60,88 20,18 c=pelo ink=3 bone=corpo
+ellipse cabeca 60,56 17,15 c=pelo ink=3 bone=cabeca
+ellipse olhoE 54,53 3,3 c=ink bone=cabeca
+ellipse olhoD 66,53 3,3 c=ink bone=cabeca
+# o focinho sai 14 pixels do rosto na ponta, 9 nos lados
+shape focinho c=claro ink=2 bone=cabeca : 60,56^14 65,63^9 60,65^10 55,63^9
+
+layer lado view=right
+ellipse peDl 60,106 8,5 c=escuro ink=2 bone=peD
+ellipse corpoL 60,88 17,18 c=pelo ink=3 bone=corpo
+ellipse peEl 60,106 8,5 c=escuro ink=2 bone=peE
+ellipse cabecaL 64,56 15,15 c=pelo ink=3 bone=cabeca
+# de lado, "perto" é o lado da câmera: a ponta do focinho para perto, a base para longe
+shape focinhoL c=claro ink=2 bone=cabeca : 72,56^-4 82,60^4 72,64^-4
+ellipse olhoL 70,52 3,3 c=ink bone=cabeca
+
+layer costas view=up
+ellipse peEc 70,106 8,5 c=escuro ink=2 bone=peE
+ellipse peDc 50,106 8,5 c=escuro ink=2 bone=peD
+ellipse corpoC 60,88 20,18 c=pelo ink=3 bone=corpo
+ellipse cabecaC 60,56 17,15 c=pelo ink=3 bone=cabeca
+
+anim olha frames=8
+key 0 cabeca.yaw=-80
+key 4 cabeca.yaw=80
+key 8 cabeca.yaw=-80
+```
+
+![Folha de conferência com duas linhas: de frente, o focinho vai para o lado para onde a cabeça vira e, no giro grande, a cabeça troca pelo perfil; de lado, o focinho estica e encolhe](img/17_pontos.png)
+
+Repare:
+
+- **A profundidade é a do desenho de cada vista:** quanto o ponto sai para a câmera **daquela vista**. De frente, o focinho sai do rosto (`^14`). De lado, a câmera está do lado do bicho: a ponta vai para perto (`^4`) e a base para longe (`^-4`).
+- **Em cada quadro gerado,** cada ponto anda a profundidade dele na direção para onde a frente do desenho aponta na tela. Com a cabeça de frente para a câmera, nada anda: a pose parada é o desenho.
+- **Com `turns`,** o perfil que aparece de frente também acompanha: a profundidade dele é a da vista de lado, e ele anda o que falta de giro até a cabeça ficar de perfil de verdade.
+- **Os olhos, sem `^`, ficam no lugar.** Para eles acompanharem, desenhe-os como `shape` com profundidade.
+- A ordem das peças, o `--info` e as caixas não mudam. No Godot com `rig=bones`, a peça com profundidade vira uma imagem por quadro.
+
 ## Quando as vistas não batem: `side=x,y` e `back=x,y`
 
 Três desenhos que batem certinho são difíceis de fazer. Num desenho feito à mão (ou por uma IA), o pescoço, o cotovelo ou o joelho quase sempre ficam um pouco mais altos num lado que no outro. O Weasel tira as juntas da frente: de lado, a junta de cada osso fica na altura do `pivot=`, e as peças giram em volta dela. Se a junta foi desenhada em outro lugar, a peça gira em volta do ponto errado.
@@ -1719,8 +1777,8 @@ As vistas são um jeito de **desenhar menos**, não um 3D completo. Estes são o
 | Uma peça encurta até 10% | a espada apontada para a câmera fica um tracinho, nunca some | é de propósito: um osso não desaparece; para um osso, `shorten=` muda o limite (`shorten=off`: não encurta) |
 | Um osso que aponta para a câmera no desenho | naquela vista, ele não gira nem encurta | desenhe-o de outro jeito naquela vista, ou use `turns` |
 | Um osso que aponta **quase** para a câmera (um pé de frente, com o `tip=` na ponta da bota) | um giro pequeno muda muito a direção dele na tela: a peça vira de ponta-cabeça num quadro, mesmo com `shorten=off` | ponha o `tip=` a meio caminho (o z igual à distância na tela, 45°) e use `shorten=off` |
-| Um desenho chapado não mostra o giro em volta do próprio comprimento | a cabeça que vira com `yaw` continua de frente | `turns` no `bone` |
-| Sem uma 3/4 desenhada, o `turns` troca seco | a cabeça pula de frente para o perfil aos 45° | desenhe a 3/4 |
+| Um desenho chapado não mostra o giro em volta do próprio comprimento | a cabeça que vira com `yaw` continua de frente | `turns` no `bone`; o que sai do rosto (o focinho, o nariz), com `x,y^z` nos pontos |
+| Sem uma 3/4 desenhada, o `turns` troca seco | a cabeça pula de frente para o perfil aos 45° | desenhe a 3/4, ou dê profundidade aos pontos (`x,y^z`): o focinho acompanha o giro até a troca |
 | A junta desenhada só vale de lado e de costas | nas diagonais, a junta é a da frente; num jogo de plataforma, o y do `side=` e o `back=` só avisam | desenhe a diagonal com as juntas na altura da frente |
 | Um tronco que gira com `yaw` não leva junto, na tela, as juntas que saem dele | o ombro e o quadril abrem uns pixels quando o tronco torce (o mesmo com ou sem a junta desenhada) | deixe a manga e o quadril cobrirem a junta |
 | A escala de um osso estica também a profundidade dos filhos | um filho longe da raiz anda uma fração de pixel quando o pai respira | nada: é menos de meio pixel |

@@ -1799,6 +1799,14 @@
       if (el.closed && pts.length > 2 && Math.hypot(pts[0].x - pts[pts.length - 1].x, pts[0].y - pts[pts.length - 1].y) < 1e-6) pts.pop();
       segs = G.polySegs(pts, el.closed);
     }
+    // nas três vistas, x,y^z: cada ponto anda a profundidade dele na direção para onde a frente do desenho aponta
+    // na tela (dfx, dfy, das animações geradas em views.js)
+    if (el.depths && pr && (pr.dfx || pr.dfy) && segs.length) {
+      const fl = G.flatten(segs, 1.5), field = depthField(model, pose, el, mapper(model, pose, el)), pts = [];
+      for (let i = 0; i < fl.length; i += 2) { const z = field(fl[i], fl[i + 1]); pts.push({ x: fl[i] + z * (pr.dfx || 0), y: fl[i + 1] + z * (pr.dfy || 0) }); }
+      if (el.closed && pts.length > 2 && Math.hypot(pts[0].x - pts[pts.length - 1].x, pts[0].y - pts[pts.length - 1].y) < 1e-6) pts.pop();
+      segs = G.polySegs(pts, el.closed);
+    }
     if (el.rough && segs.length && el.type !== 'text' && el.type !== 'emitter') segs = roughen(segs, el.closed, el.rough, roughKey(el, pose));
     // 3D: a curva vira pontos (flat2, como desenhada) e cada ponto gira e ganha perspectiva
     const d3 = el.type !== 'emitter' ? el3(model, pose, el) : null;

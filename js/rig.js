@@ -17,7 +17,7 @@
   const quote = (t) => `"${String(t).replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
   const sname = (t) => `&${quote(t)}`;
   const MARGIN = 24; // em volta do canvas: o que passa um pouco da borda na pose parada também vira peça
-  const SHAPE_PROPS = new Set(['shape', 'draw', 'c', 'inkc', 'w', 'ink']);
+  const SHAPE_PROPS = new Set(['shape', 'draw', 'c', 'inkc', 'w', 'ink', 'dfx', 'dfy']);
   const RATE = 30; // amostras por segundo, no mínimo, para os ossos (entre elas o Godot interpola)
   const wrapPi = (a) => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; };
 
