@@ -314,6 +314,34 @@ Repare:
 
 > **Se você já usa a `key`** ([capítulo 7](07-movimento.md)): na `key`, o `ease` diz como o movimento **sai** daquele quadro. No `at`, ele diz como o valor **chega** naquele tempo.
 
+### A mudança só no fim: `in=`
+
+O valor anda **desde o `at` de antes** (ou desde o começo do plano). Num plano de 2 s, `at 2s b.x=440` faz a bolinha andar os 2 s inteiros. Para ela ficar parada e andar só no fim, diga quanto a mudança dura com `in=`:
+
+<!-- gerar: img/18_in.gif -->
+```weasel
+film fps=12 dur=2.5s
+canvas 480 160 bg=#f4efe6
+
+layer nomes
+text n1 20,57 "sem in=" size=20 c=#1c1f2b
+text n2 20,117 "in=0.4s" size=20 c=#1c1f2b
+line fim c=#b9ab95 w=2 dash=6,6 : 440,15 440,145
+
+actor b1 "bolinha.weasel" 130,50
+actor b2 "bolinha.weasel" 130,110
+
+at 2s b1.x=440
+at 2s b2.x=440 in=0.4s
+```
+
+![Duas bolinhas chegam juntas na linha tracejada: a de cima anda o tempo todo; a de baixo fica parada e corre só no fim](img/18_in.gif)
+
+- Com `in=0.4s`, a bolinha de baixo fica parada até 1,6 s e chega em 2 s, como a de cima.
+- O `in=` vale para tudo o que anda aos poucos na linha: o lugar, o `zoom=`, as cores, a expressão (`at 5s heroi.expr=bravo in=0.2s`: o rosto muda num instante, em vez de ir mudando desde o `at` de antes).
+- Ele nunca começa antes do `at` de antes: se o `in=` é maior que o espaço entre os dois, a mudança dura o espaço todo, como sem `in=`.
+- O que troca de uma vez (`anim=`, `show=`, `flip=`) não muda com `in=` (aviso).
+
 ### Contando a partir do anterior: `+`
 
 Com `+` na frente, o tempo conta **do `at` de cima**. Assim, para atrasar a sequência inteira, basta mudar o primeiro tempo.

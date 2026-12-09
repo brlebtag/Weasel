@@ -1,0 +1,4 @@
+filme    320 × 180, 5 fps, 2s (10 quadros, 00:02:00), fundo #9fc4de
+atores   a (rosto.weasel), b (rosto.weasel)
+planos   1
+  todo             00:00:00      2s     10 quadros  câmera 160,90 · 5 mudança(s) com at

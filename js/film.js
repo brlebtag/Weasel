@@ -182,6 +182,12 @@
   // ---------- valores no tempo ----------
   const trackOf = (shot, kind, name, prop) => shot.tracks.get(`${kind}:${name}.${prop}`);
   // A declaração (actor, camera, light) vale como um at em 0s; o ease de cada at vale para o trecho que chega nele.
+  // quanto da mudança de prev até k já andou no tempo t (de 0 a 1, antes do ease). Com in= no at de k, ela começa
+  // só in= antes de k (e nunca antes de prev)
+  function spanU(prev, k, t) {
+    const a = k.inDur ? Math.max(prev.t, k.t - k.inDur) : prev.t, span = k.t - a;
+    return span < 1e-9 ? (t >= k.t - 1e-9 ? 1 : 0) : Math.max(0, Math.min(1, (t - a) / span));
+  }
   function valueAt(tr, t, base) {
     if (!tr || !tr.keys.length) return base;
     const keys = tr.keys;
@@ -193,9 +199,8 @@
     let prev = { t: 0, v: base };
     for (const k of keys) {
       if (k.t <= t + 1e-9) { prev = k; continue; }
-      const span = k.t - prev.t;
-      if (span < 1e-9) return k.v;
-      const u = G.EASE[k.ease]((t - prev.t) / span);
+      if (k.t - prev.t < 1e-9) return k.v;
+      const u = G.EASE[k.ease](spanU(prev, k, t));
       if (tr.interp === 'color') return G.lerpColor(prev.v, k.v, u);
       return prev.v + (k.v - prev.v) * u;
     }
@@ -384,7 +389,7 @@
     if (et || ac.expr) {
       let prev = { t: 0, v: ac.expr || null }, next = null;
       for (const k of et ? et.keys : []) { if (k.t <= t + 1e-9) prev = k; else { next = k; break; } }
-      const ex = next ? { from: prev.v, to: next.v, u: G.EASE[next.ease]((t - prev.t) / Math.max(1e-9, next.t - prev.t)) } : { from: prev.v, to: prev.v, u: 1 };
+      const ex = next ? { from: prev.v, to: next.v, u: G.EASE[next.ease](spanU(prev, next, t)) } : { from: prev.v, to: prev.v, u: 1 };
       if (ex.from || ex.to) s.pose = S.exprPose(model, s.pose, ex);
     }
     return s;

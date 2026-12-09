@@ -3376,7 +3376,7 @@ at 3s heroi.x=600
 Diz o que muda num momento do plano: `at 2s heroi.x=500` põe o herói em x=500 aos 2 segundos. O valor vai mudando aos poucos desde o `at` anterior (ou desde o começo do plano). Ele muda atores, a câmera e as luzes, camadas e formas do arquivo do filme.
 
 ```
-at tempo alvo.propriedade=valor … [ease=curva] [blend=tempo] [phase]
+at tempo alvo.propriedade=valor … [ease=curva] [in=tempo] [blend=tempo] [phase]
 at tempo ator.morph=outro_ator [dur=tempo] [pairs=parte->parte,…] [born=parte->parte,…]
 ```
 
@@ -3433,6 +3433,7 @@ at 3s risco.draw=1
 | o tempo | quando a mudança chega | um tempo; `+t` conta do `at` anterior do plano (na ordem do arquivo); `marca`, `marca+t` e `marca-t` contam de um [`mark`](#mark) | obrigatório | — |
 | `alvo.propriedade=valor` | o que muda; o alvo é `camera`, um ator, ou uma luz, camada ou forma do arquivo do filme | as tabelas abaixo | pelo menos uma | — |
 | `ease=` | como o valor chega neste `at`: `smooth` começa e termina devagar; `linear` vai sempre igual; `in` começa devagar; `out` termina devagar; `step` fica parado e pula no tempo do `at`; `back` passa um pouco do ponto e volta | `smooth`, `linear`, `in`, `out`, `step` ou `back` | `smooth` | — |
+| `in=` | quanto a mudança desta linha dura: ela começa esse tempo antes do `at` e chega nele (vale para o que anda aos poucos: o lugar, o `zoom=`, as cores, a `expr=`) | um tempo maior que 0, sem `+`; nunca começa antes do `at` de antes; numa linha só com valores que trocam de uma vez (`anim=`, `show=`), aviso | nenhum: a mudança anda desde o `at` de antes (ou o começo do plano) | — |
 | `blend=` | numa troca de `anim=` desta linha, a animação de antes continua e vai virando a nova durante esse tempo | um tempo maior que 0, sem `+` | nenhum: a animação troca de uma vez | — |
 | `phase` | numa troca de `anim=` desta linha, a nova começa no mesmo ponto do passo da de antes (com `feet=` nas duas, pelos pés; senão, na mesma porcentagem da animação); só entre duas animações em loop | palavra solta | desligado: a nova começa do primeiro quadro | — |
 | `dur=` | quanto dura a metamorfose (`morph=`) desta linha | um tempo maior que 0, sem `+` | 1 s | — |

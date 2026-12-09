@@ -105,7 +105,7 @@
   const SHAPE_AT_PROPS = { draw: 'num', opacity: 'num', show: 'step', yaw: 'free', pitch: 'free', z: 'free' };
   // o que só muda a aparência: numa forma ou camada com hidden, não faz nada sem show=1
   // atributos soltos do at (sem alvo.): a curva, a mistura de anim= e os da metamorfose (morph=)
-  const AT_PLAIN = new Set(['ease', 'blend', 'dur', 'pairs', 'born']);
+  const AT_PLAIN = new Set(['ease', 'blend', 'dur', 'pairs', 'born', 'in']);
   const HIDE_VISUAL = new Set(['opacity', 'draw', 'blur', 'glow', 'tint', 'brightness', 'saturate', 'contrast', 'hue']);
   // transições na entrada de um plano: shot nome dur=4s in=fade,0.5s
   const TRANSITIONS = ['fade', 'wipe', 'slide', 'zoom', 'iris'];
@@ -3939,6 +3939,15 @@
         else if (b && !(b.v > 0)) bad(st, a, 'dur= precisa de um tempo maior que zero (ex.: dur=1.5s)');
         else if (b) mdur = b.v;
       }
+      // in=0.2s: a mudança desta linha começa 0,2 s antes do tempo dela e chega nele (sem in=, ela anda desde o at
+      // anterior, ou desde o começo do plano). Vale nos valores que andam aos poucos; os que trocam de uma vez não mudam
+      let inDur = 0, slowSeen = false;
+      if (st.attrs.has('in')) {
+        const a = st.attrs.get('in'), b = timeOf(st, a, fps, 'quanto a mudança dura');
+        if (b && b.rel) bad(st, a, 'in= é quanto tempo a mudança dura antes do tempo do at (ex.: in=0.2s), sem o +');
+        else if (b && !(b.v > 0)) bad(st, a, 'in= precisa de um tempo maior que zero (ex.: in=0.2s)');
+        else if (b) inDur = b.v;
+      }
       const rec = info(st, { at: { shot, t } });
       const key = (kind, name, prop, interp, v, a, when) => {
         const id = `${kind}:${name}.${prop}`;
@@ -3947,6 +3956,7 @@
         const k = { t: when === undefined ? t : when, v, ease, line: st.line };
         if (v === 'auto' && a) k.tok = [a.from, a.to];
         if (blend && prop === 'anim') k.blend = blend;
+        if (interp !== 'step') { slowSeen = true; if (inDur) k.inDur = inDur; }
         if (phase && prop === 'anim') { k.phase = true; (shot.phaseUse || (shot.phaseUse = [])).push({ k, tok: phase, actor: name }); }
         const same = tr.keys.findIndex((x) => Math.abs(x.t - k.t) < 1e-9);
         if (same >= 0) tr.keys[same] = k; else tr.keys.push(k);
@@ -4036,6 +4046,7 @@
       if (!n) err(st.line, 'at sem mudança (ex.: at 2s heroi.pos=400,560 camera.zoom=1.4)', st.cmdTok.from, st.cmdTok.to);
       else if (blend && !animSeen) bad(st, st.attrs.get('blend'), 'blend= só mistura uma troca de anim= da mesma linha (ex.: at 5s heroi.anim=pula blend=0.4s)', 'warn');
       if (n && phase && !animSeen) err(st.line, 'phase só vale numa troca de anim= da mesma linha (ex.: at 3s capivara.anim=trote phase)', phase.from, phase.to, 'warn');
+      if (n && inDur && !slowSeen) bad(st, st.attrs.get('in'), 'in= só muda os valores que andam aos poucos (pos, zoom, expr, cores…); os desta linha trocam de uma vez', 'warn');
       const lone = !morphSeen && ['dur', 'pairs', 'born'].find((k) => st.attrs.has(k));
       if (n && lone) bad(st, st.attrs.get(lone), `${lone}= é da metamorfose: só vale com um morph= na mesma linha (ex.: at 5s aranha.morph=jacare dur=1.5s)`, 'warn');
     }

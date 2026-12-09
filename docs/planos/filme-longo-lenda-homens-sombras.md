@@ -1,6 +1,6 @@
 # Filme longo: sugestões do vídeo "A Lenda dos Homens Sombras"
 
-**Situação:** analisado (09/12/2026); itens 2, 4 (o guia) e 5 feitos na 1.126.0 (veja "Como ficou"); os itens 3 e 1 esperam você.
+**Situação:** analisado (09/12/2026); itens 2, 4 (o guia) e 5 feitos na 1.126.0, e o 3 na 1.139.0 (veja "Como ficou"); o item 1 espera a medida do filme longo.
 
 Vídeo de 12,5 minutos, 45 cenas, feito com 1.125.0 em outro projeto.
 
@@ -72,3 +72,12 @@ Cada item foi conferido no código e reproduzido num filme pequeno (em `.claude/
   - o item 3, a duração no `at`, espera o nome;
   - o item 1 espera a medida do filme longo, com `-j 8` e com o `renderizar.mjs`;
   - o `show=`/`hide=` no `at` (item 4) só se a soma não bastar.
+
+## Como ficou o item 3 (1.139.0, 09/12/2026)
+
+- **O nome:** `in=`, o recomendado. `at 5s heroi.expr=bravo in=0.2s`: a mudança começa 0,2 s antes e chega em 5 s. Sem `in=`, tudo fica como antes (anda desde o `at` de antes).
+- **Vale para tudo o que anda aos poucos na linha** (o lugar, o `zoom=`, as cores, a `expr=`), não só para a expressão: é o contorno do script do filme, feito pelo Weasel.
+- **A conta** ([js/film.js](../../js/film.js), `spanU`): o trecho entre dois `at` começa em `max(at de antes, tempo − in)`. Nunca começa antes do `at` de antes.
+- **Avisos:** `in=` numa linha só com o que troca de uma vez (`show=`, `anim=`); `in=+…` e `in=0` são erro.
+- **Conferido** num caso novo (`test/casos/at_in.weasel`, a folha de conferência a cada 0,2 s): o rosto com `in=0.4s` fica parado até 0,6 s e chega em 1 s, ao lado de um sem `in=` que anda o plano todo; a expressão fica neutra até 1,3 s.
+- **Falta:** o item 1 (o `--jobs` em processos) espera a medida do próprio filme longo, que não está neste computador.
