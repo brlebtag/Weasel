@@ -1,0 +1,36 @@
+# Caso de teste dos terrenos do Godot no tileset (1.127.0, docs/planos/terrenos-no-tileset.md, etapa 1): o topo de
+# uma parede em 13 blocos, como nas celas do ZombieEscapeRoom. Os 9 da esquerda são a laje inteira, cortada em 3×3 (os
+# cantos, as bordas e o meio); os 4 da direita são os cantos de dentro, com o recorte no canto do nome. Cada tile diz o
+# terreno (terrain=laje) e os vizinhos em que a laje continua (match=). O teste grava o TileSet: cada bloco ganha o
+# terrain_set, o terrain e um peering bit por vizinho, e o [resource] ganha o terreno com a cor.
+canvas 80 48 bg=none
+palette ink=#1c1c22 line=2 laje=#5a5a66 vao=#2a2a30
+
+tileset size=16
+
+layer blocos
+# a laje 3×3: o contorno fica só na borda de fora
+rect laje3 0,0 48,48 c=laje ink=line
+# os cantos de dentro: a laje inteira, com o recorte (o vão) no canto do nome
+rect cc_no_b 48,0 16,16 c=laje
+rect cc_no_v 48,0 6,6 c=vao ink=line
+rect cc_ne_b 64,0 16,16 c=laje
+rect cc_ne_v 74,0 6,6 c=vao ink=line
+rect cc_so_b 48,16 16,16 c=laje
+rect cc_so_v 48,26 6,6 c=vao ink=line
+rect cc_se_b 64,16 16,16 c=laje
+rect cc_se_v 74,26 6,6 c=vao ink=line
+
+tile laje_no 0,0 solid terrain=laje match=e,se,s
+tile laje_n 1,0 solid terrain=laje match=w,sw,s,se,e
+tile laje_ne 2,0 solid terrain=laje match=w,sw,s
+tile laje_o 0,1 solid terrain=laje match=n,ne,e,se,s
+tile laje 1,1 solid terrain=laje match=all
+tile laje_l 2,1 solid terrain=laje match=n,nw,w,sw,s
+tile laje_so 0,2 solid terrain=laje match=n,ne,e
+tile laje_s 1,2 solid terrain=laje match=w,nw,n,ne,e
+tile laje_se 2,2 solid terrain=laje match=w,nw,n
+tile cc_no 3,0 solid terrain=laje match=n,ne,e,se,s,sw,w
+tile cc_ne 4,0 solid terrain=laje match=n,e,se,s,sw,w,nw
+tile cc_so 3,1 solid terrain=laje match=n,ne,e,se,s,w,nw
+tile cc_se 4,1 solid terrain=laje match=n,ne,e,s,sw,w,nw

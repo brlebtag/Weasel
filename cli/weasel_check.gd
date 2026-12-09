@@ -142,6 +142,7 @@ func _tileset(caminho: String) -> void:
 	var sem_nome: Array = []
 	var vistos := {}
 	var repetidos: Array = []
+	var terrenos := {}
 	for i in src.get_tiles_count():
 		var at := src.get_tile_id(i)
 		var dado := src.get_tile_data(at, 0)
@@ -154,7 +155,16 @@ func _tileset(caminho: String) -> void:
 			repetidos.append("o nome %s se repete" % nome)
 		vistos[nome] = true
 		blocos.append([at, nome])
+		# o terreno do bloco (tile … terrain=nome match=vizinhos): quantos blocos em cada um
+		if dado.terrain_set >= 0 and dado.terrain >= 0:
+			var tn := ts.get_terrain_name(dado.terrain_set, dado.terrain)
+			terrenos[tn] = terrenos.get(tn, 0) + 1
 	_diz("ok", "carrega: %d bloco%s de %dx%d, numa folha de %dx%d; %d com colisão" % [blocos.size(), "" if blocos.size() == 1 else "s", ts.tile_size.x, ts.tile_size.y, tex_size.x, tex_size.y, solidos])
+	if not terrenos.is_empty():
+		var partes: Array = []
+		for tn in terrenos:
+			partes.append("%s com %d bloco%s" % [tn, terrenos[tn], "" if terrenos[tn] == 1 else "s"])
+		_diz("ok", "terreno%s: %s" % ["" if terrenos.size() == 1 else "s", ", ".join(partes)])
 	if not tem_nome:
 		_erro("o TileSet não tem a camada de dados \"nome\" (o jogo acha os blocos por ela)")
 	_erros(sem_nome, "blocos sem nome")

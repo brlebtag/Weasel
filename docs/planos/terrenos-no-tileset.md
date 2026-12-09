@@ -1,6 +1,6 @@
 # Os terrenos do Godot no tileset: a borda certa sozinha
 
-**Situação:** proposta (09/12/2026); esperando você.
+**Situação:** etapa 1 feita na 1.127.0 (09/12/2026, veja "Como ficou a etapa 1"); as etapas 2, 3 e 4 esperam você.
 
 **Origem:** escrito pelo Claude no Weasel, a partir de um vídeo sobre fazer um jogo 2.5D com agentes de IA (no estilo de Don't Starve). No vídeo, a passagem de um piso para outro foi uma das partes que mais deu trabalho, e o mesmo trabalho aparece nas celas do ZombieEscapeRoom.
 
@@ -69,3 +69,24 @@ terrain_set_0/terrain_0/color = Color(0.4, 0.8, 0.3, 1)
 1. **O nome dos vizinhos:** pontos cardeais em inglês curto (`n`, `ne`, `e`, `se`, `s`, `sw`, `w`, `nw`), como os nomes do Godot por extenso (`right_side`, `bottom_right_corner`…), ou em português (`n`, `l`, `s`, `o`, como as celas já usam nos nomes)? Recomendo os pontos cardeais curtos em inglês: as palavras da linguagem são em inglês (`view=down`, `solid`, `oneway`), e eles são curtos.
 2. **A ordem:** recomendo a parte 1 (a palavra e as linhas no `.tres`), depois a 3 (a conferência), depois a 2 (o atalho), cada uma uma versão. A parte 4 só com protótipo, e só se as celas mostrarem que faz falta.
 3. **Um protótipo antes?** A parte 1 é pequena, e o formato já foi conferido no Godot. Recomendo começar direto por ela e conferir com as celas pintadas no Godot (`set_cells_terrain_connect`).
+
+## Como ficou a etapa 1 (1.127.0, 09/12/2026)
+
+- **A palavra:** `tile … terrain=nome match=vizinhos`, e não `terrain=nome:vizinhos`. Na linguagem, um `:` fora das aspas começa os pontos de uma forma (`shape … : 10,10 …`), então o plano não podia valer como estava. O `match` vem do nome que o Godot dá ao encaixe ("match corners and sides").
+  - Os vizinhos são os pontos cardeais curtos em inglês, como o plano recomendava: `n`, `ne`, `e`, `se`, `s`, `sw`, `w`, `nw`, ou `all`.
+  - Sem `match=`, o bloco fica sozinho (nenhum vizinho).
+- **O `.tres`:** cada bloco com terreno ganha o `terrain_set`, o `terrain` e um `terrains_peering_bit` por vizinho ([js/godot.js](../../js/godot.js), `tilesetText`). O `[resource]` ganha o conjunto (`terrain_set_0/mode = 0`, os lados e os cantos juntos) e cada terreno, com o nome e uma cor. Sem a palavra, o `.tres` sai igual.
+- **Os avisos:**
+  - um canto sem os dois lados dele (`ne` sem `n` e `e`): o Godot nunca escolheria o bloco;
+  - um vizinho desconhecido;
+  - `match=` sem `terrain=`;
+  - `terrain=` num tileset `iso`, que ainda não vale (os vizinhos do losango são outros).
+- **O `--godot-check` do TileSet** conta os blocos de cada terreno ("terreno: topo com 13 blocos"). É um pedaço pequeno da etapa 3; o resto dela (as combinações que faltam e a mancha pintada) continua para depois.
+- **Conferido no Godot 4.7.2,** com o pincel de terreno (`set_cells_terrain_connect`), pintando um anel de 8 por 6 com o meio vazio:
+  - **as celas do jogo** (numa cópia, com `terrain=topo` nos 13 blocos do topo da parede): nenhuma célula ficou sem bloco. Os cantos de dentro caíram onde o comentário do arquivo manda ("cc_se em cima à esquerda, cc_so em cima à direita, cc_ne embaixo à esquerda e cc_no embaixo à direita"). A pintura montada com as imagens dos blocos sai sem emendas;
+  - **o caso novo** [test/casos/terreno.weasel](../../test/casos/terreno.weasel) (uma laje em 13 blocos): o mesmo resultado.
+- **O guia:**
+  - o capítulo 16 ganhou "Bordas e cantos sozinhos: os terrenos", com a laje e o anel pintado no Godot;
+  - também mudaram a referência do `tile`, a ajuda F1, o README e a skill do repositório.
+- **Para o jogo:** as celas ganham `terrain=topo match=…` nos 13 blocos do topo; os vizinhos de cada um estão na cópia em `.claude/prototipos/terreno/celas/celas.weasel`. Essa troca é do jogo, não do Weasel.
+- **O que falta:** a etapa 2 (o atalho para os 13 blocos), a etapa 3 (as combinações de vizinhos que faltam e a mancha pintada no `--godot-check`) e a etapa 4 (os blocos de passagem, com protótipo).

@@ -1366,6 +1366,11 @@ async function unseenCase() {
     const rv = spawnSync(process.execPath, [CLI, ...args], { encoding: 'utf8', env, cwd: ROOT });
     lines.push(`${args.join(' ').replace(/test\/out\/_naoaparece\//g, 'DIR/')}: saída ${rv.status}`, ...(rv.stderr + rv.stdout).split(/\r?\n/).filter((l) => l && !/^\s+\d* ?\|/.test(l)).map((l) => l.replace(/test\/out\/_naoaparece\//g, 'DIR/')));
   }
+  // 1.127.0 (terrenos-no-tileset.md, etapa 1): os avisos do terrain= e do match= do tile
+  for (const code of ['canvas 32 16;tileset size=16;rect a 0,0 32,16 c=#888;tile a 0,0 match=e', 'canvas 32 16;tileset size=16;rect a 0,0 32,16 c=#888;tile a 0,0 terrain=chao match=ne,s,leste', 'canvas 32 16;tileset size=16,8 iso;rect a 0,0 32,16 c=#888;tile a 0,0 terrain=chao match=all', 'canvas 32 16;tileset size=16;rect a 0,0 32,16 c=#888;tile a 0,0 terrain=1chao']) {
+    const rv = spawnSync(process.execPath, [CLI, '-e', code, '--check'], { encoding: 'utf8', env, cwd: ROOT });
+    lines.push(`-e ${code} --check: saída ${rv.status}`, ...(rv.stderr + rv.stdout).split(/\r?\n/).filter((l) => l && !/^\s+\d* ?\|/.test(l)));
+  }
   for (const args of [['test/casos/variante_desfeita.weasel', '--check'], ['test/casos/variante_desfeita.weasel', '--variant', 'festa+noite', '--check']]) {
     const rv = spawnSync(process.execPath, [CLI, ...args], { encoding: 'utf8', env, cwd: ROOT });
     lines.push(`${args.slice(1).join(' ')}: saída ${rv.status}`, ...(rv.stderr + rv.stdout).split(/\r?\n/).filter((l) => l && !/^\s+\d* ?\|/.test(l)));

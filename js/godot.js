@@ -756,6 +756,10 @@ func _weasel_eventos(nomes: Array) -> void:
     }
     return tiles.sort((a, b) => a.row - b.row || a.col - b.col);
   }
+  // o nome do peering bit do Godot para cada vizinho (n, ne, e… do match= do tile), num tileset de quadrados
+  const PEERING = { n: 'top_side', ne: 'top_right_corner', e: 'right_side', se: 'bottom_right_corner', s: 'bottom_side', sw: 'bottom_left_corner', w: 'left_side', nw: 'top_left_corner' };
+  // as cores dos terrenos no editor do Godot, na ordem em que aparecem
+  const TERRAIN_COLORS = ['0.85, 0.35, 0.3', '0.3, 0.6, 0.9', '0.4, 0.75, 0.35', '0.9, 0.7, 0.25', '0.65, 0.45, 0.9', '0.25, 0.75, 0.75'];
   function tilesetText(model, o) {
     const T = model.tileset, s = o.scale;
     const tw = Math.round(T.size[0] * s), th = Math.round(T.size[1] * s);
@@ -787,8 +791,17 @@ func _weasel_eventos(nomes: Array) -> void:
         if (t.oneway) out.push(`${key}/physics_layer_0/polygon_0/one_way = true`);
       }
       out.push(`${key}/custom_data_0 = ${quote(t.name)}`);
+      // o terreno (tile … terrain=nome match=vizinhos): o conjunto 0, o número do terreno e um peering bit por vizinho em que
+      // ele continua (docs/planos/terrenos-no-tileset.md)
+      if (t.terrain && T.terrains) {
+        const k = T.terrains.indexOf(t.terrain.name);
+        out.push(`${key}/terrain_set = 0`, `${key}/terrain = ${k}`);
+        for (const b of t.terrain.bits) out.push(`${key}/terrains_peering_bit/${PEERING[b]} = ${k}`);
+      }
     }
-    out.push('', '[resource]', ...(T.iso ? ['tile_shape = 1', 'tile_layout = 5'] : []), `tile_size = Vector2i(${tw}, ${dh})`, 'physics_layer_0/collision_layer = 1', 'custom_data_layer_0/name = "nome"', 'custom_data_layer_0/type = 4', 'sources/0 = SubResource("TileSetAtlasSource_tiles")', '');
+    // os terrenos: um conjunto só, que encaixa pelos lados e pelos cantos (mode 0); a cor é a que o editor do Godot mostra
+    const terrains = T.terrains && !T.iso ? T.terrains.flatMap((n, i) => [`terrain_set_0/terrain_${i}/name = ${quote(n)}`, `terrain_set_0/terrain_${i}/color = Color(${TERRAIN_COLORS[i % TERRAIN_COLORS.length]}, 1)`]) : [];
+    out.push('', '[resource]', ...(T.iso ? ['tile_shape = 1', 'tile_layout = 5'] : []), `tile_size = Vector2i(${tw}, ${dh})`, 'physics_layer_0/collision_layer = 1', ...(terrains.length ? ['terrain_set_0/mode = 0', ...terrains] : []), 'custom_data_layer_0/name = "nome"', 'custom_data_layer_0/type = 4', 'sources/0 = SubResource("TileSetAtlasSource_tiles")', '');
     return { text: out.join('\n'), tiles };
   }
 

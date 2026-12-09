@@ -2988,7 +2988,7 @@ Para exportar: `-f godot` ou `-o fase.tres` (sai o `.png` e o `.tres`); com `--n
 Dá nome e colisão a uma célula do [`tileset`](#tileset). O nome vai para o Godot como o dado `nome` do bloco.
 
 ```
-tile nome coluna,linha [solid] [oneway] [collision=forma]
+tile nome coluna,linha [solid] [oneway] [collision=forma] [terrain=nome] [match=vizinhos]
 ```
 
 <!-- conferir -->
@@ -3016,12 +3016,16 @@ tile enfeite 3,0
 | `solid` | colide no bloco inteiro (no `iso`, no losango) | palavra solta | sem colisão | não |
 | `oneway` | só colide por cima: dá para atravessar por baixo e parar em cima; sozinho, liga também o `solid` | palavra solta | desligado | não |
 | `collision=` | colide no formato de uma forma (o contorno dela, simplificado) | o nome de uma forma fechada (`shape`, `rect` ou `ellipse`); ela pode ficar numa camada `guide` | nenhuma | não |
+| `terrain=` | o terreno do bloco no Godot: com o pincel de terreno, o editor de fases escolhe sozinho a borda e o canto certos ([capítulo 16](16-jogo-avancado.md#bordas-e-cantos-sozinhos-os-terrenos-terrain)) | um nome (letras, números e `_`); os blocos com o mesmo nome são do mesmo terreno | sem terreno | não |
+| `match=` | com `terrain=`: os vizinhos em que o mesmo terreno continua | `n`, `ne`, `e`, `se`, `s`, `sw`, `w`, `nw` (os pontos cardeais: `n` é em cima, `e` à direita), separados por vírgula, ou `all` (os 8) | nenhum: o bloco fica sozinho | não |
 
 **Cuidado:**
 - Sem `solid`, `oneway` nem `collision=`, o bloco não tem colisão: só o nome.
 - Com `solid` e `collision=` juntos, vale o `collision=` (o Weasel avisa).
 - Com `oneway` e `collision=`, a forma colide só por cima (uma rampa ou uma tábua).
 - O `tile` pode vir antes ou depois do `tileset` no arquivo.
+- Os terrenos encaixam pelos lados e pelos cantos juntos (o modo *match corners and sides* do Godot). Um canto no `match=` sem os dois lados dele (`ne` sem `n` e `e`) dá aviso: o Godot nunca escolheria o bloco. `match=` sem `terrain=` também avisa.
+- `terrain=` ainda não vale no tileset `iso` (aviso).
 
 **Para aprender:** [Tileset: blocos para montar fases](16-jogo-avancado.md#tileset-blocos-para-montar-fases).
 

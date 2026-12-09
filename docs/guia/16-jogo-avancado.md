@@ -84,6 +84,74 @@ O Godot abre o `.tres` e confere três coisas:
 
 Um TileSet pronto também se confere: `node cli/weasel.js godot/blocos.tres --godot-check`. Aí não há o `.weasel` para comparar os nomes. No projeto do jogo, o `weasel_check.gd` confere as cenas e os TileSets da pasta.
 
+### Bordas e cantos sozinhos: os terrenos (`terrain=`)
+
+O topo de uma parede, um lago, um gramado: cada um precisa de bordas e cantos. São 9 blocos em volta (os 4 cantos, as 4 bordas e o meio) e mais 4 cantos de dentro, para quando a área faz uma curva. Montar a fase escolhendo cada um à mão é fácil de errar.
+
+O Godot tem um jeito de fazer isso sozinho: o **terreno**. Cada bloco diz de que terreno ele é e para que lados o terreno continua. No editor de fases, o pincel de terreno escolhe o bloco certo para cada célula.
+
+No `tile`, `terrain=` dá o nome do terreno, e `match=` diz os vizinhos em que ele continua: `n` (em cima), `ne`, `e` (à direita), `se`, `s`, `sw`, `w`, `nw`, ou `all` para os 8. Uma laje cortada em 3×3, e os 4 cantos de dentro, com o recorte no canto do nome:
+
+<!-- gerar: img/16_terreno.png -s 4 --guides -->
+```weasel
+canvas 80 48 bg=none
+palette ink=#1c1c22 line=2 laje=#5a5a66 vao=#2a2a30
+
+tileset size=16
+
+layer blocos
+rect laje3 0,0 48,48 c=laje ink=line
+rect cc_no_b 48,0 16,16 c=laje
+rect cc_no_v 48,0 6,6 c=vao ink=line
+rect cc_ne_b 64,0 16,16 c=laje
+rect cc_ne_v 74,0 6,6 c=vao ink=line
+rect cc_so_b 48,16 16,16 c=laje
+rect cc_so_v 48,26 6,6 c=vao ink=line
+rect cc_se_b 64,16 16,16 c=laje
+rect cc_se_v 74,26 6,6 c=vao ink=line
+
+# onde a laje é cortada em blocos (só nas Guias)
+layer corte guide
+line c1 c=#ff5a5a w=0.5 : 16,0 16,48
+line c2 c=#ff5a5a w=0.5 : 32,0 32,48
+line c3 c=#ff5a5a w=0.5 : 0,16 48,16
+line c4 c=#ff5a5a w=0.5 : 0,32 48,32
+line c5 c=#ff5a5a w=0.5 : 64,0 64,32
+
+tile laje_no 0,0 solid terrain=laje match=e,se,s
+tile laje_n 1,0 solid terrain=laje match=w,sw,s,se,e
+tile laje_ne 2,0 solid terrain=laje match=w,sw,s
+tile laje_o 0,1 solid terrain=laje match=n,ne,e,se,s
+tile laje 1,1 solid terrain=laje match=all
+tile laje_l 2,1 solid terrain=laje match=n,nw,w,sw,s
+tile laje_so 0,2 solid terrain=laje match=n,ne,e
+tile laje_s 1,2 solid terrain=laje match=w,nw,n,ne,e
+tile laje_se 2,2 solid terrain=laje match=w,nw,n
+tile cc_no 3,0 solid terrain=laje match=n,ne,e,se,s,sw,w
+tile cc_ne 4,0 solid terrain=laje match=n,e,se,s,sw,w,nw
+tile cc_so 3,1 solid terrain=laje match=n,ne,e,se,s,w,nw
+tile cc_se 4,1 solid terrain=laje match=n,ne,e,s,sw,w,nw
+```
+
+![Treze blocos de uma laje cinza: à esquerda, a laje inteira, com o contorno só na borda de fora e linhas vermelhas finas mostrando o corte em 3 por 3; à direita, quatro blocos inteiros, cada um com um recorte escuro num canto](img/16_terreno.png)
+
+- **Os 9 de fora:** o canto de cima à esquerda (`laje_no`) continua para a direita, para baixo e na diagonal entre os dois: `match=e,se,s`. O meio continua para todos os lados: `match=all`.
+- **Os 4 de dentro:** cada um continua para todos os lados menos um canto, o do recorte. O `cc_no` tem o recorte em cima à esquerda, então o `nw` fica de fora.
+- **Um canto precisa dos dois lados dele:** `ne` sem `n` e `e` dá aviso, porque o Godot nunca escolheria esse bloco.
+
+No Godot, escolha o terreno `laje` no painel do TileMap e pinte com o pincel de terreno. Pintando um anel de 8 por 6, com o meio vazio, o Godot pôs cada bloco no lugar dele:
+
+```
+laje_no  laje_n   laje_n   laje_n   laje_n   laje_n   laje_n   laje_ne
+laje_o   cc_se    laje_s   laje_s   laje_s   laje_s   cc_so    laje_l
+laje_o   laje_l   .        .        .        .        laje_o   laje_l
+laje_o   laje_l   .        .        .        .        laje_o   laje_l
+laje_o   cc_ne    laje_n   laje_n   laje_n   laje_n   cc_no    laje_l
+laje_so  laje_s   laje_s   laje_s   laje_s   laje_s   laje_s   laje_se
+```
+
+O `--godot-check` do TileSet conta os blocos de cada terreno ("terreno: laje com 13 blocos").
+
 ### Enfeites e colisão sob medida: `auto`
 
 Numa fase, muita coisa é só enfeite (flores, pedrinhas, nuvens) e não precisa de `tile`. Com `auto`, toda célula desenhada que não tem `tile` vira um bloco **sem colisão**. E a forma do `collision=` pode ficar numa camada `guide`: ela dá o formato da colisão sem aparecer no bloco.

@@ -66,7 +66,7 @@
     export: ['scale', 'format', 'anim', 'frame', 'variant', 'expr', 'bg', 'art'],
     repeat: ['if'],
     tileset: ['size'],
-    tile: ['collision'],
+    tile: ['collision', 'terrain', 'match'],
   };
   const FLAGS = {
     layer: ['guide', 'hidden', 'lock', 'lit', 'unlit', 'screen', 'front', 'floor', 'zsort', 'iso'], anim: ['once', 'loop', 'turn', 'ground'], gradient: ['linear', 'radial', 'box'], light: ['point', 'spot', 'dir'], pattern: ['hatch', 'dots', 'cross', 'noise', 'stain', 'speck', 'wood'],
@@ -127,6 +127,8 @@
     progress: { states: ['background', 'fill'], font: true },
     separator: { states: ['separator'] },
   };
+  // os vizinhos de um bloco no terreno (tile … terrain=nome match=vizinhos): os 4 lados e os 4 cantos, como os pontos cardeais
+  const TERRAIN_SIDES = ['n', 'ne', 'e', 'se', 's', 'sw', 'w', 'nw'];
   const GODOT_STRETCH = ['stretch', 'tile', 'fit'];
   const FINISHES = ['game', 'flat'];
   // art: estilos de arte (a imagem pronta pintada de outro jeito). ART_LATER = os que ainda vão chegar.
@@ -3021,6 +3023,28 @@
       }
       if (t.collision && t.solid) err(st.line, 'solid e collision= juntos: vale o formato de collision=', st.cmdTok.from, st.cmdTok.to, 'warn');
       if (t.oneway && !t.collision) t.solid = true;
+      // terrain=nome match=vizinhos: o terreno do Godot (o pincel de terreno escolhe a borda e o canto certos). Os vizinhos
+      // do match= são os lados e os cantos em que o mesmo terreno continua (docs/planos/terrenos-no-tileset.md, etapa 1)
+      if (A.has('match') && !A.has('terrain')) bad(st, A.get('match'), 'match= vale junto com terrain= (o terreno do bloco: tile … terrain=nome match=vizinhos)', 'warn');
+      if (A.has('terrain')) {
+        const a = A.get('terrain'), tn = a.text, ma = A.get('match'), rest = ma ? ma.text : '', at = ma || a;
+        if (T.iso) bad(st, a, 'terrain= ainda não vale no tileset iso: os vizinhos do losango são outros', 'warn');
+        else if (!/^[A-Za-z_]\w*$/.test(tn)) bad(st, a, 'terrain= é o nome do terreno (letras, números e _); os vizinhos vão no match= (ex.: terrain=topo match=e,se,s)');
+        else {
+          const bits = new Set();
+          for (const w of rest.split(',').filter(Boolean)) {
+            if (w === 'all') TERRAIN_SIDES.forEach((x) => bits.add(x));
+            else if (TERRAIN_SIDES.includes(w)) bits.add(w);
+            else bad(st, at, `vizinho desconhecido "${w}" (use ${TERRAIN_SIDES.join(', ')} ou all)`, 'warn');
+          }
+          // um canto só se encaixa com os dois lados dele: sem eles, o pincel de terreno nunca escolhe o bloco
+          const lone = ['ne', 'se', 'sw', 'nw'].filter((c) => bits.has(c) && !(bits.has(c[0]) && bits.has(c[1])));
+          if (lone.length) bad(st, at, `o canto ${lone.join(', ')} está na lista sem os dois lados dele (${lone.map((c) => `${c[0]} e ${c[1]}`).join('; ')}): com os lados e os cantos juntos, o Godot nunca escolhe este bloco. Ponha os lados, ou tire o canto`, 'warn');
+          t.terrain = { name: tn, bits: TERRAIN_SIDES.filter((x) => bits.has(x)) };
+          if (!T.terrains) T.terrains = [];
+          if (!T.terrains.includes(tn)) T.terrains.push(tn);
+        }
+      }
       info(st, { tile: t, tileset: T });
       T.tiles.push(t);
     }

@@ -1,0 +1,10 @@
+rect laje3 @0.000 +0.630
+rect cc_no_b @0.630 +0.364
+rect cc_no_v @0.993 +0.223
+rect cc_ne_b @1.216 +0.364
+rect cc_ne_v @1.580 +0.223
+rect cc_so_b @1.802 +0.364
+rect cc_so_v @2.166 +0.223
+rect cc_se_b @2.389 +0.364
+rect cc_se_v @2.752 +0.223
+total 2.975
