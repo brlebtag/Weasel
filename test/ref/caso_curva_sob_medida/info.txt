@@ -1,0 +1,7 @@
+canvas   300 × 120, fundo #f4efe6
+camadas  1
+  base             3 item(ns)
+formas   3
+ossos    b1, b2, b3
+animações 1
+  curvas         12 quadros, 12 fps

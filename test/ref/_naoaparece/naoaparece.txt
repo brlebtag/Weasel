@@ -50,6 +50,16 @@ sem erros (só avisos).
 DIR/agua_front.weasel --check: saída 0
 DIR/agua_front.weasel:8:9: aviso: a forma t tem opacity=0 na linha dela, e o at muda a opacity: as duas se multiplicam, e ela nunca aparece. Tire o opacity=0 da linha e comece invisível com at 0s t.opacity=0
 sem erros (só avisos).
+a curva do CSS: ease(0.5) = 0.8024, ease-in(0.5) = 0.3154, ease-in-out(0.5) = 0.5000, 0,0,1,1 (0.3) = 0.3000
+-e canvas 60 20;bone b pivot=10,10;anim a frames=4;key 0 b=0 ease=0.6,,0.2,1;key 3 b=10 --check: saída 1
+<-e>:4:11: erro: ease=0.6,,0.2,1: use quatro números, como no cubic-bezier do CSS (ex.: ease=0.6,0,0.2,1)
+1 erro(s).
+-e canvas 60 20;bone b pivot=10,10;anim a frames=4;key 0 b=0 ease=1.5,0,0.2,1;key 3 b=10 --check: saída 1
+<-e>:4:11: erro: ease=1.5,0,0.2,1: o primeiro e o terceiro número (o tempo de cada ponto de controle) vão de 0 a 1
+1 erro(s).
+-e canvas 60 20;bone b pivot=10,10;anim a frames=4;key 0 b=0 ease=suave;key 3 b=10 --check: saída 1
+<-e>:4:11: erro: ease desconhecido "suave" (use smooth, linear, in, out, step, back, ou quatro números como no cubic-bezier do CSS: ease=0.6,0,0.2,1)
+1 erro(s).
 terreno_atalho (terrain laje 0,0 solid) dá o mesmo TileSet do terreno (13 tiles à mão): true
 -e canvas 80 48;tileset size=16;terrain chao 1,0 --check: saída 1
 <-e>:3:14: erro: os 13 blocos não cabem: a arrumação ocupa 5 colunas e 3 linhas a partir de 1,0, e o tileset tem 5 colunas e 3 linhas

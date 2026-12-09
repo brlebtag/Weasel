@@ -308,6 +308,7 @@ Repare:
 - `in` sai devagar e chega rápido; `out` sai rápido e **chega freando**.
 - `back` passa um pouco da linha e volta.
 - `step` fica parada e pula de uma vez quando chega o tempo do `at`.
+- Quatro números (`ease=0.6,0,0.2,1`) dão uma curva sob medida, a do `cubic-bezier` do CSS ([capítulo 7](07-movimento.md#uma-curva-sob-medida-ease-com-quatro-números)).
 - `b1.x=440` muda só o `x`; o `y` continua o que estava. Para mudar os dois, `b1.pos=440,40`.
 - O `ease=` vale para tudo o que está naquele `at`. Para eases diferentes no mesmo tempo, escreva um `at` para cada um, como aqui.
 

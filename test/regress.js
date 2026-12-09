@@ -1367,6 +1367,14 @@ async function unseenCase() {
     lines.push(`${args.join(' ').replace(/test\/out\/_naoaparece\//g, 'DIR/')}: saída ${rv.status}`, ...(rv.stderr + rv.stdout).split(/\r?\n/).filter((l) => l && !/^\s+\d* ?\|/.test(l)).map((l) => l.replace(/test\/out\/_naoaparece\//g, 'DIR/')));
   }
   // 1.127.0 (terrenos-no-tileset.md, etapa 1): os avisos do terrain= e do match= do tile
+  // 1.132.0 (curvas-sob-medida.md): o ease= com quatro números; a conta contra o CSS (o ease padrão dá 0,8024 na
+  // metade; o ease-in, 0,3154); e os erros (um número que falta, o tempo fora de 0 a 1, uma palavra desconhecida)
+  const G = W.geom;
+  lines.push(`a curva do CSS: ease(0.5) = ${G.bezierEase(0.25, 0.1, 0.25, 1)(0.5).toFixed(4)}, ease-in(0.5) = ${G.bezierEase(0.42, 0, 1, 1)(0.5).toFixed(4)}, ease-in-out(0.5) = ${G.bezierEase(0.42, 0, 0.58, 1)(0.5).toFixed(4)}, 0,0,1,1 (0.3) = ${G.bezierEase(0, 0, 1, 1)(0.3).toFixed(4)}`);
+  for (const code of ['canvas 60 20;bone b pivot=10,10;anim a frames=4;key 0 b=0 ease=0.6,,0.2,1;key 3 b=10', 'canvas 60 20;bone b pivot=10,10;anim a frames=4;key 0 b=0 ease=1.5,0,0.2,1;key 3 b=10', 'canvas 60 20;bone b pivot=10,10;anim a frames=4;key 0 b=0 ease=suave;key 3 b=10']) {
+    const rv = spawnSync(process.execPath, [CLI, '-e', code, '--check'], { encoding: 'utf8', env, cwd: ROOT });
+    lines.push(`-e ${code} --check: saída ${rv.status}`, ...(rv.stderr + rv.stdout).split(/\r?\n/).filter((l) => l && !/^\s+\d* ?\|/.test(l)));
+  }
   // 1.128.0 (etapa 2): a linha terrain cria os 13 blocos; o caso terreno_atalho (uma linha) dá o mesmo TileSet do caso
   // terreno (os 13 tiles à mão); e os avisos dela
   const tsOf = (f) => { const m = W.lang.parse(fs.readFileSync(path.join(CASES, f), 'utf8'), { file: f }); return W.godot.tilesetText(m, { scale: 1, imagePath: 'x.png' }).text; };

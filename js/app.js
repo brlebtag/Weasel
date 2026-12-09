@@ -1904,7 +1904,7 @@
           if (cmd === 'mouth') return names(els.filter((n) => n !== (ws[1] && ws[1].text)), 'forma (nome@0.5 = metade do morph)');
           return [];
         case 'mirror': return names(els, 'forma');
-        case 'ease': return names(Object.keys(W.geom.EASE), 'ease');
+        case 'ease': return names(W.geom.EASE_NAMES, 'ease');
         case 'flip': return names(['x', 'y', 'xy']);
         case 'align': return names(['left', 'center', 'right']);
         case 'cap': return names(['round', 'butt', 'square']);

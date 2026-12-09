@@ -1,0 +1,353 @@
+{
+  "frames": {
+    "curvas_00": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 77,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 77,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 77,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 83
+    },
+    "curvas_01": {
+      "frame": {
+        "x": 81,
+        "y": 2,
+        "w": 77,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 77,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 77,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 83
+    },
+    "curvas_02": {
+      "frame": {
+        "x": 160,
+        "y": 2,
+        "w": 77,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 77,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 77,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 83
+    },
+    "curvas_03": {
+      "frame": {
+        "x": 239,
+        "y": 2,
+        "w": 77,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 77,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 77,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 83
+    },
+    "curvas_04": {
+      "frame": {
+        "x": 318,
+        "y": 2,
+        "w": 77,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 77,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 77,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 83
+    },
+    "curvas_05": {
+      "frame": {
+        "x": 397,
+        "y": 2,
+        "w": 77,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 77,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 77,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 83
+    },
+    "curvas_06": {
+      "frame": {
+        "x": 476,
+        "y": 2,
+        "w": 77,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 77,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 77,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 83
+    },
+    "curvas_07": {
+      "frame": {
+        "x": 555,
+        "y": 2,
+        "w": 77,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 77,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 77,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 83
+    },
+    "curvas_08": {
+      "frame": {
+        "x": 634,
+        "y": 2,
+        "w": 77,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 77,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 77,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 83
+    },
+    "curvas_09": {
+      "frame": {
+        "x": 713,
+        "y": 2,
+        "w": 77,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 77,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 77,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 83
+    },
+    "curvas_10": {
+      "frame": {
+        "x": 792,
+        "y": 2,
+        "w": 77,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 77,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 77,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 83
+    },
+    "curvas_11": {
+      "frame": {
+        "x": 871,
+        "y": 2,
+        "w": 77,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 77,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 77,
+        "h": 32
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 83
+    }
+  },
+  "animations": {
+    "curvas": [
+      "curvas_00",
+      "curvas_01",
+      "curvas_02",
+      "curvas_03",
+      "curvas_04",
+      "curvas_05",
+      "curvas_06",
+      "curvas_07",
+      "curvas_08",
+      "curvas_09",
+      "curvas_10",
+      "curvas_11"
+    ]
+  },
+  "meta": {
+    "app": "Weasel",
+    "version": "1.1",
+    "image": "caso_curva_sob_medida.png",
+    "format": "RGBA8888",
+    "size": {
+      "w": 950,
+      "h": 36
+    },
+    "scale": "0.3",
+    "frameSize": {
+      "w": 77,
+      "h": 32
+    },
+    "padding": 2,
+    "frameTags": [
+      {
+        "name": "curvas",
+        "from": 0,
+        "to": 11,
+        "direction": "forward",
+        "fps": 12,
+        "loop": true
+      }
+    ],
+    "events": [],
+    "sourceRect": {
+      "x": 12,
+      "y": 7,
+      "w": 258,
+      "h": 106
+    }
+  }
+}

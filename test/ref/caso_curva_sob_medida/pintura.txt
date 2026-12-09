@@ -1,0 +1,4 @@
+ellipse e1 @0.000 +0.394
+ellipse e2 @0.394 +0.394
+ellipse e3 @0.789 +0.394
+total 1.183

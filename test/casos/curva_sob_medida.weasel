@@ -1,0 +1,20 @@
+# Caso de teste da curva sob medida (1.132.0, docs/planos/curvas-sob-medida.md): o ease= com quatro números, a curva do
+# cubic-bezier do CSS. Três bolas fazem o mesmo caminho: a do in, a de uma curva que demora mais a sair (0.7,0,0.9,0.3)
+# e a de uma que passa do ponto e volta (0.3,1.6,0.6,1, o y maior que 1). A folha mostra onde cada uma está em cada
+# quadro; com a mesma curva, a conta é a do CSS (o ease padrão, 0.25,0.1,0.25,1, dá 0,8024 na metade do tempo).
+canvas 300 120 bg=#f4efe6
+palette ink=#2b2a33 line=3
+
+bone b1 pivot=30,25
+bone b2 pivot=30,60
+bone b3 pivot=30,95
+
+ellipse e1 30,25 12 c=#6cbb3c ink=line bone=b1
+ellipse e2 30,60 12 c=#ff6b4a ink=line bone=b2
+ellipse e3 30,95 12 c=#9b6cd9 ink=line bone=b3
+
+anim curvas frames=12 fps=12
+key 0 b1=0 ease=in
+key 0 b2=0 ease=0.7,0,0.9,0.3
+key 0 b3=0 ease=0.3,1.6,0.6,1
+key 10 b1=200 b2=200 b3=200

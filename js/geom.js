@@ -58,6 +58,50 @@
     step: () => 0,
     back: (t) => { const c = 1.70158, u = t - 1; return 1 + (c + 1) * u * u * u + c * u * u; },
   };
+  // os nomes do ease= (a tabela EASE também guarda as curvas com números, pelo texto delas)
+  const EASE_NAMES = Object.keys(EASE);
+
+  // A curva Bézier do cubic-bezier(x1, y1, x2, y2) do CSS: começa em 0,0 e termina em 1,1, com dois pontos de
+  // controle. O x é o tempo (de 0 a 1); o y, o quanto o valor andou (pode passar de 0 e de 1). Dado um tempo u, acha o
+  // t da curva com x(t) = u (Newton e, se não convergir, divisão ao meio) e devolve y(t) (docs/planos/curvas-sob-medida.md)
+  function bezierEase(x1, y1, x2, y2) {
+    const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx;
+    const cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+    const X = (t) => ((ax * t + bx) * t + cx) * t, Y = (t) => ((ay * t + by) * t + cy) * t, dX = (t) => (3 * ax * t + 2 * bx) * t + cx;
+    return (u) => {
+      if (u <= 0) return 0;
+      if (u >= 1) return 1;
+      let t = u;
+      for (let i = 0; i < 8; i++) {
+        const e = X(t) - u;
+        if (Math.abs(e) < 1e-7) return Y(t);
+        const d = dX(t);
+        if (Math.abs(d) < 1e-6) break;
+        t -= e / d;
+      }
+      let lo = 0, hi = 1;
+      t = u;
+      for (let i = 0; i < 60; i++) {
+        const x = X(t);
+        if (Math.abs(x - u) < 1e-7) break;
+        if (x < u) lo = t; else hi = t;
+        t = (lo + hi) / 2;
+      }
+      return Y(t);
+    };
+  }
+  // ease=x1,y1,x2,y2: a curva com números. Devolve { key } (o texto normalizado, que passa a valer na tabela EASE) ou
+  // { err } (a mensagem). O x dos dois pontos vai de 0 a 1 (o tempo não volta); o y pode passar de 0 e de 1
+  function easeFrom(text) {
+    const parts = String(text).split(',');
+    if (parts.length !== 4) return null;
+    const v = parts.map((p) => Number(p.trim()));
+    if (parts.some((p) => !/^\s*-?(\d+\.?\d*|\.\d+)\s*$/.test(p))) return { err: `ease=${text}: use quatro números, como no cubic-bezier do CSS (ex.: ease=0.6,0,0.2,1)` };
+    if (v[0] < 0 || v[0] > 1 || v[2] < 0 || v[2] > 1) return { err: `ease=${text}: o primeiro e o terceiro número (o tempo de cada ponto de controle) vão de 0 a 1` };
+    const key = v.map((x) => String(Math.round(x * 10000) / 10000)).join(',');
+    if (!EASE[key]) EASE[key] = bezierEase(v[0], v[1], v[2], v[3]);
+    return { key };
+  }
 
   // Trecho de uma trilha de keys que contém o quadro f: a key de antes, a de depois e o t (já com o ease).
   // Numa animação com loop, antes da primeira key o valor vem da última, passando pela emenda.
@@ -343,5 +387,5 @@
     return out;
   }
 
-  W.geom = { M, EASE, segment, parseHex, toHex, lerpColor, smoothSegs, polySegs, ellipseSegs, rectSegs, mapSeg, toPath, flatten, polyLength, polyPrefix, varBatches, strokeVar, drawVar, inkWidths, taperWidths };
+  W.geom = { M, EASE, EASE_NAMES, bezierEase, easeFrom, segment, parseHex, toHex, lerpColor, smoothSegs, polySegs, ellipseSegs, rectSegs, mapSeg, toPath, flatten, polyLength, polyPrefix, varBatches, strokeVar, drawVar, inkWidths, taperWidths };
 })(window.Weasel = window.Weasel || {});

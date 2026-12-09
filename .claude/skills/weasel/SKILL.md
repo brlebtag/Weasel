@@ -85,6 +85,7 @@ line meio c=ouro w=1 : 100,28 140,28                 # linha reta
 | recortar por dentro ou furar | `clip=forma` (na camada) e `cut=forma` (na forma ou na camada) |
 | a sombra e o brilho de uma peça, sem vazar e sem cobrir o contorno | `clip=peca` na forma da sombra, na mesma camada da peça: ela fica só por dentro, e o contorno da peça vai por cima (nas três vistas, no mesmo osso da peça). A recortada é pintada logo depois da peça, e não na linha dela: não escreva outra forma entre as duas (o `--check` avisa) |
 | as variantes de um desenho parado, lado a lado | `--vary variant=all -o v.png` (o `--contact` só vale com animação) |
+| um movimento com o jeito certo (o golpe que demora a sair, a parada macia) | `ease=0.6,0,0.2,1` na `key`: a curva do `cubic-bezier` do CSS, entre os seis nomes (`smooth`, `in`, `out`…) |
 | brilho e sombra | `layer … glow=ouro,10` (cor, raio, força) e `layer … shadow=#000000a0,3,4,6` (cor, dx, dy, desfoque) |
 | textura de linhas ou pontos | `pattern trama hatch c=ouro gap=5 angle=45` (ou `dots`, `cross`) e `c=trama` |
 | pedra, parede velha, papel, sujeira, grão | `pattern pedra noise c=… bg=… scale=24 amount=0.6`, `pattern sujeira stain c=#030406a0 scale=40 amount=0.3`, `pattern grao speck c=#d8d2c4 scale=1.5 amount=0.1`; várias juntas: formas iguais umas em cima das outras (a de baixo com a cor, as de cima com a textura, sem `bg=`), ou uma camada com `clip=` |

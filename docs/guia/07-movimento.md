@@ -330,6 +330,52 @@ Repare:
 - Pode haver várias linhas `key` no mesmo quadro: o Weasel junta todas.
 - A bola do `step` fica parada até o quadro 24 e então pula para o fim do trilho.
 
+### Uma curva sob medida: `ease=` com quatro números
+
+Entre os seis, às vezes falta o jeito certo: um golpe que demora mais a sair do que o `in`, ou uma parada mais macia que o `out`. O `ease=` aceita também **quatro números**, a mesma curva do `cubic-bezier` do CSS: `ease=0.6,0,0.2,1`.
+
+- A curva começa em 0,0 (o começo do trecho) e termina em 1,1 (o fim). Os quatro números são dois pontos de controle: `x1,y1,x2,y2`.
+- O x de cada ponto é o tempo, de 0 a 1. O y é o quanto o valor andou, e pode passar de 0 ou de 1: aí o movimento passa do ponto e volta, como o `back`.
+- Na internet há muitas páginas que desenham a curva de quatro números (procure por "cubic-bezier"). O mesmo número dá a mesma curva aqui.
+
+Três bolas, do mesmo jeito que as de cima: a do `in`, a de uma curva que demora mais a sair (`0.7,0,0.9,0.3`), e a de uma que passa do ponto mais que o `back` (`0.3,1.6,0.6,1`):
+
+<!-- gerar: img/07_curvas.gif -a curvas -->
+```weasel
+canvas 460 170 bg=#f4efe6
+palette ink=#2b2a33 line=3
+
+bone b1 pivot=150,40
+bone b2 pivot=150,90
+bone b3 pivot=150,140
+
+layer trilhos
+line t1 c=#e0d8c8 w=2 : 150,40 420,40
+line t2 c=#e0d8c8 w=2 : 150,90 420,90
+line t3 c=#e0d8c8 w=2 : 150,140 420,140
+text n1 16,46 "in" size=16
+text n2 16,96 "0.7,0,0.9,0.3" size=16
+text n3 16,146 "0.3,1.6,0.6,1" size=16
+
+layer bolas
+ellipse e1 150,40 14 c=#6cbb3c ink=line bone=b1
+ellipse e2 150,90 14 c=#ff6b4a ink=line bone=b2
+ellipse e3 150,140 14 c=#9b6cd9 ink=line bone=b3
+
+anim curvas frames=48 fps=24
+key 0 b1=0 ease=in
+key 0 b2=0 ease=0.7,0,0.9,0.3
+key 0 b3=0 ease=0.3,1.6,0.6,1
+key 24 b1=240 b2=240 b3=240
+key 48 b1=0 b2=0 b3=0
+```
+
+![Três bolas fazem o mesmo caminho: a do in, a de uma curva que demora mais a sair e a de uma que passa do ponto e volta](img/07_curvas.gif)
+
+- O primeiro e o terceiro número (o tempo) vão de 0 a 1; fora disso, o Weasel dá erro.
+- Na linha do tempo do editor, a barra entre os losangos desenha a curva, com números ou com nome.
+- A curva vale também no `at` do filme, e sai igual no vídeo, na folha e no Godot.
+
 ### A bola quicando
 
 Uma bola de verdade sai do chão rápido, freia no alto e cai cada vez mais depressa. É a gravidade, e o `ease` faz isso: `out` na subida e `in` na descida. A bola ainda amassa no chão:

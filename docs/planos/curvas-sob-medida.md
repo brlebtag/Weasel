@@ -1,6 +1,6 @@
 # Curvas sob medida: o `ease=` com números e o editor de curva
 
-**Situação:** proposta (09/12/2026); esperando você.
+**Situação:** etapa 1 (o `ease=` com números) feita na 1.132.0 (09/12/2026, veja "Como ficou a etapa 1"); a etapa 2 (o editor de curva) espera você.
 
 **Origem:** escrito pelo Claude no Weasel, comparando com a página de apresentação do Spine (`spine-in-depth`). No Spine, a curva entre duas keys é uma Bézier que se ajusta à mão num gráfico. No Weasel, há seis curvas prontas.
 
@@ -50,3 +50,24 @@ Hoje, o jeito é pôr mais `key`, e cada `key` a mais é mais uma coisa para man
 2. **O nome para a curva (item 2):** agora ou depois? Recomendo depois: primeiro ver se as curvas com números se repetem muito nos arquivos.
 3. **A ordem:** a curva com números no código (uma versão, com um caso de teste e a conta conferida contra a do CSS); depois o editor de curva (outra versão).
 4. **Um protótipo antes?** A conta é conhecida (a mesma do CSS). Recomendo conferir só a conta contra uns valores do CSS, sem protótipo à parte.
+
+## Como ficou a etapa 1 (1.132.0, 09/12/2026)
+
+- **A curva com números:** `ease=x1,y1,x2,y2`, na `key` e no `at`, como o `cubic-bezier` do CSS (a forma que o plano recomendava).
+  - **A conta:** `W.geom.bezierEase`, em [js/geom.js](../../js/geom.js). Dado o tempo, ela acha o ponto da curva (Newton e, se precisar, divisão ao meio) e devolve o quanto o valor andou.
+  - **Conferida contra os valores conhecidos do CSS:** o `ease` padrão (`0.25,0.1,0.25,1`) dá 0,8024 na metade do tempo; o `ease-in`, 0,3154; o `ease-in-out`, 0,5. O teste `_naoaparece` guarda esses números.
+- **Como entra no Weasel:** a curva fica na própria tabela `EASE`, com o texto normalizado como nome (`0.60,0,.2,1.0` vira `0.6,0,0.2,1`). Assim, todos os lugares que já usavam o `ease` pelo nome funcionam sem mudar: a animação, o filme, o esqueleto do Godot e o desenho da curva na barra da linha do tempo. Os seis nomes ficam numa lista à parte (`EASE_NAMES`), para a mensagem de erro e o autocompletar do editor não mostrarem números.
+- **Os erros:**
+  - um número que falta (`ease=0.6,,0.2,1`);
+  - o tempo fora de 0 a 1 (o primeiro e o terceiro número);
+  - uma palavra desconhecida, agora dizendo também a forma dos números.
+- **Conferido:**
+  - **numa `key`,** a bola com `ease=0.6,0,0.2,1` passa pelos mesmos lugares da conta, quadro a quadro (20, 21, 24, 33, 53, 76, 88, 95, 98, 100, 100);
+  - **num `at` de filme,** o cinza no meio do tempo (180) é o da conta;
+  - **no editor,** a barra da linha do tempo desenha a curva com números.
+- **O guia:**
+  - o capítulo 7 ganhou "Uma curva sob medida", com as três bolas (o `in` e duas curvas);
+  - também mudaram a referência do `ease=`, o capítulo 18 (filme), a ajuda F1 e a skill do repositório;
+  - há um caso novo, [test/casos/curva_sob_medida.weasel](../../test/casos/curva_sob_medida.weasel).
+- **O que existe não mudou:** os seis nomes dão as mesmas contas, e os testes de antes passam iguais.
+- **O que falta:** a etapa 2 (o editor de curva na linha do tempo, com as duas alças) e o item 2 do plano (o nome para uma curva, `curve golpe …`), que ficou para depois.

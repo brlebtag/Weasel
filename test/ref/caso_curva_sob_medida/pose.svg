@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="150" height="60" viewBox="0 0 300 120">
+<defs><g id="L1"><g><path d="M42 25C42 31.63 36.63 37 30 37C23.37 37 18 31.63 18 25C18 18.37 23.37 13 30 13C36.63 13 42 18.37 42 25Z" fill="#6cbb3c"/><path d="M42 25C42 31.63 36.63 37 30 37C23.37 37 18 31.63 18 25C18 18.37 23.37 13 30 13C36.63 13 42 18.37 42 25Z" fill="none" stroke="#2b2a33" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M42 60C42 66.63 36.63 72 30 72C23.37 72 18 66.63 18 60C18 53.37 23.37 48 30 48C36.63 48 42 53.37 42 60Z" fill="#ff6b4a"/><path d="M42 60C42 66.63 36.63 72 30 72C23.37 72 18 66.63 18 60C18 53.37 23.37 48 30 48C36.63 48 42 53.37 42 60Z" fill="none" stroke="#2b2a33" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M42 95C42 101.63 36.63 107 30 107C23.37 107 18 101.63 18 95C18 88.37 23.37 83 30 83C36.63 83 42 88.37 42 95Z" fill="#9b6cd9"/><path d="M42 95C42 101.63 36.63 107 30 107C23.37 107 18 101.63 18 95C18 88.37 23.37 83 30 83C36.63 83 42 88.37 42 95Z" fill="none" stroke="#2b2a33" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></g></g></defs>
+<rect x="0" y="0" width="300" height="120" fill="#f4efe6"/>
+<g data-layer="base"><use href="#L1" xlink:href="#L1"/></g>
+</svg>

@@ -275,8 +275,9 @@ O `ease=` diz como o valor anda entre dois momentos. Na `key`, é como o valor *
 | `out` | começa rápido e vai freando |
 | `step` | fica parado e pula de uma vez para o valor seguinte |
 | `back` | passa um pouco do ponto no fim e volta |
+| `x1,y1,x2,y2` | uma curva sob medida: quatro números, a mesma curva do `cubic-bezier` do CSS (ex.: `ease=0.6,0,0.2,1`). O x de cada ponto (o tempo) vai de 0 a 1; o y pode passar de 0 ou de 1 ([capítulo 7](07-movimento.md#uma-curva-sob-medida-ease-com-quatro-números)) |
 
-Outra palavra dá o erro `ease desconhecido`.
+Outra palavra dá o erro `ease desconhecido`; quatro números com o tempo fora de 0 a 1, ou um número que falta, também dão erro.
 
 ### Misturas
 
@@ -2401,7 +2402,7 @@ key 12 b=180,0,0,0.6 bola.c=#ff6b4a
 | o quadro | em que quadro vale esta pose | de 0 a `frames=` do `anim` (um número quebrado é arredondado; acima de `frames=`, aviso e vale `frames=`) | obrigatório | não |
 | `osso=dx,dy,rot,sx,sy` | a pose de um osso: anda `dx,dy` pixels, gira `rot` graus (positivo: sentido do relógio) e estica `sx,sy` vezes, em volta do pivô | de 1 a 5 números (veja abaixo) | `0,0,0,1,1` (a pose do desenho) | — |
 | `nome.propriedade=valor` | muda uma propriedade de uma forma, camada, luz, osso ou caixa | as tabelas abaixo | — | — |
-| `ease=` | a curva do trecho que sai desta `key` até a próxima; vale para todos os valores da linha | `smooth`, `linear`, `in`, `out`, `back` ou `step` | `smooth` | não |
+| `ease=` | a curva do trecho que sai desta `key` até a próxima; vale para todos os valores da linha | `smooth`, `linear`, `in`, `out`, `back` ou `step`, ou quatro números (`ease=0.6,0,0.2,1`, como o `cubic-bezier` do CSS) | `smooth` | não |
 | `expr=` | as linhas de uma [`expr`](#expr) entram neste quadro, como se estivessem escritas aqui (a parte de cada vista também); o resto da linha vale por cima | o nome de uma `expr` escrita antes | — | não |
 | `view=` | numa animação das vistas (sem direção no nome), a pose dos ossos desta linha vale só nessa vista, em 2D, por cima do 3D ([capítulo 17](17-jogo-tres-vistas.md#as-duas-mãos-que-se-juntam-views-lateralflat)). Só a pose dos ossos (`osso=dx,dy,rot,sx,sy`) | o nome de uma vista desenhada: `down`, `right`, `up`, `left` | todas as vistas, pelo 3D | não |
 

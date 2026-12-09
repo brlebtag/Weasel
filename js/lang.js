@@ -2427,8 +2427,7 @@
         let ease = 'smooth';
         if (A.has('ease')) {
           const a = A.get('ease');
-          if (W.geom.EASE[a.text]) ease = a.text;
-          else bad(st, a, `ease desconhecido "${a.text}" (use ${Object.keys(W.geom.EASE).join(', ')})`);
+          ease = easeOf(st, a, ease);
         }
         // key … view=down (docs/planos/acertar-uma-pose.md, item 5): uma pose em 2D só nessa vista, numa animação
         // das vistas. Os ossos dela seguem estas keys naquela vista; os outros, o 3D (js/views.js)
@@ -3324,6 +3323,16 @@
       m.anims.push(...out);
     }
 
+    // o ease= da key e do at: um nome (smooth, linear, in, out, step, back) ou a curva com quatro números, como no
+    // cubic-bezier do CSS (ease=0.6,0,0.2,1; docs/planos/curvas-sob-medida.md). Devolve o nome que a tabela EASE conhece,
+    // ou o de antes (com o erro)
+    function easeOf(st, a, before) {
+      if (W.geom.EASE_NAMES.includes(a.text)) return a.text;
+      const c = W.geom.easeFrom(a.text);
+      if (c && c.key) return c.key;
+      bad(st, a, c && c.err ? c.err : `ease desconhecido "${a.text}" (use ${W.geom.EASE_NAMES.join(', ')}, ou quatro números como no cubic-bezier do CSS: ease=0.6,0,0.2,1)`);
+      return before;
+    }
     // key/at forma.opacity= (ou camada.opacity=): a transparência da key multiplica a opacity= da linha. Com opacity=0
     // na linha, a conta dá sempre 0, e a forma nunca aparece (docs/planos/filme-longo-lenda-homens-sombras.md, item 2).
     // Um aviso por nome (a lista fica na função: a key é lida antes desta linha)
@@ -3894,8 +3903,7 @@
       let ease = 'smooth';
       if (st.attrs.has('ease')) {
         const a = st.attrs.get('ease');
-        if (W.geom.EASE[a.text]) ease = a.text;
-        else bad(st, a, `ease desconhecido "${a.text}" (use ${Object.keys(W.geom.EASE).join(', ')})`);
+        ease = easeOf(st, a, ease);
       }
       // blend=0.4s: a troca de anim= desta linha mistura a animação de antes na nova, em vez do corte seco
       let blend = 0, animSeen = false;
