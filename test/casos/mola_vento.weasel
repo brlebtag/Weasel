@@ -1,0 +1,36 @@
+# teste: a mola com amortecimento e gravidade (spring=dureza,amortecimento,gravidade) e o vento da animação
+# (anim … wind=força,rajada), que sopra nas molas e no tecido. a1 é a mola de sempre; a2 para logo
+# (amortecimento 0.8); a3 tem gravidade. Na "pula", sem vento, a1 sai igual à de antes; na "vento", as três
+# inclinam para a direita e a bandeira (cloth) vai junto, com a rajada sem sorteio que fecha o loop.
+canvas 300 200 bg=#eef0e6
+palette ink=#2b2a33 corpo=#7ab06a ponta=#e86a5a
+
+bone corpo pivot=150,150
+bone a1 parent=corpo pivot=100,110 spring=0.3
+bone a2 parent=corpo pivot=150,110 spring=0.3,0.8
+bone a3 parent=corpo pivot=200,110 spring=0.3,0.2,1
+bone mastro pivot=250,190
+
+cloth pano pivot=252,40 tension=0.3 swing=1
+
+layer bicho
+ellipse corpo 150,140 80,35 c=corpo ink=3 bone=corpo
+line l1 c=ink w=3 bone=a1 : 100,110 100,60
+ellipse p1 100,58 7 c=ponta ink=2 bone=a1
+line l2 c=ink w=3 bone=a2 : 150,110 150,60
+ellipse p2 150,58 7 c=ponta ink=2 bone=a2
+line l3 c=ink w=3 bone=a3 : 200,110 200,40
+ellipse p3 200,38 7 c=ponta ink=2 bone=a3
+line haste c=ink w=3 bone=mastro : 250,190 250,30
+shape bandeira c=ponta ink=2 bone=mastro cloth=pano : 252,30! 280,40 276,62 252,64!
+
+anim pula frames=12 fps=12
+key 0 corpo=0,0
+key 3 corpo=0,-25 ease=out
+key 6 corpo=0,0 ease=in
+key 12 corpo=0,0
+
+anim vento frames=24 fps=12 wind=900,600
+key 0 corpo=0,0,-10
+key 12 corpo=0,0,10
+key 24 corpo=0,0,-10

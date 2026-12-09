@@ -856,7 +856,7 @@
       for (const v of drawn) {
         const name = `${an.name}_${v}`;
         if (hand.has(name)) continue;
-        const gen = { name, line: an.line, frames: N, fps: an.fps, loop: an.loop, tracks: new Map(), ptracks: new Map(), events: an.events.map((e) => Object.assign({}, e)), view: v, viewOf: an.name, baseAnim: an, aliases: [an.name] };
+        const gen = { name, line: an.line, frames: N, fps: an.fps, loop: an.loop, tracks: new Map(), ptracks: new Map(), events: an.events.map((e) => Object.assign({}, e)), view: v, viewOf: an.name, baseAnim: an, aliases: [an.name], wind: an.wind };
         if (an.feetSpec && (v === 'right' || v === 'left')) gen.feetSpec = an.feetSpec;
         if (both) gen.noMirror = true;
         if (v !== main) { gen.voff = V.off.get(v); gen.vxf = V.xf.get(v); }

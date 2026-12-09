@@ -288,6 +288,59 @@ Repare:
 - `spring=0` não desliga a mola: vale como uma mola muito mole. Para tirar a mola, apague o `spring=`.
 - Se o pai se mexe rápido demais, a mola pode exagerar. Deixe-a mais dura. Uma mola filha de outra mola recebe o balanço dela, e a ponta pode chicotear demais.
 
+### Amortecimento, gravidade e vento
+
+A mola aceita mais dois números: `spring=dureza,amortecimento,gravidade`. E uma animação pode ter vento, que sopra em todas as molas e em todos os tecidos dela.
+
+<!-- gerar: img/08_gravidade.gif -a balanca -->
+```weasel
+canvas 320 220 bg=#2a3040
+palette ink=#15171f vara=#a07a4a luz=#f2c45a
+
+bone vara pivot=160,200
+# sem gravidade: a lanterna gira junto com a vara
+bone l1 parent=vara pivot=90,70 spring=0.4
+# com gravidade: ela continua pendurada para baixo
+bone l2 parent=vara pivot=230,70 spring=0.4,0.15,2
+
+layer cena
+line hasteV c=vara w=6 bone=vara : 160,200 160,70
+line hasteH c=vara w=6 bone=vara : 80,70 240,70
+line f1 c=ink w=2 bone=l1 : 90,70 90,120
+ellipse lt1 90,132 12,15 c=luz ink=3 bone=l1
+line f2 c=ink w=2 bone=l2 : 230,70 230,120
+ellipse lt2 230,132 12,15 c=luz ink=3 bone=l2
+
+anim balanca frames=24 fps=12
+key 0 vara=0,0,-25 ease=smooth
+key 12 vara=0,0,25 ease=smooth
+key 24 vara=0,0,-25
+```
+
+![Uma vara em T balança de um lado para o outro com duas lanternas penduradas; a da esquerda gira junto com a vara, a da direita continua quase em pé, pendurada para baixo](img/08_gravidade.gif)
+
+Repare:
+
+- **O segundo número é o amortecimento**, de 0.02 a 1. Pouco (`0.05`) faz a mola balançar muito tempo; muito (`1`) faz ela voltar sem passar do lugar. Sem ele, vale 0.2, a mola de sempre.
+- **O terceiro é a gravidade**, de 0 a 10. Com 1, é a gravidade de verdade num desenho em que 100 pixels são 1 metro. Ela puxa a ponta do osso para baixo: a lanterna da direita (`2`) fica quase em pé enquanto a vara balança, e a da esquerda, sem gravidade, gira junto com a vara.
+- **A gravidade não mexe num osso em pé ou pendurado reto.** Ela só puxa quando o osso está inclinado. Um osso deitado cai um pouco já no começo da animação.
+
+O vento vai na linha da `anim`:
+
+```
+anim vento frames=24 fps=12 wind=900,600
+```
+
+- **`wind=força,rajada`:** a força empurra para a direita (negativo: para a esquerda), em pixels por segundo ao quadrado; 900 inclina uma antena uns 15°. A rajada é o quanto o vento sobe e desce em volta da força. Ela não tem sorteio: sai sempre igual, e num loop dá voltas inteiras, para o loop fechar.
+- **O vento sopra nas molas e nos tecidos** (`cloth`) da animação. As peças sem mola nem tecido ficam paradas.
+- **Cada mola sente o vento do seu jeito:** a mais mole inclina mais, e a de amortecimento baixo balança mais com a rajada. Dê valores um pouco diferentes a cada antena, e elas não balançam juntas.
+
+**Experimente:** na lanterna da esquerda, escreva `spring=0.4,0.15,2`, igual à da direita. As duas ficam penduradas para baixo. Depois ponha `wind=600,300` na linha da `anim`: as duas lanternas vão um pouco para a direita.
+
+**Cuidado:**
+- O vento sem nenhuma mola e nenhum tecido no desenho dá aviso: ele não teria em que soprar.
+- Como a mola, a gravidade e o vento só aparecem numa animação. No desenho parado, o osso fica como foi desenhado.
+
 ### Opções do `bone`
 
 | Opção | O que faz | Valores | Se não escrever |
@@ -298,7 +351,7 @@ Repare:
 | `sway=graus,segundos[,fase]` | balança sozinho | graus: qualquer número; segundos: maior que 0; fase: em graus | sem balanço |
 | `bob=pixels,segundos[,fase]` | sobe e desce sozinho (com fase 0, desce primeiro) | como no `sway=` | parado |
 | `jitter=` | treme a cada quadro | de 0 a 200, em pixels | 0 |
-| `spring=` | mola: gira atrasado e balança até parar | de 0 a 1 (perto de 1: dura) | sem mola |
+| `spring=dureza[,amortecimento[,gravidade]]` | mola: gira atrasado e balança até parar | dureza de 0 a 1 (perto de 1: dura); amortecimento de 0.02 a 1; gravidade de 0 a 10 | sem mola (amortecimento 0.2, sem gravidade) |
 
 O osso tem mais opções: `path=` e `turn=` (andar por um caminho, [capítulo 9](09-animacao.md#andar-por-um-caminho-path)) e `yaw=`, `pitch=`, `persp=` e `round=` (o giro 3D, [capítulo 14](14-profundidade.md#uma-cabeça-que-olha-para-os-lados-round)). A ficha completa está na [referência do `bone`](20-referencia.md#bone).
 

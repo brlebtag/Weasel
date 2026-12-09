@@ -1,0 +1,9 @@
+canvas   300 × 200, fundo #eef0e6
+camadas  1
+  bicho            9 item(ns)
+formas   9
+ossos    corpo, a1←corpo (spring), a2←corpo (spring), a3←corpo (spring), mastro
+tecidos  pano
+animações 2
+  pula           12 quadros, 12 fps
+  vento          24 quadros, 12 fps

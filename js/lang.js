@@ -39,7 +39,7 @@
     views: ['tilt', 'lateral'],
     cloth: ['pivot', 'tension', 'bone', 'swing', 'drag'],
     ik: ['bones', 'foot', 'target', 'bend'],
-    anim: ['frames', 'fps', 'mix', 'bones', 'feet', 'from', 'to', 'every', 'pairs', 'born', 'ground'],
+    anim: ['frames', 'fps', 'mix', 'bones', 'feet', 'from', 'to', 'every', 'pairs', 'born', 'ground', 'wind'],
     use: ['scale', 'rot', 'flip', 'bone', 'cloth', 'opacity', 'z'],
     light: ['c', 'power', 'radius', 'glow', 'bone', 'flicker', 'aim', 'cone', 'rim'],
     ambient: ['c', 'power'],
@@ -1378,7 +1378,18 @@
             else if (v) b[k] = [v[0], v[1], v[2] || 0];
           }
           if (A.has('jitter')) b.jitter = number(st, A.get('jitter'), 0, 0, 200);
-          if (A.has('spring')) b.spring = number(st, A.get('spring'), 0.5, 0, 1) || 0.001;
+          // spring=dureza[,amortecimento[,gravidade]]: o amortecimento vai de 0.02 (balança muito) a 1 (para sem
+          // balançar; o padrão, 0.2, é a mola de antes); a gravidade puxa a ponta para baixo (1 = a de verdade,
+          // com 100 pixels por metro)
+          if (A.has('spring')) {
+            const a = A.get('spring'), v = list(st, a, 1, 3, null);
+            if (v) {
+              const lim = (x, lo, hi, what) => { if (x < lo || x > hi) { bad(st, a, `spring=: ${what} vai de ${lo} a ${hi}`, 'warn'); return Math.max(lo, Math.min(hi, x)); } return x; };
+              b.spring = lim(v[0], 0, 1, 'a dureza') || 0.001;
+              if (v.length > 1) b.springDamp = lim(v[1], 0.02, 1, 'o amortecimento');
+              if (v.length > 2) b.springGrav = lim(v[2], 0, 10, 'a gravidade');
+            } else b.spring = 0.5;
+          }
           if (A.has('path')) { b.pathAt = { st, a: A.get('path') }; b.turn = true; }
           if (A.has('turn')) {
             const a = A.get('turn');
@@ -2381,6 +2392,14 @@
         if (A.has('ground')) { const a = A.get('ground'); if (a.text === 'floor') an.ground = 'floor'; else bad(st, a, 'ground= aceita floor (o corpo só sobe quando o pé afundaria; o pulo continua no ar); ground sozinho faz o pé sempre encostar no chão'); }
         if (A.has('frames')) an.frames = Math.round(number(st, A.get('frames'), 24, 1, 600));
         if (A.has('fps')) an.fps = number(st, A.get('fps'), 12, 1, 60);
+        // wind=força[,rajada]: o vento desta animação, para as molas (spring=) e os tecidos (cloth). A força empurra
+        // para a direita (negativo: para a esquerda), em pixels por segundo ao quadrado; a rajada sobe e desce em
+        // volta dela, sem sorteio, e fecha o loop
+        if (A.has('wind')) {
+          const v = list(st, A.get('wind'), 1, 2, null);
+          if (v) an.wind = [v[0], Math.abs(v[1] || 0)];
+          if (v && ![...m.bones.values()].some((b) => b.spring) && !m.cloths.size) bad(st, A.get('wind'), 'wind= só mexe nas molas (bone … spring=) e nos tecidos (cloth): este desenho não tem nenhum', 'warn');
+        }
         for (const f of st.pos.slice(1)) {
           if (f.text === 'once') an.loop = false;
           else if (f.text === 'loop') an.loop = true;

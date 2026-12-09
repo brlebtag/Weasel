@@ -2193,7 +2193,7 @@ key 24 braco=0,0,0 antebraco=0,0,0
 | `sway=graus,segundos[,fase]` | balança sozinho, para um lado e para o outro | graus: qualquer número (para cada lado); segundos: maior que 0 (uma ida e volta); fase: qualquer número, em graus | sem balanço | não |
 | `bob=pixels,segundos[,fase]` | sobe e desce sozinho (positivo: desce primeiro) | pixels: qualquer número; segundos e fase como no `sway=` | parado | não |
 | `jitter=` | treme: a cada quadro, anda um pouco para um lado qualquer, em x e em y | de 0 a 200, em pixels | 0 | não |
-| `spring=` | mola: o osso gira atrasado quando o pivô dele acelera, e balança até parar | de 0 a 1 (perto de 1: mola dura, volta rápido; `0` vale como uma mola muito mole) | sem mola | não |
+| `spring=dureza[,amortecimento[,gravidade]]` | mola: o osso gira atrasado quando o pivô dele acelera, e balança até parar. O amortecimento diz o quanto ela demora a parar; a gravidade puxa a ponta para baixo. O vento vem do `wind=` da [`anim`](#anim) | dureza de 0 a 1 (perto de 1: mola dura, volta rápido; `0` vale como uma mola muito mole); amortecimento de 0.02 (balança muito) a 1 (para sem passar do lugar); gravidade de 0 a 10 (1 = a de verdade, com 100 pixels por metro). Fora disso, aviso, e vale o limite | sem mola; amortecimento 0.2; sem gravidade | não |
 | `path=` | o osso anda por uma linha; quanto ele andou vem da `key` com `osso.along=` | o nome de um `line`, `stroke`, `shape`, `ellipse` ou `rect` | nenhum | não |
 | `turn=` | com `path=`, o osso vira junto com a curva | `1` vira, `0` não vira (outro valor também vira, com um aviso; sem `path=`, aviso) | vira (com `path=`) | não |
 | `yaw=` | giro 3D de lado, em volta do pivô (com `round=`, do centro da bola) | qualquer número, em graus | 0 | `key` |
@@ -2356,6 +2356,7 @@ key 12 b2=0,0
 | `bones=` | no `mix=`, os ossos que vêm da ação | nomes de osso, separados por vírgula | obrigatório com `mix=` | não |
 | `feet=` | os pontos que são os pés: o Weasel mede quanto o personagem anda sem os pés escorregarem | nomes de [`point`](#point), separados por vírgula | nenhum | não |
 | `ground` | nas três vistas: em cada quadro, o corpo inteiro sobe ou desce para o pé mais baixo encostar no chão | — | o pé fica onde as `key` deixam | não |
+| `wind=força[,rajada]` | o vento da animação: sopra nas molas (`spring=`) e nos tecidos (`cloth`). A rajada sobe e desce em volta da força, sem sorteio, e fecha o loop | força: qualquer número, em pixels por segundo ao quadrado (positivo: para a direita); rajada: 0 ou mais | sem vento | não |
 | `ground=floor` | nas três vistas: o corpo só sobe quando o pé afundaria; o pulo e a corrida continuam no ar | `floor` | — | não |
 | `from=` | numa transição, a animação de onde se sai | o nome de uma animação, com ou sem a direção (`walk` acha `walk_right`, `walk_down`…) | — | não |
 | `to=` | numa transição, a animação aonde se chega (no primeiro quadro dela) | o nome de uma animação, com ou sem a direção | — | não |

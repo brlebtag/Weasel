@@ -165,6 +165,10 @@
     const N = anim.frames, dt = 1 / anim.fps;
     const idx = (i) => (anim.loop ? ((i % N) + N) % N : Math.max(0, Math.min(N - 1, i)));
     const passes = anim.loop ? 3 : 1, sub = 10, h = dt / sub;
+    // wind=força,rajada: o vento do quadro i, em pixels por segundo ao quadrado (positivo: para a direita). A rajada
+    // são duas ondas sem sorteio; num loop, elas dão um número inteiro de voltas na animação, e o loop fecha
+    const WT = anim.loop ? N * dt : 2;
+    const windAt = anim.wind ? (i) => anim.wind[0] + anim.wind[1] * (0.65 * Math.sin((2 * Math.PI * i * dt) / WT) + 0.35 * Math.sin((4 * Math.PI * i * dt) / WT + 1.3)) : null;
 
     // Molas: o osso gira atrasado quando o pai acelera. Das mais perto da raiz para as pontas.
     const springs = new Map();
@@ -175,15 +179,18 @@
       for (let f = 0; f < N; f++) mats.push(boneMatrices(model, anim, f, springs));
       const piv = mats.map((mm) => M.apply(mm.get(b.name), b.pivot[0], b.pivot[1]));
       const arm = mats.map((mm) => { const q = mm.get(b.name), rx = b.tip[0] - b.pivot[0], ry = b.tip[1] - b.pivot[1]; return [q[0] * rx + q[2] * ry, q[1] * rx + q[3] * ry]; });
-      const K = 30 + 420 * b.spring, C = 2 * Math.sqrt(K) * 0.2;
+      // o amortecimento (padrão 0.2) e a gravidade (1 = 980 pixels por segundo ao quadrado: 100 pixels por metro)
+      const K = 30 + 420 * b.spring, C = 2 * Math.sqrt(K) * (b.springDamp !== undefined ? b.springDamp : 0.2), g = (b.springGrav || 0) * 980;
       let th = 0, w = 0;
       const out = new Float64Array(N);
       for (let pass = 0; pass < passes; pass++) {
         for (let i = 0; i < N; i++) {
           if (pass === passes - 1) out[i] = (th * 180) / Math.PI;
           const p0 = piv[idx(i - 1)], p1 = piv[i], p2 = piv[idx(i + 1)];
-          const fx = -(p2[0] - 2 * p1[0] + p0[0]) / (dt * dt) - ((p2[0] - p0[0]) / (2 * dt)) * 4;
-          const fy = -(p2[1] - 2 * p1[1] + p0[1]) / (dt * dt) - ((p2[1] - p0[1]) / (2 * dt)) * 4;
+          let fx = -(p2[0] - 2 * p1[0] + p0[0]) / (dt * dt) - ((p2[0] - p0[0]) / (2 * dt)) * 4;
+          let fy = -(p2[1] - 2 * p1[1] + p0[1]) / (dt * dt) - ((p2[1] - p0[1]) / (2 * dt)) * 4;
+          if (windAt) fx += windAt(i);
+          if (g) fy += g;
           const r = arm[i], r2 = r[0] * r[0] + r[1] * r[1] || 1;
           const alpha = (1.4 * (r[0] * fy - r[1] * fx)) / r2;
           for (let s = 0; s < sub; s++) {
@@ -211,8 +218,9 @@
           const p0 = pos[idx(i - 1)], p1 = pos[i], p2 = pos[idx(i + 1)];
           const ax = (p2[0] - 2 * p1[0] + p0[0]) / (dt * dt), ay = (p2[1] - 2 * p1[1] + p0[1]) / (dt * dt);
           const tx = (-(p2[0] - p0[0]) / (2 * dt)) * drag, ty = (-(p2[1] - p0[1]) / (2 * dt)) * drag;
+          const wx = windAt ? gain * windAt(i) : 0;
           for (let s = 0; s < sub; s++) {
-            vx += (-K * (ox - tx) - C * vx - gain * ax) * h;
+            vx += (-K * (ox - tx) - C * vx - gain * ax + wx) * h;
             vy += (-K * (oy - ty) - C * vy - gain * ay) * h;
             ox += vx * h; oy += vy * h;
             const l = Math.hypot(ox, oy);

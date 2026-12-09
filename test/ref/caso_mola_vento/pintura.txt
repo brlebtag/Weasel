@@ -1,0 +1,10 @@
+ellipse corpo @0.000 +0.881
+line l1 @0.881 +0.321
+ellipse p1 @1.202 +0.301
+line l2 @1.503 +0.321
+ellipse p2 @1.824 +0.301
+line l3 @2.125 +0.380
+ellipse p3 @2.505 +0.301
+line haste @2.806 +0.575
+shape bandeira @3.381 +0.484
+total 3.866

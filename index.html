@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="64x64" href="docs/icone.png">
 <!-- o tema (Exibir › Tema) antes de pintar, para não piscar; a troca fica em js/ui-theme.js -->
 <script>try{var p=localStorage.getItem('weasel.theme');document.documentElement.dataset.theme=p==='dark'||(p==='system'&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'}catch(e){document.documentElement.dataset.theme='light'}</script>
-<link rel="stylesheet" href="css/style.css?v=1.141.0">
+<link rel="stylesheet" href="css/style.css?v=1.142.0">
 </head>
 <body>
 <header class="top">
@@ -171,7 +171,8 @@
       <tr><td><code>shape … : x,y x,y@osso x,y@osso:0.5</code></td><td>Pontos presos a um osso: só eles andam (o peso, de 0 a 1, é quanto), os outros seguem o <code>bone=</code> da forma ou ficam parados, e a linha e o preenchimento esticam entre eles. Vale em <code>shape</code>, <code>stroke</code> e <code>line</code>.</td></tr>
       <tr><td><code>ik nome bones=raiz,meio,ponta foot=chão,x bend=</code></td><td>IK de ossos: a raiz e o meio giram para a ponta chegar ao pé (<code>foot=chão,x</code> numa <code>line</code>, <code>foot=x,y</code> ou <code>target=osso</code>). Três ossos em corrente; o joelho dobra para o lado do desenho (<code>bend=1|-1</code> escolhe). A ponta fica no ângulo do desenho.</td></tr>
       <tr><td><code>bone … path=linha [turn=0]</code></td><td>O osso anda pelo caminho com <code>key quadro osso.along=0…1</code> e vira junto com a curva (desenho virado para a direita).</td></tr>
-      <tr><td><code>bone … spring=0.4</code></td><td>Mola: o osso gira atrasado quando o pai se mexe (orelhas, antenas, cabelo).</td></tr>
+      <tr><td><code>bone … spring=0.4[,0.2[,1]]</code></td><td>Mola: o osso gira atrasado quando o pai se mexe (orelhas, antenas, cabelo). O segundo número é o amortecimento (0.02 balança muito, 1 para logo); o terceiro, a gravidade (1 = a de verdade), que deixa a lanterna pendurada para baixo.</td></tr>
+      <tr><td><code>anim … wind=900,600</code></td><td>Vento na animação: sopra nas molas e nos tecidos. Força (positivo: para a direita) e rajada, sem sorteio.</td></tr>
       <tr><td><code>cloth nome pivot=x,y tension= drag= swing= bone=</code></td><td>Tecido: os pontos longe do pivô balançam atrasados. <code>tension</code> 0–1 (mole a duro).</td></tr>
       <tr><td><code>anim nome frames= fps= [once]</code></td><td>Começa uma animação. Ela repete, a não ser com <code>once</code>.</td></tr>
       <tr><td><code>anim nome … ground</code></td><td>Nas três vistas: em cada quadro, o corpo sobe ou desce para o pé mais baixo encostar no chão (o andar copiado de um personagem de pernas de outro tamanho). <code>ground=floor</code> só não deixa afundar: o pulo continua no ar. O <code>--info</code> mostra quanto foi corrigido.</td></tr>
@@ -436,53 +437,53 @@ at 3s heroi.pos=1400,900 camera.pos=1300,540 ease=out</pre>
   </div>
 </dialog>
 
-<script src="js/geom.js?v=1.141.0"></script>
-<script src="js/lang.js?v=1.141.0"></script>
-<script src="js/views.js?v=1.141.0"></script>
-<script src="js/simplify.js?v=1.141.0"></script>
-<script src="js/trace.js?v=1.141.0"></script>
-<script src="js/pathops.js?v=1.141.0"></script>
-<script src="js/art.js?v=1.141.0"></script>
-<script src="js/scene.js?v=1.141.0"></script>
-<script src="js/film.js?v=1.141.0"></script>
-<script src="js/audio.js?v=1.141.0"></script>
-<script src="js/nle.js?v=1.141.0"></script>
-<script src="js/webm.js?v=1.141.0"></script>
-<script src="js/svg.js?v=1.141.0"></script>
-<script src="js/gif.js?v=1.141.0"></script>
-<script src="js/webp.js?v=1.141.0"></script>
-<script src="js/mp4.js?v=1.141.0"></script>
-<script src="js/zip.js?v=1.141.0"></script>
-<script src="js/normal.js?v=1.141.0"></script>
-<script src="js/export.js?v=1.141.0"></script>
-<script src="js/godot.js?v=1.141.0"></script>
-<script src="js/rig.js?v=1.141.0"></script>
-<script src="js/editor.js?v=1.141.0"></script>
-<script src="js/examples.js?v=1.141.0"></script>
-<script src="js/ui-theme.js?v=1.141.0"></script>
-<script src="js/timeline.js?v=1.141.0"></script>
-<script src="js/keys.js?v=1.141.0"></script>
-<script src="js/app.js?v=1.141.0"></script>
-<script src="js/ui-menu.js?v=1.141.0"></script>
-<script src="js/ui-shell.js?v=1.141.0"></script>
-<script src="js/ui-3d.js?v=1.141.0"></script>
-<script src="js/ui-compare.js?v=1.141.0"></script>
-<script src="js/ui-strip.js?v=1.141.0"></script>
-<script src="js/ui-props.js?v=1.141.0"></script>
-<script src="js/ui-select.js?v=1.141.0"></script>
-<script src="js/ui-draw.js?v=1.141.0"></script>
-<script src="js/ui-pen.js?v=1.141.0"></script>
-<script src="js/ui-pencil.js?v=1.141.0"></script>
-<script src="js/ui-trace.js?v=1.141.0"></script>
-<script src="js/ui-paths.js?v=1.141.0"></script>
-<script src="js/ui-cut.js?v=1.141.0"></script>
-<script src="js/ui-layers.js?v=1.141.0"></script>
-<script src="js/ui-symbols.js?v=1.141.0"></script>
-<script src="js/ui-bones.js?v=1.141.0"></script>
-<script src="js/ui-pose.js?v=1.141.0"></script>
-<script src="js/ui-anim.js?v=1.141.0"></script>
-<script src="js/ui-film.js?v=1.141.0"></script>
-<script src="js/ui-style.js?v=1.141.0"></script>
-<script src="js/ui-keys.js?v=1.141.0"></script>
+<script src="js/geom.js?v=1.142.0"></script>
+<script src="js/lang.js?v=1.142.0"></script>
+<script src="js/views.js?v=1.142.0"></script>
+<script src="js/simplify.js?v=1.142.0"></script>
+<script src="js/trace.js?v=1.142.0"></script>
+<script src="js/pathops.js?v=1.142.0"></script>
+<script src="js/art.js?v=1.142.0"></script>
+<script src="js/scene.js?v=1.142.0"></script>
+<script src="js/film.js?v=1.142.0"></script>
+<script src="js/audio.js?v=1.142.0"></script>
+<script src="js/nle.js?v=1.142.0"></script>
+<script src="js/webm.js?v=1.142.0"></script>
+<script src="js/svg.js?v=1.142.0"></script>
+<script src="js/gif.js?v=1.142.0"></script>
+<script src="js/webp.js?v=1.142.0"></script>
+<script src="js/mp4.js?v=1.142.0"></script>
+<script src="js/zip.js?v=1.142.0"></script>
+<script src="js/normal.js?v=1.142.0"></script>
+<script src="js/export.js?v=1.142.0"></script>
+<script src="js/godot.js?v=1.142.0"></script>
+<script src="js/rig.js?v=1.142.0"></script>
+<script src="js/editor.js?v=1.142.0"></script>
+<script src="js/examples.js?v=1.142.0"></script>
+<script src="js/ui-theme.js?v=1.142.0"></script>
+<script src="js/timeline.js?v=1.142.0"></script>
+<script src="js/keys.js?v=1.142.0"></script>
+<script src="js/app.js?v=1.142.0"></script>
+<script src="js/ui-menu.js?v=1.142.0"></script>
+<script src="js/ui-shell.js?v=1.142.0"></script>
+<script src="js/ui-3d.js?v=1.142.0"></script>
+<script src="js/ui-compare.js?v=1.142.0"></script>
+<script src="js/ui-strip.js?v=1.142.0"></script>
+<script src="js/ui-props.js?v=1.142.0"></script>
+<script src="js/ui-select.js?v=1.142.0"></script>
+<script src="js/ui-draw.js?v=1.142.0"></script>
+<script src="js/ui-pen.js?v=1.142.0"></script>
+<script src="js/ui-pencil.js?v=1.142.0"></script>
+<script src="js/ui-trace.js?v=1.142.0"></script>
+<script src="js/ui-paths.js?v=1.142.0"></script>
+<script src="js/ui-cut.js?v=1.142.0"></script>
+<script src="js/ui-layers.js?v=1.142.0"></script>
+<script src="js/ui-symbols.js?v=1.142.0"></script>
+<script src="js/ui-bones.js?v=1.142.0"></script>
+<script src="js/ui-pose.js?v=1.142.0"></script>
+<script src="js/ui-anim.js?v=1.142.0"></script>
+<script src="js/ui-film.js?v=1.142.0"></script>
+<script src="js/ui-style.js?v=1.142.0"></script>
+<script src="js/ui-keys.js?v=1.142.0"></script>
 </body>
 </html>

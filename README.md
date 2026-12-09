@@ -346,7 +346,7 @@ use estrela 452,206 flip=x
 |---|---|
 | `bone nome parent= pivot=x,y` | Osso. Formas com `bone=nome` seguem o osso. |
 | `bone ... sway=graus,s bob=px,s jitter=px` | Movimento sem keys: balanço, sobe-e-desce e tremor. O período se ajusta para o loop fechar. |
-| `bone ... spring=0.4` | Mola: o osso gira atrasado quando o pai se mexe (orelhas, antenas, cabelo, a espada do Cavaleiro). |
+| `bone ... spring=0.4[,0.2[,1]]` · `anim … wind=900,600` | Mola: o osso gira atrasado quando o pai se mexe (orelhas, antenas, cabelo, a espada do Cavaleiro). O segundo número é o amortecimento e o terceiro a gravidade (a lanterna que fica pendurada para baixo); o `wind=` da animação sopra nas molas e nos tecidos, com rajadas sem sorteio. |
 | `shape … bones=a,b,c` | Forma que dobra: cada ponto segue os ossos mais perto dele (rabo, cobra, tentáculo, corpo que se curva). |
 | `shape … : x,y x,y@osso x,y@osso:0.5` | Pontos presos a um osso: só os marcados andam com o osso (o peso diz quanto), os outros seguem o `bone=` da forma ou ficam parados, e a forma estica entre eles. Vale em `shape`, `stroke` e `line`. |
 | `ik nome bones=raiz,meio,ponta foot=chão,x bend=1\|-1` | IK nos ossos: a raiz e o meio giram para a ponta chegar ao pé (`foot=chão,x` numa linha, `foot=x,y` ou `target=osso`). A ponta fica no ângulo do desenho, e o joelho dobra para o lado em que foi desenhado (`bend=` escolhe). |
