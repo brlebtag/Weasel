@@ -1,6 +1,6 @@
 # Filme longo: sugestões do vídeo "A Lenda dos Homens Sombras"
 
-**Situação:** analisado (09/12/2026); itens 2, 4 (o guia) e 5 feitos na 1.126.0, e o 3 na 1.139.0 (veja "Como ficou"); o item 1 espera a medida do filme longo.
+**Situação:** feito. Itens 2, 4 (o guia) e 5 na 1.126.0, o 3 na 1.139.0; o 1 foi medido e ficou como está (09/12/2026; veja "Como ficou").
 
 Vídeo de 12,5 minutos, 45 cenas, feito com 1.125.0 em outro projeto.
 
@@ -81,3 +81,32 @@ Cada item foi conferido no código e reproduzido num filme pequeno (em `.claude/
 - **Avisos:** `in=` numa linha só com o que troca de uma vez (`show=`, `anim=`); `in=+…` e `in=0` são erro.
 - **Conferido** num caso novo (`test/casos/at_in.weasel`, a folha de conferência a cada 0,2 s): o rosto com `in=0.4s` fica parado até 0,6 s e chega em 1 s, ao lado de um sem `in=` que anda o plano todo; a expressão fica neutra até 1,3 s.
 - **Falta:** o item 1 (o `--jobs` em processos) espera a medida do próprio filme longo, que não está neste computador.
+
+## Como ficou o item 1 (medido em 09/12/2026, sem mudança no Weasel)
+
+Medido no próprio filme (`C:\Users\brleb\Documents\Historias\LendaHomensSombra\video`, 1920×1080, `-s 1.5 --crf 18`), num notebook Intel Core 7 240H (10 núcleos, 16 threads), sem mudar nada na pasta do filme.
+
+- **Um processo com uma thread** (`-j 1`): 2,1 quadros por segundo. O filme todo (18.033 quadros) levaria 2 h 20 min.
+- **Por cena, uma rodada depois da outra** (10 cenas, 4760 quadros):
+
+  | Jeito | Quadros por segundo |
+  |---|---|
+  | um processo, `-j 8` | 7,4 |
+  | 10 processos, um por cena (o `renderizar.mjs`) | 8,0 |
+  | 10 processos `-j 1` | 10,4 |
+  | 5 processos `-j 2` | 17,6 |
+  | pedaços de 96 quadros, 15 processos `-j 1`, juntados com `concat -c copy` | 5,8 |
+
+- **Essas rodadas não se comparam.** O notebook muda de velocidade no meio do teste: o mesmo laço de conta com 8 processos usou 8 núcleos duas vezes e 3,5 na terceira, minutos depois. Rodadas de 10 minutos, uma depois da outra, pegam momentos diferentes.
+- **Intercalado** (os mesmos 1440 quadros de 3 cenas, três jeitos, A B C A B C):
+
+  | Jeito | Rodada 1 | Rodada 2 |
+  |---|---|---|
+  | um processo, `-j 8` | 8,2 | 6,7 |
+  | uma cena por processo (3), `-j 4` | 6,6 | 6,7 |
+  | pedaços de 96 quadros, 12 processos `-j 1` | 6,6 | 11,1 |
+
+- **Conclusão:** nesta máquina, nenhum jeito ganha sempre. Na maior parte do tempo, os três ficam perto de 7 quadros por segundo, e o limite é a máquina (quantos núcleos ela dá naquele momento), não o jeito de dividir. O ffmpeg usa pouco (meio núcleo para 8 vídeos), e começar um pedaço custa 1,7 s.
+- **Os pedaços juntam certo:** `--from Nf --to Mf` dá exatamente M−N quadros, e `concat -c copy` junta sem codificar de novo (4760 de 4760 quadros).
+- **Decisão:** o Weasel não ganha um `--jobs` em processos. O `-j 8` de hoje faz o mesmo que o `renderizar.mjs` nesta máquina. Se um dia o filme for renderizado numa máquina que não muda de velocidade, a medida pode ser refeita com os scripts de `.claude/prototipos` descritos aqui.
+- Com isso, os cinco itens do plano estão resolvidos.

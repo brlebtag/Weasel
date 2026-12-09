@@ -16,7 +16,6 @@ Antes de fazer qualquer item, a proposta é explicada de novo, e o trabalho só 
 |---|---|---|
 | [Bocas por texto](bocas-por-texto.md) | você digita uma frase, em português ou inglês, e o personagem fala (pedido do seu irmão, para o storyboard) | proposta de 12/11/2026, ampliada para inglês em 13/11; esperando você ler o capítulo de filme |
 | [Limpeza da linguagem](limpeza-da-linguagem.md) | tirar o `finish inner=`, trocar nomes que confundem, componentes isolados | esperando você |
-| [Filme longo: sugestões do vídeo "A Lenda dos Homens Sombras"](filme-longo-lenda-homens-sombras.md) | cinco tropeços de um filme de 45 cenas: renderizar em paralelo, o texto com `opacity=0`, a troca de `expr` que dura o plano, o objeto na mão e a camada atrás do ator | proposta de 09/12/2026, de outro projeto; analisada no mesmo dia; os dois avisos e o guia da soma no ator feitos na 1.126.0; a duração no `at` (item 3) e a medida do `--jobs` (item 1) esperam você |
 
 ### Ordem sugerida para o editor (editor visual e ferramentas de desenho)
 
@@ -86,6 +85,7 @@ Riscados em 16/11/2026 (2, 5, 8 e 12). No mesmo dia, com a interface decidida, o
 | ✅ [Curvas sob medida](curvas-sob-medida.md) | O `ease=` com quatro números, como o `cubic-bezier` do CSS, e o editor de curva no menu da linha do tempo | 1.132.0 a 1.135.0 |
 | ✅ [A foto no Godot](foto-no-godot.md) | `--godot-check --foto`: o Godot fotografa a cena por quadros, a com esqueleto e o TileSet, e o Weasel compara | 1.130.0 a 1.137.0 |
 | ✅ [Os terrenos do Godot no tileset](terrenos-no-tileset.md) | `tile … terrain= match=` e `terrain nome coluna,linha` gravam os terrenos no TileSet; o `--godot-check` confere; `layer … terrain=` recorta os blocos de passagem | 1.127.0 a 1.138.0 |
+| ✅ [Filme longo: sugestões do vídeo "A Lenda dos Homens Sombras"](filme-longo-lenda-homens-sombras.md) | os avisos do texto com `opacity=0` e da camada atrás do ator, a soma de variantes no guia, o `in=` no `at`; renderizar em processos foi medido e não ganha | 1.126.0 e 1.139.0 |
 
 A fila combinada de 10/11/2026 (ajudante do Godot, contas novas, folha de conferência e transições) está toda feita.
 
