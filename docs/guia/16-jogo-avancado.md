@@ -953,7 +953,23 @@ os 36 quadros batem com as folhas (cada ponto, até 8 de 255); a folha da foto: 
 - **A folha da foto** (`boneco_foto.png`, ao lado da cena): sem diferença, o primeiro quadro de cada animação, como o Godot desenhou. Com diferença, cada quadro diferente em três imagens: a foto, o quadro das folhas e a diferença em vermelho.
 - **A tolerância:** até 8 de 255 em cada ponto, e até 32 nas bordas meio transparentes, onde a mistura do Godot arredonda diferente.
 - **O quadro em meio ponto:** quando o `offset` do `Sprite` termina em ,5, o Godot desenha cada ponto entre dois da tela. Com o filtro linear, o quadro sai borrado; com o de pixel, o Godot pula uma coluna e repete outra. Desde a versão 1.131.0, a exportação deixa o `offset` sempre inteiro (o desenho anda no máximo meio ponto, e as imagens não mudam). Numa cena exportada antes, o `--godot-check` avisa, mesmo sem a foto, e a foto não conta como erro os quadros que diferem só por isso: exporte a cena de novo.
-- **Ainda não vale** na cena com esqueleto (`rig=bones`) nem no TileSet: a foto diz isso e não fotografa.
+- **Ainda não vale** no TileSet: a foto diz isso e não fotografa.
+
+**Na cena com esqueleto** (`rig=bones`), não há folhas para comparar: a foto compara cada quadro com o que o Weasel desenha do `.weasel`. Por isso, ela roda a partir do desenho, que é exportado antes:
+
+```bash
+node cli/weasel.js boneco.weasel -o godot/boneco.tscn --godot-check --foto --godot C:/Godot
+```
+
+```
+a foto no Godot 4.7.2 (com janela, num projeto temporário): 100 quadros da cena com esqueleto, comparados com os do desenho
+os 100 quadros batem com o desenho (as peças giram no Godot: um ponto pode andar 1 para os lados; no pior quadro, 4 pontos fora, e o limite é 50); a folha da foto: godot/boneco_foto.png
+```
+
+- **A tolerância é outra:** no esqueleto, as peças são imagens prontas que giram e esticam no Godot, e a borda muda um pouco. Um ponto vale quando bate com algum dos 9 em volta dele na foto (até 60 de 255), e um quadro só conta como diferente com mais de 50 pontos fora.
+- **O que ela pega:** a peça que achata nas três vistas (a imagem pronta afina, e o contorno junto; veja [Esqueleto de verdade](#esqueleto-de-verdade-rigbones-experimental)), uma pista no osso errado, a espelhada virada do lado errado. No Carcereiro do jogo de exemplo, ela achou o pé de cabra achatado nas animações de costas, o mesmo que o aviso da exportação dizia.
+- **A folha da foto** mostra cada quadro recortado em volta do personagem: a foto, o quadro do Weasel e, em vermelho, só os pontos que ficaram fora.
+- **Numa cena pronta** (`boneco.tscn --godot-check --foto`), a foto do esqueleto não roda: ela precisa do desenho.
 - **Precisa de uma janela:** a foto não roda sem tela (`--headless`), e fica fora do `npm test`.
 
 ## A folha apertada (`pack=tight`)

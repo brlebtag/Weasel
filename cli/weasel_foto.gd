@@ -42,6 +42,12 @@ func _rodar() -> void:
 	var base: Node = ap.get_node_or_null(ap.root_node) if ap else null
 	var sp: AnimatedSprite2D = base.get_node_or_null("Sprite") as AnimatedSprite2D if base else null
 	if sp == null or sp.sprite_frames == null:
+		# a cena com esqueleto (rig=bones): a linha de comando deixa ao lado da cena a lista das animações e o tamanho
+		# do desenho (foto_lista.json); sem ela, não há o que fotografar
+		var lista_res := caminho.get_base_dir().path_join("foto_lista.json")
+		if FileAccess.file_exists(lista_res):
+			await _esqueleto(raiz, lista_res)
+			return
 		print("weasel-foto: sem-sprite")
 		quit(0)
 		return
@@ -106,6 +112,51 @@ func _rodar() -> void:
 				i += 1
 		if v != "":
 			ap.variante(v, false)
+	print("weasel-foto: fim: %d fotos" % i)
+	quit(0)
+
+
+# A cena com esqueleto (etapa 2): cada quadro de cada animação, pelo AnimationPlayer parado no tempo do quadro, numa
+# foto do tamanho do desenho (com 1 ponto a mais em volta). A raiz do personagem fica onde o ponto raiz do desenho
+# cai (rx, ry); o filtro é o da cena (o linear de sempre, com as peças giradas). foto_lista.json:
+# {"w": …, "h": …, "rx": …, "ry": …, "anims": [[nome, quadros, fps], …]}
+func _esqueleto(raiz: Node, lista_res: String) -> void:
+	var dados: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(lista_res))
+	var aps: Array = raiz.find_children("*", "AnimationPlayer", true, false)
+	if aps.is_empty():
+		print("weasel-foto: erro: a cena com esqueleto não tem AnimationPlayer")
+		quit(1)
+		return
+	var ap: AnimationPlayer = aps[0]
+	var m := 4
+	var w := int(dados["w"])
+	var h := int(dados["h"])
+	var vp := SubViewport.new()
+	vp.size = Vector2i(w + 2 * m, h + 2 * m)
+	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	root.add_child(vp)
+	var fundo := ColorRect.new()
+	fundo.color = FUNDO
+	fundo.size = Vector2(vp.size)
+	vp.add_child(fundo)
+	vp.add_child(raiz)
+	raiz.position = Vector2(m + float(dados["rx"]), m + float(dados["ry"]))
+	var i := 0
+	for a in dados["anims"]:
+		var n := StringName(a[0])
+		if not ap.has_animation(n):
+			print("weasel-foto: " + JSON.stringify({"i": -1, "anim": String(n), "falta": true}))
+			continue
+		for f in int(a[1]):
+			ap.play(n)
+			ap.seek(f / float(a[2]) + 0.0002, true)
+			ap.pause()
+			await RenderingServer.frame_post_draw
+			await RenderingServer.frame_post_draw
+			var img := vp.get_texture().get_image()
+			img.get_region(Rect2i(m - 1, m - 1, w + 2, h + 2)).save_png(saida.path_join("f_%d.png" % i))
+			print("weasel-foto: " + JSON.stringify({"i": i, "anim": String(n), "f": f, "esqueleto": true}))
+			i += 1
 	print("weasel-foto: fim: %d fotos" % i)
 	quit(0)
 

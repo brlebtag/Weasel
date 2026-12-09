@@ -1,6 +1,6 @@
 # A foto no Godot: a cena e o TileSet vistos de verdade, comparados com o Weasel
 
-**Situação:** etapa 1 (a cena por quadros) feita na 1.130.0 (09/12/2026, veja "Como ficou a etapa 1"); as etapas 2 (o esqueleto) e 3 (o TileSet) esperam você.
+**Situação:** etapa 1 (a cena por quadros) feita na 1.130.0 e etapa 2 (o esqueleto) na 1.136.0 (09/12/2026; veja "Como ficou"); a etapa 3 (o TileSet) vem a seguir.
 
 **Origem:** escrito pelo Claude no Weasel, a partir de um vídeo sobre fazer um jogo 2.5D com agentes de IA. No vídeo, o agente dava as tarefas como "concluídas" mostrando imagens que pareciam certas, e o jogo, aberto, estava errado: a mão da frente atrás, a sombra no lugar errado, animações quebradas. Nesta mesma conversa, o Weasel teve o mesmo buraco, e ele foi tapado à mão, com scripts feitos por fora.
 
@@ -77,3 +77,23 @@ O `weasel build --godot-check` já tira uma foto, a da interface (`assets/_godot
   - **Proposta à parte (para decidir):** a exportação arredondar o recorte para o `offset` sair inteiro. Isso muda as imagens já exportadas (meio ponto de deslocamento), então pede uma palavra nova ou uma decisão sua, e o `npm run corpus`.
 - **Para depurar:** a variável `WEASEL_FOTO_GUARDA=pasta` guarda as fotos e as linhas do Godot nessa pasta.
 - **O que falta:** a etapa 2 (a cena com esqueleto, `rig=bones`, que tem diferença esperada, como o achatamento da 1.122.0) e a etapa 3 (o TileSet, com os terrenos pintados).
+
+## Como ficou a etapa 2 (1.136.0, 09/12/2026)
+
+- **A cena com esqueleto** (`rig=bones`) não tem folhas. A foto compara cada quadro com o que o Weasel desenha do `.weasel`, por isso roda a partir do desenho: `boneco.weasel -o cena.tscn --godot-check --foto`. Numa cena pronta, a linha diz isso e não fotografa.
+- **No Godot** ([cli/weasel_foto.gd](../../cli/weasel_foto.gd), `_esqueleto`):
+  - a linha de comando deixa ao lado da cena um `foto_lista.json`, com as animações (as espelhadas também), o tamanho do desenho e onde fica o ponto raiz;
+  - o `AnimationPlayer` para no tempo de cada quadro, e a foto tem o tamanho do desenho, com 1 ponto a mais em volta;
+  - o filtro é o da cena (o linear), como no jogo.
+- **A comparação** ([cli/godot-check.js](../../cli/godot-check.js), `runRigPhoto`):
+  - o quadro do Weasel é o desenho inteiro na escala da exportação; o espelhado é virado em volta da raiz;
+  - um ponto vale quando bate com algum dos 9 em volta dele na foto (até 60 de 255), como o `todos.js` do protótipo;
+  - um quadro só conta como diferente com mais de 50 pontos fora.
+- **Conferido no Godot 4.7.2:**
+  - **o boneco do teste** (`esqueleto.weasel`): os 100 quadros batem, com no máximo 4 pontos fora;
+  - **o Carcereiro do protótipo:** 116 quadros diferentes, quase todos nas animações de costas. A folha mostra o pé de cabra achatado, o mesmo que o aviso da 1.122.0 diz na exportação. A foto levou cerca de 30 s;
+  - **a cena por quadros** continua igual: os 100 quadros do mesmo boneco batem com as folhas.
+- **A folha da foto,** no esqueleto: cada quadro recortado em volta do personagem, e a diferença só com os pontos que ficaram fora. A primeira versão, sem isso, saía com 48 mil pontos de altura e com todos os contornos marcados.
+- **Diferente do planejado:**
+  - o plano falava em usar "a mesma conta do aviso da peça achatada". Ficou a conta do protótipo (os 9 vizinhos e o limite de 50 pontos), que olha a imagem e pega também outros erros;
+  - as variantes (adesivos) não são fotografadas no esqueleto.

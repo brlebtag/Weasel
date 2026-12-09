@@ -89,8 +89,9 @@ Saída:
                           pedido, indo e voltando? os adesivos e as folhas inteiras acompanham?
                           Um TileSet também (blocos.tres --godot-check, ou um .weasel com tileset e
                           -o blocos.tres): os blocos, a colisão, os nomes contra os tile e um TileMapLayer
-      --foto              com --godot-check, na cena por quadros: o Godot (com janela) fotografa cada
-                          quadro, e o Weasel compara com o das folhas; grava cena_foto.png ao lado
+      --foto              com --godot-check: o Godot (com janela) fotografa cada quadro, e o Weasel
+                          compara com o das folhas (na cena com esqueleto, com o do desenho: rode
+                          a partir do .weasel); grava cena_foto.png ao lado
       --godot <caminho>   onde está o Godot 4 (o executável ou a pasta dele; ou a variável
                           WEASEL_GODOT); sem ele, o --godot-check diz como rodar o script no projeto
       --grid[=passo]      png/jpg: a régua por cima do desenho, uma linha a cada 10 unidades do arquivo
@@ -1370,7 +1371,7 @@ function diffAll(model, o, format, source, other) {
 async function sceneCheck(o) {
   if (!o.godotCheck) usage(o.godot ? '--godot diz onde está o Godot para o --godot-check: use os dois juntos' : `${o.input} é uma cena do Godot: para conferir, use --godot-check (e --godot <caminho do Godot>)`);
   if (o.watch) usage('use --godot-check sem --watch (a conferência abre o Godot a cada vez)');
-  let scene = o.input, code = 0, watched = new Set(), names = null;
+  let scene = o.input, code = 0, watched = new Set(), names = null, drawing = null;
   if (!scene || scene === '-' || o.code !== null) usage('--godot-check confere uma cena: weasel cena.tscn --godot-check, ou weasel boneco.weasel -o cena.tscn --godot-check');
   // o TileSet (.tres) também se confere (docs/planos/tileset-no-godot.md, item 1)
   if (!/\.(tscn|tres)$/i.test(scene)) {
@@ -1384,6 +1385,12 @@ async function sceneCheck(o) {
       names = m.tileset.tiles.map((t) => t.name);
     }
     if (o.variant === 'all') usage('--godot-check confere uma cena por vez: tire o --variant all');
+    // a foto da cena com esqueleto compara com o desenho: o modelo e a escala da exportação
+    if (o.foto && /\.tscn$/i.test(o.out)) {
+      const source = readSource(o), resolve = makeResolver(source, new Set());
+      const m = W.lang.parse(source.src, { file: path.basename(source.name), resolve, media: resolve.media, image: () => true, variant: o.variant || null, set: o.sets });
+      drawing = { model: m, k: W.art ? W.art.smallScale(m, o.scale || 1) : o.scale || 1 };
+    }
     const r = await run(Object.assign({}, o, { godotCheck: false, godot: null, foto: false }));
     if (r.code) return r;
     code = r.code;
@@ -1412,17 +1419,21 @@ async function sceneCheck(o) {
   const nAv = r.lines.filter((l) => l.kind === 'aviso').length;
   console.log(r.ok ? `${what} está cert${tiles ? 'o' : 'a'}${nAv ? `, com ${nAv} aviso${nAv === 1 ? '' : 's'}` : ''}` : paint('31', `${what} tem ${r.lines.filter((l) => l.kind === 'erro').length || 'algum'} erro${r.lines.filter((l) => l.kind === 'erro').length === 1 ? '' : 's'}${r.end === null || r.end === undefined ? ' (a conferência não terminou)' : ''}`));
   let fotoOk = true;
-  if (o.foto) fotoOk = await scenePhoto(g, scene, tiles, shownF);
+  if (o.foto) fotoOk = await scenePhoto(g, scene, tiles, shownF, drawing);
   return { code: r.ok && fotoOk ? code : 1, watched };
 }
 
 // --foto (com --godot-check): o Godot fotografa cada quadro da cena (com janela), e o Weasel compara com o quadro
 // montado a partir das folhas (docs/planos/foto-no-godot.md, etapa 1). Grava cena_foto.png ao lado da cena. Devolve se
 // os quadros batem
-async function scenePhoto(g, scene, tiles, shownF) {
+async function scenePhoto(g, scene, tiles, shownF, drawing) {
   if (tiles) { console.log('a foto do TileSet ainda não existe: por enquanto, a foto é da cena por quadros (docs/planos/foto-no-godot.md)'); return true; }
+  // a cena com esqueleto (sem o Sprite das folhas): a foto compara com o desenho do .weasel
+  const rig = /\[node name="[^"]*" type="(Skeleton2D|Bone2D)"/.test(fs.readFileSync(scene, 'utf8'));
+  if (rig && !drawing) { console.log(paint('33', 'a foto da cena com esqueleto compara cada quadro com o desenho: rode a partir do .weasel, como weasel boneco.weasel -o cena.tscn --godot-check --foto')); return true; }
+  if (rig) return rigPhoto(g, scene, shownF, drawing);
   const p = await GC.runScenePhoto(g.exe, scene);
-  if (p.semSprite) { console.log('a foto ainda não vale na cena com esqueleto (rig=bones): por enquanto, só na cena por quadros'); return true; }
+  if (p.semSprite) { console.log('a foto: a cena não tem o Sprite das folhas nem um esqueleto (Bone2D): não há o que fotografar'); return true; }
   if (p.erro) { console.log(paint('31', `a foto: ${p.erro}`)); for (const e of p.errs || []) console.log(paint('33', `  o Godot disse: ${e}`)); return false; }
   console.log(`a foto no Godot${p.version ? ` ${p.version}` : ''} (com janela, num projeto temporário): ${p.fotos} quadro${p.fotos === 1 ? '' : 's'}, comparados com os das folhas`);
   // o quadro em meio ponto: com o nó numa posição inteira, o Godot desenha cada ponto entre dois da tela (borrado com o
@@ -1438,6 +1449,25 @@ async function scenePhoto(g, scene, tiles, shownF) {
   fs.writeFileSync(dest, p.folha.toBuffer('image/png'));
   const iguais = p.fotos - p.diferentes.length;
   console.log(p.ok ? `${porMeio.length ? `${iguais} dos ${p.fotos} quadros batem com as folhas, e os outros ${porMeio.length} só diferem pelo meio ponto` : `os ${p.fotos} quadros batem com as folhas`} (cada ponto, até ${GC.TOL} de 255); a folha da foto: ${shownF(dest)}` : paint('31', `${erros.length} quadro${erros.length === 1 ? '' : 's'} diferente${erros.length === 1 ? '' : 's'} das folhas; veja ${shownF(dest)} (a foto, o quadro do Weasel e a diferença)`));
+  return p.ok;
+}
+
+// a foto da cena com esqueleto (docs/planos/foto-no-godot.md, etapa 2): cada quadro no Godot contra o quadro que o
+// Weasel desenha do .weasel, com a tolerância das peças giradas (GC.RIG_TOL, GC.RIG_LIMITE)
+async function rigPhoto(g, scene, shownF, drawing) {
+  const p = await GC.runRigPhoto(g.exe, scene, drawing.model, drawing.k);
+  if (p.erro) { console.log(paint('31', `a foto: ${p.erro}`)); for (const e of p.errs || []) console.log(paint('33', `  o Godot disse: ${e}`)); return false; }
+  console.log(`a foto no Godot${p.version ? ` ${p.version}` : ''} (com janela, num projeto temporário): ${p.fotos} quadro${p.fotos === 1 ? '' : 's'} da cena com esqueleto, comparados com os do desenho`);
+  for (const a of p.faltam) console.log(paint('31', `  a animação ${a} não está no AnimationPlayer da cena`));
+  const ruins = new Map();
+  for (const d of p.diferentes) ruins.set(d.anim, (ruins.get(d.anim) || 0) + 1);
+  for (const [k, n] of ruins) console.log(paint('31', `  ${k}: ${n} de ${p.porAnim.get(k).n} quadro${p.porAnim.get(k).n === 1 ? '' : 's'} diferente${n === 1 ? '' : 's'}`));
+  for (const d of p.diferentes.slice(0, 8)) console.log(paint('31', `  ${d.anim} ${d.f}: ${d.n} pontos diferentes, na caixa ${d.box[0]},${d.box[1]} a ${d.box[2]},${d.box[3]} do desenho`));
+  if (p.diferentes.length > 8) console.log(paint('31', `  e mais ${p.diferentes.length - 8} quadros diferentes`));
+  const pior = Math.max(0, ...[...p.porAnim.values()].map((r) => r.pior));
+  const dest = path.join(path.dirname(path.resolve(scene)), path.basename(scene).replace(/\.tscn$/i, '') + '_foto.png');
+  fs.writeFileSync(dest, p.folha.toBuffer('image/png'));
+  console.log(p.ok ? `os ${p.fotos} quadros batem com o desenho (as peças giram no Godot: um ponto pode andar 1 para os lados; no pior quadro, ${pior} ponto${pior === 1 ? '' : 's'} fora, e o limite é ${GC.RIG_LIMITE}); a folha da foto: ${shownF(dest)}` : paint('31', `${p.diferentes.length} quadro${p.diferentes.length === 1 ? '' : 's'} diferente${p.diferentes.length === 1 ? '' : 's'} do desenho; veja ${shownF(dest)} (a foto, o quadro do Weasel e a diferença)`));
   return p.ok;
 }
 

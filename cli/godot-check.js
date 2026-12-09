@@ -401,8 +401,19 @@ async function runScenePhoto(exe, scene) {
       porAnim.set(key, row);
       if (n || s.f === 0) pares.push({ s, got, want, n });
     }
-    // a folha da foto: para cada quadro diferente (até 40), a foto do Godot, o quadro do Weasel e a diferença; sem
-    // nenhum, o primeiro quadro de cada animação, como foi fotografado
+    const folha = photoSheet(pares, diferentes.length, createCanvas, 'nas folhas');
+    // um quadro em meio ponto que difere não é erro: o Godot pula uma coluna e repete outra, e o aviso do meio ponto já diz
+    return { ok: !diferentes.some((d) => !d.meio), version, fotos: shots.length, diferentes, porAnim, folha, meio: [...meio] };
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+}
+
+// a folha da foto: para cada quadro diferente (até 40), a foto do Godot, o quadro do Weasel e a diferença; sem
+// nenhum, o primeiro quadro de cada animação, como foi fotografado. pares: [{ s, got, want, n }]
+function photoSheet(pares, nDif, createCanvas, wantLabel) {
+  {
+    const diferentes = { length: nDif };
     const linhas = (diferentes.length ? pares.filter((p) => p.n) : pares).slice(0, 40), cols = diferentes.length ? 3 : 1;
     // a coluna tem pelo menos 110 pontos, para as legendas curtas caberem; num quadro diferente, o nome e a conta vão
     // numa linha em cima das três imagens
@@ -421,17 +432,98 @@ async function runScenePhoto(exe, scene) {
       if (diferentes.length) { fx.fillStyle = '#ffb4a8'; fx.fillText(`${nome}: ${p.n} ponto${p.n === 1 ? '' : 's'} diferente${p.n === 1 ? '' : 's'}`, pad, y - 4); }
       put(p.got, col0, diferentes.length ? 'no Godot' : `${p.s.anim} ${p.s.f}`, diferentes.length || !p.s.v ? '' : `(${p.s.v})`);
       if (!diferentes.length) return;
-      put(p.want, 1, 'nas folhas');
+      put(p.want, 1, wantLabel || 'no Weasel');
+      if (p.dif) { put(p.dif, 2, 'a diferença'); return; }
       const d = createCanvas(p.got.width, p.got.height), dx = d.getContext('2d'), A = p.got.getContext('2d').getImageData(0, 0, d.width, d.height).data, B = p.want.getContext('2d').getImageData(0, 0, d.width, d.height).data, D = dx.createImageData(d.width, d.height);
       for (let i = 0; i < A.length; i += 4) { const e = Math.max(Math.abs(A[i] - B[i]), Math.abs(A[i + 1] - B[i + 1]), Math.abs(A[i + 2] - B[i + 2])); D.data[i] = 255; D.data[i + 1] = D.data[i + 2] = e > TOL ? 0 : 255 - e * 20; D.data[i + 3] = 255; }
       dx.putImageData(D, 0, 0);
       put(d, 2, 'a diferença');
     });
-    // um quadro em meio ponto que difere não é erro: o Godot pula uma coluna e repete outra, e o aviso do meio ponto já diz
-    return { ok: !diferentes.some((d) => !d.meio), version, fotos: shots.length, diferentes, porAnim, folha, meio: [...meio] };
+    return folha;
+  }
+}
+
+// A foto da cena com esqueleto (rig=bones; docs/planos/foto-no-godot.md, etapa 2). A cena não tem folhas: cada foto é
+// comparada com o quadro que o Weasel desenha do .weasel (o mesmo tamanho, a mesma escala k, com a raiz no ponto raiz
+// do desenho; uma animação espelhada, virada em volta da raiz). As peças giram e esticam no Godot, então a borda muda
+// um pouco: um ponto vale quando bate (até RIG_TOL) com algum dos 9 em volta dele na foto. Um quadro só conta como
+// diferente com mais de RIG_LIMITE pontos fora. Devolve { ok, fotos, diferentes, porAnim, folha, version, erro }
+const RIG_TOL = 60;
+const RIG_LIMITE = 50;
+async function runRigPhoto(exe, scene, model, k) {
+  const { loadImage, createCanvas } = require('./runtime');
+  const W = require('./runtime').W, Gd = W.godot, S = W.scene;
+  const abs = path.resolve(scene), dirScene = path.dirname(abs);
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'weasel-foto-'));
+  try {
+    const into = path.join(tmp, 'cena'), fotos = path.join(tmp, 'fotos');
+    fs.cpSync(dirScene, into, { recursive: true, filter: (p) => !/[\\/]\.godot([\\/]|$)/.test(p) && !/\.import$/.test(p) });
+    fs.mkdirSync(fotos);
+    fs.writeFileSync(path.join(tmp, 'project.godot'), 'config_version=5\n\n[application]\nconfig/name="Weasel: a foto da cena"\n');
+    fs.writeFileSync(path.join(into, 'weasel_foto.gd'), fs.readFileSync(PHOTO_SCRIPT, 'utf8'));
+    const root = Gd.rootOf(model, { x: 0, y: 0, w: model.canvas.w, h: model.canvas.h });
+    const w = Math.max(1, Math.round(model.canvas.w * k)), h = Math.max(1, Math.round(model.canvas.h * k));
+    const list = Gd.playerAnims(model, true);
+    fs.writeFileSync(path.join(into, 'foto_lista.json'), JSON.stringify({ w, h, rx: root[0] * k, ry: root[1] * k, anims: list.map((p) => [p.name, p.anim.frames, p.anim.fps]) }));
+    const ver = spawnSync(exe, ['--version'], { encoding: 'utf8', timeout: 30000 });
+    if (ver.error) return { ok: false, erro: `não consegui abrir o Godot (${ver.error.code || ver.error.message})` };
+    const version = ((ver.stdout || '').match(/\d+\.\d+(\.\d+)?/) || ['?'])[0];
+    spawnSync(exe, ['--headless', '--path', tmp, '--import'], { encoding: 'utf8', timeout: 300000 });
+    const r = spawnSync(exe, ['--path', tmp, '-s', 'res://cena/weasel_foto.gd', '--', `res://cena/${path.basename(abs)}`, fotos], { encoding: 'utf8', timeout: 900000 });
+    const out = r.stdout || '';
+    if (!/weasel-foto: fim:/.test(out)) return { ok: false, version, erro: `o Godot ${version} não terminou a foto${r.error ? ` (${r.error.code || r.error.message})` : ''}`, errs: `${r.stderr || ''}\n${out}`.split(/\r?\n/).filter((l) => /^\s*(ERROR|SCRIPT ERROR):/.test(l)).map((l) => l.trim()).slice(0, 6) };
+    const shots = out.split(/\r?\n/).filter((l) => /^weasel-foto: \{/.test(l)).map((l) => JSON.parse(l.slice('weasel-foto: '.length)));
+    if (process.env.WEASEL_FOTO_GUARDA) { fs.cpSync(fotos, process.env.WEASEL_FOTO_GUARDA, { recursive: true }); fs.writeFileSync(path.join(process.env.WEASEL_FOTO_GUARDA, 'fotos.json'), JSON.stringify(shots)); }
+    const byName = new Map(list.map((p) => [p.name, p]));
+    const diferentes = [], porAnim = new Map(), pares = [], faltam = shots.filter((s) => s.falta).map((s) => s.anim);
+    for (const s of shots.filter((q) => !q.falta)) {
+      const p = byName.get(s.anim);
+      // o quadro do Weasel: o desenho inteiro na escala k, sem fundo, sobre o fundo da foto (espelhado em volta da raiz)
+      const img = S.renderImage(model, S.makePose(model, p.anim.name, s.f), { scale: k, transparent: true });
+      const want = createCanvas(w, h), wx = want.getContext('2d');
+      wx.fillStyle = `rgb(${FUNDO.join(',')})`;
+      wx.fillRect(0, 0, w, h);
+      if (p.flip) { wx.translate(2 * root[0] * k, 0); wx.scale(-1, 1); }
+      wx.drawImage(img, 0, 0);
+      const foto = await loadImage(fs.readFileSync(path.join(fotos, `f_${s.i}.png`)));
+      const big = createCanvas(foto.width, foto.height);
+      big.getContext('2d').drawImage(foto, 0, 0);
+      const A = big.getContext('2d').getImageData(0, 0, foto.width, foto.height).data, FW = foto.width, B = wx.getImageData(0, 0, w, h).data;
+      let n = 0, worst = 0, x0 = w, y0 = h, x1 = -1, y1 = -1;
+      const bad = new Uint8Array(w * h);
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        const i = (y * w + x) * 4;
+        let best = Infinity;
+        for (let dy = 0; dy <= 2 && best > RIG_TOL; dy++) for (let dx = 0; dx <= 2; dx++) {
+          const j = ((y + dy) * FW + x + dx) * 4;
+          const e = Math.max(Math.abs(A[j] - B[i]), Math.abs(A[j + 1] - B[i + 1]), Math.abs(A[j + 2] - B[i + 2]));
+          if (e < best) best = e;
+        }
+        if (best > RIG_TOL) { n++; bad[y * w + x] = 1; worst = Math.max(worst, best); x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+      }
+      // na folha, o quadro recortado em volta do personagem (o que o Weasel desenha, com 8 pontos a mais), e a
+      // diferença só com os pontos que ficaram fora
+      const cut = (() => { let a = w, b = h, c = -1, d = -1; const M = img.getContext('2d').getImageData(0, 0, img.width, img.height).data; for (let y = 0; y < img.height; y++) for (let x = 0; x < img.width; x++) if (M[(y * img.width + x) * 4 + 3] > 8) { const X = p.flip ? Math.round(2 * root[0] * k) - 1 - x : x; a = Math.min(a, X); b = Math.min(b, y); c = Math.max(c, X); d = Math.max(d, y); } return c < 0 ? { x: 0, y: 0, w, h } : { x: Math.max(0, a - 8), y: Math.max(0, b - 8), w: Math.min(w, c + 9) - Math.max(0, a - 8), h: Math.min(h, d + 9) - Math.max(0, b - 8) }; })();
+      const got = createCanvas(cut.w, cut.h);
+      got.getContext('2d').drawImage(foto, -1 - cut.x, -1 - cut.y);
+      const wantCut = createCanvas(cut.w, cut.h);
+      wantCut.getContext('2d').drawImage(want, -cut.x, -cut.y);
+      const dif = createCanvas(cut.w, cut.h), dfx = dif.getContext('2d'), DD = dfx.createImageData(cut.w, cut.h);
+      for (let y = 0; y < cut.h; y++) for (let x = 0; x < cut.w; x++) { const q = (y * cut.w + x) * 4, on = bad[(y + cut.y) * w + x + cut.x]; DD.data[q] = 255; DD.data[q + 1] = DD.data[q + 2] = on ? 0 : 255; DD.data[q + 3] = 255; }
+      dfx.putImageData(DD, 0, 0);
+      const row = porAnim.get(s.anim) || { n: 0, ruins: 0, pior: 0 };
+      row.n++;
+      row.pior = Math.max(row.pior, n);
+      const ruim = n > RIG_LIMITE;
+      if (ruim) { row.ruins++; diferentes.push({ anim: s.anim, f: s.f, n, worst, box: [x0, y0, x1, y1] }); }
+      porAnim.set(s.anim, row);
+      if (ruim || s.f === 0) pares.push({ s, got, want: wantCut, dif, n: ruim ? n : 0 });
+    }
+    const folha = photoSheet(pares, diferentes.length, createCanvas);
+    return { ok: !diferentes.length && !faltam.length, version, fotos: shots.length - faltam.length, diferentes, porAnim, folha, faltam, esqueleto: true };
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
 }
 
-module.exports = { findGodot, godotProject, compare, runCheck, STATES, projectOf, writeSceneScript, runSceneCheck, runScenePhoto, framesOf, TOL };
+module.exports = { findGodot, godotProject, compare, runCheck, STATES, projectOf, writeSceneScript, runSceneCheck, runScenePhoto, runRigPhoto, framesOf, TOL, RIG_TOL, RIG_LIMITE };
