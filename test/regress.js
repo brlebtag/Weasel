@@ -1367,6 +1367,14 @@ async function unseenCase() {
     lines.push(`${args.join(' ').replace(/test\/out\/_naoaparece\//g, 'DIR/')}: saída ${rv.status}`, ...(rv.stderr + rv.stdout).split(/\r?\n/).filter((l) => l && !/^\s+\d* ?\|/.test(l)).map((l) => l.replace(/test\/out\/_naoaparece\//g, 'DIR/')));
   }
   // 1.127.0 (terrenos-no-tileset.md, etapa 1): os avisos do terrain= e do match= do tile
+  // 1.128.0 (etapa 2): a linha terrain cria os 13 blocos; o caso terreno_atalho (uma linha) dá o mesmo TileSet do caso
+  // terreno (os 13 tiles à mão); e os avisos dela
+  const tsOf = (f) => { const m = W.lang.parse(fs.readFileSync(path.join(CASES, f), 'utf8'), { file: f }); return W.godot.tilesetText(m, { scale: 1, imagePath: 'x.png' }).text; };
+  lines.push(`terreno_atalho (terrain laje 0,0 solid) dá o mesmo TileSet do terreno (13 tiles à mão): ${tsOf('terreno_atalho.weasel') === tsOf('terreno.weasel')}`);
+  for (const code of ['canvas 80 48;tileset size=16;terrain chao 1,0', 'canvas 80 48;tileset size=16;terrain chao 0,0 layout=47', 'canvas 80 48;tileset size=16;tile chao_n 1,0 terrain=chao match=e;terrain chao 0,0', 'canvas 80 48;tileset size=16;tile chao_n 4,2;terrain chao 0,0', 'canvas 80 48;terrain chao 0,0']) {
+    const rv = spawnSync(process.execPath, [CLI, '-e', code, '--check'], { encoding: 'utf8', env, cwd: ROOT });
+    lines.push(`-e ${code} --check: saída ${rv.status}`, ...(rv.stderr + rv.stdout).split(/\r?\n/).filter((l) => l && !/^\s+\d* ?\|/.test(l)));
+  }
   for (const code of ['canvas 32 16;tileset size=16;rect a 0,0 32,16 c=#888;tile a 0,0 match=e', 'canvas 32 16;tileset size=16;rect a 0,0 32,16 c=#888;tile a 0,0 terrain=chao match=ne,s,leste', 'canvas 32 16;tileset size=16,8 iso;rect a 0,0 32,16 c=#888;tile a 0,0 terrain=chao match=all', 'canvas 32 16;tileset size=16;rect a 0,0 32,16 c=#888;tile a 0,0 terrain=1chao']) {
     const rv = spawnSync(process.execPath, [CLI, '-e', code, '--check'], { encoding: 'utf8', env, cwd: ROOT });
     lines.push(`-e ${code} --check: saída ${rv.status}`, ...(rv.stderr + rv.stdout).split(/\r?\n/).filter((l) => l && !/^\s+\d* ?\|/.test(l)));

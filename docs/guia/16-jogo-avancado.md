@@ -152,6 +152,18 @@ laje_so  laje_s   laje_s   laje_s   laje_s   laje_s   laje_s   laje_se
 
 O `--godot-check` do TileSet conta os blocos de cada terreno ("terreno: laje com 13 blocos").
 
+**Numa linha só: `terrain`.** Os vizinhos dos 13 blocos são sempre os mesmos. Com os blocos nessa arrumação (os 9 em volta em 3×3 e, à direita, os 4 cantos de dentro em 2×2), a linha `terrain` faz as 13 linhas `tile` de uma vez:
+
+```
+terrain laje 0,0 solid
+```
+
+- `0,0` é a célula do canto de cima à esquerda da arrumação.
+- Uma célula que já tem um `tile` ganha só o terreno, e o `tile` fica com o nome e a colisão dele. As celas de um jogo, com os 13 blocos já nomeados, só precisam de `terrain topo 0,1`.
+- Uma célula sem `tile` vira um bloco novo: `laje_no`, `laje_n`, `laje_ne`, `laje_o`, `laje`, `laje_l`, `laje_so`, `laje_s`, `laje_se` e os cantos de dentro `laje_cc_no`, `laje_cc_ne`, `laje_cc_so`, `laje_cc_se`.
+
+A ficha completa, com a tabela da arrumação, está na [referência](20-referencia.md#terrain).
+
 ### Enfeites e colisão sob medida: `auto`
 
 Numa fase, muita coisa é só enfeite (flores, pedrinhas, nuvens) e não precisa de `tile`. Com `auto`, toda célula desenhada que não tem `tile` vira um bloco **sem colisão**. E a forma do `collision=` pode ficar numa camada `guide`: ela dá o formato da colisão sem aparecer no bloco.

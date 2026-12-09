@@ -50,6 +50,22 @@ sem erros (só avisos).
 DIR/agua_front.weasel --check: saída 0
 DIR/agua_front.weasel:8:9: aviso: a forma t tem opacity=0 na linha dela, e o at muda a opacity: as duas se multiplicam, e ela nunca aparece. Tire o opacity=0 da linha e comece invisível com at 0s t.opacity=0
 sem erros (só avisos).
+terreno_atalho (terrain laje 0,0 solid) dá o mesmo TileSet do terreno (13 tiles à mão): true
+-e canvas 80 48;tileset size=16;terrain chao 1,0 --check: saída 1
+<-e>:3:14: erro: os 13 blocos não cabem: a arrumação ocupa 5 colunas e 3 linhas a partir de 1,0, e o tileset tem 5 colunas e 3 linhas
+1 erro(s).
+-e canvas 80 48;tileset size=16;terrain chao 0,0 layout=47 --check: saída 1
+<-e>:3:18: erro: layout= aceita 13 (os 9 blocos em volta e os 4 cantos de dentro)
+1 erro(s).
+-e canvas 80 48;tileset size=16;tile chao_n 1,0 terrain=chao match=e;terrain chao 0,0 --check: saída 0
+<-e>:4:1: aviso: o tile chao_n (linha 3) já tem terrain= com outros vizinhos: vale o do tile
+sem erros (só avisos).
+-e canvas 80 48;tileset size=16;tile chao_n 4,2;terrain chao 0,0 --check: saída 0
+<-e>:4:9: aviso: o bloco chao_n já existe em outra célula: a célula 1,0 ficou sem bloco (dê outro nome ao terreno, ou ponha um tile nela)
+sem erros (só avisos).
+-e canvas 80 48;terrain chao 0,0 --check: saída 1
+<-e>:2:1: erro: terrain precisa de um tileset antes (ex.: tileset size=32)
+1 erro(s).
 -e canvas 32 16;tileset size=16;rect a 0,0 32,16 c=#888;tile a 0,0 match=e --check: saída 0
 <-e>:4:12: aviso: match= vale junto com terrain= (o terreno do bloco: tile … terrain=nome match=vizinhos)
 sem erros (só avisos).

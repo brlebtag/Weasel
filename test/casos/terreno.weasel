@@ -30,7 +30,7 @@ tile laje_l 2,1 solid terrain=laje match=n,nw,w,sw,s
 tile laje_so 0,2 solid terrain=laje match=n,ne,e
 tile laje_s 1,2 solid terrain=laje match=w,nw,n,ne,e
 tile laje_se 2,2 solid terrain=laje match=w,nw,n
-tile cc_no 3,0 solid terrain=laje match=n,ne,e,se,s,sw,w
-tile cc_ne 4,0 solid terrain=laje match=n,e,se,s,sw,w,nw
-tile cc_so 3,1 solid terrain=laje match=n,ne,e,se,s,w,nw
-tile cc_se 4,1 solid terrain=laje match=n,ne,e,s,sw,w,nw
+tile laje_cc_no 3,0 solid terrain=laje match=n,ne,e,se,s,sw,w
+tile laje_cc_ne 4,0 solid terrain=laje match=n,e,se,s,sw,w,nw
+tile laje_cc_so 3,1 solid terrain=laje match=n,ne,e,se,s,w,nw
+tile laje_cc_se 4,1 solid terrain=laje match=n,ne,e,s,sw,w,nw

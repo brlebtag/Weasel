@@ -13,7 +13,7 @@ tileset  blocos de 16×16, 5 × 3 células
   laje_so        0,2 sólido
   laje_s         1,2 sólido
   laje_se        2,2 sólido
-  cc_no          3,0 sólido
-  cc_ne          4,0 sólido
-  cc_so          3,1 sólido
-  cc_se          4,1 sólido
+  laje_cc_no     3,0 sólido
+  laje_cc_ne     4,0 sólido
+  laje_cc_so     3,1 sólido
+  laje_cc_se     4,1 sólido

@@ -10,7 +10,7 @@
     bone: 'rig', cloth: 'rig', ik: 'rig', anim: 'rig', key: 'rig', event: 'rig', expr: 'rig',
     light: 'fx', ambient: 'fx',
     film: 'film', scene: 'film', shot: 'film', actor: 'film', camera: 'film', at: 'film', audio: 'film', sub: 'film', mark: 'film', mouth: 'rig',
-    box: 'game', godot: 'game', tileset: 'game', tile: 'game', point: 'game',
+    box: 'game', godot: 'game', tileset: 'game', tile: 'game', terrain: 'game', point: 'game',
     views: 'rig',
     export: 'setup',
   };
@@ -67,6 +67,7 @@
     repeat: ['if'],
     tileset: ['size'],
     tile: ['collision', 'terrain', 'match'],
+    terrain: ['layout'],
   };
   const FLAGS = {
     layer: ['guide', 'hidden', 'lock', 'lit', 'unlit', 'screen', 'front', 'floor', 'zsort', 'iso'], anim: ['once', 'loop', 'turn', 'ground'], gradient: ['linear', 'radial', 'box'], light: ['point', 'spot', 'dir'], pattern: ['hatch', 'dots', 'cross', 'noise', 'stain', 'speck', 'wood'],
@@ -79,6 +80,7 @@
     box: ['body', 'hit', 'hurt', 'rect', 'circle', 'capsule', 'off'],
     tileset: ['auto', 'iso'],
     tile: ['solid', 'oneway'],
+    terrain: ['solid', 'oneway'],
     ref: ['lock', 'hidden', 'front'],
     export: ['trim', 'frames'],
     palette: ['strict'],
@@ -129,6 +131,10 @@
   };
   // os vizinhos de um bloco no terreno (tile … terrain=nome match=vizinhos): os 4 lados e os 4 cantos, como os pontos cardeais
   const TERRAIN_SIDES = ['n', 'ne', 'e', 'se', 's', 'sw', 'w', 'nw'];
+  // os 13 blocos de sempre (a linha terrain): [coluna, linha, o fim do nome, os vizinhos]. Os 9 em volta em 3×3 e, à
+  // direita, os 4 cantos de dentro em 2×2; "-nw" é todos os vizinhos menos o nw (o canto do recorte). Conferido no Godot
+  // 4.7.2 com as celas do ZombieEscapeRoom (docs/planos/terrenos-no-tileset.md)
+  const TERRAIN_13 = [[0, 0, 'no', 'e,se,s'], [1, 0, 'n', 'w,sw,s,se,e'], [2, 0, 'ne', 'w,sw,s'], [0, 1, 'o', 'n,ne,e,se,s'], [1, 1, '', 'all'], [2, 1, 'l', 'n,nw,w,sw,s'], [0, 2, 'so', 'n,ne,e'], [1, 2, 's', 'w,nw,n,ne,e'], [2, 2, 'se', 'w,nw,n'], [3, 0, 'cc_no', '-nw'], [4, 0, 'cc_ne', '-ne'], [3, 1, 'cc_so', '-sw'], [4, 1, 'cc_se', '-se']];
   const GODOT_STRETCH = ['stretch', 'tile', 'fit'];
   const FINISHES = ['game', 'flat'];
   // art: estilos de arte (a imagem pronta pintada de outro jeito). ART_LATER = os que ainda vão chegar.
@@ -2797,6 +2803,7 @@
       }
     }
     for (const st of top) if (st.cmd === 'tile') readTile(st, st.attrs);
+    for (const st of top) if (st.cmd === 'terrain') readTerrain(st, st.attrs);
     // godot ui=: as variantes que não são estados do tipo ficam de fora do Godot; o tileset ganha do ui=
     if (m.godot && m.godot.ui) {
       const g = m.godot, U = GODOT_UI[g.ui], st = top.find((s) => s.cmd === 'godot' && s.line === g.line), at = st ? [st.cmdTok.from, st.cmdTok.to] : [0, 0];
@@ -3047,6 +3054,47 @@
       }
       info(st, { tile: t, tileset: T });
       T.tiles.push(t);
+    }
+
+    // terrain nome coluna,linha: os 13 blocos de sempre de um terreno, de uma vez (docs/planos/terrenos-no-tileset.md,
+    // etapa 2). A arrumação começa na célula dada (o canto de cima à esquerda): os 9 em volta em 3×3 e, à direita, os
+    // 4 cantos de dentro em 2×2, cada um com o recorte no canto do nome. A célula com tile ganha o terreno (o tile
+    // continua com o nome e a colisão dele); a célula sem tile vira um bloco novo, nome_no, nome_n… e nome_cc_no…
+    function readTerrain(st, A) {
+      const T = m.tileset;
+      if (!T) { err(st.line, 'terrain precisa de um tileset antes (ex.: tileset size=32)', st.cmdTok.from, st.cmdTok.to); return; }
+      if (T.iso) { err(st.line, 'terrain ainda não vale no tileset iso: os vizinhos do losango são outros', st.cmdTok.from, st.cmdTok.to, 'warn'); return; }
+      const name = ident(st, st.pos[0], 'do terreno');
+      if (!name) return;
+      let cell = null, solid = false, oneway = false;
+      for (const f of st.pos.slice(1)) {
+        if (f.text === 'solid') solid = true;
+        else if (f.text === 'oneway') oneway = true;
+        else if (!cell) cell = f;
+        else err(st.line, `valor solto "${f.text}"`, f.from, f.to, 'warn');
+      }
+      const v = cell ? nums(cell.text) : [];
+      if (v.length !== 2 || v.some((x) => isNaN(x) || x < 0 || x % 1)) { err(st.line, 'use: terrain nome coluna,linha [solid] [oneway] (a célula do canto de cima à esquerda dos 13 blocos)', cell ? cell.from : st.cmdTok.from, cell ? cell.to : st.cmdTok.to); return; }
+      if (A.has('layout') && A.get('layout').text !== '13') { bad(st, A.get('layout'), 'layout= aceita 13 (os 9 blocos em volta e os 4 cantos de dentro)'); return; }
+      const [c0, r0] = v;
+      if (c0 + 4 >= T.cols || r0 + 2 >= T.rows) { err(st.line, `os 13 blocos não cabem: a arrumação ocupa 5 colunas e 3 linhas a partir de ${c0},${r0}, e o tileset tem ${T.cols} colunas e ${T.rows} linhas`, cell.from, cell.to); return; }
+      if (!T.terrains) T.terrains = [];
+      if (!T.terrains.includes(name)) T.terrains.push(name);
+      const all = new Set(TERRAIN_SIDES), but = (x) => TERRAIN_SIDES.filter((s) => s !== x);
+      for (const [dx, dy, suf, match] of TERRAIN_13) {
+        const col = c0 + dx, row = r0 + dy, bits = match === 'all' ? [...all] : match.startsWith('-') ? but(match.slice(1)) : match.split(',');
+        const want = { name, bits: TERRAIN_SIDES.filter((s) => bits.includes(s)) };
+        const t = T.tiles.find((o) => o.col === col && o.row === row);
+        if (t) {
+          if (!t.terrain) t.terrain = want;
+          else if (t.terrain.name !== want.name || t.terrain.bits.join() !== want.bits.join()) err(st.line, `o tile ${t.name} (linha ${t.line + 1}) já tem terrain= com outros vizinhos: vale o do tile`, st.cmdTok.from, st.cmdTok.to, 'warn');
+          continue;
+        }
+        const tn = suf ? `${name}_${suf}` : name;
+        if (T.tiles.some((o) => o.name === tn)) { err(st.line, `o bloco ${tn} já existe em outra célula: a célula ${col},${row} ficou sem bloco (dê outro nome ao terreno, ou ponha um tile nela)`, st.pos[0].from, st.pos[0].to, 'warn'); continue; }
+        T.tiles.push({ name: tn, col, row, solid: solid || oneway, oneway, collision: null, line: st.line, terrain: want });
+      }
+      info(st, { tileset: T });
     }
 
     // propriedades animadas: forma.opacity / forma.c / forma.shape / camada.show ...

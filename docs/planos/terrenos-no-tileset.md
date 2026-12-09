@@ -1,6 +1,6 @@
 # Os terrenos do Godot no tileset: a borda certa sozinha
 
-**Situação:** etapa 1 feita na 1.127.0 (09/12/2026, veja "Como ficou a etapa 1"); as etapas 2, 3 e 4 esperam você.
+**Situação:** etapa 1 feita na 1.127.0 e etapa 2 na 1.128.0 (09/12/2026, veja "Como ficou"); as etapas 3 e 4 esperam você.
 
 **Origem:** escrito pelo Claude no Weasel, a partir de um vídeo sobre fazer um jogo 2.5D com agentes de IA (no estilo de Don't Starve). No vídeo, a passagem de um piso para outro foi uma das partes que mais deu trabalho, e o mesmo trabalho aparece nas celas do ZombieEscapeRoom.
 
@@ -90,3 +90,27 @@ terrain_set_0/terrain_0/color = Color(0.4, 0.8, 0.3, 1)
   - também mudaram a referência do `tile`, a ajuda F1, o README e a skill do repositório.
 - **Para o jogo:** as celas ganham `terrain=topo match=…` nos 13 blocos do topo; os vizinhos de cada um estão na cópia em `.claude/prototipos/terreno/celas/celas.weasel`. Essa troca é do jogo, não do Weasel.
 - **O que falta:** a etapa 2 (o atalho para os 13 blocos), a etapa 3 (as combinações de vizinhos que faltam e a mancha pintada no `--godot-check`) e a etapa 4 (os blocos de passagem, com protótipo).
+
+## Como ficou a etapa 2 (1.128.0, 09/12/2026)
+
+- **A linha:** `terrain nome coluna,linha [solid] [oneway] [layout=13]`, uma instrução nova ([js/lang.js](../../js/lang.js), `readTerrain` e a tabela `TERRAIN_13`). Ela faz o mesmo que as 13 linhas `tile … terrain= match=` da etapa 1.
+- **Diferente do planejado:** a célula é a do canto de cima à esquerda da arrumação, e não a do bloco do meio. É a mesma conta do `tile` (a célula de um bloco), e nas celas fica `terrain topo 0,1`, a célula do `topo_no`.
+- **A arrumação:** os 9 em volta em 3×3 e, à direita, os 4 cantos de dentro em 2×2, como nas celas do ZombieEscapeRoom. A referência mostra a tabela, com os nomes.
+- **Com e sem `tile`:**
+  - uma célula com `tile` ganha só o terreno, e o `tile` fica com o nome e a colisão dele;
+  - uma célula sem `tile` vira um bloco novo (`nome_no`, `nome_n`… `nome_cc_se`), com o `solid` ou o `oneway` da linha.
+- **Os avisos e erros:**
+  - os 13 blocos que não cabem no tileset (erro);
+  - um `layout=` que não é 13 (erro);
+  - o `tile` que já tem outro `terrain=` ou `match=` (aviso: vale o do `tile`);
+  - o nome de um bloco novo que já é de outro bloco (aviso: a célula fica sem bloco);
+  - a linha sem `tileset` (erro) e o tileset `iso` (aviso).
+- **Conferido:**
+  - **As celas do jogo** (numa cópia), com só a linha `terrain topo 0,1` no lugar das 13 linhas `match=`: o `.tres` saiu idêntico, byte a byte, ao da etapa 1, que já tinha sido pintado no Godot.
+  - **O caso novo** [test/casos/terreno_atalho.weasel](../../test/casos/terreno_atalho.weasel) (a laje, sem nenhum `tile`, com `terrain laje 0,0 solid`): o TileSet saiu igual ao do caso `terreno`, que escreve os 13 tiles à mão (os cantos de dentro dele foram renomeados para `laje_cc_…`, para os nomes baterem). O teste `_naoaparece` confere isso a cada `npm test`.
+  - **No Godot 4.7.2,** o pincel de terreno pintou o anel de 8 por 6 com os blocos criados, sem nenhuma célula vazia e com os cantos de dentro no lugar.
+- **O guia:**
+  - o capítulo 16 ganhou "Numa linha só: `terrain`";
+  - a referência ganhou a ficha do `terrain`;
+  - também mudaram a ajuda F1, o README e a skill do repositório.
+- **O que falta:** a etapa 3 (as combinações de vizinhos que faltam e a mancha pintada no `--godot-check`) e a etapa 4 (os blocos de passagem, com protótipo).

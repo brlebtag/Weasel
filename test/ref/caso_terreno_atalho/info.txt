@@ -1,0 +1,19 @@
+canvas   80 × 48, fundo transparente
+camadas  1
+  blocos           9 item(ns)
+formas   9
+animações nenhuma
+tileset  blocos de 16×16, 5 × 3 células
+  laje_no        0,0 sólido
+  laje_n         1,0 sólido
+  laje_ne        2,0 sólido
+  laje_o         0,1 sólido
+  laje           1,1 sólido
+  laje_l         2,1 sólido
+  laje_so        0,2 sólido
+  laje_s         1,2 sólido
+  laje_se        2,2 sólido
+  laje_cc_no     3,0 sólido
+  laje_cc_ne     4,0 sólido
+  laje_cc_so     3,1 sólido
+  laje_cc_se     4,1 sólido

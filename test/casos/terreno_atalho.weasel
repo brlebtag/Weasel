@@ -1,0 +1,23 @@
+# Caso de teste da linha terrain (1.128.0, docs/planos/terrenos-no-tileset.md, etapa 2): a mesma laje do caso terreno,
+# sem nenhum tile. A linha terrain laje 0,0 solid cria os 13 blocos de uma vez (laje_no, laje_n… laje, e os cantos de
+# dentro laje_cc_no…), com os vizinhos de sempre. O TileSet sai igual ao do caso terreno, que escreve os 13 tiles à mão
+# (o teste _naoaparece compara os dois).
+canvas 80 48 bg=none
+palette ink=#1c1c22 line=2 laje=#5a5a66 vao=#2a2a30
+
+tileset size=16
+
+layer blocos
+# a laje 3×3: o contorno fica só na borda de fora
+rect laje3 0,0 48,48 c=laje ink=line
+# os cantos de dentro: a laje inteira, com o recorte (o vão) no canto do nome
+rect cc_no_b 48,0 16,16 c=laje
+rect cc_no_v 48,0 6,6 c=vao ink=line
+rect cc_ne_b 64,0 16,16 c=laje
+rect cc_ne_v 74,0 6,6 c=vao ink=line
+rect cc_so_b 48,16 16,16 c=laje
+rect cc_so_v 48,26 6,6 c=vao ink=line
+rect cc_se_b 64,16 16,16 c=laje
+rect cc_se_v 74,26 6,6 c=vao ink=line
+
+terrain laje 0,0 solid

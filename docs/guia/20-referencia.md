@@ -86,6 +86,7 @@ São 49 comandos, na ordem deste capítulo.
 | [`views`](#views) | a câmera das três vistas: o quanto ela olha de cima | Jogo |
 | [`tileset`](#tileset) | divide o desenho em blocos para montar fases | Jogo |
 | [`tile`](#tile) | um bloco do `tileset`, com nome e colisão | Jogo |
+| [`terrain`](#terrain) | os 13 blocos de um terreno do Godot, de uma vez | Jogo |
 | [`expr`](#expr) | uma expressão do personagem (feliz, bravo…) para o filme | Expressões e bocas |
 | [`mouth`](#mouth) | as bocas do lip sync, da A à H e a X | Expressões e bocas |
 | [`film`](#film) | faz do arquivo um filme | Filme |
@@ -3028,6 +3029,51 @@ tile enfeite 3,0
 - `terrain=` ainda não vale no tileset `iso` (aviso).
 
 **Para aprender:** [Tileset: blocos para montar fases](16-jogo-avancado.md#tileset-blocos-para-montar-fases).
+
+### `terrain`
+
+Os 13 blocos de sempre de um terreno do Godot, de uma vez: os 9 em volta (os 4 cantos, as 4 bordas e o meio) e os 4 cantos de dentro. Cada um ganha o `terrain=` e o `match=` dele, como se fossem 13 linhas [`tile`](#tile).
+
+```
+terrain nome coluna,linha [solid] [oneway] [layout=13]
+```
+
+<!-- conferir -->
+```weasel
+canvas 80 48 bg=none
+tileset size=16
+rect laje 0,0 48,48 c=#5a5a66
+rect cantos 48,0 32,32 c=#5a5a66
+# os 13 blocos da laje, a partir da coluna 0, linha 0
+terrain laje 0,0 solid
+```
+
+A arrumação começa na célula dada, no canto de cima à esquerda:
+
+```
+coluna:  +0       +1       +2       +3          +4
+linha +0 nome_no  nome_n   nome_ne  nome_cc_no  nome_cc_ne
+linha +1 nome_o   nome     nome_l   nome_cc_so  nome_cc_se
+linha +2 nome_so  nome_s   nome_se
+```
+
+Os cantos de dentro (`cc`) têm o recorte no canto do nome: o `nome_cc_no` continua para todos os lados menos o `nw`.
+
+| Opção | O que faz | Valores | Padrão | Anima? |
+|---|---|---|---|---|
+| o nome | o nome do terreno, e o começo do nome de cada bloco | um nome (letras, números e `_`) | obrigatório | não |
+| a célula `coluna,linha` | onde começa a arrumação (o canto de cima à esquerda); ela ocupa 5 colunas e 3 linhas | dois números inteiros, 0 ou mais | obrigatório | não |
+| `solid` | os blocos que a linha cria colidem no quadrado inteiro | palavra solta | sem colisão | não |
+| `oneway` | os blocos que a linha cria colidem só por cima | palavra solta | desligado | não |
+| `layout=` | a arrumação | `13` | `13` | não |
+
+**Cuidado:**
+- Uma célula que já tem um `tile` ganha só o terreno: o `tile` continua com o nome e a colisão dele. Assim, `terrain topo 0,1` serve para os 13 blocos que já têm nome. Se o `tile` já tem outro `terrain=` ou outro `match=`, vale o do `tile` (aviso).
+- Uma célula sem `tile` vira um bloco novo, com o nome da tabela acima e o `solid`/`oneway` da linha. Se o nome já é de outro bloco, a célula fica sem bloco (aviso).
+- Os 13 blocos precisam caber no tileset (erro).
+- Ainda não vale no tileset `iso` (aviso).
+
+**Para aprender:** [Bordas e cantos sozinhos: os terrenos](16-jogo-avancado.md#bordas-e-cantos-sozinhos-os-terrenos-terrain).
 
 ## Expressões e bocas
 
