@@ -1375,6 +1375,16 @@ async function unseenCase() {
     const rv = spawnSync(process.execPath, [CLI, '-e', code, '--check'], { encoding: 'utf8', env, cwd: ROOT });
     lines.push(`-e ${code} --check: saída ${rv.status}`, ...(rv.stderr + rv.stdout).split(/\r?\n/).filter((l) => l && !/^\s+\d* ?\|/.test(l)));
   }
+  // 1.133.0 (pose-com-ik.md): a conta de dois ossos do ik, separada para o Alt+arrasto do editor (W.scene.ik2). Gira a
+  // raiz em volta de H e o meio em volta do novo K: a ponta chega ao alvo; longe demais, estica na direção dele
+  {
+    const rot = (p, c, a) => [c[0] + (p[0] - c[0]) * Math.cos(a) - (p[1] - c[1]) * Math.sin(a), c[1] + (p[0] - c[0]) * Math.sin(a) + (p[1] - c[1]) * Math.cos(a)];
+    const H = [60, 40], K = [60, 90], T = [60, 140];
+    for (const [G, bend] of [[[110, 100], 1], [[110, 100], -1], [[30, 60], 1], [[200, 40], 1]]) {
+      const r = W.scene.ik2(H, K, T, G, bend), K1 = rot(K, H, r.da), T1 = rot(rot(T, H, r.da), K1, r.db);
+      lines.push(`ik2 alvo ${G} bend=${bend}: a ponta em ${T1.map((v) => v.toFixed(2))}, o meio em ${K1.map((v) => v.toFixed(2))}`);
+    }
+  }
   // 1.128.0 (etapa 2): a linha terrain cria os 13 blocos; o caso terreno_atalho (uma linha) dá o mesmo TileSet do caso
   // terreno (os 13 tiles à mão); e os avisos dela
   const tsOf = (f) => { const m = W.lang.parse(fs.readFileSync(path.join(CASES, f), 'utf8'), { file: f }); return W.godot.tilesetText(m, { scale: 1, imagePath: 'x.png' }).text; };

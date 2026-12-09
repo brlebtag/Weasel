@@ -3016,6 +3016,8 @@
     if (tip && st.model.bones.has(tip.target)) { hint(`A ponta do ik ${tip.name} segue o alvo: ${test ? `o teste move ${tip.target}` : `a key vai para ${tip.target}`}.`, 2400); hb = { bone: tip.target, mode: 'move' }; if (test) st.bt.sel = tip.target; }
     const m = st.model, b = m.bones.get(hb.bone), pose = currentPose(), wm = pose.bones.get(b.name), parent = b.parent ? pose.bones.get(b.parent) : null;
     const common = { bone: b.name, mode: hb.mode, p: bonePt(pose, b), flip: M.det(wm) < 0, start: toCanvas(e), cx: e.clientX, parentInv: parent ? M.invert(parent) : null };
+    // Alt+arrastar a bolinha: o braço vem junto (o pai e o avô giram), só em 2D
+    if (e.altKey && hb.mode === 'move' && !posing3() && !(test && viewsTest())) { startReach(b, pose, common, e, test); return; }
     // posar nas três vistas: começa um teste de um osso só, escrito ao soltar
     const p3 = !test && posing3();
     // só nesta vista (docs/planos/posar-em-3d.md, etapa 4): o arraste escreve em 2D, numa key … view= da vista
@@ -3049,6 +3051,59 @@
     const v0 = s ? s.a.v.map((x, k) => x + (s.b.v[k] - x) * s.t) : [0, 0, 0, 1, 1];
     st.pose = Object.assign(common, { v0, anim: an.name, frame: f, key: 'pose' + Date.now() });
   }
+  // Alt+arrastar a bolinha de um osso com pai e avô (a mão de um braço de três ossos): o avô e o pai giram para a
+  // bolinha chegar ao mouse, com a conta do ik (S.ik2), e o meio dobra para o mesmo lado de antes. Longe demais, o braço
+  // estica na direção do mouse. Alt+Shift: só o pai gira, para a bolinha apontar para o mouse (mirar). Escreve na key
+  // do quadro só o giro desses ossos, num gesto só (um Ctrl+Z); no Testar ossos, só na tela (docs/planos/pose-com-ik.md)
+  function startReach(b, pose, common, e, test) {
+    const m = st.model, one = e.shiftKey, B = b.parent ? m.bones.get(b.parent) : null, A = !one && B && B.parent ? m.bones.get(B.parent) : null;
+    if (!B || (!one && !A)) {
+      hint(`Alt+arrastar a bolinha de ${b.name} gira ${one ? 'o pai dele' : 'o pai e o avô dele'}, e ${b.name} não tem ${B ? 'avô (use Alt+Shift: só o pai gira)' : 'pai'}. Sem o Alt, a bolinha move o osso.`, 3600);
+      draw();
+      return;
+    }
+    const chain = A ? [A, B] : [B], ik = m.iks.find((k) => [b, ...chain].some((x) => k.bones.includes(x.name)));
+    if (ik) { hint(`${b.name} está no ik ${ik.name}: quem gira esses ossos é ele (${ik.target ? `mexa no alvo, ${ik.target}` : 'o pé fica no chão'}).`, 3600); draw(); return; }
+    const an = test ? null : m.animMap.get(st.anim);
+    if (!test && !an) { draw(); return; }
+    // o valor de cada osso no quadro: o do teste, ou o do meio do caminho entre as key
+    const val = (n) => {
+      if (test) return testVals(n).v;
+      const sg = W.geom.segment(an.tracks.get(n), st.frame, an.frames, an.loop);
+      return sg ? sg.a.v.map((x, k) => x + (sg.b.v[k] - x) * sg.t) : [0, 0, 0, 1, 1];
+    };
+    // num pai espelhado (escala negativa), girar o filho para um lado gira o desenho para o outro (como no ikVals)
+    const sign = (n) => { const mm = n ? pose.bones.get(n) : null; return mm && M.det(mm) < 0 ? -1 : 1; };
+    const H = A ? bonePt(pose, A) : null, K = bonePt(pose, B), T = bonePt(pose, b);
+    let bend = 1;
+    if (A) { const side = (K[0] - H[0]) * (T[1] - H[1]) - (K[1] - H[1]) * (T[0] - H[0]); bend = side < 0 ? -1 : 1; }
+    const reach = { A, B, H, K, T, bend, v0: new Map(chain.map((x) => [x.name, val(x.name).slice()])), sign: new Map(chain.map((x) => [x.name, sign(x.parent)])) };
+    hint(A ? `Puxando ${b.name}: ${A.name} e ${B.name} giram (Alt+Shift: só ${B.name}).` : `Mirando: ${B.name} gira para ${b.name} apontar para o mouse.`, 2400);
+    st.pose = Object.assign(common, { reach, moved: false }, test ? { test: true } : { anim: an.name, frame: st.frame, key: 'pose' + Date.now() });
+    draw();
+  }
+  function moveReach(d, x, y) {
+    const r = d.reach, deg = 180 / Math.PI, ang = (p, q) => Math.atan2(q[1] - p[1], q[0] - p[0]);
+    let turns;
+    if (r.A) {
+      const ik = S.ik2(r.H, r.K, r.T, [x, y], r.bend);
+      if (!ik) return;
+      turns = [[r.A.name, ik.da], [r.B.name, ik.db]];
+    } else {
+      if (Math.hypot(x - r.K[0], y - r.K[1]) < 1e-6) return;
+      let da = ang(r.K, [x, y]) - ang(r.K, r.T);
+      while (da > Math.PI) da -= 2 * Math.PI;
+      while (da < -Math.PI) da += 2 * Math.PI;
+      turns = [[r.B.name, da]];
+    }
+    d.moved = true;
+    for (const [n, da] of turns) {
+      const v = r.v0.get(n).slice();
+      v[2] += da * deg * r.sign.get(n);
+      if (d.test) setTest(n, { v });
+      else writeKey(d, v, n);
+    }
+  }
   // três vistas, Testar ossos: arrastar a alça de um osso muda os valores da animação base, em 3D. A bolinha anda no
   // plano da vista que o player mostra (de lado, para a frente e para trás: osso.z=), contado na direção do pai; a
   // ponta da haste gira em volta do eixo que aponta para a câmera: de frente e de costas, o giro; de lado, o pitch.
@@ -3074,6 +3129,7 @@
   }
   function movePose(e) {
     const d = st.pose, [x, y] = toCanvas(e);
+    if (d.reach) { moveReach(d, x, y); return; }
     const v = d.v0.slice(), q = d.vt;
     // o anel do yaw: um pixel da tela para o lado, um grau (Shift: de 15 em 15)
     if (d.mode === 'yaw') {
@@ -3122,10 +3178,10 @@
     if (d.test) { d.moved = true; setTest(d.bone, { v }); return; }
     writeKey(d, v);
   }
-  // escreve osso=dx,dy,rot[,sx,sy] na key do quadro (troca o valor, acrescenta o osso ou cria a linha)
-  function writeKey(d, v) {
+  // escreve osso=dx,dy,rot[,sx,sy] na key do quadro (name: outro osso que não o do arrasto; troca o valor, acrescenta o osso ou cria a linha)
+  function writeKey(d, v, name) {
     const f1 = (n) => String(Number(n.toFixed(1))), f3 = (n) => String(Number(n.toFixed(3)));
-    writeKeyPart(d, d.bone, [f1(v[0]), f1(v[1]), f1(v[2])].concat(v[3] !== 1 || v[4] !== 1 ? [f3(v[3]), f3(v[4])] : []).join(','));
+    writeKeyPart(d, name || d.bone, [f1(v[0]), f1(v[1]), f1(v[2])].concat(v[3] !== 1 || v[4] !== 1 ? [f3(v[3]), f3(v[4])] : []).join(','));
   }
   // escreve nome=valor na linha key do quadro d.frame da anim d.anim: troca o valor, se o nome já está nela; senão,
   // põe no fim da linha; sem a linha, cria uma, na ordem dos quadros. nome é um osso (osso=dx,dy,giro) ou uma parte

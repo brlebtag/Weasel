@@ -142,6 +142,7 @@
       { k: 'Shift ao esticar', d: 'estica por igual (mantém a proporção)', w: 'Testar ossos' },
       { k: 'clicar de novo no mesmo lugar', d: 'pega o osso de baixo, quando as alças estão uma em cima da outra', w: 'Testar ossos' },
       { k: 'duplo clique numa alça', d: 'volta o osso como estava', w: 'Testar ossos' },
+      { k: 'Alt ao arrastar a bolinha de um osso', d: 'puxa o braço: o pai e o avô do osso giram para a bolinha chegar ao mouse, e o meio dobra para o mesmo lado (Alt+Shift: só o pai gira, mirando)', w: 'Testar ossos, e posar com Exibir › Ossos' },
       { k: 'arrastar a bolinha de um osso', d: 'move o osso no plano da vista: de lado, para a frente e para trás (o z); a ponta da haste gira o pitch de lado e o giro de frente e de costas', w: 'Testar ossos, nas três vistas' },
       { k: 'clique numa forma', d: 'diz a que osso ela segue e acende o que vai com ele; de novo no mesmo lugar, a forma de baixo', w: 'Testar ossos' },
       { k: 'Esc', d: 'zera o teste (todos os ossos voltam)', w: 'Testar ossos' },

@@ -164,6 +164,7 @@ As duas caixinhas no pé da barra de ferramentas: a cor de dentro (preenchimento
 | `Shift ao esticar` | estica por igual (mantém a proporção) | Testar ossos |
 | `clicar de novo no mesmo lugar` | pega o osso de baixo, quando as alças estão uma em cima da outra | Testar ossos |
 | `duplo clique numa alça` | volta o osso como estava | Testar ossos |
+| `Alt ao arrastar a bolinha de um osso` | puxa o braço: o pai e o avô do osso giram para a bolinha chegar ao mouse, e o meio dobra para o mesmo lado (Alt+Shift: só o pai gira, mirando) | Testar ossos, e posar com Exibir › Ossos |
 | `arrastar a bolinha de um osso` | move o osso no plano da vista: de lado, para a frente e para trás (o z); a ponta da haste gira o pitch de lado e o giro de frente e de costas | Testar ossos, nas três vistas |
 | `clique numa forma` | diz a que osso ela segue e acende o que vai com ele; de novo no mesmo lugar, a forma de baixo | Testar ossos |
 | `Esc` | zera o teste (todos os ossos voltam) | Testar ossos |

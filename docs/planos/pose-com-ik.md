@@ -1,6 +1,6 @@
 # Pose com IK no editor: arrastar a mão e o braço vir junto
 
-**Situação:** proposta (09/12/2026); esperando você.
+**Situação:** o Alt+arrasto no editor feito na 1.133.0 (09/12/2026, veja "Como ficou a primeira parte"); o `--reach` da linha de comando espera você.
 
 **Origem:** escrito pelo Claude no Weasel, comparando com a página de apresentação do Spine (`spine-in-depth`). O Spine tem uma ferramenta de pose que usa IK em vários ossos: você arrasta a mão, e o braço inteiro acompanha.
 
@@ -44,3 +44,23 @@ As conferências desta conversa mostram o mesmo trabalho:
 2. **O `--reach` na linha de comando:** agora ou depois? Recomendo junto, numa etapa à parte. É o que me ajudaria nas poses do jogo, que eu faço pela linha de comando.
 3. **A ordem:** primeiro a conta de dois ossos separada do `ikVals`, conferida contra o `ik` do arquivo (os mesmos giros para o mesmo alvo); depois o editor; depois o `--reach`. Cada uma uma versão.
 4. **Um protótipo antes?** A conta já existe no Weasel. Recomendo começar direto e conferir no editor com o soldado e o Carcereiro.
+
+## Como ficou a primeira parte (1.133.0, 09/12/2026)
+
+- **A conta de dois ossos** saiu do `ikVals` para uma função própria, `W.scene.ik2`, em [js/scene.js](../../js/scene.js). O `ik` do arquivo passou a usá-la sem mudar nada: os testes com `ik` e os exemplos do guia saem iguais. O teste `_naoaparece` confere a conta: a ponta chega ao alvo, com o meio dobrando para um lado ou para o outro, e longe demais estica na direção dele.
+- **O Alt+arrasto no editor** ([js/app.js](../../js/app.js), `startReach` e `moveReach`), como o plano propunha:
+  - a bolinha de um osso com pai e avô: o avô e o pai giram para ela chegar ao mouse, e o meio dobra para o mesmo lado de antes;
+  - longe demais, o braço estica na direção do mouse;
+  - **Alt+Shift**: só o pai gira, mirando;
+  - a `key` do quadro ganha o giro dos dois ossos, na mesma linha, e um Ctrl+Z desfaz o gesto inteiro;
+  - também vale no **Testar ossos** (só na tela), o que o plano não dizia;
+  - ficam de fora, com um aviso na barra: os ossos de um `ik` do arquivo, um osso sem pai ou sem avô, e as três vistas.
+- **Num pai espelhado** (escala negativa), o giro troca de sinal, como no `ikVals`. Conferido fora do editor: a mão chega ao alvo e o cotovelo fica do mesmo lado.
+- **Conferido no editor**, com um braço de três ossos:
+  - a mão parou onde o mouse soltou (menos de 1 pixel de diferença na tela), e o código ficou com `key 0 cotovelo=0,0,-19.7 ombro=0,0,-28`;
+  - o Ctrl+Z voltou os dois de uma vez;
+  - longe demais, o cotovelo ficou em 0 (o braço reto);
+  - com Alt+Shift, só o cotovelo mudou;
+  - no Testar ossos, a mão foi ao mouse e o código não mudou.
+- **O guia:** o capítulo 23 ganhou "Puxar o braço com Alt", com um braço para treinar. Também mudaram a tabela de atalhos, a ajuda F1, o README e a skill do repositório.
+- **O que falta:** o `--reach` na linha de comando (item 4), numa versão à parte, esperando o seu "pode fazer".

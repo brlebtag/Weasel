@@ -60,6 +60,10 @@ a curva do CSS: ease(0.5) = 0.8024, ease-in(0.5) = 0.3154, ease-in-out(0.5) = 0.
 -e canvas 60 20;bone b pivot=10,10;anim a frames=4;key 0 b=0 ease=suave;key 3 b=10 --check: saída 1
 <-e>:4:11: erro: ease desconhecido "suave" (use smooth, linear, in, out, step, back, ou quatro números como no cubic-bezier do CSS: ease=0.6,0,0.2,1)
 1 erro(s).
+ik2 alvo 110,100 bend=1: a ponta em 110.00,100.00, o meio em 108.99,50.01
+ik2 alvo 110,100 bend=-1: a ponta em 110.00,100.00, o meio em 61.01,89.99
+ik2 alvo 30,60 bend=1: a ponta em 30.00,60.00, o meio em 70.87,88.80
+ik2 alvo 200,40 bend=1: a ponta em 160.00,40.00, o meio em 110.00,40.00
 terreno_atalho (terrain laje 0,0 solid) dá o mesmo TileSet do terreno (13 tiles à mão): true
 -e canvas 80 48;tileset size=16;terrain chao 1,0 --check: saída 1
 <-e>:3:14: erro: os 13 blocos não cabem: a arrumação ocupa 5 colunas e 3 linhas a partir de 1,0, e o tileset tem 5 colunas e 3 linhas

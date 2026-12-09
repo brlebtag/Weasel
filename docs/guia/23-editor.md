@@ -602,6 +602,7 @@ Na janela **Exportar**:
 
 - arrastar a **ponta da haste** gira o osso em volta do pivô;
 - arrastar a **bolinha** move o osso (o `dx,dy`). Num osso filho, o deslocamento é medido na direção do pai, como em qualquer `key`;
+- **Alt**+arrastar a **bolinha** de um osso que tem pai e avô (a mão de um braço de três ossos) **puxa o braço**: o avô e o pai giram para a bolinha chegar ao mouse, como num [`ik`](08-ossos.md#ik-nos-ossos-ik), mas só nesta `key`. Veja [Puxar o braço com Alt](#puxar-o-braço-com-alt);
 - se o quadro já tem uma linha `key`, o editor troca só o valor daquele osso nela (ou acrescenta o osso no fim da linha). Se não tem, cria a linha, na ordem dos quadros;
 - os números saem com uma casa decimal. A escala (`sx,sy`) fica como estava: arrastar não estica;
 - com o player tocando, não dá para arrastar os ossos. **Ctrl+Z** desfaz, e **Exibir › Papel vegetal** mostra os quadros vizinhos enquanto você posa.
@@ -632,6 +633,41 @@ key 0 braco=0,0,0
 6. Toque a animação: o braço sobe até o quadro 12 e volta, porque o loop leva de volta para a `key 0`.
 
 **O `ik` no desenho** ([capítulo 8](08-ossos.md#ik-nos-ossos-ik)): a raiz e o meio de um `ik` não giram arrastando a bolinha, porque quem os gira é o `ik`; mexa no alvo ou no corpo. Arrastar a bolinha da ponta move o **alvo** (`target=`): o editor escreve a `key` do osso alvo naquele quadro, e a ponta vai junto. Com `foot=`, a ponta fica no chão, e a bolinha dela não arrasta (para animar o pé, use `target=` com um osso de alvo). A haste da ponta ainda gira o pé ou a mão.
+
+### Puxar o braço com Alt
+
+Para pôr a mão num lugar (no cabo da arma, na maçaneta, na cintura), girar o ombro e depois o cotovelo dá muitas voltas. Com **Alt**, você arrasta a mão, e o braço vem junto:
+
+- **Alt**+arrastar a **bolinha** de um osso que tem pai e avô (a `mao`, filha do `cotovelo`, filho do `ombro`): o `ombro` e o `cotovelo` giram para a bolinha da mão chegar ao mouse. A conta é a mesma do [`ik`](08-ossos.md#ik-nos-ossos-ik).
+- O cotovelo dobra para o **mesmo lado** de antes do arrasto, para o braço não virar de repente. Longe demais, o braço estica até onde alcança, na direção do mouse.
+- **Alt+Shift**: só o pai gira, para a bolinha apontar para o mouse, como mirar.
+- Ao soltar, a `key` do quadro tem o giro dos dois ossos, como se você tivesse girado um por um. O arquivo **não ganha nenhum `ik`**, e um **Ctrl+Z** desfaz o gesto inteiro.
+- No **Testar ossos**, o mesmo gesto mexe só na tela.
+- Fica de fora: os ossos de um `ik` do arquivo (quem os gira é o `ik`), as [três vistas](17-jogo-tres-vistas.md#posar-nas-três-vistas) e correntes de mais de dois ossos.
+
+Para treinar, cole este braço num arquivo novo:
+
+<!-- conferir -->
+```weasel
+canvas 200 200 bg=#f4efe6
+palette ink=#2b2a33 line=4 pele=#ffcf9e
+
+bone ombro pivot=60,40
+bone cotovelo pivot=60,90 parent=ombro
+bone mao pivot=60,140 parent=cotovelo
+
+line braco c=#4a90d9 w=12 bone=ombro : 60,40 60,90
+line antebraco c=pele w=10 bone=cotovelo : 60,90 60,140
+ellipse punho 60,140 9 c=pele ink=line bone=mao
+
+anim pega frames=12
+key 0 cotovelo=0,0,-20
+```
+
+1. Ligue **Exibir › Ossos**, escolha a animação `pega` no player e deixe-a pausada no quadro 0.
+2. Segure **Alt** e arraste a bolinha da `mao` para a direita e para cima. O ombro e o cotovelo giram juntos, e a mão segue o mouse.
+3. Olhe o código: a `key 0` ficou com os dois giros, algo como `key 0 cotovelo=0,0,-19.7 ombro=0,0,-28`.
+4. Aperte **Ctrl+Z**: os dois voltam de uma vez.
 
 ## Prender
 

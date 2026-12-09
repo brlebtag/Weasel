@@ -310,6 +310,25 @@
   // para o pé. A ponta não gira com a perna: fica no ângulo que teria sem o ik (um pé plano no chão), mais as key
   // dela. Sem ik, devolve o mesmo mapa.
   const wrapPi = (a) => { while (a > Math.PI) a -= 2 * Math.PI; while (a <= -Math.PI) a += 2 * Math.PI; return a; };
+  // A conta de dois ossos do ik (e do Alt+arrasto do editor, docs/planos/pose-com-ik.md): H é o pivô da raiz, K o do
+  // meio, T o da ponta, e G o lugar aonde a ponta deve chegar. Devolve { da, db }: quanto a raiz e o meio giram, em
+  // radianos, no desenho (null se um osso não tem tamanho). Longe demais, o braço estica na direção de G. bend=1 dobra
+  // o meio para o lado (uy, -ux) do rumo de H até G; bend=-1, para o outro
+  function ik2(H, K, T, G, bend) {
+    const L1 = Math.hypot(K[0] - H[0], K[1] - H[1]), L2 = Math.hypot(T[0] - K[0], T[1] - K[1]);
+    const dx = G[0] - H[0], dy = G[1] - H[1], d = Math.hypot(dx, dy);
+    if (L1 < 1e-6 || L2 < 1e-6 || d < 1e-6) return null;
+    const ux = dx / d, uy = dy / d, r = Math.max(Math.abs(L1 - L2), Math.min(L1 + L2, d));
+    // lei dos cossenos no quadril; o joelho sai do rumo do pé para o lado (uy, -ux) com bend=1
+    const c = Math.max(-1, Math.min(1, (L1 * L1 + r * r - L2 * L2) / (2 * L1 * r))), s = Math.sqrt(1 - c * c) * bend;
+    const K1 = [H[0] + L1 * (ux * c + uy * s), H[1] + L1 * (uy * c - ux * s)], E = [H[0] + ux * r, H[1] + uy * r];
+    const ang = (p, q) => Math.atan2(q[1] - p[1], q[0] - p[0]);
+    const da = wrapPi(ang(H, K1) - ang(H, K));
+    // girar a raiz leva a ponta junto, em volta do quadril
+    const ca = Math.cos(da), sa = Math.sin(da), T1 = [H[0] + (T[0] - H[0]) * ca - (T[1] - H[1]) * sa, H[1] + (T[0] - H[0]) * sa + (T[1] - H[1]) * ca];
+    const db = wrapPi(ang(K1, E) - ang(K1, T1));
+    return { da, db };
+  }
   function ikVals(model, vals) {
     if (!model.iks || !model.iks.length) return vals;
     const out = new Map(vals), deg = 180 / Math.PI;
@@ -319,18 +338,9 @@
       const [A, B, C] = k.bones.map((n) => model.bones.get(n));
       const at = (b) => M.apply(mats.get(b.name), b.pivot[0], b.pivot[1]);
       const H = at(A), K = at(B), T = at(C), G = k.target ? at(model.bones.get(k.target)) : k.foot;
-      const L1 = Math.hypot(K[0] - H[0], K[1] - H[1]), L2 = Math.hypot(T[0] - K[0], T[1] - K[1]);
-      const dx = G[0] - H[0], dy = G[1] - H[1], d = Math.hypot(dx, dy);
-      if (L1 < 1e-6 || L2 < 1e-6 || d < 1e-6) continue;
-      const ux = dx / d, uy = dy / d, r = Math.max(Math.abs(L1 - L2), Math.min(L1 + L2, d));
-      // lei dos cossenos no quadril; o joelho sai do rumo do pé para o lado (uy, -ux) com bend=1
-      const c = Math.max(-1, Math.min(1, (L1 * L1 + r * r - L2 * L2) / (2 * L1 * r))), s = Math.sqrt(1 - c * c) * k.bend;
-      const K1 = [H[0] + L1 * (ux * c + uy * s), H[1] + L1 * (uy * c - ux * s)], E = [H[0] + ux * r, H[1] + uy * r];
-      const ang = (p, q) => Math.atan2(q[1] - p[1], q[0] - p[0]);
-      const da = wrapPi(ang(H, K1) - ang(H, K));
-      // girar a raiz leva a ponta junto, em volta do quadril
-      const ca = Math.cos(da), sa = Math.sin(da), T1 = [H[0] + (T[0] - H[0]) * ca - (T[1] - H[1]) * sa, H[1] + (T[0] - H[0]) * sa + (T[1] - H[1]) * ca];
-      const db = wrapPi(ang(K1, E) - ang(K1, T1));
+      const ik = ik2(H, K, T, G, k.bend);
+      if (!ik) continue;
+      const { da, db } = ik;
       // num pai espelhado (escala negativa), girar o filho para um lado gira o desenho para o outro
       const sign = (name) => { const mm = name ? mats.get(name) : null; return mm && M.det(mm) < 0 ? -1 : 1; };
       turn(A.name, da * deg * sign(A.parent));
@@ -4266,7 +4276,7 @@
   }
 
   W.scene = {
-    makePose, spinPose, testPose, poseVals, alongOf, turnOf, timePose, blendPose, boneMatrices, boneLocal, matsFrom, ikVals, pinWeights, pointMap, drawRefs, refOn, refMatrix, exprPose, skinWeights, pathAt, animIn, boxState, pointState, pointPath, gait, gaitText, slipFrames, turnPlan, turnDraws, partName, morphPlan, drawMorph, feetPhase, phaseFrame, trajectories, drawTrajectory, orderItems, orderLayers, drawParts, geometry, drawScene, renderImage, buildPlan, buildState, buildFilter, drawTrace, drawPen, handlePos, ELEMENT_HANDLES,
+    makePose, spinPose, testPose, poseVals, alongOf, turnOf, timePose, blendPose, boneMatrices, boneLocal, matsFrom, ikVals, ik2, pinWeights, pointMap, drawRefs, refOn, refMatrix, exprPose, skinWeights, pathAt, animIn, boxState, pointState, pointPath, gait, gaitText, slipFrames, turnPlan, turnDraws, partName, morphPlan, drawMorph, feetPhase, phaseFrame, trajectories, drawTrajectory, orderItems, orderLayers, drawParts, geometry, drawScene, renderImage, buildPlan, buildState, buildFilter, drawTrace, drawPen, handlePos, ELEMENT_HANDLES,
     flatOf, pathOf, layerVisible, mapper, textBox, textMatrix, textFont, localBox, gradGeom, textGradGeom, clipEls, crossing, moldHoles, findNamed, limbPoints, fillBg,
     el3, info3, fullMap, textMat, proxy3, solidParts, sideColor, zSort, viewOrder, viewShift, propsOf, isoOrigin, groupUnder, inGroup,
     sceneLights, lightAt, lightWeight, litColor, layerFx, castShadows, castSources, particles, patternLines, isTexture, textureSvg, segsBox, hasPost, postFx, hasScreen, screenNote, canFilter,
