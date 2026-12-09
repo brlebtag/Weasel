@@ -1,0 +1,71 @@
+# Os terrenos do Godot no tileset: a borda certa sozinha
+
+**Situação:** proposta (09/12/2026); esperando você.
+
+**Origem:** escrito pelo Claude no Weasel, a partir de um vídeo sobre fazer um jogo 2.5D com agentes de IA (no estilo de Don't Starve). No vídeo, a passagem de um piso para outro foi uma das partes que mais deu trabalho, e o mesmo trabalho aparece nas celas do ZombieEscapeRoom.
+
+## O problema
+
+O tileset do Weasel sai com o nome e a colisão de cada bloco, mas o Godot não sabe quais blocos se encaixam. Quem monta a fase escolhe cada borda e cada canto à mão.
+
+- **As celas do jogo** (`arte/cenarios/celas/celas.weasel`) têm 13 blocos para o topo da parede: 9 em volta (`topo_no`, `topo_n`, `topo_ne`, `topo_o`, `topo`, `topo_l`, `topo_so`, `topo_s`, `topo_se`) e 4 cantos de dentro (`cc_no`, `cc_ne`, `cc_so`, `cc_se`).
+- **O próprio arquivo explica** em 8 linhas de comentário onde vai cada um ("cc_se em cima à esquerda, cc_so em cima à direita…"). Ainda assim, é fácil trocar um canto ao pintar.
+- **Cada zona do jogo vai ter o seu tileset**, e o mesmo trabalho se repete em cada sala.
+
+O Godot 4 resolve isso com os **terrenos** (*terrain sets*). Cada bloco diz de que terreno ele é e de que lados o mesmo terreno continua. No editor de fases, o pincel de terreno escolhe sozinho o bloco certo para cada célula, borda e canto.
+
+## Como o Godot grava um terreno
+
+Conferido no Godot 4.7.2: um TileSet montado por script e salvo pelo próprio Godot fica assim (em `.claude/prototipos/terreno`):
+
+```
+0:0/0/terrain_set = 0
+0:0/0/terrain = 0
+0:0/0/terrains_peering_bit/right_side = 0
+0:0/0/terrains_peering_bit/bottom_right_corner = 0
+
+[resource]
+terrain_set_0/mode = 0
+terrain_set_0/terrain_0/name = "grama"
+terrain_set_0/terrain_0/color = Color(0.4, 0.8, 0.3, 1)
+```
+
+- `mode` é como os blocos se encaixam: 0, pelos lados e pelos cantos (o mais comum, o das celas); 1, só pelos cantos; 2, só pelos lados.
+- Cada bloco ganha poucas linhas: o conjunto, o terreno e um *peering bit* para cada vizinho em que o terreno continua. São 8 vizinhos possíveis: os 4 lados e os 4 cantos.
+- O `.tres` do Weasel já tem o lugar disso: hoje cada bloco grava a colisão e o `custom_data_0` (o nome). As linhas novas entram junto.
+
+## A proposta
+
+1. **Dizer o terreno no `tile`:** a palavra nova `terrain=nome:vizinhos`. Os vizinhos são os lados e os cantos em que o terreno continua:
+
+   ```weasel
+   tile topo_no 0,1 solid terrain=topo:e,se,s
+   tile topo_n 1,1 solid terrain=topo:w,sw,s,se,e
+   tile topo 1,2 solid terrain=topo:all
+   ```
+
+   O Weasel grava o conjunto de terrenos no `[resource]` e as linhas de cada bloco. Uma cor por terreno sai sozinha, para o editor do Godot mostrar; `terrain … c=` daria outra.
+2. **Um atalho para o jeito mais comum:** com 13 blocos (9 em volta e 4 cantos de dentro), os vizinhos de cada um são sempre os mesmos. Uma linha dizendo onde fica o bloco do meio poderia preencher os 13 de uma vez (por exemplo, `terrain topo 1,2 layout=13`). Os blocos ficariam numa arrumação fixa, que o guia e as Guias do editor mostrariam.
+3. **Conferir no Godot:** o `--godot-check` do TileSet (1.123.0) ganharia duas coisas:
+   - dizer quais combinações de vizinhos não têm bloco ("falta o canto de dentro de baixo à esquerda");
+   - pintar uma mancha com o pincel de terreno num `TileMapLayer` e conferir que nenhuma célula ficou sem bloco.
+4. **Depois, se valer: os blocos de passagem desenhados pelo Weasel.** Isto é o que o vídeo queria do shader do Don't Starve. Um terreno desenhado uma vez (a grama, com um `pattern`) e o de baixo (a terra), e o Weasel corta as 13 (ou 47) variantes com uma borda irregular. É grande e incerto: só com protótipo, depois das três primeiras partes.
+
+## No Weasel e no jogo
+
+- **Weasel:**
+  - a palavra `terrain=` no `tile`, e o atalho `layout=`;
+  - as linhas novas no `.tres`;
+  - a conferência dos vizinhos que faltam;
+  - um capítulo no tileset do guia (capítulo 16).
+- **O que existe não muda:** sem a palavra, o `.tres` sai igual.
+- **Jogo:**
+  - as celas ganham `terrain=topo:…` nos 13 blocos do topo, e o comentário de 8 linhas some;
+  - no Godot, a parede é pintada com o pincel de terreno, e os cantos saem certos sozinhos;
+  - cada zona nova repete isso com a sua linha.
+
+## Para decidir
+
+1. **O nome dos vizinhos:** pontos cardeais em inglês curto (`n`, `ne`, `e`, `se`, `s`, `sw`, `w`, `nw`), como os nomes do Godot por extenso (`right_side`, `bottom_right_corner`…), ou em português (`n`, `l`, `s`, `o`, como as celas já usam nos nomes)? Recomendo os pontos cardeais curtos em inglês: as palavras da linguagem são em inglês (`view=down`, `solid`, `oneway`), e eles são curtos.
+2. **A ordem:** recomendo a parte 1 (a palavra e as linhas no `.tres`), depois a 3 (a conferência), depois a 2 (o atalho), cada uma uma versão. A parte 4 só com protótipo, e só se as celas mostrarem que faz falta.
+3. **Um protótipo antes?** A parte 1 é pequena, e o formato já foi conferido no Godot. Recomendo começar direto por ela e conferir com as celas pintadas no Godot (`set_cells_terrain_connect`).
