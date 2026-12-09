@@ -936,6 +936,26 @@ Cada erro sai numa linha, com a animação e o quadro, e a saída é 1:
 - **Exportar e conferir de uma vez:** `node cli/weasel.js boneco.weasel --overlay -o godot/boneco.tscn --godot-check`. Com um `.weasel`, o `-o` com a cena é obrigatório.
 - O `--godot-check` não vale com `--watch`, e fica fora do `npm test`: nem toda máquina tem o Godot. O do `weasel build` ([acima](#conferir-no-godot-de-verdade---godot-check)) confere a interface; este, a cena do personagem.
 
+### A foto: o que o Godot desenha de verdade (`--foto`)
+
+O `--godot-check` confere a cena por dentro: os nós, as pistas, os quadros. Ele não vê a imagem. Com `--foto`, o Godot abre uma janela e fotografa cada quadro de cada animação, também os espelhados; com cada variante ligada, o primeiro quadro e o do meio. O Weasel monta o mesmo quadro a partir das folhas e compara, ponto a ponto:
+
+```bash
+node cli/weasel.js godot/boneco.tscn --godot-check --foto --godot C:/Godot
+```
+
+```
+a foto no Godot 4.7.2 (com janela, num projeto temporário): 36 quadros, comparados com os das folhas
+os 36 quadros batem com as folhas (cada ponto, até 8 de 255); a folha da foto: godot/boneco_foto.png
+```
+
+- **O que ela pega:** o que o Godot desenha diferente do que está nas folhas. Por exemplo, um adesivo fora do lugar (o adesivo é posto no quadro do `Sprite`), um quadro espelhado errado, ou o recorte da folha apertada (`pack=tight`) no lugar errado.
+- **A folha da foto** (`boneco_foto.png`, ao lado da cena): sem diferença, o primeiro quadro de cada animação, como o Godot desenhou. Com diferença, cada quadro diferente em três imagens: a foto, o quadro das folhas e a diferença em vermelho.
+- **A tolerância:** até 8 de 255 em cada ponto, e até 32 nas bordas meio transparentes, onde a mistura do Godot arredonda diferente.
+- **O quadro em meio ponto:** quando o `offset` do `Sprite` termina em ,5, o Godot desenha cada ponto entre dois da tela. Com o filtro linear, o quadro sai borrado; com o de pixel, o Godot pula uma coluna e repete outra. A foto avisa, e os quadros que diferem só por isso não contam como erro.
+- **Ainda não vale** na cena com esqueleto (`rig=bones`) nem no TileSet: a foto diz isso e não fotografa.
+- **Precisa de uma janela:** a foto não roda sem tela (`--headless`), e fica fora do `npm test`.
+
 ## A folha apertada (`pack=tight`)
 
 Na folha de sempre, cada quadro ocupa uma casa da grade, do tamanho do maior quadro. Num personagem grande, quase toda a casa é transparente: o braço erguido do golpe deixa espaço vazio em todos os outros quadros. E o adesivo é pior: ele é uma folha do mesmo tamanho, quase toda vazia. No Godot, o vazio pesa igual ao desenho na memória de vídeo.

@@ -1,6 +1,6 @@
 # A foto no Godot: a cena e o TileSet vistos de verdade, comparados com o Weasel
 
-**Situação:** proposta (09/12/2026); esperando você.
+**Situação:** etapa 1 (a cena por quadros) feita na 1.130.0 (09/12/2026, veja "Como ficou a etapa 1"); as etapas 2 (o esqueleto) e 3 (o TileSet) esperam você.
 
 **Origem:** escrito pelo Claude no Weasel, a partir de um vídeo sobre fazer um jogo 2.5D com agentes de IA. No vídeo, o agente dava as tarefas como "concluídas" mostrando imagens que pareciam certas, e o jogo, aberto, estava errado: a mão da frente atrás, a sombra no lugar errado, animações quebradas. Nesta mesma conversa, o Weasel teve o mesmo buraco, e ele foi tapado à mão, com scripts feitos por fora.
 
@@ -48,3 +48,32 @@ O `weasel build --godot-check` já tira uma foto, a da interface (`assets/_godot
 1. **O nome:** `--godot-check --foto`, ou a foto sempre que houver janela (e `--headless` para só o relatório)? Recomendo a palavra `--foto`: a conferência de hoje continua rápida e sem janela.
 2. **Comparar ou só fotografar?** A foto sozinha precisa de alguém olhando. Recomendo comparar com o Weasel: é o que achou os dois problemas desta conversa, e a saída em números serve ao Claude e ao `npm run corpus`.
 3. **A ordem:** recomendo a cena por quadros primeiro (deve bater ponto a ponto, o caso mais simples), depois o esqueleto, depois o TileSet (com os terrenos, se eles já existirem).
+
+## Como ficou a etapa 1 (1.130.0, 09/12/2026)
+
+- **A palavra:** `--foto`, junto com o `--godot-check`, como o plano recomendava. Sem o `--godot-check`, é erro; sem o Godot, a linha diz que a foto precisa dele.
+- **No Godot** ([cli/weasel_foto.gd](../../cli/weasel_foto.gd), com janela, num projeto temporário com uma cópia da pasta da cena):
+  - cada quadro de cada animação (as espelhadas também) é mostrado com o `mostrar_quadro()` do ajudante, num `SubViewport` com o filtro de pixel e um fundo de uma cor só;
+  - com cada variante ligada (um adesivo ou uma folha inteira), o primeiro quadro e o do meio de cada animação;
+  - o retângulo do quadro é gravado num PNG, com 1 ponto a mais em volta. O retângulo é a posição + `offset` − metade do tamanho (com `centered`); o `flip_h` espelha a imagem dentro do mesmo retângulo, o que foi medido no Godot 4.7.2 antes;
+  - uma linha por foto diz o que o Godot mostrou: a folha, a animação e o quadro do `Sprite` e de cada adesivo, o espelhado, e onde o quadro começa, sem arredondar.
+- **Na linha de comando** ([cli/godot-check.js](../../cli/godot-check.js), `runScenePhoto`):
+  - o mesmo quadro é montado a partir das folhas que o Godot diz ter mostrado (com o `margin` da folha apertada), espelhado como ele, com cada adesivo no quadro do `Sprite`, sobre o mesmo fundo;
+  - a comparação é ponto a ponto: até 8 de 255, e até 32 nas bordas meio transparentes;
+  - grava `cena_foto.png` ao lado da cena: sem diferença, o primeiro quadro de cada animação; com diferença, a foto, o quadro das folhas e a diferença em vermelho.
+- **Diferente do planejado:** o plano falava em comparar com "os quadros do Weasel". A comparação ficou com as folhas da cena (o que o Weasel gravou), e não com um desenho novo do `.weasel`. Assim ela vale também numa cena pronta (`cena.tscn --godot-check --foto`) e pega o que o Godot faz diferente das folhas: o adesivo fora do lugar, o espelhado, o recorte da folha apertada. Um desenho errado no `.weasel` continua sendo assunto do `--compare` e do `--diff`.
+- **Conferido no Godot 4.7.2:**
+  - **O boneco do teste**, com 2 adesivos, uma folha inteira e `pack=tight`: os 36 quadros batem.
+  - **O boneco com o adesivo `armado` deslocado 3 pontos** (o nó mexido à mão): 507 pontos diferentes, até 182 de 255, no quadro em que o escudo aparece, e a saída é 1.
+  - **O soldado** (436 quadros, 7 adesivos e uma folha inteira, 1.332 fotos), apertado e a exportação de verdade do jogo, em grade: todos batem, em cerca de 30 s.
+  - **O Carcereiro:** 312 dos 352 quadros batem, e os outros 40 só diferem pelo meio ponto (veja abaixo).
+- **As tolerâncias vieram das medidas:**
+  - no boneco, um ponto de borda chegou a 5 de 255, e por isso a tolerância é 8;
+  - no soldado, até 15 de 255 em até 3 pontos por quadro, todos em bordas meio transparentes, e por isso a borda tem 32.
+
+  Um quadro errado de verdade muda centenas de pontos, e muito.
+- **Achado: o quadro em meio ponto.** A cena do Carcereiro no jogo tem `offset = Vector2(-169.5, -378)`: com `-s 0.5`, o recorte em volta do desenho começou num ponto ímpar do papel. Com o nó numa posição inteira, o Godot desenha cada ponto entre dois da tela. Com o filtro de pixel, ele pula uma coluna e repete outra (na foto, duas colunas iguais lado a lado, e o valor da coluna pulada não aparece); com o filtro linear, borra.
+  - A foto avisa, e os quadros que diferem só por isso não contam como erro.
+  - **Proposta à parte (para decidir):** a exportação arredondar o recorte para o `offset` sair inteiro. Isso muda as imagens já exportadas (meio ponto de deslocamento), então pede uma palavra nova ou uma decisão sua, e o `npm run corpus`.
+- **Para depurar:** a variável `WEASEL_FOTO_GUARDA=pasta` guarda as fotos e as linhas do Godot nessa pasta.
+- **O que falta:** a etapa 2 (a cena com esqueleto, `rig=bones`, que tem diferença esperada, como o achatamento da 1.122.0) e a etapa 3 (o TileSet, com os terrenos pintados).

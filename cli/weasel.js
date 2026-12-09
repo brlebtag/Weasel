@@ -86,6 +86,8 @@ Saída:
                           pedido, indo e voltando? os adesivos e as folhas inteiras acompanham?
                           Um TileSet também (blocos.tres --godot-check, ou um .weasel com tileset e
                           -o blocos.tres): os blocos, a colisão, os nomes contra os tile e um TileMapLayer
+      --foto              com --godot-check, na cena por quadros: o Godot (com janela) fotografa cada
+                          quadro, e o Weasel compara com o das folhas; grava cena_foto.png ao lado
       --godot <caminho>   onde está o Godot 4 (o executável ou a pasta dele; ou a variável
                           WEASEL_GODOT); sem ele, o --godot-check diz como rodar o script no projeto
       --grid[=passo]      png/jpg: a régua por cima do desenho, uma linha a cada 10 unidades do arquivo
@@ -268,7 +270,7 @@ function parseArgs(argv) {
   const o = {
     input: null, code: null, out: null, format: null, anim: null, frame: 0, frameSet: false, frames: false, variant: null, scale: 1, transparent: false, trim: false, margin: 8, quality: 92,
     layout: 'grid', cols: 0, padding: 2, speed: 1, dither: false, guides: false, joints: false, watch: false, check: false, info: false, force: false, quiet: false,
-    simplify: null, move: null, overlay: false, godotCheck: false, godot: null, key: null, colors: null, tol: null, blur: null, noBg: null, outScale: null, prefix: null, bone: null, bones: null, time: null, shot: null, shots: false, from: null, to: null, jobs: null, crf: null, small: false, ffmpeg: null, minLength: null, sticker: false,
+    simplify: null, move: null, overlay: false, godotCheck: false, foto: false, godot: null, key: null, colors: null, tol: null, blur: null, noBg: null, outScale: null, prefix: null, bone: null, bones: null, time: null, shot: null, shots: false, from: null, to: null, jobs: null, crf: null, small: false, ffmpeg: null, minLength: null, sticker: false,
     normal: null, mirror: true, audio: true, subs: 'srt', burnSubs: false, lang: null, edl: false, fcpxml: false, ext: 'mp4',
     bg: null, art: null, expr: null, sheet: true, sets: null, vary: [], at: null, grid: null, diff: null,
   };
@@ -388,6 +390,7 @@ function parseArgs(argv) {
       case '--simplify': o.simplify = num('--simplify', val(), 0.01, 1000); break;
       case '--overlay': o.overlay = true; break;
       case '--godot-check': o.godotCheck = true; break;
+      case '--foto': o.foto = true; break;
       case '--godot': o.godot = val(); break;
       case '--move': {
         const v = val(), p = v.split(',');
@@ -1046,6 +1049,7 @@ async function uiExport(model, o, format, source, parse) {
 
 // Uma rodada completa: lê, confere e exporta. Devolve o código de saída e os arquivos lidos.
 async function run(o) {
+  if (o.foto && !o.godotCheck) usage('--foto vale junto com o --godot-check: weasel cena.tscn --godot-check --foto');
   if (o.godotCheck || o.godot || (o.input && /\.tscn$/i.test(o.input))) return sceneCheck(o);
   if (o.input && TRACE_EXT.includes(path.extname(o.input).toLowerCase()) && o.diff !== null) return sheetDiff(o);
   if (o.input && TRACE_EXT.includes(path.extname(o.input).toLowerCase())) return traceImage(o);
@@ -1368,7 +1372,7 @@ async function sceneCheck(o) {
       names = m.tileset.tiles.map((t) => t.name);
     }
     if (o.variant === 'all') usage('--godot-check confere uma cena por vez: tire o --variant all');
-    const r = await run(Object.assign({}, o, { godotCheck: false, godot: null }));
+    const r = await run(Object.assign({}, o, { godotCheck: false, godot: null, foto: false }));
     if (r.code) return r;
     code = r.code;
     watched = r.watched;
@@ -1384,7 +1388,7 @@ async function sceneCheck(o) {
   const w = GC.writeSceneScript(scene, names);
   const shownF = (f) => path.relative(process.cwd(), f).split(path.sep).join('/');
   if (!g) {
-    console.log(`gravei ${shownF(w.dest)}, a conferência ${of} no Godot. Para rodar, ${w.how ? `no projeto do jogo:\n  ${w.how}` : `ponha a pasta ${of} num projeto do Godot e rode lá:\n  godot --headless --path <projeto> -s res://<pasta>/weasel_check.gd`}\nOu diga onde está o Godot 4 (--godot <caminho>, ou a variável WEASEL_GODOT), e o Weasel roda e mostra o resultado.`);
+    console.log(`gravei ${shownF(w.dest)}, a conferência ${of} no Godot. Para rodar, ${w.how ? `no projeto do jogo:\n  ${w.how}` : `ponha a pasta ${of} num projeto do Godot e rode lá:\n  godot --headless --path <projeto> -s res://<pasta>/weasel_check.gd`}\nOu diga onde está o Godot 4 (--godot <caminho>, ou a variável WEASEL_GODOT), e o Weasel roda e mostra o resultado.${o.foto ? '\nA foto (--foto) precisa do Godot: sem ele, não há foto.' : ''}`);
     return { code, watched };
   }
   const r = GC.runSceneCheck(g.exe, scene, names);
@@ -1395,7 +1399,34 @@ async function sceneCheck(o) {
   if (r.errs.length > 8) console.log(paint('33', `  e mais ${r.errs.length - 8} mensagens do Godot`));
   const nAv = r.lines.filter((l) => l.kind === 'aviso').length;
   console.log(r.ok ? `${what} está cert${tiles ? 'o' : 'a'}${nAv ? `, com ${nAv} aviso${nAv === 1 ? '' : 's'}` : ''}` : paint('31', `${what} tem ${r.lines.filter((l) => l.kind === 'erro').length || 'algum'} erro${r.lines.filter((l) => l.kind === 'erro').length === 1 ? '' : 's'}${r.end === null || r.end === undefined ? ' (a conferência não terminou)' : ''}`));
-  return { code: r.ok ? code : 1, watched };
+  let fotoOk = true;
+  if (o.foto) fotoOk = await scenePhoto(g, scene, tiles, shownF);
+  return { code: r.ok && fotoOk ? code : 1, watched };
+}
+
+// --foto (com --godot-check): o Godot fotografa cada quadro da cena (com janela), e o Weasel compara com o quadro
+// montado a partir das folhas (docs/planos/foto-no-godot.md, etapa 1). Grava cena_foto.png ao lado da cena. Devolve se
+// os quadros batem
+async function scenePhoto(g, scene, tiles, shownF) {
+  if (tiles) { console.log('a foto do TileSet ainda não existe: por enquanto, a foto é da cena por quadros (docs/planos/foto-no-godot.md)'); return true; }
+  const p = await GC.runScenePhoto(g.exe, scene);
+  if (p.semSprite) { console.log('a foto ainda não vale na cena com esqueleto (rig=bones): por enquanto, só na cena por quadros'); return true; }
+  if (p.erro) { console.log(paint('31', `a foto: ${p.erro}`)); for (const e of p.errs || []) console.log(paint('33', `  o Godot disse: ${e}`)); return false; }
+  console.log(`a foto no Godot${p.version ? ` ${p.version}` : ''} (com janela, num projeto temporário): ${p.fotos} quadro${p.fotos === 1 ? '' : 's'}, comparados com os das folhas`);
+  // o quadro em meio ponto: com o nó numa posição inteira, o Godot desenha cada ponto entre dois da tela (borrado com o
+  // filtro linear, meio ponto para um lado com o de pixel). Vem da exportação, quando o recorte começa num ponto ímpar
+  const porMeio = p.diferentes.filter((d) => d.meio), erros = p.diferentes.filter((d) => !d.meio);
+  if (p.meio.length) console.log(paint('33', `  aviso: o Sprite fica em meio ponto (o quadro começa em ${p.meio[0]} na foto): com o nó numa posição inteira, o Godot desenha cada ponto entre dois da tela. Com o filtro linear, o quadro sai borrado; com o de pixel, ele pula uma coluna e repete outra${porMeio.length ? ` (${porMeio.length} dos ${p.fotos} quadros saíram assim, diferentes das folhas)` : ''}. Vem da exportação: o recorte começou num ponto ímpar do papel, com -s 0.5`));
+  const ruins = new Map();
+  for (const d of erros) { const k = d.v ? `${d.anim} (${d.v})` : d.anim; ruins.set(k, (ruins.get(k) || 0) + 1); }
+  for (const [k, n] of ruins) console.log(paint('31', `  ${k}: ${n} de ${p.porAnim.get(k).n} quadro${p.porAnim.get(k).n === 1 ? '' : 's'} diferente${n === 1 ? '' : 's'}`));
+  for (const d of erros.slice(0, 8)) console.log(paint('31', `  ${d.anim} ${d.f}${d.v ? ` (${d.v})` : ''}: ${d.semQuadro ? 'a folha não tem o quadro que o Godot mostrou' : `${d.n} ponto${d.n === 1 ? '' : 's'} diferente${d.n === 1 ? '' : 's'}, até ${d.worst} de 255, na caixa ${d.box[0]},${d.box[1]} a ${d.box[2]},${d.box[3]} do quadro`}`));
+  if (erros.length > 8) console.log(paint('31', `  e mais ${erros.length - 8} quadros diferentes`));
+  const dest = path.join(path.dirname(path.resolve(scene)), path.basename(scene).replace(/\.tscn$/i, '') + '_foto.png');
+  fs.writeFileSync(dest, p.folha.toBuffer('image/png'));
+  const iguais = p.fotos - p.diferentes.length;
+  console.log(p.ok ? `${porMeio.length ? `${iguais} dos ${p.fotos} quadros batem com as folhas, e os outros ${porMeio.length} só diferem pelo meio ponto` : `os ${p.fotos} quadros batem com as folhas`} (cada ponto, até ${GC.TOL} de 255); a folha da foto: ${shownF(dest)}` : paint('31', `${erros.length} quadro${erros.length === 1 ? '' : 's'} diferente${erros.length === 1 ? '' : 's'} das folhas; veja ${shownF(dest)} (a foto, o quadro do Weasel e a diferença)`));
+  return p.ok;
 }
 
 // --joints a,b: onde fica cada osso numa pose, e a distância entre os dois primeiros (docs/planos/acertar-uma-pose.md,

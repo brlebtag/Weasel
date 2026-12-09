@@ -1451,6 +1451,11 @@ async function godotCheckCase() {
   cli(['test/casos/3d_tiles.weasel', '-o', rt, '--godot-check', '--quiet']);
   cli([rt, '--godot-check']);
   for (const args of [['test/casos/recorte_forma.weasel', '-o', 'x.tres', '--godot-check'], ['test/ref/caso_folha_apertada/godot.tres', '--godot-check'], ['nao_existe.tres', '--godot-check']]) cli(args);
+  // 1.130.0 (foto-no-godot.md, etapa 1): o --foto sem o --godot-check é erro; sem o Godot, ele diz que precisa dele. A
+  // foto de verdade (com janela, no Godot 4.7.2) fica fora do npm test, como o resto do --godot-check
+  lines.push('', '---- a foto (--godot-check --foto)');
+  for (const args of [[rc, '--foto'], [rc, '--godot-check', '--foto']]) cli(args);
+  lines.push(`o weasel_foto.gd existe ao lado do weasel_check.gd: ${fs.existsSync(path.join(ROOT, 'cli', 'weasel_foto.gd'))}`);
   await check('_godot_conferir', 'godot_conferir.txt', 'text', lines.join('\n') + '\n');
 }
 

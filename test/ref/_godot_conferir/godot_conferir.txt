@@ -180,3 +180,13 @@ test/ref/caso_folha_apertada/godot.tres --godot-check: saída 2
 weasel: --godot-check confere uma cena (.tscn) ou um TileSet (.tres): "test/ref/caso_folha_apertada/godot.tres" não é um TileSet
 nao_existe.tres --godot-check: saída 2
 weasel: não achei o TileSet "nao_existe.tres"
+
+---- a foto (--godot-check --foto)
+test/out/_gc/cena/boneco.tscn --foto: saída 2
+weasel: --foto vale junto com o --godot-check: weasel cena.tscn --godot-check --foto
+test/out/_gc/cena/boneco.tscn --godot-check --foto: saída 0
+gravei test/out/_gc/cena/weasel_check.gd, a conferência da cena no Godot. Para rodar, ponha a pasta da cena num projeto do Godot e rode lá:
+  godot --headless --path <projeto> -s res://<pasta>/weasel_check.gd
+Ou diga onde está o Godot 4 (--godot <caminho>, ou a variável WEASEL_GODOT), e o Weasel roda e mostra o resultado.
+A foto (--foto) precisa do Godot: sem ele, não há foto.
+o weasel_foto.gd existe ao lado do weasel_check.gd: true

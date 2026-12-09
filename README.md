@@ -115,6 +115,7 @@ O formato sai da extensão de `-o` (`.png`, `.jpg`, `.gif`, `.webp`, `.svg`, `.t
 | O equipamento e as outras versões como adesivo: a folha base e, de cada variante, só o que ela muda (no Godot, `variante("armado", true)`) | `node cli/weasel.js meu.weasel --overlay -o godot/meu.tscn` |
 | A interface de um pacote conferida no Godot 4 (a foto e o estilo de cada controle) | `node cli/weasel.js build pacote --godot-check --godot C:/Godot` |
 | A cena do personagem conferida no Godot 4 (as pistas, os quadros, os adesivos) | `node cli/weasel.js godot/meu.tscn --godot-check --godot C:/Godot` |
+| A cena fotografada no Godot, quadro a quadro, e comparada com as folhas | `node cli/weasel.js godot/meu.tscn --godot-check --foto --godot C:/Godot` |
 | O TileSet conferido no Godot 4 (os blocos, a colisão, os nomes contra os `tile`) | `node cli/weasel.js blocos.weasel -o godot/blocos.tres --godot-check --godot C:/Godot` |
 | Os personagens na fase de teste, com a luz (um filme de um quadro, com a fase e os personagens como `actor`) | `node cli/weasel.js amostra.weasel -o amostra.png --frame 0` |
 | As vistas de um quadro de animação lado a lado, e a distância entre as mãos em cada uma | `node cli/weasel.js meu.weasel --compare -a mira --joints maoD,maoE` |
@@ -742,8 +743,9 @@ cli/video.js        filme na linha de comando: ffmpeg, sequência, GIF, render e
 cli/film-worker.js  thread que renderiza quadros de um filme
 cli/media.js        acha e lê os sons (audio) para a linha de comando
 cli/web.js          servidor local do editor (npm run web), só com o Node; com --dir, a pasta e a galeria
-cli/godot-check.js  o --godot-check: o projeto do Godot que confere a interface (build), a cena e o TileSet
+cli/godot-check.js  o --godot-check: o projeto do Godot que confere a interface (build), a cena e o TileSet, e a foto (--foto)
 cli/weasel_check.gd o script que confere a cena no Godot (gravado ao lado dela)
+cli/weasel_foto.gd  o script que fotografa a cena no Godot, quadro a quadro (--foto, num projeto temporário)
 cli/avisos.js       os avisos do que não aparece (o --check, o --info, o corpus e o conferidor do guia)
 cli/gifread.js      lê os quadros de um GIF, para o --diff … --frames
 .nojekyll           arquivo vazio: o GitHub Pages publica o editor como está, sem o Jekyll

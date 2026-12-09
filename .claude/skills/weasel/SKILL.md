@@ -27,6 +27,7 @@ node cli/weasel.js heroi.weasel --contact --variant all -o v.png  # todas as var
 node cli/weasel.js heroi.weasel --overlay -o godot/heroi.tscn    # a folha base e um adesivo por variante (o equipamento; variant x sheet: folha inteira; variant x one-of=estagio: um de cada vez)
 node cli/weasel.js heroi.weasel --variant estagio2+apagada -o v.png  # duas variantes juntas, na ordem (também no --overlay)
 node cli/weasel.js folha.png --diff outra.png     # duas folhas prontas, quadro a quadro pela grade do JSON
+node cli/weasel.js godot/heroi.tscn --godot-check --foto --godot C:/Godot  # com --foto, o Godot fotografa cada quadro e o Weasel compara com as folhas (leia o heroi_foto.png)
 node cli/weasel.js godot/heroi.tscn --godot-check --godot C:/Godot  # a cena conferida no Godot 4 (e as texturas: avisa acima de 4096 de lado); com godot pack=tight, a folha sai apertada (bem menor)
 node cli/weasel.js blocos.weasel -o godot/blocos.tres --godot-check --godot C:/Godot  # o TileSet conferido no Godot 4 (blocos, colisão, nomes); tile … terrain=laje match=e,se,s põe o bloco num terreno do Godot (bordas e cantos sozinhos); terrain laje 0,0 faz os 13 de uma vez
 node cli/weasel.js amostra.weasel -o amostra.png --frame 0  # um filme de um quadro: a fase e os personagens como actor, com a luz do filme
