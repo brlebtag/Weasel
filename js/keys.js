@@ -175,7 +175,7 @@
       { k: 'Esc', d: 'tira a escolha', w: 'na linha do tempo' },
       { k: ['Shift+clique', 'Ctrl+clique'], d: 'soma ou tira um losango da escolha', w: 'na linha do tempo' },
       { k: 'Alt+arrastar um losango', d: 'copia a key', w: 'na linha do tempo' },
-      { k: 'botão direito', d: 'abre o menu dos ease e das ações', w: 'na linha do tempo' },
+      { k: 'botão direito', d: 'abre o menu dos ease (com o editor de curva: arraste as duas bolinhas) e das ações', w: 'na linha do tempo' },
       { k: 'roda do mouse', d: 'anda pela linha do tempo', w: 'na linha do tempo' },
       { k: 'Ctrl+roda', d: 'aproxima e afasta', w: 'na linha do tempo' },
       { k: 'duplo clique', d: 'volta a caber tudo', w: 'na linha do tempo' },

@@ -208,7 +208,8 @@
     A.hint(`${many(sel.length, 'key apagada', 'key apagadas')}. Ctrl+Z desfaz.`, 2000);
     return true;
   }
-  function setEase(ease, list) {
+  // key: o mesmo gesto (o arraste das alças da curva escreve várias vezes, e um Ctrl+Z desfaz tudo); quiet: sem o aviso
+  function setEase(ease, list, key, quiet) {
     const D = data(), sel = (list || chosen()).filter((s) => s.row !== 'ev');
     if (!editable(D, 'mudar o ease') || !sel.length) return;
     const plan = newPlan(), want = new Map();
@@ -221,9 +222,10 @@
       for (const [kk] of attrs) drop(plan, k.line, kk);
       plan.adds.push({ frame: k.frame, attrs, ease });
     }
-    if (!plan.eases.size && !plan.adds.length) { A.hint(`Já estava com ease=${ease}.`, 1600); return; }
-    commit(D, plan, 'tlease' + Date.now());
-    A.hint(`ease=${ease} em ${many(sel.length, 'key', 'key')}: ${EASES.find((x) => x[0] === ease)[2]}, até a key seguinte.`, 2600);
+    if (!plan.eases.size && !plan.adds.length) { if (!quiet) A.hint(`Já estava com ease=${ease}.`, 1600); return; }
+    commit(D, plan, key || 'tlease' + Date.now());
+    const nm = EASES.find((x) => x[0] === ease);
+    if (!quiet) A.hint(`ease=${ease} em ${many(sel.length, 'key', 'key')}: ${nm ? nm[2] : 'a curva sob medida'}, até a key seguinte.`, 2600);
   }
   // o valor de um alvo no quadro f, do jeito que o player mostra (para a key nova não mudar o movimento)
   const f1 = (n) => String(Number(n.toFixed(1))), f3 = (n) => String(Number(n.toFixed(3)));
@@ -707,6 +709,60 @@
     }
     return `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 20H22M2 4H22" class="ax"/><path d="${d}"/></svg>`;
   }
+  // O editor de curva (docs/planos/curvas-sob-medida.md, etapa 2): a curva da key num gráfico, com as duas alças do
+  // cubic-bezier. Arrastar uma alça reescreve o ease= com os quatro números, com duas casas, num gesto só (um Ctrl+Z).
+  // Um nome começa nas alças da curva igual a ele (smooth, linear, in e out são Bézier exatas; o back, a do CSS
+  // 0.34,1.56,0.64,1, parecida; o step, as do smooth). O x das alças fica de 0 a 1; o y, de -0,5 a 1,5
+  const NAMED = { smooth: [1 / 3, 0, 2 / 3, 1], linear: [1 / 3, 1 / 3, 2 / 3, 2 / 3], in: [1 / 3, 0, 2 / 3, 1 / 3], out: [1 / 3, 2 / 3, 2 / 3, 1], back: [0.34, 1.56, 0.64, 1], step: [1 / 3, 0, 2 / 3, 1] };
+  const CX = (t) => 12 + t * 136, CY = (u) => 116 - u * 80, RX = (x) => (x - 12) / 136, RY = (y) => (116 - y) / 80;
+  const r2 = (n) => String(Math.round(n * 100) / 100);
+  function curveBox(ease) {
+    const p = NAMED[ease] || String(ease).split(',').map(Number);
+    return p.length === 4 && p.every((x) => isFinite(x)) ? p.slice() : NAMED.smooth.slice();
+  }
+  function curvePaint(box, q) {
+    const f = G.bezierEase(q[0], q[1], q[2], q[3]);
+    let d = '';
+    for (let i = 0; i <= 48; i++) { const t = i / 48; d += `${i ? 'L' : 'M'}${CX(t).toFixed(1)},${CY(f(t)).toFixed(1)}`; }
+    box.querySelector('.cv').setAttribute('d', d);
+    const [h1, h2] = box.querySelectorAll('.hd'), [l1, l2] = box.querySelectorAll('.hl');
+    h1.setAttribute('cx', CX(q[0])); h1.setAttribute('cy', CY(q[1]));
+    h2.setAttribute('cx', CX(q[2])); h2.setAttribute('cy', CY(q[3]));
+    l1.setAttribute('x2', CX(q[0])); l1.setAttribute('y2', CY(q[1]));
+    l2.setAttribute('x2', CX(q[2])); l2.setAttribute('y2', CY(q[3]));
+    box.querySelector('.atl-cnum').textContent = `ease=${q.map(r2).join(',')}`;
+  }
+  function curveEditor(p, eases) {
+    const box = p.querySelector('.atl-curve');
+    if (!box) return;
+    const q = curveBox(eases.size === 1 ? [...eases][0] : 'smooth'), svg = box.querySelector('svg');
+    curvePaint(box, q);
+    let drag = null;
+    const at = (e) => { const r = svg.getBoundingClientRect(); return [((e.clientX - r.left) / r.width) * 160, ((e.clientY - r.top) / r.height) * 160]; };
+    svg.addEventListener('pointerdown', (e) => {
+      const [x, y] = at(e);
+      const d1 = Math.hypot(x - CX(q[0]), y - CY(q[1])), d2 = Math.hypot(x - CX(q[2]), y - CY(q[3]));
+      drag = { i: d1 <= d2 ? 0 : 2, key: 'tlcurve' + Date.now(), moved: false };
+      svg.setPointerCapture(e.pointerId);
+      e.preventDefault();
+    });
+    svg.addEventListener('pointermove', (e) => {
+      if (!drag) return;
+      const [x, y] = at(e);
+      q[drag.i] = Math.round(Math.max(0, Math.min(1, RX(x))) * 100) / 100;
+      q[drag.i + 1] = Math.round(Math.max(-0.5, Math.min(1.5, RY(y))) * 100) / 100;
+      curvePaint(box, q);
+      drag.moved = true;
+      setEase(q.map(r2).join(','), null, drag.key, true);
+      render();
+    });
+    const up = () => {
+      if (drag && drag.moved) A.hint(`ease=${q.map(r2).join(',')}: a curva sob medida, até a key seguinte. Ctrl+Z desfaz o arraste.`, 2600);
+      drag = null;
+    };
+    svg.addEventListener('pointerup', up);
+    svg.addEventListener('pointercancel', up);
+  }
   function closePop() { if (v.pop) { v.pop.remove(); v.pop = null; } }
   function openPop(cx, cy, h) {
     closePop();
@@ -718,7 +774,8 @@
     const p = document.createElement('div');
     p.className = 'atl-pop';
     p.setAttribute('role', 'menu');
-    p.innerHTML = `${sel.length ? `<div class="atl-h">ease de ${many(sel.length, 'key', 'key')} (como sai dela até a próxima)</div><div class="atl-eases">${EASES.map(([k, n, t]) => `<button type="button" data-ease="${k}" class="${eases.size === 1 && eases.has(k) ? 'on' : ''}" title="${t}">${curveSvg(k)}<span>${n}</span></button>`).join('')}</div>` : ''}
+    p.innerHTML = `${sel.length ? `<div class="atl-h">ease de ${many(sel.length, 'key', 'key')} (como sai dela até a próxima)</div><div class="atl-eases">${EASES.map(([k, n, t]) => `<button type="button" data-ease="${k}" class="${eases.size === 1 && eases.has(k) ? 'on' : ''}" title="${t}">${curveSvg(k)}<span>${n}</span></button>`).join('')}</div>
+      <div class="atl-curve" title="A curva sob medida: arraste as duas bolinhas. O ease= vira quatro números, como o cubic-bezier do CSS"><svg viewBox="0 0 160 160" aria-label="Editor de curva"><rect x="12" y="36" width="136" height="80" class="bx"/><line x1="12" y1="116" x2="12" y2="116" class="hl"/><line x1="148" y1="36" x2="148" y2="36" class="hl"/><path class="cv"/><circle r="6" class="hd"/><circle r="6" class="hd"/></svg><div class="atl-cnum"></div></div>` : ''}
       <div class="atl-acts">
         <button type="button" data-act="key"><span>Inserir key</span><kbd>F6</kbd></button>
         <button type="button" data-act="clear"><span>Limpar key do quadro</span><kbd>Shift+F6</kbd></button>
@@ -727,6 +784,7 @@
         ${sel.length || evs.length ? '<button type="button" data-act="del"><span>Apagar as escolhidas</span><kbd>Delete</kbd></button>' : ''}
       </div>`;
     document.body.appendChild(p);
+    curveEditor(p, eases);
     const w = p.offsetWidth, hh = p.offsetHeight;
     p.style.left = Math.max(4, Math.min(window.innerWidth - w - 4, cx + 2)) + 'px';
     p.style.top = Math.max(4, Math.min(window.innerHeight - hh - 4, cy - hh - 4)) + 'px';

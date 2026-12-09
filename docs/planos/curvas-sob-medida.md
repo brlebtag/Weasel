@@ -1,6 +1,6 @@
 # Curvas sob medida: o `ease=` com números e o editor de curva
 
-**Situação:** etapa 1 (o `ease=` com números) feita na 1.132.0 (09/12/2026, veja "Como ficou a etapa 1"); a etapa 2 (o editor de curva) espera você.
+**Situação:** feito. O `ease=` com números na 1.132.0 e o editor de curva na 1.135.0 (09/12/2026; veja "Como ficou"). O nome para uma curva (item 2) ficou para depois.
 
 **Origem:** escrito pelo Claude no Weasel, comparando com a página de apresentação do Spine (`spine-in-depth`). No Spine, a curva entre duas keys é uma Bézier que se ajusta à mão num gráfico. No Weasel, há seis curvas prontas.
 
@@ -71,3 +71,22 @@ Hoje, o jeito é pôr mais `key`, e cada `key` a mais é mais uma coisa para man
   - há um caso novo, [test/casos/curva_sob_medida.weasel](../../test/casos/curva_sob_medida.weasel).
 - **O que existe não mudou:** os seis nomes dão as mesmas contas, e os testes de antes passam iguais.
 - **O que falta:** a etapa 2 (o editor de curva na linha do tempo, com as duas alças) e o item 2 do plano (o nome para uma curva, `curve golpe …`), que ficou para depois.
+
+## Como ficou a etapa 2 (1.135.0, 09/12/2026)
+
+- **O editor de curva** fica no menu do botão direito da linha do tempo, embaixo dos seis nomes: um gráfico com a curva da `key` escolhida e as duas bolinhas do `cubic-bezier` ([js/ui-anim.js](../../js/ui-anim.js), `curveEditor`).
+- **O arraste:**
+  - arrastar uma bolinha reescreve o `ease=` com os quatro números, com duas casas, enquanto você arrasta;
+  - o menu fica aberto, e o número aparece embaixo do gráfico;
+  - um **Ctrl+Z** desfaz o arraste inteiro;
+  - o x das bolinhas fica de 0 a 1, e o y de -0,5 a 1,5.
+- **Um nome começa nas bolinhas da curva igual a ele:**
+  - `smooth` (0.33,0,0.67,1), `linear`, `in` (0.33,0,0.67,0.33) e `out` são Bézier exatas;
+  - o `back` começa na do CSS (0.34,1.56,0.64,1), que é parecida;
+  - o `step` começa nas do `smooth`.
+- **Conferido no editor:**
+  - o menu abriu com `ease=0.6,0,0.2,1`;
+  - arrastar a primeira bolinha deixou o código com `ease=0.1,1.4,0.2,1`, e o Ctrl+Z voltou o de antes de uma vez;
+  - os nomes `in`, `back` e `smooth` abriram com os números acima.
+- **O guia:** os capítulos 7 e 23, os atalhos, a ajuda F1 e o README.
+- **O que não foi feito:** o nome para uma curva (`curve golpe …`, item 2), que o plano deixou para quando uma curva se repetir muito.

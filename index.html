@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="64x64" href="docs/icone.png">
 <!-- o tema (Exibir › Tema) antes de pintar, para não piscar; a troca fica em js/ui-theme.js -->
 <script>try{var p=localStorage.getItem('weasel.theme');document.documentElement.dataset.theme=p==='dark'||(p==='system'&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'}catch(e){document.documentElement.dataset.theme='light'}</script>
-<link rel="stylesheet" href="css/style.css?v=1.134.0">
+<link rel="stylesheet" href="css/style.css?v=1.135.0">
 </head>
 <body>
 <header class="top">
@@ -319,7 +319,7 @@ at 3s heroi.pos=1400,900 camera.pos=1300,540 ease=out</pre>
       <li>Com o cursor numa linha <code>gradient</code> (ou numa forma pintada com um), abre o painel do gradiente: arraste as marcas da barra para mudar a posição das cores, clique na barra para pôr uma cor nova e o botão direito numa marca tira. Embaixo, cor, opacidade e posição da marca escolhida; em cima, <code>linear</code>/<code>radial</code> e <code>box</code>. No desenho, as alças mudam o começo e o fim (ou o centro, o raio e o foco); com <kbd>Shift</kbd>, a direção anda de 45 em 45 graus. Para criar um, use a ferramenta Degradê (<kbd>G</kbd>).</li>
       <li>Com o cursor entre <code>def</code> e <code>end</code>, a <b>prévia</b> mostra o componente sozinho, com uma cruz rosa no <code>0,0</code> (o ponto que vai para o x,y do <code>use</code>): na hora, se o <code>def</code> não tem <code>use</code>; com a chave <b>Prévia do def</b>, se tem. No painel <b>Prévia</b>, mude os parâmetros (arraste o nome de um número para os lados) sem mudar o código; <b>Copiar como use</b> copia uma linha <code>use</code> com o que mudou. As alças mudam as linhas do <code>def</code>.</li>
       <li><b>Janela › Símbolos</b> (na coluna da direita): cada <code>def</code> com uma miniatura e o número de <code>use</code>. Arraste uma para o desenho e sai um <code>use</code> ali (<b>Colocar</b>: no meio da vista). <kbd>F8</kbd> (ou o ＋) faz das formas escolhidas um <code>def</code> novo, com o <code>0,0</code> no meio delas, e deixa um <code>use</code> no lugar. Duplo clique num <code>use</code> (ou na miniatura) entra no símbolo, com a prévia: lá dentro, mover, esticar, girar, apagar e agrupar valem como no desenho; <kbd>Esc</kbd> (ou duplo clique no vazio) sai. <b>Quebrar vínculo</b> troca o <code>use</code> pelas formas do <code>def</code>, no mesmo lugar, tamanho e giro, com os parâmetros escritos. Duplo clique no nome renomeia o <code>def</code> e os <code>use</code>; <b>Apagar</b> só apaga um <code>def</code> sem <code>use</code>. Também em <b>Objeto › Símbolo</b>.</li>
-      <li><b>Linha do tempo da animação</b> (num desenho com <code>anim</code>, embaixo do desenho): uma linha por osso ou <code>forma.propriedade</code>, um losango em cada <code>key</code> e, entre dois, a barra com a curva do <code>ease</code>; em cima, <b>todas</b> e <b>eventos</b>. Clique num losango vai ao quadro e à linha; arrastar muda o quadro da <code>key</code> (<kbd>Alt</kbd>: copia); <kbd>Shift</kbd>+clique soma; o nome da linha escolhe as <code>key</code> dela; <kbd>Delete</kbd> apaga; <kbd>←</kbd> <kbd>→</kbd> empurram (<kbd>Shift</kbd>: 5); o botão direito escolhe o <code>ease</code>. <kbd>F6</kbd> põe uma <code>key</code> com o valor do quadro, <kbd>Shift</kbd>+<kbd>F6</kbd> tira, <kbd>F5</kbd> e <kbd>Shift</kbd>+<kbd>F5</kbd> põem e tiram um quadro; a alça laranja no fim da régua muda o <code>frames=</code>. Tudo reescreve as linhas <code>key</code> (um <kbd>Ctrl</kbd>+<kbd>Z</kbd> por gesto). Numa animação gerada pelas três vistas (<code>walk_right</code>), a linha do tempo mostra e muda as <code>key</code> da <code>walk</code>: todas as vistas mudam junto.</li>
+      <li><b>Linha do tempo da animação</b> (num desenho com <code>anim</code>, embaixo do desenho): uma linha por osso ou <code>forma.propriedade</code>, um losango em cada <code>key</code> e, entre dois, a barra com a curva do <code>ease</code>; em cima, <b>todas</b> e <b>eventos</b>. Clique num losango vai ao quadro e à linha; arrastar muda o quadro da <code>key</code> (<kbd>Alt</kbd>: copia); <kbd>Shift</kbd>+clique soma; o nome da linha escolhe as <code>key</code> dela; <kbd>Delete</kbd> apaga; <kbd>←</kbd> <kbd>→</kbd> empurram (<kbd>Shift</kbd>: 5); o botão direito escolhe o <code>ease</code>; embaixo dos seis, o gráfico da curva tem duas bolinhas: arrastar uma reescreve o <code>ease=</code> com quatro números (a curva sob medida, como o cubic-bezier do CSS), e um <kbd>Ctrl+Z</kbd> desfaz o arraste. <kbd>F6</kbd> põe uma <code>key</code> com o valor do quadro, <kbd>Shift</kbd>+<kbd>F6</kbd> tira, <kbd>F5</kbd> e <kbd>Shift</kbd>+<kbd>F5</kbd> põem e tiram um quadro; a alça laranja no fim da régua muda o <code>frames=</code>. Tudo reescreve as linhas <code>key</code> (um <kbd>Ctrl</kbd>+<kbd>Z</kbd> por gesto). Numa animação gerada pelas três vistas (<code>walk_right</code>), a linha do tempo mostra e muda as <code>key</code> da <code>walk</code>: todas as vistas mudam junto.</li>
       <li><b>O filme pela tela</b> (num filme): na linha do tempo, embaixo dos planos, uma faixa por ator, uma da câmera e uma de cada luz, camada ou forma, com um losango em cada <code>at</code>. Arrastar muda o tempo (<kbd>Alt</kbd>: copia; os <code>at +…</code> seguintes andam junto); <kbd>Shift</kbd>+clique soma; o nome da faixa escolhe as dela; <kbd>Delete</kbd> apaga; <kbd>←</kbd> <kbd>→</kbd> empurram; o botão direito escolhe o <code>ease</code> e, num plano, a transição <code>in=</code> (com prévia). <b>Janela › Filme</b>: o plano (duração e transição), a câmera (zoom, giro, tremor, escurecer) e o ator escolhido (animação, velocidade, tamanho, giro, espelho, opacidade). Escreve no <code>at</code> do cursor ou na declaração; <b>+ at aqui</b> cria um <code>at</code> no momento do player. No desenho, os cantos do ator mudam o <code>scale=</code>, a bolinha verde o <code>rot=</code> e os cantos da moldura da câmera (vista do mundo) o <code>zoom=</code>; clicar num ator escolhe ele.</li>
       <li><b>Janela › Acabamento e estilo</b> (na coluna da direita, no desenho e no filme): <b>Acabamento</b> tem o contorno (<code>finish game</code> ou <code>flat</code>) e um controle deslizante para cada número do <code>finish</code> (brilho, vinheta, granulado, posterizar, pixel, traço de dentro e os efeitos de tela); arrastar escreve na linha <code>finish</code> (um <kbd>Ctrl</kbd>+<kbd>Z</kbd> por arraste), e o valor padrão tira o atributo. <b>Estilo de arte</b> mostra uma miniatura de cada estilo feita com o seu desenho (no filme, no quadro do player): um clique escreve a linha <code>art</code>, e embaixo ficam as opções do estilo (o campo vazio mostra o padrão). No filme, ele muda o <code>art</code> do plano quando o plano tem um próprio; senão, o do filme todo. <b>linha N</b> leva o código à linha.</li>
       <li><b>Janela › Referências</b> abre o painel das imagens guia (<code>ref</code>). Uma imagem solta arrasta no desenho: por dentro move, pelo quadradinho do canto muda o tamanho.</li>
@@ -434,53 +434,53 @@ at 3s heroi.pos=1400,900 camera.pos=1300,540 ease=out</pre>
   </div>
 </dialog>
 
-<script src="js/geom.js?v=1.134.0"></script>
-<script src="js/lang.js?v=1.134.0"></script>
-<script src="js/views.js?v=1.134.0"></script>
-<script src="js/simplify.js?v=1.134.0"></script>
-<script src="js/trace.js?v=1.134.0"></script>
-<script src="js/pathops.js?v=1.134.0"></script>
-<script src="js/art.js?v=1.134.0"></script>
-<script src="js/scene.js?v=1.134.0"></script>
-<script src="js/film.js?v=1.134.0"></script>
-<script src="js/audio.js?v=1.134.0"></script>
-<script src="js/nle.js?v=1.134.0"></script>
-<script src="js/webm.js?v=1.134.0"></script>
-<script src="js/svg.js?v=1.134.0"></script>
-<script src="js/gif.js?v=1.134.0"></script>
-<script src="js/webp.js?v=1.134.0"></script>
-<script src="js/mp4.js?v=1.134.0"></script>
-<script src="js/zip.js?v=1.134.0"></script>
-<script src="js/normal.js?v=1.134.0"></script>
-<script src="js/export.js?v=1.134.0"></script>
-<script src="js/godot.js?v=1.134.0"></script>
-<script src="js/rig.js?v=1.134.0"></script>
-<script src="js/editor.js?v=1.134.0"></script>
-<script src="js/examples.js?v=1.134.0"></script>
-<script src="js/ui-theme.js?v=1.134.0"></script>
-<script src="js/timeline.js?v=1.134.0"></script>
-<script src="js/keys.js?v=1.134.0"></script>
-<script src="js/app.js?v=1.134.0"></script>
-<script src="js/ui-menu.js?v=1.134.0"></script>
-<script src="js/ui-shell.js?v=1.134.0"></script>
-<script src="js/ui-3d.js?v=1.134.0"></script>
-<script src="js/ui-compare.js?v=1.134.0"></script>
-<script src="js/ui-strip.js?v=1.134.0"></script>
-<script src="js/ui-props.js?v=1.134.0"></script>
-<script src="js/ui-select.js?v=1.134.0"></script>
-<script src="js/ui-draw.js?v=1.134.0"></script>
-<script src="js/ui-pen.js?v=1.134.0"></script>
-<script src="js/ui-pencil.js?v=1.134.0"></script>
-<script src="js/ui-trace.js?v=1.134.0"></script>
-<script src="js/ui-paths.js?v=1.134.0"></script>
-<script src="js/ui-cut.js?v=1.134.0"></script>
-<script src="js/ui-layers.js?v=1.134.0"></script>
-<script src="js/ui-symbols.js?v=1.134.0"></script>
-<script src="js/ui-bones.js?v=1.134.0"></script>
-<script src="js/ui-pose.js?v=1.134.0"></script>
-<script src="js/ui-anim.js?v=1.134.0"></script>
-<script src="js/ui-film.js?v=1.134.0"></script>
-<script src="js/ui-style.js?v=1.134.0"></script>
-<script src="js/ui-keys.js?v=1.134.0"></script>
+<script src="js/geom.js?v=1.135.0"></script>
+<script src="js/lang.js?v=1.135.0"></script>
+<script src="js/views.js?v=1.135.0"></script>
+<script src="js/simplify.js?v=1.135.0"></script>
+<script src="js/trace.js?v=1.135.0"></script>
+<script src="js/pathops.js?v=1.135.0"></script>
+<script src="js/art.js?v=1.135.0"></script>
+<script src="js/scene.js?v=1.135.0"></script>
+<script src="js/film.js?v=1.135.0"></script>
+<script src="js/audio.js?v=1.135.0"></script>
+<script src="js/nle.js?v=1.135.0"></script>
+<script src="js/webm.js?v=1.135.0"></script>
+<script src="js/svg.js?v=1.135.0"></script>
+<script src="js/gif.js?v=1.135.0"></script>
+<script src="js/webp.js?v=1.135.0"></script>
+<script src="js/mp4.js?v=1.135.0"></script>
+<script src="js/zip.js?v=1.135.0"></script>
+<script src="js/normal.js?v=1.135.0"></script>
+<script src="js/export.js?v=1.135.0"></script>
+<script src="js/godot.js?v=1.135.0"></script>
+<script src="js/rig.js?v=1.135.0"></script>
+<script src="js/editor.js?v=1.135.0"></script>
+<script src="js/examples.js?v=1.135.0"></script>
+<script src="js/ui-theme.js?v=1.135.0"></script>
+<script src="js/timeline.js?v=1.135.0"></script>
+<script src="js/keys.js?v=1.135.0"></script>
+<script src="js/app.js?v=1.135.0"></script>
+<script src="js/ui-menu.js?v=1.135.0"></script>
+<script src="js/ui-shell.js?v=1.135.0"></script>
+<script src="js/ui-3d.js?v=1.135.0"></script>
+<script src="js/ui-compare.js?v=1.135.0"></script>
+<script src="js/ui-strip.js?v=1.135.0"></script>
+<script src="js/ui-props.js?v=1.135.0"></script>
+<script src="js/ui-select.js?v=1.135.0"></script>
+<script src="js/ui-draw.js?v=1.135.0"></script>
+<script src="js/ui-pen.js?v=1.135.0"></script>
+<script src="js/ui-pencil.js?v=1.135.0"></script>
+<script src="js/ui-trace.js?v=1.135.0"></script>
+<script src="js/ui-paths.js?v=1.135.0"></script>
+<script src="js/ui-cut.js?v=1.135.0"></script>
+<script src="js/ui-layers.js?v=1.135.0"></script>
+<script src="js/ui-symbols.js?v=1.135.0"></script>
+<script src="js/ui-bones.js?v=1.135.0"></script>
+<script src="js/ui-pose.js?v=1.135.0"></script>
+<script src="js/ui-anim.js?v=1.135.0"></script>
+<script src="js/ui-film.js?v=1.135.0"></script>
+<script src="js/ui-style.js?v=1.135.0"></script>
+<script src="js/ui-keys.js?v=1.135.0"></script>
 </body>
 </html>

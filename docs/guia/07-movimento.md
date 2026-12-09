@@ -373,7 +373,7 @@ key 48 b1=0 b2=0 b3=0
 ![Três bolas fazem o mesmo caminho: a do in, a de uma curva que demora mais a sair e a de uma que passa do ponto e volta](img/07_curvas.gif)
 
 - O primeiro e o terceiro número (o tempo) vão de 0 a 1; fora disso, o Weasel dá erro.
-- Na linha do tempo do editor, a barra entre os losangos desenha a curva, com números ou com nome.
+- Na linha do tempo do editor, a barra entre os losangos desenha a curva, com números ou com nome. O botão direito num losango abre o **editor de curva**: arraste as duas bolinhas do gráfico, e o editor escreve os números ([capítulo 23](23-editor.md)).
 - A curva vale também no `at` do filme, e sai igual no vídeo, na folha e no Godot.
 
 ### A bola quicando

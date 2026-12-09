@@ -207,7 +207,7 @@ As teclas F5, F6, Delete, as setas e Ctrl+A valem com o foco na linha do tempo (
 | `Esc` | tira a escolha | na linha do tempo |
 | `Shift+clique` ou `Ctrl+clique` | soma ou tira um losango da escolha | na linha do tempo |
 | `Alt+arrastar um losango` | copia a key | na linha do tempo |
-| `botão direito` | abre o menu dos ease e das ações | na linha do tempo |
+| `botão direito` | abre o menu dos ease (com o editor de curva: arraste as duas bolinhas) e das ações | na linha do tempo |
 | `roda do mouse` | anda pela linha do tempo | na linha do tempo |
 | `Ctrl+roda` | aproxima e afasta | na linha do tempo |
 | `duplo clique` | volta a caber tudo | na linha do tempo |

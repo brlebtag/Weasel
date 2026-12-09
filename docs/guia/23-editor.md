@@ -789,7 +789,8 @@ Com uma animação escolhida no player, o editor mostra a **linha do tempo** del
 | **Shift**+clique, ou clique no nome da linha | escolhe mais de uma (o nome escolhe todas as `key` da linha); **Ctrl+A** escolhe todas |
 | **←** e **→** | empurram as escolhidas um quadro (com **Shift**, cinco); sem nada escolhido, trocam de quadro |
 | **Delete** | apaga as escolhidas: só aquele alvo sai da linha `key`, e a linha some quando fica vazia |
-| Botão direito | o menu com os seis `ease` (cada um com o desenho da curva) e as ações abaixo |
+| Botão direito | o menu com os seis `ease` (cada um com o desenho da curva), o editor de curva e as ações abaixo |
+| Arrastar uma bolinha do gráfico, no menu | a curva sob medida: o `ease=` vira quatro números, com duas casas ([capítulo 7](07-movimento.md#uma-curva-sob-medida-ease-com-quatro-números)). Um nome começa nas bolinhas da curva igual a ele (o `back`, numa parecida; o `step`, nas do `smooth`). Um **Ctrl+Z** desfaz o arraste inteiro |
 | **F6** | uma `key` no quadro do player, com o valor que o player mostra ali, na linha escolhida (clicando num quadro da linha **todas**, em todas) |
 | **Shift+F6** | tira as `key` desse quadro |
 | **F5** / **Shift+F5** | um quadro a mais (ou a menos) depois do quadro do player: as `key` e os `event` seguintes andam junto, e o `frames=` muda |

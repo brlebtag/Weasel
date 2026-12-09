@@ -668,6 +668,13 @@ body[data-layout=code] .statusbar .zoom, body[data-layout=code] #coords { displa
 .atl-eases button.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 .atl-eases svg { width: 34px; height: 26px; fill: none; stroke: var(--ease); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .atl-eases svg .ax { stroke: var(--ease-ax); stroke-width: 1; }
+.atl-curve { padding: 2px 0 6px; border-bottom: 1px solid var(--line); margin-bottom: 4px; text-align: center; }
+.atl-curve svg { width: 160px; height: 160px; touch-action: none; cursor: crosshair; }
+.atl-curve .bx { fill: var(--panel2); stroke: var(--ease-ax); stroke-width: 1; }
+.atl-curve .cv { fill: none; stroke: var(--ease); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.atl-curve .hl { stroke: var(--accent); stroke-width: 1.2; }
+.atl-curve .hd { fill: var(--accent); stroke: var(--pop); stroke-width: 2; cursor: grab; }
+.atl-cnum { font: 11px var(--mono); color: var(--dim); }
 .atl-acts { display: flex; flex-direction: column; }
 .atl-acts button { display: flex; justify-content: space-between; gap: 14px; border: 0; background: transparent; padding: 5px 6px; border-radius: 5px; text-align: left; color: var(--text); }
 .atl-acts button:hover { background: var(--hover); }
