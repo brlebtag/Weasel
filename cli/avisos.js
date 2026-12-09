@@ -20,6 +20,14 @@ function lookWarnings(model, src, parse) {
   };
   const lineOf = (el) => { const r = L[el.line]; return r ? (r.file === main ? `linha ${r.line + 1}` : `linha ${r.line + 1} de ${r.file}`) : '?'; };
   const C = model.canvas, anims = model.anims.length ? ', em todos os quadros' : '';
+  // num filme: a camada que fica atrás dos atores da mesma distância em todos os planos (W.film.hiddenLayers)
+  if (model.film) {
+    for (const Ly of W.film.hiddenLayers(model)) {
+      const p = at(Ly), d = Ly.depth !== undefined && Ly.depth !== null ? Ly.depth : 1;
+      out.push({ line: p.line, from: p.from, to: p.to, msg: `${p.pre}a camada "${Ly.name}" não aparece em nenhum plano: na mesma distância (depth=${d}), a camada fica atrás dos atores, e um ator cobre tudo o que ela desenha. Ponha front na linha (layer ${Ly.name} front), ou um depth= menor que o do ator`, level: 'warn', kind: 'escondida' });
+    }
+    return out;
+  }
   for (const u of W.scene.unseen(model)) {
     const p = at(u.el), who = p.name ? `a forma "${p.name}"` : `a forma (${u.el.type})`, copies = u.count > 1 ? ` (as ${u.count} cópias)` : '';
     let msg;

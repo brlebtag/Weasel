@@ -1355,6 +1355,17 @@ async function unseenCase() {
   lines.push(`a ordem do clip=: saída ${ro.status}`, ...(ro.stderr + ro.stdout).split(/\r?\n/).filter((l) => l && !/^\s+\d* ?\|/.test(l)));
   // 1.125.0 (variante-que-se-desfaz.md): o show= que mostra uma forma numa camada escondida pela própria variante (o
   // nome que é forma e camada) ou por um layer … hidden; na soma festa+noite, a noite esconde a camada da luz
+  // 1.126.0 (filme-longo-lenda-homens-sombras.md, itens 2 e 5): a opacity=0 na linha com uma key (ou at) que muda a
+  // opacity: ela nunca aparece; e a camada do filme atrás do ator da mesma distância (com front, ela aparece)
+  const fdir = path.join(OUT, '_naoaparece');
+  fs.mkdirSync(fdir, { recursive: true });
+  fs.writeFileSync(path.join(fdir, 'cenario.weasel'), 'canvas 320 180 bg=none\nrect chao 0,0 320,180 c=#806040\n');
+  fs.writeFileSync(path.join(fdir, 'agua.weasel'), 'film fps=24 dur=1s\ncanvas 320 180 bg=#000000\nactor cen "cenario.weasel" 0,0\nlayer agua\nrect lago 100,100 120,40 c=#3070c0\nlayer letreiro front\ntext t 160,40 "OLA" size=30 c=#ffffff opacity=0\nat 0.5s t.opacity=1\n');
+  fs.writeFileSync(path.join(fdir, 'agua_front.weasel'), fs.readFileSync(path.join(fdir, 'agua.weasel'), 'utf8').replace('layer agua\n', 'layer agua front\n'));
+  for (const args of [['-e', 'canvas 100 60;layer a;text t 50,30 "OLA" size=20 c=#fff opacity=0;anim x frames=4;key 3 t.opacity=1', '--check'], ['-e', 'canvas 100 60;layer a opacity=0;rect r 0,0 50,50 c=#f00;anim x frames=2;key 1 a.opacity=1', '--check'], [path.relative(ROOT, path.join(fdir, 'agua.weasel')).split(path.sep).join('/'), '--check'], [path.relative(ROOT, path.join(fdir, 'agua_front.weasel')).split(path.sep).join('/'), '--check']]) {
+    const rv = spawnSync(process.execPath, [CLI, ...args], { encoding: 'utf8', env, cwd: ROOT });
+    lines.push(`${args.join(' ').replace(/test\/out\/_naoaparece\//g, 'DIR/')}: saída ${rv.status}`, ...(rv.stderr + rv.stdout).split(/\r?\n/).filter((l) => l && !/^\s+\d* ?\|/.test(l)).map((l) => l.replace(/test\/out\/_naoaparece\//g, 'DIR/')));
+  }
   for (const args of [['test/casos/variante_desfeita.weasel', '--check'], ['test/casos/variante_desfeita.weasel', '--variant', 'festa+noite', '--check']]) {
     const rv = spawnSync(process.execPath, [CLI, ...args], { encoding: 'utf8', env, cwd: ROOT });
     lines.push(`${args.slice(1).join(' ')}: saída ${rv.status}`, ...(rv.stderr + rv.stdout).split(/\r?\n/).filter((l) => l && !/^\s+\d* ?\|/.test(l)));

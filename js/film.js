@@ -873,6 +873,36 @@
     return fs;
   }
 
+  // As camadas do filme que não aparecem em nenhum plano por causa da ordem: na mesma distância, a camada fica atrás
+  // dos atores, a não ser que tenha front. Em três quadros de cada plano (o começo, o meio e o fim), num quadro pequeno:
+  // a camada não aparece quando o quadro fica igual sem ela; e é a ordem quando, com front, ela passa a aparecer.
+  // Devolve as camadas (docs/planos/filme-longo-lenda-homens-sombras.md, item 5).
+  function hiddenLayers(model) {
+    const list = model.layers.filter((L) => L.items.length && !L.guide && !L.front && !L.hidden);
+    if (!list.length) return [];
+    const frames = [];
+    for (const e of timeline(model).entries || []) for (const k of [0, 0.5, 1]) { const f = e.start + Math.floor(Math.max(0, (e.frames || 1) - 1) * k); if (!frames.includes(f)) frames.push(f); }
+    const k = Math.min(1, 160 / Math.max(model.canvas.w, model.canvas.h));
+    const look = (f) => renderFrame(model, f, { scale: k }).getContext('2d').getImageData(0, 0, Math.max(1, Math.round(model.canvas.w * k)), Math.max(1, Math.round(model.canvas.h * k))).data;
+    const same = (a, b) => { for (let i = 0; i < a.length; i++) if (Math.abs(a[i] - b[i]) > 2) return false; return true; };
+    const out = [];
+    for (const L of list) {
+      let gone = true, front = false;
+      try {
+        for (const f of frames) {
+          const with_ = look(f);
+          L.hidden = true;
+          const without = look(f);
+          L.hidden = false;
+          if (!same(with_, without)) { gone = false; break; }
+          if (!front) { L.front = true; front = !same(look(f), without); L.front = false; }
+        }
+      } finally { L.hidden = false; L.front = false; }
+      if (gone && front) out.push(L);
+    }
+    return out;
+  }
+
   // Quadro pronto numa imagem (escala, acabamentos do filme, pixelado).
   function renderFrame(model, frame, opts) {
     opts = opts || {};
@@ -960,5 +990,5 @@
     return e.start + Math.min(e.frames - 1, Math.round((t || 0) * tl.fps));
   }
 
-  W.film = { timeline, locate, timecode, frameState, morphPlan, autoReport, AUTO_MAX, transitionAt, composeTransition, drawFrame, renderFrame, stageOf, cameraQuad, viewAt, frameOfShot, actorState, valueAt, subtitles, langs, audioClips, lipAt, cuesOf };
+  W.film = { hiddenLayers, timeline, locate, timecode, frameState, morphPlan, autoReport, AUTO_MAX, transitionAt, composeTransition, drawFrame, renderFrame, stageOf, cameraQuad, viewAt, frameOfShot, actorState, valueAt, subtitles, langs, audioClips, lipAt, cuesOf };
 })(window.Weasel = window.Weasel || {});

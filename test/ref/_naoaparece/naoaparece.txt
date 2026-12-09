@@ -37,6 +37,19 @@ sem erros (só avisos).
 a ordem do clip=: saída 0
 test/casos/recorte_ordem.weasel:12:6: aviso: a forma "vao_chao" fica por cima de "folha" (linha 14) e "faixa" (linha 15), que vêm depois dela no arquivo: o que é recortado em "vao" (clip=vao) é pintado logo depois da base (linha 10), e não na linha em que está escrito. Escreva esta forma antes da base, ou numa camada de cima, ou recorte-a também (clip=vao)
 sem erros (só avisos).
+-e canvas 100 60;layer a;text t 50,30 "OLA" size=20 c=#fff opacity=0;anim x frames=4;key 3 t.opacity=1 --check: saída 0
+<-e>:5:7: aviso: a forma t tem opacity=0 na linha dela, e a key muda a opacity: as duas se multiplicam, e ela nunca aparece. Tire o opacity=0 da linha e comece invisível com key 0 t.opacity=0
+sem erros (só avisos).
+-e canvas 100 60;layer a opacity=0;rect r 0,0 50,50 c=#f00;anim x frames=2;key 1 a.opacity=1 --check: saída 0
+<-e>:5:7: aviso: a camada a tem opacity=0 na linha layer, e a key muda a opacity: as duas se multiplicam, e ela nunca aparece. Tire o opacity=0 da linha e comece invisível com key 0 a.opacity=0
+sem erros (só avisos).
+DIR/agua.weasel --check: saída 0
+DIR/agua.weasel:8:9: aviso: a forma t tem opacity=0 na linha dela, e o at muda a opacity: as duas se multiplicam, e ela nunca aparece. Tire o opacity=0 da linha e comece invisível com at 0s t.opacity=0
+DIR/agua.weasel:4:7: aviso: a camada "agua" não aparece em nenhum plano: na mesma distância (depth=1), a camada fica atrás dos atores, e um ator cobre tudo o que ela desenha. Ponha front na linha (layer agua front), ou um depth= menor que o do ator
+sem erros (só avisos).
+DIR/agua_front.weasel --check: saída 0
+DIR/agua_front.weasel:8:9: aviso: a forma t tem opacity=0 na linha dela, e o at muda a opacity: as duas se multiplicam, e ela nunca aparece. Tire o opacity=0 da linha e comece invisível com at 0s t.opacity=0
+sem erros (só avisos).
 --check: saída 0
 test/casos/variante_desfeita.weasel:24:34: aviso: variant apertado: o show= mostra botao_baixo e anel_baixo, mas elas ficam na camada botao, que esta variante esconde (o hide=botao vale para a forma e para a camada com esse nome), e não aparecem. Dê outro nome à camada (ou à forma botao), para o hide= esconder só a forma
 test/casos/variante_desfeita.weasel:25:15: aviso: variant festa: o show= mostra chapeu, mas ela fica na camada enfeite, que está escondida (layer enfeite hidden), e não aparece. Mostre a camada também (show=enfeite)

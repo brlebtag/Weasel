@@ -73,7 +73,7 @@ for (const d of todo) {
   const parse = (variant) => W.lang.parse(d.src, Object.assign({}, o, { variant: variant || null }));
   const model = parse(null);
   const warnings = [...model.errors];
-  if (!model.film && !model.errors.some((e) => e.level === 'error')) warnings.push(...lookWarnings(model, d.src, parse));
+  if (!model.errors.some((e) => e.level === 'error')) warnings.push(...lookWarnings(model, d.src, parse));
   const ms = Date.now() - t0;
   total += ms;
   if (ms > slow.ms) slow = { ms, name: d.name };

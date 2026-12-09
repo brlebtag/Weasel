@@ -124,7 +124,7 @@ Repare:
 
 - **Sem `origin=`**, a cruz fica longe do fantasma, no canto do desenho (onde estaria o céu, que foi escondido). Para pôr esse fantasma no chão, você teria que fazer contas.
 - **Com `origin=240,350`**, a cruz fica na sombra embaixo dele. O número é um ponto **do arquivo do fantasma**: lá, a sombra é `ellipse sombra 240,350 …`. Agora o `x,y` é o lugar onde ele pisa.
-- As camadas do arquivo do filme ficam atrás dos atores. `front` põe a camada `marcas` na frente deles ([capítulo 19](19-filme-atuacao.md#na-frente-do-ator-front)).
+- As camadas do arquivo do filme ficam atrás dos atores. `front` põe a camada `marcas` na frente deles ([capítulo 19](19-filme-atuacao.md#na-frente-do-ator-front)). Uma camada que um ator cobre inteira, em todos os planos, não aparece: o `--check` avisa e sugere o `front`.
 
 ### Esconder camadas e mostrar o fundo: `hide=` e `bg`
 
@@ -179,6 +179,8 @@ actor c "coruja.weasel" 625,235 origin=240,404 scale=0.5 hide=ceu,galho variant=
 
 As três vêm do mesmo arquivo; só a `palette` muda. `variant=none` volta às cores normais.
 
+A variante também troca peças (`show=` e `hide=`), e duas variantes se somam com `+`, como no `--variant` ([capítulo 6](06-componentes.md#trocar-peças-show-e-hide)): `variant=sombra+pedra` põe as cores da `sombra` e a pedra na mão. Assim, um objeto na mão não precisa de uma variante só para cada combinação. Num ator com essas variantes, `at 3s heroi.variant=sombra` tira a pedra no segundo 3.
+
 ### Animação e velocidade: `anim=` e `speed=`
 
 `anim=` diz qual animação do arquivo o ator toca. `speed=` muda a velocidade dela: 1 é o normal, 0.5 é a metade, 2 é o dobro e 0 congela.
@@ -218,7 +220,7 @@ Num ator que anda, `speed=auto` acerta o ritmo das pernas com o andar ([capítul
 | `opacity=` | a transparência | de 0 a 1 | 1 |
 | `anim=` | a animação que ele toca | uma `anim` do arquivo, ou `none` | nenhuma: a pose parada |
 | `speed=` | a velocidade da animação | de 0 a 100, ou `auto` ([capítulo 19](19-filme-atuacao.md#andar-sem-escorregar-speedauto)) | 1 |
-| `variant=` | as cores | uma `variant` do arquivo, ou `none` | as cores normais |
+| `variant=` | as cores e as peças | uma `variant` do arquivo, uma soma (`a+b`), ou `none` | as cores normais |
 | `hide=` | esconde camadas do arquivo do ator | nomes de camada, separados por vírgula | nenhuma |
 | `depth=` | a distância da câmera ([capítulo 14](14-profundidade.md#paralaxe-depth-e-screen)) | de 0,05 a 1000 | 1 |
 | `expr=`, `path=`, `turn=` | a expressão e o caminho ([capítulo 19](19-filme-atuacao.md)) | — | — |

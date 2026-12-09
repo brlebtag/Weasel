@@ -110,7 +110,7 @@ for (const f of files) {
     const model = W.lang.parse(b.code, po);
     // os avisos da linguagem e os do --check (o que não aparece); um aviso de propósito leva <!-- aviso: texto -->
     const warns = [...model.errors];
-    if (!model.film && !model.errors.some((e) => e.level === 'error')) warns.push(...lookWarnings(model, b.code, (variant) => W.lang.parse(b.code, Object.assign({}, po, { variant }))));
+    if (!model.errors.some((e) => e.level === 'error')) warns.push(...lookWarnings(model, b.code, (variant) => W.lang.parse(b.code, Object.assign({}, po, { variant }))));
     for (const p of expectedWarnings(warns, b.jobs)) {
       bad++;
       console.log(`${f}:${p.line === null ? b.line : b.line + p.line}: ${p.msg}`);

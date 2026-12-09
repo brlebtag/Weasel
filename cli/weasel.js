@@ -1095,7 +1095,7 @@ async function run(o) {
   }
   // --check e --info: também os avisos do que não aparece (formas fora do canvas, escondidas, menores que o bloco da
   // pixel art, e o texto da interface sem contraste)
-  if ((o.check || o.info) && !model.film && !model.errors.some((e) => e.level === 'error')) model.errors.push(...lookWarnings(model, source.src, parse));
+  if ((o.check || o.info) && !model.errors.some((e) => e.level === 'error')) model.errors.push(...lookWarnings(model, source.src, parse));
   const nErr = model.errors.filter((e) => e.level === 'error').length;
   report(model, source.src, source.name);
   if (o.move !== null) return moveFile(o, source, nErr, model, (text) => W.lang.parse(text, { file: path.basename(source.name), resolve, media: resolve.media, image }), watched);

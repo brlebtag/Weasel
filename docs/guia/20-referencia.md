@@ -1575,7 +1575,7 @@ rect tabua 190,15 90,40 r=4 c=#a0522d
 |---|---|---|---|---|
 | `depth=` | num filme, a distância da camada: 1 é a distância da ação; maior fica mais longe (anda menos com a câmera e é pintada antes); menor fica mais perto | de 0.05 a 1000 | 1 | não |
 | `screen` | num filme, a camada fica presa à tela: não anda com a câmera e fica por cima de tudo | — | desligada | não |
-| `front` | num filme, a camada fica na frente dos atores que estão na mesma distância | — | desligada | não |
+| `front` | num filme, a camada fica na frente dos atores que estão na mesma distância (sem ela, uma camada que um ator cobre inteira, em todos os planos, dá aviso no `--check`) | — | desligada | não |
 | `yaw=` | gira a camada inteira em 3D, em volta de um eixo em pé | qualquer número, em graus | 0 | `key` e `at` |
 | `pitch=` | gira a camada inteira em 3D, em volta de um eixo deitado | qualquer número, em graus | 0 | `key` e `at` |
 | `persp=` | a distância do olho: menor dá uma perspectiva mais forte; 0 tira a perspectiva | de 0 a 100000, em pixels | o dobro do lado maior do `canvas` | não |
@@ -2449,7 +2449,7 @@ Escreva o nome da forma, um ponto, a propriedade e o valor: `key 6 olho.opacity=
 
 | Propriedade | O que muda | Valores | Sem `key` | Entre duas `key` |
 |---|---|---|---|---|
-| `opacity=` | a transparência; multiplica a `opacity=` da linha | de 0 a 1 | 1 | aos poucos |
+| `opacity=` | a transparência; multiplica a `opacity=` da linha (com `opacity=0` na linha, a forma nunca aparece, e o Weasel avisa) | de 0 a 1 | 1 | aos poucos |
 | `show=` | a forma aparece ou some | `1`, `on`, `true` ou `sim` (aparece); `0`, `off`, `false`, `nao` ou `não` (some) | aparece | troca de uma vez |
 | `c=` | a cor do preenchimento (num traço, numa linha ou num texto, a cor dele) | uma cor | o `c=` da linha | aos poucos entre duas cores `#hex`; as outras (gradiente, `pattern`, nome do CSS) trocam de uma vez na `key` seguinte |
 | `inkc=` | a cor do contorno | uma cor | o `inkc=` da linha (ou a `ink` da `palette`) | como no `c=` |
@@ -2473,7 +2473,7 @@ Escreva o nome da camada: `key 6 fundo.blur=4`.
 
 | Propriedade | O que muda | Valores | Sem `key` | Entre duas `key` |
 |---|---|---|---|---|
-| `opacity=` | a transparência da camada inteira; multiplica a `opacity=` da linha `layer` | de 0 a 1 | 1 | aos poucos |
+| `opacity=` | a transparência da camada inteira; multiplica a `opacity=` da linha `layer` (com `opacity=0` na linha, avisa) | de 0 a 1 | 1 | aos poucos |
 | `show=` | a camada aparece ou some | como o `show=` da forma | aparece | troca de uma vez |
 | `blur=` | o desfoque | qualquer número, em pixels (0 ou menos: sem desfoque) | o `blur=` da linha | aos poucos |
 | `glow=` | o raio do brilho em volta. A cor e a força vêm do `glow=` da linha `layer`; sem ele, o brilho sai branco | qualquer número, em pixels (0 ou menos: sem brilho) | o raio do `glow=` da linha, ou 0 | aos poucos |
@@ -3256,7 +3256,7 @@ shot corrida dur=2s
 | `speed=` | a velocidade da animação: 0.5 é a metade, 0 congela; `auto` acompanha o quanto o ator anda, pelo `feet=` da animação | de 0 a 100, ou `auto` | 1 | `at` (troca de uma vez) |
 | `opacity=` | a transparência do ator inteiro | de 0 a 1 | 1 | `at` |
 | `origin=x,y` | o ponto do desenho do ator que vai para o lugar `x,y`; o ator gira, cresce e espelha em volta dele | dois números, em pixels do desenho do ator | o `root=` do [`unity`](#unity) do arquivo dele; sem `unity`, `0,0` | não |
-| `variant=` | outras cores: uma [`variant`](#variant) do arquivo dele | o nome de uma variante, ou `none` | nenhuma | `at` (troca de uma vez) |
+| `variant=` | outras cores e outras peças: uma [`variant`](#variant) do arquivo dele | o nome de uma variante, uma soma de variantes (`sombra+pedra`, na ordem, como no `--variant`), ou `none` | nenhuma | `at` (troca de uma vez) |
 | `hide=` | esconde camadas do arquivo do ator | nomes de camadas do arquivo dele, separados por vírgula | nenhuma | não |
 | `path=` | o caminho por onde o ator anda; o `at` diz quanto ele já andou (`along=`) | o nome de uma `line`, `stroke`, `shape`, `ellipse` ou `rect` do arquivo do filme | nenhum | não |
 | `turn=` | com `path=`, o ator gira com a curva do caminho; `turn=0` deixa ele de pé | `0` desliga; qualquer outro valor liga | ligado (com `path=`) | não |
@@ -3403,7 +3403,7 @@ As tabelas abaixo dizem o que o `at` muda em cada alvo. A coluna "No começo" é
 | `anim=` | a animação | o nome de uma animação do arquivo do ator, ou `none` | o `anim=` da linha | de uma vez (a nova começa do primeiro quadro; veja `blend=` e `phase`) |
 | `flip=` | o espelho | `x`, `y`, `xy`, `none` ou `0` | o `flip=` da linha | de uma vez |
 | `show=` | aparece (1) ou some (0) | `1`, `on`, `true`, `sim` ou `0`, `off`, `false`, `nao`, `não` | 1 (0 com `hidden`) | de uma vez |
-| `variant=` | as cores | o nome de uma variante do arquivo do ator, ou `none` | o `variant=` da linha | de uma vez |
+| `variant=` | as cores e as peças | o nome de uma variante do arquivo do ator, uma soma (`a+b`), ou `none` | o `variant=` da linha | de uma vez |
 | `along=` | quanto do caminho do `path=` o ator já andou: 0 é o começo, 1 é o fim | qualquer número; num caminho aberto, fica entre 0 e 1 (sem avisar); num caminho fechado, 2 dá duas voltas | 0 | aos poucos |
 | `expr=` | a expressão | o nome de uma expressão do arquivo do ator, ou `none` | o `expr=` da linha | aos poucos |
 | `morph=` | o ator vira outro ator, aos poucos, durante o `dur=`; no fim, este some e o outro aparece | o nome de outro ator do plano (que começa com `hidden`) | — | aos poucos |
@@ -3446,7 +3446,7 @@ Só as camadas ([`layer`](#layer)) do arquivo do filme.
 
 | Propriedade | O que muda | Valores no `at` | No começo | Muda |
 |---|---|---|---|---|
-| `opacity=` | a transparência; multiplica o `opacity=` da linha da camada | de 0 a 1 | 1 | aos poucos |
+| `opacity=` | a transparência; multiplica o `opacity=` da linha da camada (com `opacity=0` na linha, avisa) | de 0 a 1 | 1 | aos poucos |
 | `show=` | aparece (1) ou some (0) | `1`, `on`, `true`, `sim` ou `0`, `off`, `false`, `nao`, `não` | 1 (0 com `hidden`) | de uma vez |
 | `blur=` | o desfoque | qualquer número, em pixels; 0 ou menos não desfoca | o `blur=` da linha (sem ele, 0) | aos poucos |
 | `glow=` | o raio do brilho em volta | qualquer número, em pixels; sem `glow=` na linha da camada, o brilho é branco | o raio do `glow=` da linha (sem ele, 0) | aos poucos |
@@ -3467,7 +3467,7 @@ Só as formas do arquivo do filme (um título, uma seta, um mapa). As formas de 
 | Propriedade | O que muda | Valores no `at` | No começo | Muda |
 |---|---|---|---|---|
 | `draw=` | quanto da forma já foi desenhado: 0 é nada, 1 é tudo | de 0 a 1 | 1 | aos poucos |
-| `opacity=` | a transparência; multiplica o `opacity=` da linha da forma | de 0 a 1 | 1 | aos poucos |
+| `opacity=` | a transparência; multiplica o `opacity=` da linha da forma (com `opacity=0` na linha, a forma nunca aparece, e o Weasel avisa) | de 0 a 1 | 1 | aos poucos |
 | `show=` | aparece (1) ou some (0) | `1`, `on`, `true`, `sim` ou `0`, `off`, `false`, `nao`, `não` | 1 (0 com `hidden`) | de uma vez |
 | `yaw=` | o giro 3D em volta do eixo de pé | qualquer número, em graus | o `yaw=` da linha | aos poucos |
 | `pitch=` | o giro 3D em volta do eixo deitado | qualquer número, em graus | o `pitch=` da linha | aos poucos |

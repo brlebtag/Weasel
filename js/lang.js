@@ -3080,6 +3080,7 @@
       if (prop !== 'show' && HIDE_VISUAL.has(prop) && (tgt.kind === 'el' || tgt.kind === 'layer') && !variantShown.has(name) && (tgt.kind === 'layer' ? ownHidden.has(m.layerMap.get(name)) : els.every((e) => ownHidden.has(e)))) {
         (anim.hiddenUse || (anim.hiddenUse = [])).push({ st, a, name, prop });
       }
+      if (prop === 'opacity') zeroOpacity(st, a, name, tgt.kind === 'layer' ? 'layer' : 'el', 'key');
       // above= e below= são a mesma trilha (a ordem): a key seguinte pode trocar uma pela outra
       const tkey = type === 'order' ? `${name}.order` : a.key;
       if (!anim.ptracks.has(tkey)) anim.ptracks.set(tkey, { name, prop: type === 'order' ? 'order' : prop, kind: tgt.kind, type, keys: [], targets: els });
@@ -3251,6 +3252,19 @@
       m.anims.push(...out);
     }
 
+    // key/at forma.opacity= (ou camada.opacity=): a transparência da key multiplica a opacity= da linha. Com opacity=0
+    // na linha, a conta dá sempre 0, e a forma nunca aparece (docs/planos/filme-longo-lenda-homens-sombras.md, item 2).
+    // Um aviso por nome (a lista fica na função: a key é lida antes desta linha)
+    function zeroOpacity(st, a, name, kind, word) {
+      const zeroSaid = zeroOpacity.said || (zeroOpacity.said = new Set());
+      if (zeroSaid.has(`${kind}:${name}`)) return;
+      const ly = kind === 'layer' ? m.layerMap.get(name) : null, els = kind === 'el' ? m.named.get(name) || [] : [];
+      if (!(ly ? ly.opacity === 0 : els.length && els.every((e) => e.opacity === 0))) return;
+      zeroSaid.add(`${kind}:${name}`);
+      const what = ly ? `a camada ${name} tem opacity=0 na linha layer` : `a forma ${name} tem opacity=0 na linha dela`;
+      const start = word === 'key' ? `key 0 ${name}.opacity=0` : `at 0s ${name}.opacity=0`;
+      bad(st, a, `${what}, e ${word === 'key' ? 'a key' : 'o at'} muda a opacity: as duas se multiplicam, e ela nunca aparece. Tire o opacity=0 da linha e comece invisível com ${start}`, 'warn');
+    }
     // key/at camada.tint=: muda só o quanto; a cor vem do tint=cor,quanto da própria camada
     function tintKey(st, a, Ly) {
       if (!(Ly.fx && Ly.fx.tintc)) bad(st, a, `a camada "${Ly.name}" não tem tint=cor,quanto: sem a cor, ${a.key}= não pinta nada`, 'warn');
@@ -3856,6 +3870,7 @@
         if (type === 'order') { bad(st, a, `${prop}= muda a ordem só numa animação (key), não no at`); continue; }
         // forma ou camada com hidden: só aparece com show=1 (conferido no fim do shot, quando todos os at foram lidos)
         if (type && prop !== 'show' && HIDE_VISUAL.has(prop) && (kind === 'layer' ? m.layerMap.get(name).hidden : kind === 'shape' && m.named.get(name).every((e) => e.hidden))) (shot.hiddenUse || (shot.hiddenUse = [])).push({ st, a, id: `${kind}:${name}.show`, name });
+        if (prop === 'opacity' && (kind === 'layer' || kind === 'shape')) zeroOpacity(st, a, name, kind === 'layer' ? 'layer' : 'el', 'at');
         if (kind === 'layer' && prop === 'tint') tintKey(st, a, m.layerMap.get(name));
         if ((kind === 'shape' || kind === 'layer') && (prop === 'yaw' || prop === 'pitch' || prop === 'z')) m.has3d = true;
         if (!type) { bad(st, a, `"${prop}" não muda com at em ${{ camera: 'camera', actor: 'ator', light: 'luz', layer: 'camada', shape: 'forma' }[kind]} (use ${Object.keys(table).filter((k) => table[k] !== 'order').join(', ')})`); continue; }
