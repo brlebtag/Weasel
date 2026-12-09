@@ -132,6 +132,22 @@ function dirApi(req, res, rel, q) {
     return;
   }
   const f = inDir(q.get('p'));
+  // a trilha do Ferret (audio "musica.ferret"): o servidor chama o Ferret e serve o WAV, guardado no cache da pasta
+  // (cli/trilha.js); com loop=1, o _loop.wav. X-Ferret-Loop-Start diz onde o loop começa na música, em segundos
+  if (rel === '/__dir/ferret') {
+    if (!f || !/\.ferret$/i.test(f)) return send(403, 'só os .ferret da pasta');
+    if (!fs.existsSync(f)) return send(404, 'não achei');
+    const t = require('./trilha').render(f, path.join(DIR, '.weasel-cache', 'ferret'));
+    if (t.error) return send(422, t.error);
+    const wav = q.get('loop') ? t.loop && t.loop.wav : t.wav;
+    if (!wav) return send(404, 'esta música não tem loop=');
+    fs.stat(wav, (err, st) => {
+      if (err) return send(500, 'o WAV sumiu do cache');
+      res.writeHead(200, { 'Content-Type': 'audio/wav', 'Content-Length': st.size, 'Cache-Control': 'no-store', 'X-Ferret-Loop-Start': t.loop ? String((t.loop.fromBar - 1) * t.barSec) : '' });
+      fs.createReadStream(wav).pipe(res);
+    });
+    return;
+  }
   if (rel === '/__dir/raw' || rel === '/__dir/file') {
     if (!f) return send(403, 'fora da pasta');
     if (req.method === 'PUT') {

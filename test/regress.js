@@ -400,6 +400,54 @@ async function audioCase() {
   await check('_audio', 'audio.txt', 'text', lines.join('\n') + '\n');
 }
 
+// a trilha do Ferret (audio "x.ferret", cli/trilha.js), com um Ferret de mentira (test/ferret-falso, pela
+// WEASEL_FERRET): o cache ao lado do filme (com o .gitignore), a segunda vez sem chamar o Ferret, as peças do loop
+// (a música uma vez, depois o _loop.wav, com a troca de 20 ms) e as mensagens: erro na música, só efeitos, loop sem
+// loop= e o Ferret que falta. Sem ffmpeg: a mistura em si foi medida à mão (docs/planos/trilha-do-ferret.md).
+async function trilhaCase() {
+  console.log(paint('1', '_trilha'));
+  const dir = path.join(OUT, '_trilha'), lines = [];
+  fs.rmSync(dir, { recursive: true, force: true });
+  fs.mkdirSync(path.join(dir, 'musica'), { recursive: true });
+  const conta = path.join(dir, 'chamadas.txt'), fake = path.join(__dirname, 'ferret-falso');
+  const env = Object.assign({}, process.env, { NO_COLOR: '1', WEASEL_FERRET: fake, FERRET_FALSO_CONTA: conta });
+  const music = { fase: 'song\narrange intro a loop=a\n', sem_loop: 'song\narrange intro a\n', quebrada: 'song\nquebrada\narrange a\n', efeitos: 'sfx moeda\n' };
+  for (const [n, t] of Object.entries(music)) fs.writeFileSync(path.join(dir, 'musica', n + '.ferret'), t);
+  const film = (n, extra) => { const f = path.join(dir, n + '.weasel'); fs.writeFileSync(f, `film fps=10\ncanvas 40 30\naudio trilha "musica/${n}.ferret"${extra || ''}\nshot a dur=6s\n`); return f; };
+  const say = (r) => (r.stdout + r.stderr).split(/\r?\n/).filter((l) => l && !/^\s/.test(l)).map((l) => l.split(dir + path.sep).join('').split(dir.split(path.sep).join('/') + '/').join(''));
+  const run = (args, e) => spawnSync(process.execPath, [CLI, ...args], { encoding: 'utf8', env: e || env });
+  const calls = () => (fs.existsSync(conta) ? fs.readFileSync(conta, 'utf8').trim().split('\n').length : 0);
+  const fase = film('fase', ' loop');
+  lines.push('fase.weasel --check:', ...say(run([fase, '--check'])), `chamadas do Ferret: ${calls()}`);
+  const cache = path.join(dir, '.weasel-cache');
+  lines.push(`cache: ${fs.readdirSync(path.join(cache, 'ferret')).map((f) => f.replace(/^[0-9a-f]{32}/, '<md5>')).sort().join(', ')}; .gitignore: ${JSON.stringify(fs.readFileSync(path.join(cache, '.gitignore'), 'utf8'))}`);
+  run([fase, '--check']);
+  lines.push(`de novo: chamadas do Ferret: ${calls()} (o cache serviu)`);
+  fs.writeFileSync(path.join(dir, 'musica', 'fase.ferret'), music.fase + '# mudou\n');
+  run([fase, '--check']);
+  lines.push(`a música mudou: chamadas do Ferret: ${calls()}`);
+  // as peças: a música até o fim dela (2 s), depois o loop; a partir dos 3 s, só o loop, no meio dele
+  const old = process.env.WEASEL_FERRET;
+  process.env.WEASEL_FERRET = fake;
+  try {
+    const { makeMediaResolver } = require('../cli/media');
+    const media = makeMediaResolver(() => dir);
+    const m = W.lang.parse(fs.readFileSync(fase, 'utf8'), { file: 'fase.weasel', media });
+    const piece = (c) => `${/_loop\.wav$/.test(c.media.path) ? 'loop' : 'música'} at=${+c.at.toFixed(4)} offset=${+c.offset.toFixed(4)} dur=${+c.dur.toFixed(4)}${c.loop ? ' loop' : ''}${c.fadeIn ? ` entra=${c.fadeIn}` : ''}${c.fadeOut ? ` sai=${c.fadeOut}` : ''}${c.exact ? ' exato' : ''}`;
+    lines.push(`troca em ${m.film.audios[0].media.loopAt} s`);
+    for (const [a, b] of [[0, 6], [3, 6], [1, 1.5]]) lines.push(`de ${a} a ${b} s: ${W.film.audioClips(m, a, b).map(piece).join(' | ')}`);
+  } finally {
+    if (old === undefined) delete process.env.WEASEL_FERRET; else process.env.WEASEL_FERRET = old;
+  }
+  for (const [n, extra] of [['sem_loop', ' loop'], ['quebrada', ''], ['efeitos', '']]) {
+    const r = run([film(n, extra), '--check']);
+    lines.push(`${n}.weasel --check: saída ${r.status}`, ...say(r));
+  }
+  const r = run([fase, '--check'], Object.assign({}, env, { WEASEL_FERRET: path.join(dir, 'nada') }));
+  lines.push(`sem o Ferret: saída ${r.status}`, ...say(r).map((l) => l.replace(/WEASEL_FERRET=\S+\)/, 'WEASEL_FERRET=…)')));
+  await check('_trilha', 'trilha.txt', 'text', lines.join('\n') + '\n');
+}
+
 // codificador de GIF com quadros sintéticos: o mesmo resultado em qualquer máquina
 async function gifCase() {
   console.log(paint('1', '_gif'));
@@ -2338,6 +2386,7 @@ async function main() {
   }
   if (!only.length || only.some((o) => '_gif'.includes(o))) await gifCase();
   if (!only.length || only.some((o) => '_audio'.includes(o))) await audioCase();
+  if (!only.length || only.some((o) => '_trilha'.includes(o))) await trilhaCase();
   if (!only.length || only.some((o) => '_previa'.includes(o))) await previewCase();
   if (!only.length || only.some((o) => '_contas'.includes(o))) await exprCase();
   if (!only.length || only.some((o) => '_janela'.includes(o))) await jobCase();

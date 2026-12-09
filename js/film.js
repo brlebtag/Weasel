@@ -142,7 +142,22 @@
     for (const c of timeline(model).audios) {
       if (c.end <= from || c.start >= to || !(c.a.vol > 0)) continue;
       const cut = Math.max(0, from - c.start);
-      out.push({ a: c.a, media: c.a.media, at: Math.max(0, c.start - from), offset: c.a.from + cut, dur: Math.min(c.end, to) - Math.max(c.start, from), vol: c.a.vol, loop: c.a.loop, fileDur: c.fileDur, start: c.start });
+      const clip = { a: c.a, media: c.a.media, at: Math.max(0, c.start - from), offset: c.a.from + cut, dur: Math.min(c.end, to) - Math.max(c.start, from), vol: c.a.vol, loop: c.a.loop, fileDur: c.fileDur, start: c.start };
+      // a trilha do Ferret com loop: a música inteira uma vez (até loopAt, o fim da música), depois o _loop.wav,
+      // que emenda em si mesmo
+      const M = clip.media;
+      if (clip.loop && M && M.loop && M.loopAt > 0 && M.loop.duration > 0) {
+        const S = M.loopAt, P = M.loop.duration;
+        if (clip.offset < S) {
+          // os dois arquivos são calculados à parte e não batem ponto a ponto: na troca, 20 ms em que a música some e
+          // o loop entra (sem isso, estala)
+          const first = Math.min(clip.dur, S - clip.offset), X = Math.min(0.02, clip.dur - first);
+          out.push(Object.assign({}, clip, { loop: false, dur: first + X, exact: true, fadeOut: X }));
+          if (clip.dur > first) out.push(Object.assign({}, clip, { media: M.loop, at: clip.at + first, offset: 0, dur: clip.dur - first, fileDur: P, exact: true, fadeIn: X }));
+        } else out.push(Object.assign({}, clip, { media: M.loop, offset: (clip.offset - S) % P, fileDur: P, exact: true }));
+        continue;
+      }
+      out.push(clip);
     }
     return out;
   }

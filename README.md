@@ -556,7 +556,7 @@ sub +0.2s "Cuidado com o fantasma…" dur=1.6s
 
 | Instrução | Para quê |
 |---|---|
-| `audio nome "arquivo" at= from= dur= vol= lips=ator cues="arquivo" text="…" lang= [loop]` | Som de referência (fala, música, efeito). Dentro de um `shot`, `at=` conta do começo dele; fora, do começo do filme. `from=` pula o começo do arquivo, `dur=` corta, `vol=` é o volume, `loop` repete o arquivo. `lips=` faz a boca do ator seguir a fala; `cues=` usa as bocas calculadas pelo [Rhubarb Lip Sync](https://github.com/DanielSWolf/rhubarb-lip-sync) (`.json` ou `.tsv`). `text=` vira a legenda durante o som. |
+| `audio nome "arquivo" at= from= dur= vol= lips=ator cues="arquivo" text="…" lang= [loop]` | Som de referência (fala, música, efeito). Dentro de um `shot`, `at=` conta do começo dele; fora, do começo do filme. `from=` pula o começo do arquivo, `dur=` corta, `vol=` é o volume, `loop` repete o arquivo. Um `.ferret` (a música do [Ferret](https://github.com/brlebtag/Ferret), irmão do Weasel) é gravado sozinho em `.weasel-cache/ferret/`, ao lado do filme; com `loop`, a música toca inteira e depois repete o `_loop.wav`. `lips=` faz a boca do ator seguir a fala; `cues=` usa as bocas calculadas pelo [Rhubarb Lip Sync](https://github.com/DanielSWolf/rhubarb-lip-sync) (`.json` ou `.tsv`). `text=` vira a legenda durante o som. |
 | `sub tempo "texto" dur= lang=` | Legenda. `+0.3s` começa 0,3 s depois do fim da anterior; sem `dur=`, dura o tempo de ler. `\n` quebra a linha. |
 | `mouth boca A=forma B=forma@0.4 … X=forma` | No arquivo do personagem: qual forma é a boca e a forma de cada boca do lip sync, por morph (mesmo tipo e mesmo número de pontos). `@0.4` é quanto do morph. Sem uma letra, vale a mais parecida; sem nenhuma, a boca fica parada. Num jogo, não muda nada. |
 | `film … lang= subs=burn subsize= subc=` | Língua das legendas (padrão `pt`), legendas desenhadas no vídeo por padrão, tamanho e cor. |
@@ -749,6 +749,7 @@ cli/runtime.js      carrega os arquivos de js/ no Node (para a linha de comando 
 cli/video.js        filme na linha de comando: ffmpeg, sequência, GIF, render em paralelo
 cli/film-worker.js  thread que renderiza quadros de um filme
 cli/media.js        acha e lê os sons (audio) para a linha de comando
+cli/trilha.js       a trilha do Ferret: chama o Ferret para um audio com .ferret e guarda o WAV no cache
 cli/web.js          servidor local do editor (npm run web), só com o Node; com --dir, a pasta e a galeria
 cli/godot-check.js  o --godot-check: o projeto do Godot que confere a interface (build), a cena e o TileSet, e a foto (--foto)
 cli/weasel_check.gd o script que confere a cena no Godot (gravado ao lado dela)

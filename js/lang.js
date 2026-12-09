@@ -3971,7 +3971,12 @@
       if (A.has('lang')) a.lang = A.get('lang').text;
       if (opts.media) {
         a.media = opts.media(a.file, L[st.line].file);
-        if (!a.media) err(st.line, `não achei o som "${a.file}"`, ft.from, ft.to, 'warn');
+        const isFerret = /\.ferret$/i.test(a.file);
+        // a trilha do Ferret: um erro na música (ou o Ferret que falta) impede o filme
+        if (a.media && a.media.error) { err(st.line, a.media.error, ft.from, ft.to); a.media = null; }
+        else if (!a.media && isFerret && opts.media.ferretHint) err(st.line, opts.media.ferretHint(a.file), ft.from, ft.to, 'warn');
+        else if (!a.media) err(st.line, `não achei o som "${a.file}"`, ft.from, ft.to, 'warn');
+        else if (isFerret && a.loop && !a.media.loop) err(st.line, `${a.file} não tem loop= no arrange: o loop repete o arquivo inteiro, com a cauda da sala (para emendar sem buraco, ponha loop= no arrange do Ferret)`, ft.from, ft.to, 'warn');
       }
       if (A.has('cues')) {
         const c = A.get('cues');

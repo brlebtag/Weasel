@@ -5,6 +5,9 @@ const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const { W } = require('./runtime');
+// a ponte com o Ferret só carrega quando um audio usa um .ferret
+let trilhaMod = null;
+const trilha = () => trilhaMod || (trilhaMod = require('./trilha'));
 
 let probeBin;
 function probeDuration(file) {
@@ -46,6 +49,23 @@ function makeMediaResolver(dirOf, onFile, opts) {
     const p = path.resolve(dirOf(from), name);
     if (cache.has(p)) return cache.get(p);
     let info = null;
+    if (/\.ferret$/i.test(p) && fs.existsSync(p)) {
+      // a trilha do Ferret: o WAV gravado no cache, ao lado do arquivo que usa o audio (cli/trilha.js)
+      if (onFile) onFile(p);
+      const t = trilha().render(p, path.join(dirOf(from), '.weasel-cache', 'ferret'));
+      if (t.error) info = { error: t.error };
+      else {
+        const read = (w) => Object.assign(opts.header ? wavHeader(w) : W.audio.parseWav(fs.readFileSync(w)), { path: w });
+        info = read(t.wav);
+        info.ferret = { songSec: t.songSec, tempo: t.tempo, meter: t.meter, barSec: t.barSec, sections: t.sections, warnings: t.warnings };
+        // loop: a música inteira uma vez (com a introdução), depois o _loop.wav, que emenda em si mesmo
+        // a troca é no fim da música: onde o loop começa (o compasso dele) mais o tamanho do _loop.wav (o songSec do
+        // Ferret vem arredondado, e a troca uns 70 pontos antes estala)
+        if (t.loop) { info.loop = read(t.loop.wav); info.loopAt = (t.loop.fromBar - 1) * t.barSec + info.loop.duration; }
+      }
+      cache.set(p, info);
+      return info;
+    }
     if (fs.existsSync(p)) {
       try {
         info = opts.header ? wavHeader(p) : W.audio.parseWav(fs.readFileSync(p));

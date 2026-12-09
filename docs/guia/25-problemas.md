@@ -1250,6 +1250,20 @@ winget install ffmpeg
 
 Se ele está instalado e a linha de comando não o acha, diga onde ele está com `--ffmpeg` ([capítulo 22](22-linha-de-comando.md#vídeo-de-um-desenho)). Sem ele, dá para exportar os quadros em PNG (`--frames`) ou um GIF. No editor, o botão **Vídeo** da janela **Exportar** grava um vídeo sem o ffmpeg.
 
+### "não achei o Ferret"
+
+**O que você vê:** o `audio` com um `.ferret` dá o erro `não achei o Ferret, que grava a música dos arquivos .ferret`.
+
+**Por quê:** o Weasel procura o Ferret numa pasta `Ferret` ao lado da pasta do Weasel, e ele não está lá.
+
+**Como resolver:** ponha a pasta do Ferret ao lado da do Weasel, ou diga onde ela está com a variável `WEASEL_FERRET`. No PowerShell:
+
+```
+$env:WEASEL_FERRET = "C:/projetos/Ferret"
+```
+
+Sem o Ferret, grave o `.wav` com ele em outro computador e use o `.wav` no `audio`.
+
 ## Profundidade (2.5D)
 
 ### Pus `z=` e nada mudou

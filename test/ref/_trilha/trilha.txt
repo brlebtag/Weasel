@@ -1,0 +1,22 @@
+fase.weasel --check:
+sem erros.
+chamadas do Ferret: 1
+cache: <md5>.json, <md5>.wav, <md5>_loop.wav; .gitignore: "*\n"
+de novo: chamadas do Ferret: 1 (o cache serviu)
+a música mudou: chamadas do Ferret: 2
+troca em 2 s
+de 0 a 6 s: música at=0 offset=0 dur=2.02 sai=0.02 exato | loop at=2 offset=0 dur=4 loop entra=0.02 exato
+de 3 a 6 s: loop at=0 offset=1 dur=3 loop exato
+de 1 a 1.5 s: música at=0 offset=1 dur=0.5 exato
+sem_loop.weasel --check: saída 0
+sem erros (só avisos).
+sem_loop.weasel:3:14: aviso: musica/sem_loop.ferret não tem loop= no arrange: o loop repete o arquivo inteiro, com a cauda da sala (para emendar sem buraco, ponha loop= no arrange do Ferret)
+quebrada.weasel --check: saída 1
+1 erro(s).
+quebrada.weasel:3:14: erro: quebrada.ferret:2:1: não conheço "quebrada"
+efeitos.weasel --check: saída 1
+1 erro(s).
+efeitos.weasel:3:14: erro: efeitos.ferret só tem efeitos (sfx): o audio precisa de uma música, com song e arrange
+sem o Ferret: saída 1
+1 erro(s).
+fase.weasel:3:14: erro: fase.ferret: não achei o Ferret, que grava a música dos arquivos .ferret: ponha a pasta do Ferret ao lado da do Weasel, ou diga onde ela está com a variável WEASEL_FERRET (ex.: WEASEL_FERRET=…)

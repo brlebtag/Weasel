@@ -3567,7 +3567,7 @@ audio grilos "som/grilos.wav" vol=0.3 loop
 | Opção | O que faz | Valores | Padrão | Anima? |
 |---|---|---|---|---|
 | o nome | o nome do som (aparece no `--info`) | um nome | obrigatório | não |
-| o arquivo | o som | um arquivo entre aspas: `.wav`, `.mp3`, `.ogg`…; o lip sync automático só funciona com `.wav` | obrigatório | não |
+| o arquivo | o som | um arquivo entre aspas: `.wav`, `.mp3`, `.ogg`…; o lip sync automático só funciona com `.wav`. Um `.ferret` é a música do [Ferret](19-filme-atuacao.md#a-música-do-ferret-audio-musicaferret): o Weasel o grava em `.weasel-cache/ferret/`, ao lado do filme, e um erro na música é erro no filme | obrigatório | não |
 | `at=` | quando o som começa: dentro de um `shot`, contado do começo dele; fora, do começo do filme | um tempo | 0 | não |
 | `from=` | pula o começo do arquivo | um tempo | 0 | não |
 | `dur=` | quanto do som toca | um tempo | o resto do arquivo (pode passar do fim do plano); com `loop`, até o fim do plano | não |
@@ -3576,7 +3576,7 @@ audio grilos "som/grilos.wav" vol=0.3 loop
 | `cues=` | as bocas prontas, feitas pelo Rhubarb Lip Sync (acertam mais que o automático) | um arquivo entre aspas: o `.json` do Rhubarb (com `mouthCues`), ou um texto com `tempo boca` em cada linha | nenhum: o Weasel calcula as bocas do `.wav` | não |
 | `text=` | uma legenda que fica enquanto o som toca; `\n` quebra a linha | um texto entre aspas | nenhuma | não |
 | `lang=` | a língua da legenda do `text=` | um código: `pt`, `en`… | a do `film lang=` | não |
-| `loop` | repete o som até o fim do plano (fora de um `shot`, até o fim do filme) | palavra solta | desligado | não |
+| `loop` | repete o som até o fim do plano (fora de um `shot`, até o fim do filme). Num `.ferret` com `loop=` no `arrange`, a música toca inteira uma vez e depois repete o `_loop.wav`; sem `loop=`, aviso | palavra solta | desligado | não |
 
 **Cuidado:**
 - O `at=` aceita um `+` na frente, mas não faz nada com ele (o Weasel avisa): `at=+1s` é o mesmo que `at=1s`.

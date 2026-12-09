@@ -42,8 +42,10 @@ function audioMix(clips, first, dur) {
   clips.forEach((c, i) => {
     if (c.loop) inputs.push('-stream_loop', '-1');
     inputs.push('-i', c.media.path);
-    const ms = Math.round(c.at * 1000);
-    parts.push(`[${first + i}:a]atrim=start=${c.offset.toFixed(4)}:duration=${c.dur.toFixed(4)},asetpts=PTS-STARTPTS,volume=${c.vol},aformat=sample_rates=48000:channel_layouts=stereo,adelay=${ms}:all=1[s${i}]`);
+    // exact (as duas peças da trilha do Ferret com loop): no ponto exato, para a troca da música para o loop não
+    // estalar; os outros sons ficam no milissegundo, como sempre
+    const dl = c.exact ? `${Math.round(c.at * 48000)}S` : Math.round(c.at * 1000), nd = c.exact ? 6 : 4;
+    parts.push(`[${first + i}:a]atrim=start=${c.offset.toFixed(nd)}:duration=${c.dur.toFixed(nd)},asetpts=PTS-STARTPTS,${c.fadeIn ? `afade=t=in:st=0:d=${c.fadeIn.toFixed(6)},` : ''}${c.fadeOut ? `afade=t=out:st=${(c.dur - c.fadeOut).toFixed(6)}:d=${c.fadeOut.toFixed(6)},` : ''}volume=${c.vol},aformat=sample_rates=48000:channel_layouts=stereo,adelay=${dl}:all=1[s${i}]`);
   });
   const pad = `apad=whole_dur=${dur.toFixed(4)}`;
   const mix = clips.length > 1 ? `${clips.map((_, i) => `[s${i}]`).join('')}amix=inputs=${clips.length}:normalize=0:dropout_transition=0,${pad}[aout]` : `[s0]${pad}[aout]`;
@@ -332,7 +334,7 @@ async function exportFilm(model, o, format, source, h) {
       fs.mkdirSync(path.dirname(path.resolve(out)), { recursive: true });
       const r = spawnSync(bin, ['-y', '-hide_banner', '-loglevel', 'error', ...mix.inputs, '-filter_complex', mix.filter, '-map', '[aout]', '-t', dur.toFixed(4), '-c:a', 'pcm_s16le', out], { encoding: 'utf8' });
       if (r.status !== 0) throw new h.Fail(`o ffmpeg falhou: ${(r.stderr || '').trim()}`, 3);
-      if (!o.quiet) console.log(`${h.paint('32', 'salvo')} ${out}  ${h.paint('2', `48 kHz estéreo, ${W.film.timecode(p.frames.length, fps)}, ${clips.length} ${clips.length > 1 ? 'sons' : 'som'} · ${h.kb(fs.statSync(out).size)}`)}`);
+      if (!o.quiet) console.log(`${h.paint('32', 'salvo')} ${out}  ${h.paint('2', `48 kHz estéreo, ${W.film.timecode(p.frames.length, fps)}, ${new Set(clips.map((c) => c.a)).size} ${new Set(clips.map((c) => c.a)).size > 1 ? 'sons' : 'som'} · ${h.kb(fs.statSync(out).size)}`)}`);
       writeSubs(out, p);
     }
     return;
@@ -395,7 +397,7 @@ async function exportFilm(model, o, format, source, h) {
         const secs = bar.end();
         if (code !== 0) throw new h.Fail(`o ffmpeg falhou (${code}): ${errText.trim()}`, 3);
         const bytes = fs.statSync(out).size;
-        if (!o.quiet) console.log(`${h.paint('32', 'salvo')} ${out}  ${h.paint('2', `${size[0]}×${size[1]}, ${fps} fps, ${W.film.timecode(p.frames.length, fps)}${clips.length ? `, com ${clips.length} ${clips.length > 1 ? 'sons' : 'som'}` : ''} · ${h.kb(bytes)} · ${summary(secs, p.frames.length)}`)}`);
+        if (!o.quiet) console.log(`${h.paint('32', 'salvo')} ${out}  ${h.paint('2', `${size[0]}×${size[1]}, ${fps} fps, ${W.film.timecode(p.frames.length, fps)}${clips.length ? `, com ${new Set(clips.map((c) => c.a)).size} ${new Set(clips.map((c) => c.a)).size > 1 ? 'sons' : 'som'}` : ''} · ${h.kb(bytes)} · ${summary(secs, p.frames.length)}`)}`);
         writeSubs(out, p);
         p.file = out;
       }

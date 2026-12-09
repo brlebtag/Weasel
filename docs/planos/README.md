@@ -88,6 +88,7 @@ Riscados em 16/11/2026 (2, 5, 8 e 12). No mesmo dia, com a interface decidida, o
 | ✅ [Filme longo: sugestões do vídeo "A Lenda dos Homens Sombras"](filme-longo-lenda-homens-sombras.md) | os avisos do texto com `opacity=0` e da camada atrás do ator, a soma de variantes no guia, o `in=` no `at`; renderizar em processos foi medido e não ganha | 1.126.0 e 1.139.0 |
 | ✅ [Ideias do Spine](ideias-do-spine.md) | o 2.5D do Spine com a conta certa (`x,y^z`, também nas vistas), a mola com amortecimento, gravidade e vento, o `follow=`, o `blend=` com `misturar()` no Godot e as lições de desenho na skill | 1.140.0 a 1.144.0 |
 | ✅ [Ícone em vários tamanhos](icone-em-varios-tamanhos.md) | `--sizes 140,64,32,16`: o ícone ou logo em cada tamanho, no fundo claro e no escuro, e os pequenos ampliados para ver os pixels | 1.145.0 |
+| ✅ [A trilha do Ferret no filme](trilha-do-ferret.md) | o `audio` aceita um `.ferret`: o Weasel chama o Ferret, guarda o WAV no cache e emenda o loop; no editor, pelo servidor. Cortar no compasso fica para depois | 1.146.0 |
 
 A fila combinada de 10/11/2026 (ajudante do Godot, contas novas, folha de conferência e transições) está toda feita.
 

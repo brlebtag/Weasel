@@ -248,14 +248,16 @@
         }
         if (pk) {
           const period = c.a.loop && media.duration ? media.duration : Infinity, mid = y + hgt / 2 + 4;
+          // a trilha do Ferret com loop: a música uma vez, depois o _loop.wav (W.film.audioClips)
+          const lp = c.a.loop && media.loop && media.loopAt > 0 ? peaks(media.loop) : null;
           ctx.fillStyle = COLORS.wave;
           ctx.globalAlpha = 0.75;
           for (let x = Math.max(GUT, Math.floor(x0)); x < Math.min(w, x1); x++) {
-            let ft = c.a.from + (tOf(x) - c.start);
-            if (period !== Infinity) ft = (c.a.from + (tOf(x) - c.start)) % period;
-            const i0 = Math.floor(ft * pk.per), i1 = Math.max(i0 + 1, Math.floor((ft + 1 / v.pps) * pk.per));
+            let ft = c.a.from + (tOf(x) - c.start), q = pk;
+            if (lp && ft >= media.loopAt) { ft = (ft - media.loopAt) % media.loop.duration; q = lp; } else if (!lp && period !== Infinity) ft = ft % period;
+            const i0 = Math.floor(ft * q.per), i1 = Math.max(i0 + 1, Math.floor((ft + 1 / v.pps) * q.per));
             let m = 0;
-            for (let i = i0; i < i1 && i < pk.data.length; i++) if (pk.data[i] > m) m = pk.data[i];
+            for (let i = i0; i < i1 && i < q.data.length; i++) if (q.data[i] > m) m = q.data[i];
             const hh = Math.max(0.5, m * (hgt - 14) / 2);
             ctx.fillRect(x, mid - hh, 1, hh * 2);
           }

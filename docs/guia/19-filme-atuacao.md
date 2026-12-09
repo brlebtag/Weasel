@@ -426,6 +426,24 @@ audio nome "arquivo" [at=tempo] [from=tempo] [dur=tempo] [vol=n] [loop] [lips=at
 - `vol=` é o volume: 1 é o normal, 0.5 é a metade.
 - `text=` mostra uma legenda enquanto o som toca. `\n` quebra a linha.
 
+### A música do Ferret: `audio "musica.ferret"`
+
+O [Ferret](https://github.com/brlebtag/Ferret) é a linguagem de música por código, irmã do Weasel: um arquivo `.ferret` vira um `.wav`, e a mesma música dá sempre o mesmo som. O `audio` aceita o `.ferret` direto:
+
+```
+audio trilha "musica/floresta.ferret" vol=0.8 loop
+```
+
+- **O Weasel chama o Ferret**, que grava a música numa pasta ao lado do filme: `.weasel-cache/ferret/`. Você não precisa gravar o `.wav` antes, nem lembrar de gravar de novo quando a música muda.
+- **Na segunda vez, nada é calculado.** O nome do `.wav` guardado vem do texto da música: mudou uma nota, é outro arquivo. A pasta tem um `.gitignore`, então ela não vai para o git, e pode ser apagada quando você quiser.
+- **Com `loop`, a música toca inteira uma vez**, com a introdução, e depois repete a parte do `loop=` do `arrange` (o `_loop.wav` que o Ferret grava, que emenda em si mesmo). Na troca, a música some e o loop entra em 20 milésimos de segundo, sem estalo.
+- **Um erro na música aparece no filme**, com a linha do `.ferret` (`floresta.ferret:12:5: …`), e o filme não é feito.
+- **Com o `--watch`**, mudar o `.ferret` faz o filme ser calculado de novo.
+- **Onde está o Ferret:** numa pasta `Ferret` ao lado da pasta do Weasel. Se ele está em outro lugar, diga com a variável `WEASEL_FERRET` (a pasta do Ferret).
+- **No editor**, a trilha toca quando ele é aberto pelo servidor, com a pasta do filme: `npm run web -- --dir pasta` ([capítulo 23](23-editor.md#uma-pasta-do-computador)). Aberto direto (o `index.html` ou o GitHub Pages), ele não tem como chamar o Ferret, e avisa.
+
+**Cuidado:** um `.ferret` só com efeitos (`sfx`), sem `song` e `arrange`, dá erro: o `audio` precisa de uma música. Com `loop` e sem `loop=` no `arrange`, o Weasel avisa e repete o arquivo inteiro, com o eco do fim.
+
 ### Legendas: `sub`
 
 ```

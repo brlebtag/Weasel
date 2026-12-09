@@ -189,6 +189,9 @@ Filme (arquivo com a linha film):
   -o filme.fcpxml|.edl    só a linha do tempo, para vídeos já renderizados com o mesmo nome
       --ext <mp4|mov|…>   extensão desses vídeos (padrão mp4)
       --no-audio          vídeo sem o som de referência (por padrão os audio vão misturados)
+                          um audio com .ferret: o Weasel chama o Ferret (a pasta Ferret ao lado
+                          da do Weasel, ou a variável WEASEL_FERRET) e guarda o WAV em
+                          .weasel-cache/ferret/, ao lado do filme
       --subs <srt|vtt|none>  legendas ao lado do vídeo (padrão srt: filme.srt, filme.en.srt…)
       --burn-subs         legendas desenhadas na imagem (ou film subs=burn)
       --lang <código>     língua das legendas desenhadas (padrão: a do film lang=)

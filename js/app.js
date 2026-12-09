@@ -259,7 +259,7 @@
   // navegador. O editor lê do disco, grava no disco um pouco depois de cada mudança e recarrega o que muda lá (o
   // agente, o build). O include acha o arquivo pelo caminho, a partir do arquivo que inclui, como na linha de comando.
   // disk: o texto que está no disco de cada arquivo (o último lido ou gravado); inc: o caminho de cada nome de include
-  const DIR = { on: false, name: '', disk: new Map(), inc: new Map(), tried: new Set(), writing: new Map() };
+  const DIR = { on: false, name: '', disk: new Map(), inc: new Map(), tried: new Set(), writing: new Map(), ferret: new Map() };
   const dirNorm = (p) => {
     const out = [];
     for (const s of p.split('/')) { if (!s || s === '.') continue; if (s === '..') out.pop(); else out.push(s); }
@@ -293,6 +293,12 @@
     if (!/\.weasel$/i.test(p)) {
       // uma imagem guia da pasta mudou: lê de novo
       if (IMAGE_EXT.test(p) && st.model && st.model.refs.some((r) => dirNorm((dirOf(st.current) ? dirOf(st.current) + '/' : '') + r.file) === p)) { DIR.tried.delete(p); dirRefs(true); }
+      // a música de uma trilha do Ferret mudou: grava de novo
+      if (/\.ferret$/i.test(p)) {
+        let again = false;
+        for (const k of [...st.media.keys(), ...DIR.ferret.keys()]) if (/\.ferret$/i.test(k) && dirNorm((dirOf(st.current) ? dirOf(st.current) + '/' : '') + k) === p) { st.media.delete(k); DIR.ferret.delete(k); again = true; }
+        if (again) { stopSound(); reparse(); dirSounds(); }
+      }
       return;
     }
     if (gone) {
@@ -335,9 +341,41 @@
     }
     if (got) { fillRefPanel(); draw(); }
   }
+  // A trilha do Ferret (audio "musica.ferret"): no modo pasta, o servidor chama o Ferret e manda o WAV e o _loop.wav
+  // (cli/web.js, /__dir/ferret). O caminho é a partir do arquivo aberto. DIR.ferret guarda, pelo nome escrito no
+  // audio, 'gravando' ou o erro da música.
+  async function dirSounds() {
+    if (!DIR.on || !st.model || !st.model.film) return;
+    const names = new Set(W.film.timeline(st.model).audios.map((c) => c.a.file).filter((f) => /\.ferret$/i.test(f)));
+    for (const name of names) {
+      if (st.media.has(name) || DIR.ferret.has(name)) continue;
+      DIR.ferret.set(name, 'gravando');
+      hint(`Gravando a trilha ${name} no Ferret…`, 2500);
+      const q = '/__dir/ferret?p=' + encodeURIComponent(dirNorm((dirOf(st.current) ? dirOf(st.current) + '/' : '') + name));
+      try {
+        const r = await fetch(q, { cache: 'no-store' });
+        if (!r.ok) { DIR.ferret.set(name, { error: await r.text() }); reparse(); continue; }
+        await addMedia(name, await r.arrayBuffer(), false);
+        const start = parseFloat(r.headers.get('X-Ferret-Loop-Start') || ''), info = st.media.get(name);
+        // com loop= no arrange: a música inteira uma vez, depois o _loop.wav (W.film.audioClips)
+        if (info && Number.isFinite(start)) {
+          const lr = await fetch(q + '&loop=1', { cache: 'no-store' });
+          if (lr.ok) {
+            const buf = await lr.arrayBuffer(), lp = { kind: 'other', duration: null, audio: null };
+            try { Object.assign(lp, W.audio.parseWav(buf)); } catch (e) { /* o Ferret grava .wav */ }
+            try { const ac = actx(); if (ac) lp.audio = await ac.decodeAudioData(buf.slice(0)); } catch (e) { /* sem o loop, toca o arquivo inteiro */ }
+            if (lp.audio && lp.duration) { info.loop = lp; info.loopAt = start + lp.duration; }
+          }
+        }
+        DIR.ferret.delete(name);
+        fillMediaList();
+        reparse();
+      } catch (e) { DIR.ferret.set(name, { error: `não consegui pedir a trilha ${name} ao servidor (ele parou?)` }); reparse(); }
+    }
+  }
   // want: o def da prévia (com os valores do painel), só para o que aparece no editor
   const parseFor = (variant, want, params) => L.parse(editor.value, {
-    file: st.current, resolve: resolveFile, media: mediaInfo, image: (f) => !!imageInfo(f), imageHint: 'abra a imagem no painel "Referências" para ela ficar guardada neste navegador', variant: variant || null,
+    file: st.current, resolve: resolveFile, media: Object.assign(mediaInfo, { ferretHint }), image: (f) => !!imageInfo(f), imageHint: 'abra a imagem no painel "Referências" para ela ficar guardada neste navegador', variant: variant || null,
     preview: want ? { def: want, params: params || Object.fromEntries(pv.params.get(pvKey(want)) || []) } : null,
   });
 
@@ -389,6 +427,13 @@
       if (ac) { info.audio = await ac.decodeAudioData(buf.slice(0)); if (!info.duration) info.duration = info.audio.duration; }
     } catch (e) { if (info.kind !== 'wav') hint(`O navegador não conseguiu ler o som "${name}".`, 3000); }
   }
+  // o aviso de um audio com .ferret que ainda não tem som (W.lang): gravando, o erro da música, ou como abrir
+  const ferretHint = (f) => {
+    const s = DIR.ferret.get(f);
+    if (s && s.error) return s.error;
+    if (DIR.on) return `a trilha ${f} está sendo gravada pelo Ferret`;
+    return `a trilha do Ferret (${f}) toca no editor aberto pelo servidor, com a pasta do filme: npm run web -- --dir pasta (na linha de comando, o Weasel grava a música sozinho)`;
+  };
   // o som pelo nome escrito no audio (também só pelo nome do arquivo, sem a pasta)
   function mediaInfo(name) {
     if (st.media.has(name)) return st.media.get(name);
@@ -1615,6 +1660,9 @@
       gain.gain.value = c.vol;
       src.connect(gain).connect(ac.destination);
       const t0 = when + c.at / st.speed;
+      // a troca da trilha do Ferret para o loop: a música some e o loop entra (W.film.audioClips)
+      if (c.fadeIn) { gain.gain.setValueAtTime(0, t0); gain.gain.linearRampToValueAtTime(c.vol, t0 + c.fadeIn / st.speed); }
+      if (c.fadeOut) { const te = t0 + c.dur / st.speed; gain.gain.setValueAtTime(c.vol, Math.max(t0, te - c.fadeOut / st.speed)); gain.gain.linearRampToValueAtTime(0, te); }
       if (c.loop) { src.start(t0, c.offset % buf.duration); src.stop(t0 + c.dur / st.speed); } else src.start(t0, c.offset, c.dur);
       voices.push(src);
     }
@@ -1662,7 +1710,7 @@
 
   function saveWorkspace() {
     // no modo pasta, o arquivo vai para o disco, e os guardados no navegador ficam como estão
-    if (DIR.on) { dirWrite(st.current); store.set('weasel.dir.' + DIR.name, st.current); dirRefs(); return; }
+    if (DIR.on) { dirWrite(st.current); store.set('weasel.dir.' + DIR.name, st.current); dirRefs(); dirSounds(); return; }
     store.set('weasel.files', JSON.stringify(Object.fromEntries(st.files)));
     store.set('weasel.current', st.current);
   }
