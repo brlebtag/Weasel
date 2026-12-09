@@ -351,6 +351,7 @@ anim vento frames=24 fps=12 wind=900,600
 | `sway=graus,segundos[,fase]` | balança sozinho | graus: qualquer número; segundos: maior que 0; fase: em graus | sem balanço |
 | `bob=pixels,segundos[,fase]` | sobe e desce sozinho (com fase 0, desce primeiro) | como no `sway=` | parado |
 | `jitter=` | treme a cada quadro | de 0 a 200, em pixels | 0 |
+| `follow=osso[,peso]` | anda o peso do quanto o outro osso andou (negativo: ao contrário) | um osso que não depende deste; peso de −2 a 2 | não segue (sem o peso, 1) |
 | `spring=dureza[,amortecimento[,gravidade]]` | mola: gira atrasado e balança até parar | dureza de 0 a 1 (perto de 1: dura); amortecimento de 0.02 a 1; gravidade de 0 a 10 | sem mola (amortecimento 0.2, sem gravidade) |
 
 O osso tem mais opções: `path=` e `turn=` (andar por um caminho, [capítulo 9](09-animacao.md#andar-por-um-caminho-path)) e `yaw=`, `pitch=`, `persp=` e `round=` (o giro 3D, [capítulo 14](14-profundidade.md#uma-cabeça-que-olha-para-os-lados-round)). A ficha completa está na [referência do `bone`](20-referencia.md#bone).
@@ -604,6 +605,58 @@ key 24 corpo=0,0
 **Cuidado:** os `@osso` não valem junto com `bones=` na mesma forma (dá aviso, e os pontos presos ficam parados).
 
 Numa forma com muitos pontos, escrever `@osso` em cada um dá trabalho. No editor, a ferramenta **Prender** (Shift+P) escreve para você ([capítulo 23](23-editor.md#prender)), e a **Testar ossos** (O) mexe nos ossos só na tela, para ver se cada ponto foi para o osso certo ([capítulo 23](23-editor.md#testar-ossos)).
+
+## Um osso que segue outro: `follow=`
+
+O `@osso:0.5` prende um **ponto** pela metade. O `follow=` faz o mesmo com um **osso** inteiro: ele anda uma parte do quanto outro osso andou, além do que o pai dele faz. Com um osso de controle só, várias partes andam cada uma o seu tanto, e a cabeça parece virar.
+
+<!-- gerar: img/08_segue.gif -a olha -s 0.6 -->
+```weasel
+canvas 300 260 bg=#f4efe6
+palette ink=#1c1f2b line=4 pele=#f2c9a0 cabelo=#6a4a3a nariz=#e0a77e
+
+bone cabeca pivot=150,240
+# o controle: só ele tem key
+bone olhar parent=cabeca pivot=150,130
+# o rosto anda 70% do controle; o nariz, tudo; o cabelo de trás, ao contrário
+bone rosto parent=cabeca pivot=150,130 follow=olhar,0.7
+bone ponta parent=cabeca pivot=150,140 follow=olhar,1
+bone nuca parent=cabeca pivot=150,130 follow=olhar,-0.5
+
+layer face
+ellipse cabeloAtras 150,120 92,96 c=cabelo ink=line bone=nuca
+ellipse cranio 150,130 80,90 c=pele ink=line bone=cabeca
+ellipse olhoE 122,120 7,10 c=ink bone=rosto
+ellipse olhoD 178,120 7,10 c=ink bone=rosto
+stroke boca w=4 bone=rosto : 130,175 150,183 170,175
+shape nariz c=nariz ink=3 bone=ponta : 150,128 160,154 140,154
+
+anim olha frames=16
+key 0 olhar=0,0
+key 4 olhar=-30,0
+key 8 olhar=0,-15
+key 12 olhar=30,0
+key 16 olhar=0,0
+```
+
+![Uma cabeça olha para a esquerda, para cima e para a direita; o nariz anda mais que os olhos e a boca, e o cabelo de trás aparece do outro lado](img/08_segue.gif)
+
+Repare:
+
+- **Só o `olhar` tem `key`.** O `rosto`, a `ponta` e a `nuca` andam sozinhos, cada um o seu tanto.
+- **`follow=olhar,0.7`:** o rosto anda 70% do que o `olhar` andou na tela. O nariz (`1`) anda tudo, e por isso sai mais do rosto que os olhos: parece que ele está mais perto.
+- **Um peso negativo anda ao contrário.** O cabelo de trás (`-0.5`) vai para o outro lado, e aparece atrás da cabeça quando ela vira. É o "osso inverso" do Spine.
+- **Conta o quanto o pivô do outro osso andou** desde o desenho, com o pai dele, as `key` e o `ik`. O giro do outro não conta: só o lugar.
+- O osso que segue continua com o pai dele (`parent=`) e com as próprias `key`, que somam.
+- Sem o peso (`follow=olhar`), vale 1: anda tudo.
+
+**Experimente:** troque `follow=olhar,0.7` por `follow=olhar,0.3`. Os olhos e a boca quase não andam, e o nariz fica muito na frente: o rosto parece mais fundo. Depois apague o `follow=` da `nuca`: o cabelo de trás fica parado, e o rosto parece só escorregar pela cabeça.
+
+**Cuidado:**
+- Um osso não segue a si mesmo, nem um osso que depende dele (um filho dele, ou um osso que já o segue): o Weasel avisa e desliga o `follow=`.
+- O peso vai de −2 a 2.
+- No Godot com `rig=bones`, o esqueleto não tem o `follow=` (aviso): use `rig=frames`, o padrão.
+- Nas três vistas, o `follow=` é feito em 2D, em cada vista, depois do 3D (aviso). Para o rosto que vira de verdade, a profundidade dos pontos ([`x,y^z`](14-profundidade.md#cada-ponto-na-sua-profundidade-xyz)) faz a conta certa.
 
 ## Pernas e braços com IK
 
@@ -877,6 +930,7 @@ key 28 corpo=0,0
 - `sway=`, `bob=` e `jitter=` mexem o osso sozinho, enquanto uma animação toca; `spring=` faz uma mola que gira atrasada quando o pivô é sacudido.
 - `cloth` faz os pontos longe de um pivô ficarem para trás, como um pano.
 - `bones=a,b,c` dobra uma forma por vários ossos; `x,y@osso` prende um ponto só, e `@osso:0.5` prende pela metade.
+- `follow=osso,peso` faz um osso andar uma parte do quanto outro andou (negativo: ao contrário): um controle só mexe o rosto, o nariz e o cabelo, cada um o seu tanto.
 - Um `stroke` com `hip=` e `foot=` (ou `target=`) vira uma perna (ou um braço) com IK: o pé fica no chão e o joelho dobra. O `ik` faz o mesmo com três ossos desenhados por você.
 
 [← Primeiro movimento](07-movimento.md) · [Índice](README.md) · [Próximo: Animação →](09-animacao.md)

@@ -1,0 +1,7 @@
+ellipse cabeloAtras @0.000 +1.105
+ellipse cranio @1.105 +1.051
+ellipse olhoE @2.156 +0.333
+ellipse olhoD @2.489 +0.333
+stroke boca @2.822 +0.300
+shape nariz @3.122 +0.424
+total 3.546

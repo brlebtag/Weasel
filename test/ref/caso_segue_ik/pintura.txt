@@ -1,0 +1,6 @@
+stroke coxa @0.000 +0.325
+stroke canela @0.325 +0.325
+ellipse sapato @0.649 +0.346
+ellipse chao @0.995 +0.439
+ellipse fita @1.435 +0.322
+total 1.756

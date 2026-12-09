@@ -1,0 +1,27 @@
+# teste: follow=osso,peso — um osso de controle (olhar) só tem key; o rosto anda 70% dele, o nariz tudo e o cabelo
+# de trás anda ao contrário (-0.5): a cabeça parece virar sem nenhum outro osso animado. Parado, tudo no desenho.
+canvas 300 260 bg=#f4efe6
+palette ink=#1c1f2b line=4 pele=#f2c9a0 cabelo=#6a4a3a nariz=#e0a77e
+
+bone cabeca pivot=150,240
+# o controle: só ele tem key
+bone olhar parent=cabeca pivot=150,130
+# o rosto anda 70% do controle; o nariz, tudo; o cabelo de trás, ao contrário
+bone rosto parent=cabeca pivot=150,130 follow=olhar,0.7
+bone ponta parent=cabeca pivot=150,140 follow=olhar,1
+bone nuca parent=cabeca pivot=150,130 follow=olhar,-0.5
+
+layer face
+ellipse cabeloAtras 150,120 92,96 c=cabelo ink=line bone=nuca
+ellipse cranio 150,130 80,90 c=pele ink=line bone=cabeca
+ellipse olhoE 122,120 7,10 c=ink bone=rosto
+ellipse olhoD 178,120 7,10 c=ink bone=rosto
+stroke boca w=4 bone=rosto : 130,175 150,183 170,175
+shape nariz c=nariz ink=3 bone=ponta : 150,128 160,154 140,154
+
+anim olha frames=16
+key 0 olhar=0,0
+key 4 olhar=-30,0
+key 8 olhar=0,-15
+key 12 olhar=30,0
+key 16 olhar=0,0

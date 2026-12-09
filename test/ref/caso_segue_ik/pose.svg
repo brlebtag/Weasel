@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="100" height="100" viewBox="0 0 200 200">
+<defs><g id="L1"><g><path d="M100 60C103.33 76.67 106.67 93.33 110 110" fill="none" stroke="#2b2a33" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M110 110C106.67 126.67 103.33 143.33 100 160" fill="none" stroke="#2b2a33" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M118 162C118 165.31 112.63 168 106 168C99.37 168 94 165.31 94 162C94 158.69 99.37 156 106 156C112.63 156 118 158.69 118 162Z" fill="#2b2a33"/><path d="M122 180C122 182.76 112.15 185 100 185C87.85 185 78 182.76 78 180C78 177.24 87.85 175 100 175C112.15 175 122 177.24 122 180Z" fill="#000000" fill-opacity="0.25"/><path d="M108 40C108 44.42 104.42 48 100 48C95.58 48 92 44.42 92 40C92 35.58 95.58 32 100 32C104.42 32 108 35.58 108 40Z" fill="#e86a5a"/></g></g></defs>
+<rect x="0" y="0" width="200" height="200" fill="#eef0e6"/>
+<g data-layer="base"><use href="#L1" xlink:href="#L1"/></g>
+</svg>

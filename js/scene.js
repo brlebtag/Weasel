@@ -135,12 +135,21 @@
       local = M.mul(local, M.rotate(v[2]));
       local = M.mul(local, boneScale(v));
       local = M.mul(local, M.translate(-px, -py));
-      const m = b.parent && depth < 64 ? M.mul(get(b.parent, depth + 1), local) : local;
+      const m = followed(model, b, b.parent && depth < 64 ? M.mul(get(b.parent, depth + 1), local) : local, get, depth);
       out.set(name, m);
       return m;
     };
     for (const name of model.bones.keys()) get(name, 0);
     return out;
+  }
+  // follow=osso,peso: o osso anda, na tela, o peso do quanto o pivô do outro andou (desde o desenho), além do que o
+  // pai dele faz. O outro é calculado antes (lang.js confere que não há volta)
+  function followed(model, b, m, get, depth) {
+    if (!b.follow || depth >= 64) return m;
+    const t = model.bones.get(b.follow.bone);
+    if (!t) return m;
+    const q = M.apply(get(t.name, depth + 1), t.pivot[0], t.pivot[1]), w = b.follow.w;
+    return M.mul(M.translate((q[0] - t.pivot[0]) * w, (q[1] - t.pivot[1]) * w), m);
   }
 
   function findNamed(model, name, inst) {
@@ -303,7 +312,7 @@
       if (!b) return M.id();
       const v = vals.get(name) || REST, [px, py] = b.pivot;
       let local = M.mul(M.translate(px + v[0], py + v[1]), M.mul(M.rotate(v[2]), M.mul(boneScale(v), M.translate(-px, -py))));
-      const m = b.parent && depth < 64 ? M.mul(get(b.parent, depth + 1), local) : local;
+      const m = followed(model, b, b.parent && depth < 64 ? M.mul(get(b.parent, depth + 1), local) : local, get, depth);
       out.set(name, m);
       return m;
     };

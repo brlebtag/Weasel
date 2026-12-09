@@ -1,0 +1,7 @@
+canvas   200 × 200, fundo #eef0e6
+camadas  1
+  base             5 item(ns)
+formas   5
+ossos    quadril, joelho←quadril, pe←joelho, alvo, sombra, laco
+animações 1
+  passo          8 quadros, 12 fps

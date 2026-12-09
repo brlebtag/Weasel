@@ -1,0 +1,7 @@
+canvas   300 × 260, fundo #f4efe6
+camadas  1
+  face             6 item(ns)
+formas   6
+ossos    cabeca, olhar←cabeca, rosto←cabeca, ponta←cabeca, nuca←cabeca
+animações 1
+  olha           16 quadros, 12 fps

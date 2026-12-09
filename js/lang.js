@@ -34,7 +34,7 @@
     art: ['size', 'palette', 'dither', 'chars', 'steps', 'shadow', 'gap', 'angle', 'tones', 'c', 'w', 'inks', 'shift', 'lead', 'grout', 'levels', 'paper', 'boil', 'seed', 'actor'],
     unity: ['unit', 'root', 'collider'],
     layer: ['terrain', 'clip', 'cut', 'rough', 'boil', 'only', 'view', 'angle', 'opacity', 'blend', 'blur', 'glow', 'shadow', 'tint', 'brightness', 'saturate', 'contrast', 'hue', 'trail', 'cast', 'from', 'rim', 'shade', 'depth', 'yaw', 'pitch', 'persp', 'pivot', 'horizon', 'iso', 'mirror', 'hide', 'copy'],
-    bone: ['parent', 'pivot', 'sway', 'bob', 'jitter', 'spring', 'path', 'turn', 'yaw', 'pitch', 'persp', 'round', 'side', 'lat', 'tip', 'shorten', 'back'],
+    bone: ['parent', 'pivot', 'sway', 'bob', 'jitter', 'spring', 'path', 'turn', 'yaw', 'pitch', 'persp', 'round', 'side', 'lat', 'tip', 'shorten', 'back', 'follow'],
     // três vistas (docs/planos/tres-vistas.md): tilt= é o ângulo da câmera do jogo, em graus
     views: ['tilt', 'lateral'],
     cloth: ['pivot', 'tension', 'bone', 'swing', 'drag'],
@@ -1371,6 +1371,9 @@
             rec.handles.push({ kind: 'pivot', bone: name, x: b.pivot[0], y: b.pivot[1], from: a.vfrom, to: a.to, fixed: a.text.includes('{') });
           } else err(st.line, 'falta pivot=x,y', st.cmdTok.from, st.cmdTok.to);
           if (A.has('parent')) b.parent = A.get('parent').text;
+          // follow=osso[,peso]: o osso anda o peso (1 = tudo; negativo = ao contrário) do quanto o outro andou na tela,
+          // além do que o pai dele faz. Conferido depois de todos os ossos (o outro pode vir mais abaixo)
+          if (A.has('follow')) b.followAt = { st, a: A.get('follow') };
           for (const k of ['sway', 'bob']) {
             if (!A.has(k)) continue;
             const v = list(st, A.get(k), 2, 3, null);
@@ -2708,6 +2711,27 @@
     const boneDepth = (n) => { let d = 0, p = m.bones.get(n) && m.bones.get(n).parent; while (p && d < 100) { d++; p = m.bones.get(p) && m.bones.get(p).parent; } return d; };
     m.iks = m.iks.filter((k) => k.bones && (k.foot || k.target)).sort((a, b) => boneDepth(a.bones[0]) - boneDepth(b.bones[0]));
 
+    // follow=osso[,peso]: o outro osso existe, não é o próprio, e seguir não fecha uma volta (pelo pai ou por outro
+    // follow): o osso que segue é calculado depois do que ele segue
+    for (const b of m.bones.values()) {
+      if (!b.followAt) continue;
+      const { st, a } = b.followAt, ci = a.text.indexOf(',');
+      const name = ci >= 0 ? a.text.slice(0, ci) : a.text, w = ci >= 0 ? num(a.text.slice(ci + 1)) : 1;
+      if (!m.bones.has(name)) { bad(st, a, `follow: osso "${name}" não existe`); continue; }
+      if (name === b.name) { bad(st, a, 'follow= precisa de outro osso: um osso não segue a si mesmo', 'warn'); continue; }
+      if (isNaN(w) || w < -2 || w > 2) { bad(st, a, 'follow=osso,peso: o peso vai de -2 a 2 (1 anda tudo o que o outro andou; -1 anda ao contrário)'); continue; }
+      b.follow = { bone: name, w };
+    }
+    const deps = (n) => { const b = m.bones.get(n); return b ? [b.parent, b.follow && b.follow.bone].filter(Boolean) : []; };
+    for (const b of m.bones.values()) {
+      if (!b.follow) continue;
+      const seen = new Set(), todo = [b.follow.bone];
+      let loop = false;
+      while (todo.length && !loop) { const n = todo.pop(); if (n === b.name) loop = true; else if (!seen.has(n)) { seen.add(n); todo.push(...deps(n)); } }
+      if (loop) { bad(b.followAt.st, b.followAt.a, `follow=${b.follow.bone}: ${b.follow.bone} depende de ${b.name} (é filho dele, ou o segue): um dos dois tem que vir primeiro`, 'warn'); b.follow = null; }
+    }
+    if (m.viewsSpec && [...m.bones.values()].some((b) => b.follow)) { const b = [...m.bones.values()].find((q) => q.follow); bad(b.followAt.st, b.followAt.a, 'nas três vistas, o follow= é feito em 2D, em cada vista, depois do 3D: a ordem das peças e a profundidade não o veem', 'warn'); }
+
     // round= sem centro: o meio das peças presas no osso (a bola da cabeça)
     for (const b of m.bones.values()) {
       if (!b.round || b.round.c) continue;
@@ -2824,6 +2848,7 @@
         if (A.has('pack')) { const a = A.get('pack'); if (a.text === 'tight' || a.text === 'grid') g.pack = a.text; else bad(st, a, 'pack= aceita grid (a grade de sempre) ou tight (cada quadro recortado, numa folha apertada)'); }
         if (g.rig === 'bones' && g.pack === 'tight') bad(st, A.get('pack'), 'pack=tight vale na cena por quadros; com rig=bones, as peças já saem recortadas', 'warn');
         if (g.rig === 'bones' && m.has3d) bad(st, A.get('rig'), 'o esqueleto do Godot não gira em 3D: yaw, pitch, z e iso ficam parados (use rig=frames)', 'warn');
+        if (g.rig === 'bones' && [...m.bones.values()].some((b) => b.followAt)) bad(st, A.get('rig'), 'o esqueleto do Godot não tem o follow=: o osso que segue outro fica parado (use rig=frames)', 'warn');
         if (A.has('name')) {
           const a = A.get('name'), v = unq(a.text);
           if (/^[A-Za-z_]\w*$/.test(v)) g.name = v; else bad(st, a, 'name= precisa ser um nome simples (letras, números e _)');

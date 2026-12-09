@@ -1,0 +1,23 @@
+# teste: follow= junto com ik (as matrizes do ik passam por outro caminho, matsFrom): o pé vai ao alvo pelo ik, e a
+# sombra segue o alvo pela metade (follow=alvo,0.5); o laço segue a sombra (um follow de um follow).
+canvas 200 200 bg=#eef0e6
+palette ink=#2b2a33
+
+bone quadril pivot=100,60
+bone joelho parent=quadril pivot=110,110
+bone pe parent=joelho pivot=100,160
+bone alvo pivot=100,160
+bone sombra pivot=100,180 follow=alvo,0.5
+bone laco pivot=100,40 follow=sombra,-1
+ik perna bones=quadril,joelho,pe target=alvo
+
+stroke coxa w=8 bone=quadril : 100,60 110,110
+stroke canela w=8 bone=joelho : 110,110 100,160
+ellipse sapato 106,162 12,6 c=ink bone=pe
+ellipse chao 100,180 22,5 c=#00000040 bone=sombra
+ellipse fita 100,40 8 c=#e86a5a bone=laco
+
+anim passo frames=8
+key 0 alvo=0,0
+key 4 alvo=30,-25
+key 8 alvo=0,0
