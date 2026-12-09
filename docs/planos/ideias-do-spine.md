@@ -1,6 +1,6 @@
 # Ideias do Spine: a profundidade em cada ponto e o que mais vale trazer
 
-**Situação:** proposta de 09/12/2026. Nada foi feito; cada parte espera o seu "pode fazer".
+**Situação:** proposta de 09/12/2026. A parte 5 está feita (veja "Como ficou"); as outras esperam o seu "pode fazer".
 
 **Origem:** você pediu uma comparação do Weasel com o [Spine](https://pt.esotericsoftware.com/), a partir das transcrições de 52 lives de uma artista que ensina o Spine (em `C:\Users\brleb\Documents\Spine`). As perguntas eram duas: como o Spine faz o 2.5D e as 8 direções, e se vale adotar o jeito dele.
 
@@ -165,3 +165,10 @@ Isso entra na skill do repositório (e na global), num parágrafo.
    Recomendo `x,y^z`: fica junto do ponto, como o `!` do canto e o `@` do osso.
 2. **A ordem:** a 5 primeiro (é texto, sem versão do Weasel); depois a 1, com um protótipo antes (a cabeça do furão e a aba de um chapéu, medindo como fica de 0° a 45°); depois a 2. A 3 e a 4 só se aparecer o caso.
 3. **A parte 1 nas vistas:** uma etapa à parte, depois de ver a 1 funcionando nas formas, e com protótipo próprio.
+
+## Como ficou a parte 5 (09/12/2026)
+
+- **A skill do repositório** (`.claude/skills/weasel/SKILL.md`) ganhou a seção "Desenhar o que vai se mexer", logo depois da tabela de "Para… / Use", com os três conselhos.
+- **A skill global** (`~/.claude/skills/weasel/SKILL.md`) ganhou os mesmos três, curtos, na parte do personagem de jogo.
+- **O que mudou em relação ao plano:** o conselho das poses exageradas ganhou o comando pronto, conferido no herói: `-a walk --key "bracoD.pitch=100 cabeca.yaw=60" --compare -o tenta.png`. O `--key` precisa do `-a`, porque soma a pose a um quadro de uma animação.
+- Sem versão nova do Weasel: só a skill mudou.

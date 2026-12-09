@@ -104,6 +104,14 @@ line meio c=ouro w=1 : 100,28 140,28                 # linha reta
 
 Para conferir uma opção, a referência tem todo comando, com todas as opções, faixas e padrões: `docs/guia/20-referencia.md`. Procure o título com Grep (por exemplo, `` ### `pattern` ``).
 
+### Desenhar o que vai se mexer
+
+Três conselhos para um personagem com ossos. Eles vêm das lives de uma animadora do Spine e valem igual no Weasel:
+
+- **Braço e perna retos no desenho.** Desenhe o membro esticado e dobre na `key`. Uma peça desenhada dobrada (com `bones=` ou pinos `@osso`) entorta feio quando a animação a estica: o lado de dentro da dobra fica apertado. Dobrar a partir do reto sai limpo.
+- **Pinte o que fica escondido.** O que está atrás de uma peça que gira aparece quando ela gira: o ombro debaixo do braço, a nuca debaixo do cabelo, o meio das pernas, a parte de baixo do queixo numa cabeça com `yaw`. Desenhe essas partes por baixo, sem capricho, para não abrir buraco.
+- **Teste as poses exageradas.** O giro máximo, o passo mais longo, a cabeça virada 60°. Uma animação comum esconde o erro que a pose extrema mostra. Tente sem mexer no arquivo: `-a walk --key "bracoD.pitch=100 cabeca.yaw=60" --compare -o tenta.png` soma a pose ao quadro 0 da `walk` e põe as vistas lado a lado (sem vistas, tire o `--compare`; `--frame` escolhe outro quadro). Depois, volte aos valores que a animação vai usar.
+
 ## Um pacote de assets
 
 Um pacote é um conjunto de peças que precisam parecer do mesmo jogo: botões, painéis, slots, modais, divisórias, ícones. A coesão vem de **um tema só** e de **regras escritas antes**.
