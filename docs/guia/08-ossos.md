@@ -37,6 +37,8 @@ key 36 ombro=0,0,-25 cotovelo=0,0,-55
 key 48 ombro=0,0,0 cotovelo=0,0,0
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=jZBBboMwEEX3PsWX2BLJNgbBwpfoDQZniFDAtoyLlNtXQJqmrZR2afn9P2_GkV9pgTESupXoL7YYDA_ciEgT58wY_dUWutdUVZhGz7ZG5IltMQxu6Bgz-QvZwlAnz50QffCMMPcpII5ryFZJWWoljw8Xclh5CoiU2Gf7DGp9gCKxy-gTufCGTpaqa6CMLHWLZJWBs_vIXWwTwtZ8NB1R8pn3OLQypepaqK3abHENZzf9H-lPL8HTNMZl2yqgMrsQtPwjJCa6cdrXWHB5H8_86IkK9wOggbOFM6aummflB6lxv8Bv8msS-XEGOfaEIdHMizUthrhY1Ygr3yCP21tZylI-zn08d0DpJ-Kk6-_Mqa53SpuXlDq6quY_XaZ94fQB&nome=guia-08-ossos-1)
+
 ![Um braço que levanta pelo ombro e acena dobrando o cotovelo](img/06_pai_filho.gif)
 
 Os pontos vermelhos são os pivôs, numa camada `guide`. Repare:
@@ -96,6 +98,8 @@ key 12 raiz=0,0,0,1.04,0.96 corpo=0,0,3 cabeca=0,0,0 bracoD=0,0,-130
 key 18 cabeca=0,0,8 bracoD=0,0,-165
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=lZPRbqMwEEXf-Yor8epUHttxTCW_kQ8ZXLNFIRgBbbX79StDGqVV2t2KB2TPvRxzZxx4eOUZWkloKdH88mVrYhttMXIflyWiG06-VI1irdF3Q_QGY-yjL9s2tFVE4HM3sy8NV_KpQuA-sC81G7YNwjOP8cWXwZi9tkXxFNvLXhH7vhvnCG4YUkgYKRyC36orNdOKKYYFIY2MnTJipx2ME9ph8vaOOg5PRdGkIWLi7g_G7jUtnqwU6uC2_ZCmMWHkKQ6L_yxS6iLiJgZ-V10sVxkZu8maiUM63pUpKWjvbmT1PZmSm6zIh8_BJARfhqoJ7PDmDR5zLMpJKLe-tzjGOA18BGkrFFmQE1a9B5Ljv-aBzF__8sZYg-xPjc0RRErQXoKssAaTX5u19v6Ta0vl2t8zpyNyHoocSCL4PD73PRurBlU_YdW3rBo51H-y6o21TGkICaSUICNxsKKSmLwyXwHX7l15U5qXhHUmpIN294HbNF1NqX_OiRgrSBrsxQHBd8PpS20NOphvtPMypVNGBcab17c1PIKME6TMdkgtQQeV18XLHC83cS0dzIdvFjx0Z3CIA6Od-BznnEk7zp5UcYq_IdcL5qXIDwna7tW63unL_dmql_HfSqTlare3EvdRYverhNQHxIM0Qj5U9gb0Hxxy34L-Ag&nome=guia-08-ossos-2)
+
 ![Um boneco de camisa azul e chapéu vermelho acena com o braço direito levantado, inclina a cabeça e o corpo e respira, amassando um pouco contra o chão](img/08_esqueleto.gif)
 
 Repare:
@@ -153,6 +157,8 @@ ellipse olhoD 372,180 5,8 c=ink bone=susto
 anim parado frames=24 fps=12
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=fZFBcuMgEEX3nKJd3rKABinIVewyB2lkGBNjoRJKXHP7KVDkzKSSrITg9f-_u0ea3qiA1gJQC3C_7XEM3oSOzZT8unqI09Ue0SEpBSlO3mrGXJ48hJQXmONbXu0gOCoB5U5_rBQcN8BRovxOIAouhQCXnZV6J8prWXdC9YKj7OAlrqtfLDJW3WC8UIbRHlUYSBPcbQ8nqHZYQ9cvK-uSrx5Gek2-AR94dbEt6AmGrWrouTSi_kklmE8pzsXD7FdKVNq1RFCiioRggpNtAi3LQ-1Rdos55b1Iqq3orPT5q6I9aIgZ7ha3l21IJ2gD6gSgxJYPETnKj4BuI4QGZbhuPXqjtaJPTk2PlQvNHqb8M7bbanMARMNlVw81QGcO7F3ExfHSdEIfdAifdLYNnqBur8ZXA3L51IMa-rrNAyjU-8HUl0dDOV3yL1DatHY7bmC0cbr-I_sf-gzqCb9HGU3xBjMtdM4QFrr5YlFDmIuV-Bc&nome=guia-08-ossos-3)
+
 ![Uma flor balançando, um balão subindo e descendo e um fantasminha tremendo](img/06_automaticos.gif)
 
 Repare:
@@ -188,6 +194,8 @@ text t3 380,234 "sway=10,1" size=17 bold align=center
 
 anim parado frames=24 fps=12
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=jVHLbsIwELz7K0bkysFeBxoi-WM2YU0jTGIlLrT9-iqPAkUI9bTSzmNn7JrbMw_Itxq00agOLqu9FH6jIgdJSdC0R5dRRWwtQtOKy1HzRxCXWb_jnBElcWCXeV_4yihVda3AG8Tm3CVX6DVpjeHCX87oNS0wLTDZO9zecLvg9kFvlBpDoH7nDrWbkuDitigxEmlsMk41pL47Cmozob_M0dx5gxLFTC_0eqeVhNDEQRDNuCg0aJTMxaYHmG4u4qs1PbEmlJg70TTvzefNa_dbcPvE3aKEXZLbh-h22rx2t0ol-UxIU0-yOVbXj1lhaL7FmTdUXdiDQ3NoXS1tkn4RzflvKvsv1Zzrzy3zSqW4bU6I3PO-g-_5JIOjHD4OztAP&nome=guia-08-ossos-4)
 
 ![Três flores balançando: a da esquerda pouco e devagar, a do meio muito e devagar, a da direita pouco e rápido](img/06_sway.gif)
 
@@ -225,6 +233,8 @@ text t3 380,234 "sway=20,2,180" size=17 bold align=center
 
 anim parado frames=24 fps=12
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=jZHBbsMgEETvfMUovuYAC0mJJT4GE0itUNsyNGn79RW2k0ZuVPW00jLzdkY4211sgtpz0I6jOZnKBa_Djg02-pw92u5sKmrISonYdt4oOPsevalkOFhlGWv6ziMIDO2lz0bzLXGOdLWfhviWtnwR0CIguVYcbhK5SOQviNCcsXIe7tX2cGbKgKvZo0YRU-lQJkt57M8eTkyvN2U5YIJADT3LNS93fYztkDwGURaag4qlCkGHRkzdp6OL-86mJ2xCjbkbTfORPm8e8I1WxzX-J7p8gpeoIZfschVeTps7vlHahbDGS8ay_8jIU1WSCpuHT9ogtV_eiBc0fTzCxvbUGee77MfFNndY-Q7_MM7pVkah_3Qy27VvGOxojz3CaN98MqQQhmQEfQM&nome=guia-08-ossos-5)
 
 ![Três flores com o mesmo balanço, cada uma em um ponto diferente do vaivém: quando a rosa está em pé, a laranja está toda inclinada, e a roxa vai sempre para o lado contrário da rosa](img/06_fase.gif)
 
@@ -272,6 +282,8 @@ key 16 corpo=0,0,0
 key 48 corpo=0,0,0
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=hVLRbuMgEHznK-aUV-60rAkhkXhzPgS7uLbiArKtVv37yrit3LTVPYFmZ3aGXVofn_0MTQQ2hObRHTodumBE9mNYloAh3tyBG_ZVhXGIwWnkFBfvDl1nGu2FaFIMaNOUE_LwnBbHRJIruxV8XEL0V2Q_hbi4PU9ZkqqymPM0xEdH_9ReUv8kYb6TnIVYU6HtfULrDtafOhPw4ipcoEmyJlSmnGJepnQL8Fe8OI3Vyn2ku6CE0QR1YqmIoI5WnliEcRzyHNBcN4RwRuvKBMpoivm-1adLfe9S44KSXxOYbXFhzV9c6g35n0st5t7ngGZo-yH25eXnJlS2vaNvs7tgXYliAzYs1cmAj7yu6A-Utu-Xyq6Vzyhp7NMVymqpLMHINdAQb7u2X6g1WJnfqcLH4Qmzb9NDQDf5pzA7bdHl2bEWt_AK2r6QI0mSCnLcIX_VxlJqB35g5ptU2z30Bg&nome=guia-08-ossos-6)
+
 ![Um bichinho verde sacode o corpo e para; a antena da esquerda continua balançando por um tempo, a da direita para logo](img/06_mola.gif)
 
 Repare:
@@ -316,6 +328,8 @@ key 0 vara=0,0,-25 ease=smooth
 key 12 vara=0,0,25 ease=smooth
 key 24 vara=0,0,-25
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=fZJBbtswEEX3PMUHtFWD4UiKGwPc9wTdj-WRw5qiBJJympy-sOQiTpt2RXD-vEcMyV7iRTIaJjATDidXsTTUkpklaCkKH8-usp3d2QEXSeIqoZ20grC8uWrgvu3EmMMUdY0x-8tUnH2kmolMhawjTkku_ihH3UMQJBZNUXDySfBjiWVCP42Qld9MwWKWpLG4O-cT1TtCnpOPJ0cPralW7k6uQdBPsfi4CGaNxyXJUa4qwUH8z-lm50_s3Pyhr-nBdjUbE-RVE3qNYoKPimfJRb-j3-gX94irddvtcZt8XXd0R3z7F_F1PZjb9_7Bonc-nvHieGsNFntsF_BEtWUyGoKfsyIUu5YahuXaduhdWN7WZ2t-szcr_2Vl7HEb_Lp89PJW-4-YjZHoRxwkSOwFQ5JRs-MWw5ydZXPWV9D2baim-gt3UMnq8jhN5XmNLb_nn8TcfsB_AQ&nome=guia-08-ossos-7)
 
 ![Uma vara em T balança de um lado para o outro com duas lanternas penduradas; a da esquerda gira junto com a vara, a da direita continua quase em pé, pendurada para baixo](img/08_gravidade.gif)
 
@@ -383,6 +397,8 @@ key 16 mastro=90,0
 key 32 mastro=-70,0
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=bZBBisMwDEX3PoVKt55iK0qaFnQYxXUa09YOtmmZ2w8OLcPArARPn6-HnMSnFCAygGRguvLezX6ce7XK3dfqIcQb73FC6Tq4h-iZlJpS9PCQUnOCNTxTZdsbjYjK3VNdYJX4u0A99lB9LCFFNgfbwyXLlRHKK8Qr20OvVCsGt0gCx_tuPgkJvHiAM7Taofm1qcoiq4dJ4sWHLC3sR6JONsutpKnxW22T4U3mDJYG3Zsd4MnogQBH0tbihi2ancreVVikVA-WSJMBi9qOBJmHdugoJOj-PaSUxPAAl3L2MGd5-MIdwrwWtoO6-W8w72_x19FosyE7fNjpgzr8E_sB&nome=guia-08-ossos-8)
+
 ![Um mastro que vai e volta; a bandeira fica para trás e ondula](img/06_tecido.gif)
 
 Repare:
@@ -441,6 +457,8 @@ key 8 mastro=50,0
 key 16 mastro=-50,0
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=jZRNktsgEIX3nKLH3ipTQCMspopF7pALIBnbqpGECuRJJqdPCfBvlIy2rY9-r5uHGjN8mABCUkBFoT7qbXOw1aEko-nsNFloh3e95TU3iNC1g9UIoznr7c4IwxtCajdY6E2YvIOx_XCT5kgLrCghTeemE_Sus_kLo7QQFCY7hNYNmr4y2Htz1BzCz3Y4ap6P7M_XZvh8RC0fCbb_7u9kmCwTSDNIM9i4G4j3oHwCg-1_eDM07q4rV_SfXR9gXIIlIZ35tB68m86dC2SyvybwDGJrCZu7xWwgtL-tZiXUrttnkgP-RapFEmNPVjLYJAuLlIj9bpRcpMrkbydhk4dexGQyd8Oeu-XhazPsbetNIOFkRgs1g0ZvbSUEmpi2OWUwx0rnWMUV65ijN1BVIegLMEULUQGrZFFVc1GJF-JtM8GJgeIFSqgKRcFrAY0ezfm-40WZr1OOcXwDnqUxSWOS5g_aHPhacZzFhVF0r_4nnoId52ayTIOzHcbJOcO5zpm66OM8O5Nshb5Yp5_eS5o-GsBsALMB_uhAxA2ss1DOFmRT19h8sYL8uOIauMr3z1UKAGJMAIrrNZTzGni15hrkOg-3B55WEU1gNoHZBH90IeMqvrBBzND20DjvLRy86W3QTMJhDJpx8m4_gea_q_5W0oLGUnUpXStMPlB_AA&nome=guia-08-ossos-9)
+
 ![Seis bandeiras em três linhas indo e voltando juntas. Vermelhas: a mole estica e atrasa mais que a dura. Azuis: a sem ar fica parada como uma placa, a com ar fica para trás. Verdes: a sem tranco não se mexe, a com tranco chacoalha quando o mastro muda de direção](img/06_tecido_numeros.gif)
 
 - **Vermelhas, `tension=`**: a mole (`0.1`) estica e atrasa muito; a dura (`0.9`) quase não sai do lugar.
@@ -474,6 +492,8 @@ rect h2 274,46 8,180 r=4 c=pau
 
 anim venta frames=24 fps=12
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=hZFdbsIwEITffYoBXqPKXpuQIu0ZeoaNcSAq2BE2UPX0lflRf9SqTytZM_5mZ73Es2Q40iCn0W954YfQDUs1yT6UEjDGV15QT2It9mMMbDHJiRcrcUJeqT7FgHOIJWEaz6mwbjT61LPVjVF-n8oOORxecn4IOmqWGiXEPKbI-slic5QtE_JljFumu8mnryb6z4UahK9BlKpB4XeS4Hlhh2dxggu3WEM3RG3dt05VwltBMeh0Qw7zHA63b-bI43tg06JP-81dRqC77hP1Q6jyTqaA3lRu6Jyzci3wlqeuxY8u1hW61DOYOjuYVdsYreur0e1MHYMv2BmsXONadI3pNI7s4HmS04NDf3Me9a2vqSvI3kD2DqLvJAL9jlISx8P1woLhKIeQmRyGKbOhDw&nome=guia-08-ossos-10)
 
 ![Dois mastros parados. A bandeira da esquerda fica imóvel; a da direita sobe e desce a ponta, como se ventasse](img/06_vento.gif)
 
@@ -516,6 +536,8 @@ key 18 r1=0,0,15 r2=0,0,25 r3=0,0,30
 key 24 r1=0,0,0 r2=0,0,0 r3=0,0,0
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=fY7RbsMgDEXf-QpLeSWTbShLK_ExTgYdapsgklXr309NiKq-7M3cezj2IONdZjAOgRGhP_sm2hCDU1muYVkCpPHiG-5ZjIFrGoO3SvXTGKAQ5HSfFk-MmhBrynvarSlkKWFcfKHam9qzfe9ZqflbcoBBfr4EBt_EeBQr6wHPxfD8P_tCurAuBk5AhLqzYBD10YKhTfh8Erq1JXLVWtI5bdqj9F2M71pfCKYsQ1oeHj9sdZPd5HSodlftrto_nVIyphvcwm-AWOQWZs8WYp49sbqEByAU8qhRIxTeB7MNK-B2oKXDjrR82KHWbBh1O_fCXlSF2P6z7Q8&nome=guia-08-ossos-11)
+
 ![Uma cauda laranja que dobra em curva, para cima e para baixo; embaixo, a mesma forma com um osso só gira inteira, dura](img/06_bones.gif)
 
 Repare:
@@ -556,6 +578,8 @@ key 18 mao=50,40
 key 24 mao=0,0
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=VY_BasMwEETv-ooJuW5hdyXbckDQQ_shspAbE0cycQjt3xc7tJDbvnnMwKZYHnGFU4Y6xvAVjqPLY27NEud8v2dM5RKOOmi0FvNUcnC41e8ajl1sUlJjhloyrrFimR71Hqx1JMrGrOe4ZAxTOleksHX2rW0DJ_RM0jUQbqhvID1T66Gdp749wFomYfe-rVrHJPZ5q_ckTg_Q1pP0CvFMyt7keZ6WNaPO5_oJaRsSVXRIYSqXF_sBZSYR_29NLNMVMeUSMd7iNa9BHcZlDaLmkn_A23eBiXdqd3JMb90zEH3x4ndsmNwzUPfnfwE&nome=guia-08-ossos-12)
+
 ![Um bicho roxo com um braço de borracha: a ponta do braço sobe e desce, o braço estica e afina, e o corpo fica parado](img/06_pinos.gif)
 
 Repare:
@@ -592,6 +616,8 @@ key 8 corpo=0,-50 ease=out
 key 16 corpo=0,20 ease=in
 key 24 corpo=0,0
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=dZDBTsMwEETv_opBuQZkb5zUrbQSB_gQ12xaK2kc1aGIv0dxoRVInFazb3ZGdvDTxWc0nQZZjf2Bq95KL52a_SjLIojTwBXtyTcNxjgJW1zk_CZctSGQ80rt0yQI6TwnzPGSFjZO18ZqpVY_wtEnBK6c3_Sd4IMb7EC6Jk1obJlK5aOfBQcZJXoELg2lukTsYMxq1A8wpqtNq59L304_tTAN1Vt3XWCt3vwIIncnZO2fQ2qvmUrGMc5ZkMZjeoXpqDaksUHgOA1Yn8fl6pfxBWbr_jMqP8UTJC8xePRnf5LMZNHPmQ2pQT6hrz_GutZFu5t-bDXEZ-H0vhRkuhujbxSnQsjeU74A&nome=guia-08-ossos-13)
 
 ![Uma geleia verde presa no chão: o alto dela sobe e desce, os lados acompanham pela metade e a base fica no chão](img/06_peso.gif)
 
@@ -638,6 +664,8 @@ key 8 olhar=0,-15
 key 12 olhar=30,0
 key 16 olhar=0,0
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=jZJBbtswEEX3PMUHhO7kgJRkSXbBRYH0IGN6VAuiSYFiEji3yRl6BF-skKjYbYoGXRFD_jf_k0ND7pkmlFKiqCUOP3TWVdxxLUayHCOjd4POlFFdcYDtHesKI1vWWVeYHUkYOrD1OqupopLgKPSvOmNJTcNCHLzjRWIIY__so1ZbmReVFBk8jHcxeMt7TNefYMuIfMbAl8R5e6KAkQK7qP9qosrUJPgpepA7Ehr5Bcd726_wKU-O-HT0c5nS4siI4fo25aBVfn0LvU-2qeEntui8tf5FL_ly-dAkbvQu0r-56gOnEuWeDP2_2UY-bIWwdOGAjgwLtrYfJ14v9i0GmrCQhcSuyHc1jF4vPU9yniBmXz373ulArvd4t2xlvpMweh70ByxFvIHenvx3qKJYDJtczVjvhiReXvIP7SNU036inWLww2xlCC-6-u0Ie6hS5qrZpphtCdUstZhONHKaNIxO65y6THiay359lhaqlrnaVlDVsgpBrj8vnw1doDNPWtVi4Atk-oFa5nKpq7XelO877U2xUdtlRxXr1k2j6nubXw&nome=guia-08-ossos-14)
 
 ![Uma cabeça olha para a esquerda, para cima e para a direita; o nariz anda mais que os olhos e a boca, e o cabelo de trás aparece do outro lado](img/08_segue.gif)
 
@@ -693,6 +721,8 @@ key 36 corpo=0,0 mao=0,0
 key 48 corpo=0,0 mao=0,0
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=hZHNbuMwDITvegoCviqARMmKU4C39kFolU6M2JJgG93dt1_4pynaRbAnAZz5KGkmcvrgGTwawMZAe6Wq89JJUIUHWRaBPt2pwhbZORj6JFTDlH9nqs5cx4hQZBCqui52F1GqzUkg5qlkKP1HXgiN0bY2uzDy59ih0fZilFpXQrxxhkhVw-cuCPwiBy_gjcbagGu2U6l5mfJdoMiU-A2GfmzJBo0Gbn0h2xhtzwFyov32LueF1r3anvEb-_qTRXzKonuw7cQxHyhqe6AuaOvNF7rwdJWF1o-2kt7pZCHSmpeSYejLLLBMOcUMWy4-QI3ah8OzZb0Fsqa1b3xwebjlN7BN0NYZCPoCkfp0f2Z9BbT-_9bCw8hwtAHWQaS10B8vGTkrxakfga8cbwzdxKPM5Bvoykw2qLv8AbMXT0abten13OYWHwLiodhdQv-QTs5v2gmNPllrQHgW6tPmc-HJbt_8K_wF&nome=guia-08-ossos-15)
+
 ![Um bicho roxo que agacha dobrando os joelhos, depois pula e as pernas penduram; o braço segue a mão](img/06_ik.gif)
 
 **As pernas** (`foot=`):
@@ -738,6 +768,8 @@ key 0 corpo=0,0
 key 12 corpo=0,60
 key 24 corpo=0,0
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=jZHbasMwEETf9RVD8uqG1aVKKOzHyOo6MXEkI4v08vXFduiNtvRJaNg50uzEkK5hgvME4wntkbedk068GsMgtQr6dOataU2wFkOfhB1Kfs683Yf7GI1SbU6CmMuYMfbXXNlYajSRUvM44ilkRN4ewr7zgie2eIChxliCc8upqjxXVA1N1DjCppX0yHqDqX8V1nu0eXhEGPpj4iipSrk5DOa33h13_7BYWP_JQjv3l0dNteSzYJSSgsbQX1rWrtEHnPqR5-9qIuTEa_4u58pz4EVeU3xBmO-I265-QswLusX6wrDfGXOgXxjW3xi0c6pIrGhDKQGemr2HddRYQmF9j8hzq0vbS21zqytOqZD6C8IxxFNAV8JFJjYO3TixNuosL6C1f6aGlrs274JfFeM-Rt4A&nome=guia-08-ossos-16)
 
 ![Uma barra roxa desce sobre três pernas: a da esquerda dobra o joelho para a direita, a do meio para a esquerda, e a da direita dobra pouco](img/06_bend.gif)
 
@@ -803,6 +835,8 @@ key 26 corpo=0,0 ease=in
 key 32 corpo=0,0
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=VVHRbuQgDHznKyztKycZQwhbCam_4kROgzYLKEl7vb8_hbTN3RMwMx57zMj5gzdwhEABYXiLt8nJJF5VXmTfBVJ-xBsNxNbCkrJEB09e1_KMtwF7dqzUULLAWNZaoKaPskdC1MbiN_HJ37hDbTxC5VXyHlvJl4izLD-yzmtzD5fsk09VlR-joMldRq1aqWM-GGcuMMZb4H7yAr-jhRdw2PQ2tFOp9IDKO8Nhu7UO-jTRVWAqZY-HjSYXlNpmrgJDGufD9wzf1tLaHQ5nEngBY1AbQjAe9R2BOtT3Duh-oAGopxaffDjyvX6Fpt5psuG1CpBt87Wro_9E5LXxHZhjhT2CwU6bDpUsS6qbQFnmchobBx7GmPLjn9mU4pyewG88zgzTyk_ZoiWY6hYNqYf8ATy_MKLG9jYXYF1D6EJ-WQThTWJ530_OX-Unk3IjLF3EXw&nome=guia-08-ossos-17)
+
 ![Um bicho marrom de uma pata só: ele agacha dobrando o joelho para a frente com o pé plano no chão, depois pula e a pata estica e sai do chão](img/06_ik_ossos.gif)
 
 Repare:
@@ -849,6 +883,8 @@ key 12 bola=-20,-60
 key 24 bola=-20,10
 key 36 bola=0,0
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=bVHbboMwDH3PV1jqayolAbJ2UqT-iolMhwg4ChHb_n6CFKpWe7R9LjknHqcFZ6iVAmMVtHd36mrqyIqIgXIm6KfBnUxrsKog9BO5GhL_sDt9YOO9gUiB3KnrfHclIVqeCDynyBD7hbPTRkltVTnw2Kbj0CipKwURE03ZbZydnnmhsAONUlI3B3DTKMARD8y7WFEosJYDvuKE6AdoE3qGFTEXUbnT5CqcMd0pu5UsBIXQx5kAw8Kwm-kL-DX5FWvcalrr2QQLa86JB3r4fDtdg3drdfAJj_C3Usgj4e0I_nC4jciHdU48eQatG6ltA_VFWrMLvpqXKncehy8GXSmpawUWvOun4T9cxDDiM5sG79avfdNeXyRw6keIdEfoEo40u8pCF2enjRjoF9TWuFNSbaM2ZT4bJc-27Ez93OmyquxB-wM&nome=guia-08-ossos-18)
 
 ![Um bicho roxo segura uma bola laranja: a bola sobe e desce perto dele, e o braço estica e dobra o cotovelo para a mão ficar na bola](img/06_ik_alvo.gif)
 
@@ -915,6 +951,8 @@ key 14 corpo=0,-64 ease=in
 key 22 corpo=0,14 ease=out
 key 28 corpo=0,0
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=hVTBktsqELzrK3rLV5KCEcbIVdzsD8EYrVUrCz3B7r58T055v7E_9gokK7sbJzlJMD09Q9OMs8OLjZDEUXOO06PZnNtWtLtqtL1PyaMbnsyGTmTrGn03eCMxhX-D2ezs1jlC3_U2mo1tmtpzOOsu3oXebLyWsrYYw5Cs2bTtuZbnqsoMcBcb4MxG212rPF6NxB7EGe0IkpdvVW0Q4MI0BngETD6mgHOAj_88-96nUJ1CpiqIsXsJyRDnTOzUHLBDOmK0kx-SeQ8SWjJRE-I4dcOj4V_Fdk043Esgoe4nTOIu_5YzodVPeL2g6YbOeTNUaCYa-hVar1BaoA0xoeV7pOtDumC0w9pnrZjYciQ_xC4Mhn-lLc6TfTQ14mtOW0Sd7CkreZosRt-HiDS9_RcRYgyxihc7-hniTLnaYoBybbm5aCbBJmJTjT3EVjGhOQTNZ85d7hR2nAnFH5CVbjjyMYnTjG50bsJGjH4abETbOXvFEOAub98DbHr7gYDxuQ9VTFN48jPwiL67noxQjDgu3ViukbhEGBb12xCSycYqLTiTPfqB4vCZgsrvXQoifaO4cdhj8WnWwBRv7TFbSULsFBNcQyjJGl75vu_GmOXq7bFsao3MV57CRzkL1Vri8KHEIT-KYj4JIllK5Ev-VOJQNv9c4lCtKWkKgwuY3wrHVjJ5k-tTXhFlzQv9JRwhdDaZhmINnOmGp99BDyAhfw9dTnwKzuLV1O9CWdeGF1uVHrUCibJeRsIyYPZYZgvefuD5iuRddw6Lf19CnyycuYHvnSwXUpyJRpVC2Qkkl7XkjMTcAAldcCT4Qt52f-cur9OU17kH1ZmeP4B0_lF50jIiAmnNqKalnnyoKjt01-x-i3ayVx9NrdCO0Qiqnvw38HneGc54Wet1TQreRm_CcyoRIdfQFyXnWDeUENEaEvJjFv0k5P8D&nome=guia-08-ossos-19)
 
 ![Um bicho roxo de cachecol vermelho agacha, pula alto e cai; as pernas dobram e depois penduram no ar, as antenas e o rabo balançam atrasados e a ponta do cachecol voa](img/08_bicho.gif)
 

@@ -2,7 +2,7 @@
 
 # Guia da linguagem Weasel
 
-Este guia ensina a linguagem do Weasel desde o começo, para quem nunca escreveu um desenho em código. Cada passo tem um exemplo e, logo abaixo, a imagem que ele gera. Ele explica o que cada coisa faz, em que ordem aprender e onde estão as armadilhas. Para conferir uma opção, a [referência completa](20-referencia.md) tem todos os comandos, com todas as opções; quando algo dá errado, veja os [problemas comuns](25-problemas.md).
+Este guia ensina a linguagem do Weasel desde o começo, para quem nunca escreveu um desenho em código. Cada passo tem um exemplo e, logo abaixo, a imagem que ele gera. O link **✎ Abrir na página**, embaixo de cada exemplo, abre o código no editor do Weasel, ao lado dos seus desenhos: mude um número e veja o que acontece. Ele explica o que cada coisa faz, em que ordem aprender e onde estão as armadilhas. Para conferir uma opção, a [referência completa](20-referencia.md) tem todos os comandos, com todas as opções; quando algo dá errado, veja os [problemas comuns](25-problemas.md).
 
 ![O Pingo, o personagem do capítulo de animação, respirando, falando e piscando](img/07_pingo.gif)
 

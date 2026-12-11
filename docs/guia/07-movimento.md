@@ -33,6 +33,8 @@ key 0 pulo=0,0
 key 12 pulo=0,-120
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=NY1BagQhEEX3nuJDbyeg1dL0BOowpZSJjKMSOxNy-6CQ1ef9xXtR6ksGdrIgbxE-eEtekx6mS9HrUuT64I0Cyb6j5KrsjZmL-CkNkbd4D1FO_LDHO3Z7I-dB97UmtKro36Wh51e72B3zJ6Ol5D4UoRXBPN15gvzUpXQELyu7MlPBU2GM1PzEaEGRvuSpg8kj9cGOzEN_YVeJ7c0udPTPb47sHw&nome=guia-07-movimento-1)
+
 ![Uma bola laranja sobe devagar até perto do alto, para um instante e desce de volta ao chão, sem parar](img/07_primeira.gif)
 
 Linha por linha:
@@ -98,6 +100,8 @@ key 18 anda=0,-50 gira=0,0,45 estica=0,0,0,1.4,0.6
 key 36 anda=0,0 gira=0,0,0 estica=0,0,0,1,1
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=jZBBboMwEEX3PsVXsnWjARyXLHwYYwZkhRAEbtT09BU2SdPQVt2O_5v_xs72FztBlYS8IFSt2TaKG9ZisB2HwPD90WzzKrdFgc73bJQQ1bln2L62GPzlHExJMnulNG79eBvn6mHOU_Du9qIovYiRXYCFJnkgKJIlYTQlnNk2ja6UjfVzLeYlZu5MTIs8X0PKHqg-PEGzUYIYRbmGtKuqwj1BSVeIzl55jNYT2jdfs-Cu88PEGCzS3dDzFqfUvtAPmvdci-Uj1sGodg8yln9ZBxedwO8BIRbnWYnNXGRIvuxpg8l_sMkUbOfb3jjuA48LkAwiMTcakiTV_k8kuUQkdUeIZLZTknb6F1bY3p9Q8-mMZrQnnkyh0QyTyXJx5CsIizHhLkL4XiCzGM1KfF2HB2385BORQv9r_Sc&nome=guia-07-movimento-2)
+
 ![Três retângulos: o vermelho sobe e desce, o azul gira em volta da base, o verde fica largo e baixo e volta](img/06_movimentos.gif)
 
 Os pontos vermelhos marcam os pivôs. Eles estão numa camada `guide` ([capítulo 4](04-camadas.md#camada-de-construção-guide)): aparecem no editor e com `--guides`, mas não na imagem exportada. Os três retângulos têm o pivô embaixo, no meio:
@@ -157,6 +161,8 @@ key 12 a=40 b=40,-20 c=0,0,45 d=0,0,0,1.6 e=0,0,0,1.6,0.5
 key 24 a=0 b=0 c=0 d=0 e=0
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=dZLNbqNAEITvPEUJX9mo54dJOMzD9AyNhYKxAzhy9ulXDHgXsfhafN-0SlTk_ptHWEcwRAhnf2qsNOKyG3cyTYK2__QnHTQbg67txZssC9dewLi139fJ65IKS0sWNllVLlncZKpcwXoTalpJ2YaOsmySx4ReQVNhHXL2lnKM7W_x6h3h2tUroWdCkUIevKXilz7GTMJKhzx6Kqiw5SFmZ0wrhbxOGBXqzR2SZSKdQy7_yILeDt99KBizFulrhlzweHIW0Z8--L1xssI6wanTXxqCn9eGWYy53rkd-DVoE5gKyji1kXG7DmjPd-5eS-UizV07Hs73gSHgbrofX8oGiRO-GNqUhS5hqDCEwSemaVywnJY1Lwrzz_e8KiEpH7RXAhHtlLAqMSnK7M64GIKJOyeuTr041e6O5YrqaufUqyNLG7u7UwUX_3Mky7hvL7hcx2lgNANfZPTaormNXunsU35AYE8InhA9ofYE8ZS-KI157HjOGc_BYjNJ7EaXTG2PHv0D&nome=guia-07-movimento-3)
+
 ![Cinco quadrados coloridos: o primeiro anda para a direita, o segundo anda para a direita e para cima, o terceiro gira, o quarto cresce por igual e o quinto fica largo e baixo](img/06_numeros.gif)
 
 Repare:
@@ -200,6 +206,8 @@ key 12 emCima=0,0,35 noMeio=0,0,35 embaixo=0,0,35
 key 24 emCima=0,0,0 noMeio=0,0,0 embaixo=0,0,0
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=jZJNTsMwEIX3PsWIbrMY_wVl4RVrDmG7k8hq4kSJqVrOxQ24GErsVi0UxNKa981782Rv49EuoGoE8YzgOrNrFbVUs8n2lBJBiAezE05YKaEPkYxizI2RgIaXMFiYwnFMhnOsNOZBHF8pjGUgJFZc4AVxNpwuI6mx4g0yNpNPYKFRlUaQouIKYTYcwZtd29ZO2S3F6g7rHpOtM-dA8Eegsg3um29gjpZBD1I-AmvvnPQ_HLfkjCU6JUgc1oOFRniawvHzA2gAHwb7BEt4J8NrsH3oovEUE80FErCWcQPFEQYK45-QhLWmO6ctyS8Q6-2Z5q3gBbq3sCdGfR-mhWDKoTVCvZ7pldKyvuvzqsxJuXggLQ1epTkfbx5uLZ3ZGAbowmyhne1AixEK2mkxXLADnQHLVzJYYYXl-5RH2ZFfm5qLW7nUt3qp7wCpN0Ko_xp8AQ&nome=guia-07-movimento-4)
+
 ![Três retângulos iguais giram 35 graus: o vermelho balança como um pêndulo preso em cima, o azul gira no lugar e o verde tomba como uma árvore presa na base](img/06_pivo.gif)
 
 Repare:
@@ -242,6 +250,8 @@ key 0 b=0
 key 12 b=180
 key 24 b=0
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=jc1BasQwDAXQvU_xIdsuHMWYUNBh5Iw8NePYIQkpvX2xp7OZVVcS-nrSIuWSA-QtRmsR7jxEp1G92STreSpSefBAgWSakFNRnowJtSgCtnTVk5398Na0COee8lfFwoPa27zM-GbCJ_oGiPqi5py2QxFqlr9k9I3E6IOT_q8fa084GCMlrSh1XyUj7rLqwSMhbq2Yh_7AIrDtnUfgcX72I_Xxk9_0krvsb97_l-d01Jcl1y25N9zBS5Nr818&nome=guia-07-movimento-5)
 
 | `normal`: `frames=12 fps=12` | `devagar`: `frames=12 fps=6` | `liso`: `frames=24 fps=24` |
 |---|---|---|
@@ -322,6 +332,8 @@ key 24 b6=280 ease=step
 key 48 b1=0 b2=0 b3=0 b4=0 b5=0 b6=0
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=bZLNbqQwEITvfooWc83Bf3hhJT-MTZoNGgbQ2Mlu9ukjG_8ghutXVU21m8EsX8aBVBQEp2D_6NsocURFNjOj9wjTctc3brkRAuZpQS0IseuCYBls09fqNZP0TdIE-QH2GYoDZMUqj7R42wPlxauOtKeEzOYbn-Cf0_yxOhKKgWcw6BvS927o4K_m8Bv2aiB5bLi7-KWr3119dolLF0vDWJkmr31pHCvz2ksfT_N4maeufWleWN3jPw8Lg7CTgsY91tV_NOCm_6jZryTzIPcKmjDVPM-ygLiEgmZazpqMWsiun_4sthDbKmisGe5nVUU1RJ3HrarpWnadjSM4z9PmEJDl87D4iOOorDTxf4tPEQ6vLat-ng-V_ZZSevbz6hflZHtADdaK4RwQNSDL7faAND19788BWQNtOeIe6K0aXgNtDahyTZZ-nNZ0LzsrQswyPQCNQwfj0zzQadnBuDnNJbnjN1CwTNPo0PsfkDHPeL98xiLjaclIZrR--szazMJ5M1TlSx63CLkM3-fda4Og8KocSgRFVCX1CFRWmqsE3FZc2gSuDh_OhWS3P0hcPy4b14v7hP4_&nome=guia-07-movimento-6)
+
 ![Seis bolas fazem o mesmo caminho com eases diferentes: smooth, linear, in, out, back e step](img/07_eases.gif)
 
 Repare:
@@ -370,6 +382,8 @@ key 24 b1=240 b2=240 b3=240
 key 48 b1=0 b2=0 b3=0
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=bZLRbsMgDEXf-QqrfUURBkaTSXwMpM6GmpEoZN26r58gydJVfbJ07_HFtmhdvLoE2gjAkwD_Zo-dpo4MG11P80wQ4sUepZdOKehDJKsY80Mk8AhjuA6zxRfBtVhFeSc2m6juRNSCsd7daIJ5Cv37kFiOhRmhtUcS57qt4ctKeIUlGLQs-Qsln1LNQjUbpZ5SuIblEWb6niEioOHawCHEA6TwQxbNaslsNQYOojpxwUXVcFGpR0plCnXBFMfKcFEZjju2ruqH3iVGfR_GREC47YY6T2pa71VbTl3mz1ezHndeblsufNcZr90jL3de_e27NDTetOfmsUEx5mL4gPZzyp-gm9wHJatr6MZkpWYXuoEAj1YAuUQ2xE2Sm_TvOJurdvfuJsWVOudJXTJKUbkUT9fLWyU9h_wC&nome=guia-07-movimento-7)
+
 ![Três bolas fazem o mesmo caminho: a do in, a de uma curva que demora mais a sair e a de uma que passa do ponto e volta](img/07_curvas.gif)
 
 - O primeiro e o terceiro número (o tempo) vão de 0 a 1; fora disso, o Weasel dá erro.
@@ -394,6 +408,8 @@ key 0 bola=0,0,0,1.25,0.78 ease=out
 key 12 bola=0,-170,0,1,1 ease=in
 key 24 bola=0,0,0,1.25,0.78
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=bY7BbsMgEETvfMVIvtrWgjFxKvExQJcExQG3dhL17yuIeqv2MNLs25kNLj_dDk2EiQj-YruoObLBmi7Xww40zv1A4zKLza18HIyUb7aTn9KrCmW2Br6sznYxGq-dENVEuLqCYLtw9sEteFmND2jqlVGYTFPhS-Z2iy09y2EVVZ8Er2vadoZHc6SB1gi2kbW9Fby4PUjjhJrTtkK4nO74eqTgEL_dnXerNOJWRdz4B_T-lfo6clRzT-NpAbudbXkcjZHqDxrkqXG9fBMpN0Dpf1N-AQ&nome=guia-07-movimento-8)
 
 ![Uma bola laranja que sobe, desacelera no alto, cai cada vez mais rápido e amassa no chão](img/07_bola.gif)
 
@@ -428,6 +444,8 @@ anim vaiUmaVez frames=24 fps=12 once
 key 0 b=0
 key 12 b=180
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=dY3BasMwEETv-ooBX3NYrY1xCvsZ7X3lrFsRWTKxcUm-PlgEcii9Dcy8eaPmXVdwT_BECN_STJ1N1rtFk22bIearNBxY2xYpZpPWuVCyIWCJe9mko1NP7qiw3WL6KRilMboM44BfYXygLsBch5ZSXFZDKElfje8PpNMzXc7VV88OiQTnNMcZu0ZMN51tFe4wLat4dle7gxCEavKMIH6gN_E565c9_nAoebR_4Cc&nome=guia-07-movimento-9)
 
 | `anim vai` (loop) | `anim vaiUmaVez … once` |
 |---|---|
@@ -518,6 +536,8 @@ key 14 folhaD=0,0
 key 16 folhaD=0,5
 key 22 folhaD=0,0
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=jVRbjqMwEPznFCXxsys5kW0MAyPxN3OCPUHHmMQKwQyG7ONG-7832IutwORBdjQaEELqqmp3ddvW1J7JQ-UcMuPY7ctY1yav06ijxgyDgW2PZSx3kpIEjW1NqeCpc2Wc6d0u0dhR39s9lbHOjS4ItWsOVMZJXZCiKOqNHtDQ3oEzkWfTSuxJQZexooJXRWSaxnbeYNfb5uAEMs6klJAZSyZWrjWv-QNLQqacScWRqA9oCVTCmRQKUq5oUQzyoVL_DE0VYTwRtDvBwZsRznvH0FFPoHpsK-rxNlJbuQmnzkGTjXauNSHJKzp7dkMpJGeikHfIy4IkWUAuBdavCGSFTDIhocuZP7d7ajOmHCH2elO9ICT6hOplchmqZTjbniq3GEJle2MHYovhzp7__kHrPLq_v30ofjZ5ZyrPr0V0NBCKnIlcQWQsgy5n9rqGKXSVaNd3LhjO5pnJz6iWnfUNQuZMPHFM-mmMC_COxDUHB5HkTCQKc3_ien4-WqcbO9sQhJKzLIUubXu8I_qhd8dJqQnfy-SG4BkiyZhIMwg1_XOIVDKRyiii1p7QjQ2h7ulkfKly1J0vhYziEF9P4xm0J30gBuMHq4nh7Ahm2mmgE3lPlYuO5id4OH-cTa_YSsa3OQx5U7pxmBnqnsG3BRNbka4pYskyzWRTcLa5EGwb8CzgUs2rzAuljG-fHvJIfs_jTDARCH4wXRTPG-9i1Pi30fQVoTLzcTubX_hivKaGsBFfYUJbKoOzawYK-dU6_0YwEYD8AXjfZ6LWPkU6p1h5VXcd3Yjpe9-rWvV182j1eqMsV8YJKTr7wzT-cneYJoxzMXhaxhkOeclZOgeyW4AHD_ljRP0nEmq5b64ckd0igSPlHecf&nome=guia-07-movimento-10)
 
 ![Um sapo verde agacha numa folha, pula em arco para a folha da direita, cai amassado, vira de costas e pula de volta; cada folha afunda um pouco quando ele cai](img/07_sapo.gif)
 

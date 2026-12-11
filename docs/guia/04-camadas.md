@@ -30,6 +30,8 @@ ellipse corpo 170,128 46 c=#ff6b4a ink=line
 ellipse olho 186,116 7 c=ink
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=PY9NjoMwFIP3OYVVtizyw99U4jCPx6ONGhIEodIcZ84yFxtBNXjrz7bMFN-0odIa1moMj74YJnFTrRYKkrPAx1df2MGScwg-Sl8rVYBilg1jwrL6WfyaEOhb1juYPCKBaaaRQHtO8-9P9ky4DbTJTa3CGfykBF2aVh_TZa3BfdEy1w0pdTaBZVcSgl82wZYCnNNlo-HsgU7T6Krx8uP-lhlfJ1Dp0nQf5tB_3SLrliI9ZL5SnNYlwbS6NLZD1XxCzVDRefo4e7EpPBNM15TGNGjBvY-vPw&nome=guia-04-camadas-1)
+
 ![Céu azul com sol e nuvem, chão verde e uma bola vermelha de um olho só em cima do chão](img/04_camadas.png)
 
 Linha por linha:
@@ -111,6 +113,8 @@ ellipse selo 410,50 34 c=#ffd34d ink=line
 text n5 410,60 "5" size=28 align=center bold
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=jdBNbsMgEAXgPad4srcs-E-84DBgDxEqwZEhVdvTV0naqvIiyqzffE8zc6jvocE4AWUE4smPyVAixy6hUO-EXN_8qKIKWqPkSt4xRqXkSyNcz5gEnxycwuzHlFw04b5xS7JOHx1Vwh75pDDIAS1_kVdHhJJP1c9UO22Ia1n-yGXNDdL9U02YKKW9qiAndWfVK2zfqEEqy6X9dQ9x0S7uXf1ITQ6DfgazEj5pw5laYBvNHXPYelihDoIbAWkFl1Zg8_LnNbfZlxloY7lUFoN55YpGZYWRglsBbR7uos2yd-095AQG-4T9Bg&nome=guia-04-camadas-2)
+
 ![Três círculos numerados de 1 a 3, cada um por cima do anterior, e um cartão branco (4) com um selo amarelo (5) por cima do canto](img/04_ordem_pintura.png)
 
 Os números mostram a ordem em que cada forma foi pintada:
@@ -166,6 +170,8 @@ text t1 70,206 "sem opacity" size=15 align=center
 text t2 210,206 "opacity=0.6" size=15 align=center
 text t3 350,206 "opacity=0.25" size=15 align=center
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=fZHRbsIwDEXf8xUevFZT4jSlnZSPMcGFipB2bdjGvn5KaKfBEHlxLPs65zqOwgdNUKIERAnbvV23JbdciYE8x8jQhaNd4xZJazFQjDwGiLQ90wQHiu4AFPaerYQ9DRYRPm0Jzq5dQ7jhPJCbXbVthRjZRRho5B2DLGR6tFC1BGev84TwdOERQj-eyIvpQANDSyHSdCKVhrb5wBtsZFFKUEoW9TUoI1-gkYUq5Uuq5tzMuZ5zndoFe98NE0PvD70CU6cRVdGAs1043lQRarytzoQn7nroB3JdvFj5Wt2x4g0rqgyLJsOmkGFQz3S44KuFXy0G0uWOWINqniCXgPiY-f1MqecXGs0dtb6h1iZT6yZTp3Bd4WbZ6eJDLz704kOrf9QGtH5CXYGuHlOPfTz7fhKRvyJElb4WZQWriU-LlxVM3TdbZYB8tw_WcYg8zgrM682SP__1VKKztzsJmseaHw&nome=guia-04-camadas-3)
 
 ![Três fantasmas brancos na frente de uma parede de tábuas: o primeiro é sólido, o segundo deixa ver um pouco das tábuas e o terceiro quase sumiu](img/04_opacity.png)
 
@@ -226,6 +232,8 @@ text t7 520,226 "difference" size=13 align=center
 text t8 600,226 "color" size=13 align=center
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=hZFNTuQwEIX3OcUTvWGkLPwXdxgph6l2V3oyuB3GcRBwJK7BxRCkAixGiZf29-m56gVKjzTBOwXTKJwu3aH_PNUDRS6FMaT77mBOhqxFpEzpL30wLdlzVR0wop_TefyNkt9eJ_Q0PNGE21OmFKgGvcwRDJ7CnOlXlTmU5U7VrfqIrb1C6A6O7rjvl_cFhqq1-4no3linqirSM2dc9QL_09CmtgqNr7VXyJ1H6OSjK2twipzO3XWOZXiIz6Ia3O2qVtQpZOYkooU-7ppOzPGRc6Q108E0u2oj6pny_VdoA2t3TS9mHC5_ypfq4faXdFxDh77nzCmw2Ee4_T21YocxjlnEFs3GmsTMY5njOFWFnwqKhlO1MR43acxXijeYhhfutAXF4ZK6wKlwFthAG6HXZjd5C6OEX-rcpB1MK7RUuIk3sF7wpbZN2sOtg0pVm_gRzTrpdz2bRgu_zvpZyf_hdw&nome=guia-04-camadas-4)
+
 ![Oito quadrados laranja sobre faixas branca, azul e escura, cada um misturado de um jeito: sólido, escurecido, clareado, contrastado, o mais escuro, o mais claro, invertido e colorindo a faixa de baixo](img/04_blend.png)
 
 Olhe cada quadrado de cima para baixo, passando pelas três faixas:
@@ -276,6 +284,8 @@ ellipse s2 370,150 90 c=sombra opacity=0.8
 ellipse b2 300,80 26,16 rot=-30 c=brilho
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=jc89bsMwDIbh3af4AK9uQf3EVQdNPQkly61QxRIkI0By-sBOmkwtOvMlHtLzcuIGrQlSEtyn7Wcd5jB2hVNY14C4fNteOslKIcUlWAOXE9t-nkenGS0fXWXbe6NJerga01fepl7y1HWJz6HuG60LKcXSAlo4fqRYIAQNQhAMwdst2bENeaQ-31Klfk3vxIkvvEz5iQiIAw3iQHjflm53Ihf2cT1bejWP1AkYGgxBjoMYUfNqX9QO7c_8CFy48pThUyz2ftiTk1Bv_-QkFP3hXQE&nome=guia-04-camadas-5)
+
 ![À esquerda, a sombra vaza para fora da bola; à direita, com clip, a sombra fica só dentro dela](img/04_clip.png)
 
 - A sombra é uma elipse grande, deslocada para baixo e para a direita, com `opacity=0.8`. O brilho é uma elipse pequena, girada 30 graus para trás.
@@ -320,6 +330,8 @@ ellipse olhoD 426,86 6 c=ink
 text t1 122,196 "clip=corpoE" size=16 align=center
 text t2 342,196 "clip=gomo" size=16 align=center
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=fZJNbsIwEIX3OcVTs83CdoxLkLKDgwzJECySOLVd1PZIvUYvVhkQf4UurW-e5n22Gxr3FKCNgJIC667ON5o3bLKJeo6RYcddnau1orLEnn3LdT6nVhtCcMPaU53rTUV6lmU5eurIR0JL4PD2zr6lBVxA5wYXEH--B4xu4IDWbtjzGDlkPX2yR-P85FYZ972dAqOTmIlCSoFSoakPey9QoZoXUiiU-i8sIXWi5mFUQ1a6qAxKc4anCkedFZreTvVdnyAhlSikEZClKHQKH-fvtFvr2UZaILrWhYt7YDRbGmg4nK-ll5dybnBQr8-9Ey_lc_UDN8_lE9fyX_3lUf9Q8iyftj2RP2a9C_Ey7_qtW0EJU8wN0rAddzdwCa1uYOSPiJjuWBWyMni5eoMXBPvFtTSg3nZj3aRv40-R1Ow6kno_DvwC&nome=guia-04-camadas-6)
 
 ![Duas lagartas verdes de quatro gomos, cada uma com uma sombra escura na parte de baixo que segue todos os gomos sem vazar](img/04_clip_camada.png)
 
@@ -367,6 +379,8 @@ ellipse r2 380,160 70 c=reflexo
 layer contorno
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=dY5BCsMgEEX3OcVAtlk4KrYbD9BjqIxFYjVoKO3ti2lMoZDdDLz3_3cmPU0FKRlwzsDe9egleVLDYiKtK0FIsx655UYIiCGRRgY2R6NH75WVBgr5SK_cfuKOD0M0byobUweKMSyVoNLjluacAJFNiAyuDJxuzFbQgg_W5Z0V4oxtR07a5bTmknLv3KcguBgW3TuP4IKAik2oGFxa5I7_2fxr9xU_m4O4ntt9ywc&nome=guia-04-camadas-7)
+
 ![À esquerda o reflexo claro come metade do contorno embaixo; à direita, com inkon, o contorno fica inteiro por cima](img/04_inkon.png)
 
 - À esquerda, sem `inkon=`, o reflexo claro cobre a metade de dentro do contorno.
@@ -403,6 +417,8 @@ ellipse comClip 330,110 80 c=bola ink=line
 ellipse s2 370,150 90 c=sombra clip=comClip
 ellipse b2 300,80 26,16 rot=-30 c=brilho clip=comClip
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=hY7BasMwEETv-ooBXx1YrRRXPejUL5GUdSuqWMYyhfx9sBMSSiE9z5t5k8L0ExqsJTAT4qfvRiujDGoORdZVkKdv33HkYAxKnsQ7xFqC78ZxiDag1XNcgu-Ss8QJccnlq25p4nBSqoSLLHujKSklz03Q5PxR8gytqdea4AjJb8gu2yRPVEMfqddHwvtG3WyPOGo46h2Bh14PWOrqD2Zf22-oB5jqTWnM_0qGefujRCp59veZp59h6MWBX60r&nome=guia-04-camadas-8)
 
 ![À esquerda, a sombra vaza e cobre o contorno da bola; à direita, com clip= na forma, a sombra e o brilho ficam dentro da bola e o contorno fica inteiro por cima](img/04_clip_forma.png)
 
@@ -451,6 +467,8 @@ ellipse rosca 330,100 76 c=#e0a050 ink=6 cut=furo
 ellipse furo 330,100 28 hidden
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=PY9BboQwDADveYUlrhxMErLtIY8xwYG0UaCJ2aq_rxZWHC15PONA5UkNrEXQiDAtvpsimziqnTKLMKTy7Ts9aTJG7STCtUBOTSrBShJWoLJk9p8IC-1-sPDrHxB8F6wdjTsvRsuRnVKcc9obwxcVzgSDxn5AhNHBmuaZi8r0xxV2qjwzhEP8takqBwFJRQg09vps7QeHEPyVot5o3drPkcpKt6tuLRAYc6ke7pXGSDji-Zk7NfGo2028hhvQH--2fw&nome=guia-04-camadas-9)
+
 ![À esquerda, um retângulo listrado com um buraco redondo sem contorno; à direita, uma rosca com o buraco contornado](img/04_cut.png)
 
 - À esquerda, a camada `parede` tem `cut=janela`. Pelo buraco aparece o fundo azul do `canvas`.
@@ -485,6 +503,8 @@ text t1 120,196 "cut=f1,f2,f3" size=16 align=center
 text t2 330,196 "cut=mordida" size=16 align=center
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=dZBJTsQwFET3OUWpe-uFvx1nQPJhHA-NIR03joMQR-IaXAyFntWw_Kp6papvzfRuZtQ1hyCOYae3NvguqOpgRl-KR5xe9VYMwkiJMU5eq6raYtnjbfHxJcGmPUr-_poRlpzmKntbzprkTHFQxxkRR9YdrN6G4GTtfnPXPNil6EAsCBZk5ccxHmaPQGgV61cYz9E5P10lAVKckVAQ4kGUoLZjbQfiZ-1Yd4izTbEk7FN20aUnJAxLNjbhYObZwBkMKTtzyboQUnJGXKEVa3_XG9409_2PmVf0dEP2av1A_dBzl4ohSM7Xje0aq4w0QtwZBKRUjOr_HRKi54wkR3PjqIr_KCgEEpxR32Bz--MN5vjpNTUwY9xN2vqp-HxixHHsmTnt-Bv5AQ&nome=guia-04-camadas-10)
+
 ![Um queijo amarelo com três furos contornados e um biscoito redondo com uma mordida no canto de cima, também contornada](img/04_buracos.png)
 
 - Cada furo do queijo ganhou contorno.
@@ -516,6 +536,8 @@ ellipse olho2 350,95 28 hidden
 text t1 115,186 "cut=furo" size=16 align=center
 text t2 330,186 "cut=olho1,olho2" size=16 align=center
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=bZBLbsMwDET3PsWg3moh-p8COows04la20r0KYpcK0fIxQobaZC02XDBmXng0OjlSwdUlUQhJfq9ys3I3VhnRz1xjAy7fKq86AtdlpjswqrOshynpKN3GJN3AcbNcJg5zA6LmznzbCJOie2HQyFFJUE7KYgkvOpgVD6OQ1kNG3tlwqSoVlbG02SPgTcwGinaGlThYIeBl2eR5ErsQN1ruapFK0H0Wm07QfTIznIMzoZbo1NiBIbx6aznd6QZffLaOITrRYBnjM7PGgPjejFpcuGO792kzUGjLKXY1WjlWnfYadk0z3XddHAk1lncw9sOJW3R4l-xzYyy_iNnkb8jIoGoFtQ1ePt95xuCPbOiBnqy-0UZXiL7m7_Ybrz7H-55HfsB&nome=guia-04-camadas-11)
 
 ![Um queijo amarelo com quatro furos contornados e uma bolacha com um buraco em forma de óculos, de contorno contínuo](img/04_furos_juntos.png)
 
@@ -549,6 +571,8 @@ rect pano 230,80 200,40 c=#3a78c2
 
 layer contorno
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=jZHBbcMwDEXvmuIDvvogy05tFPAwtMw0QmXRkJQAHafoCB0hixWWk7bpqVeK_I-PshQulNB1GkZrTC9jdez4yE9qJc85M1x4HSszGWpbeBd4PChVgWDJz4Sjs4R0_QQvsG4hzISFUqJnhOuHgEOOhCCYzpGsKE9vHPcOxd67NTGiJEtoGl03WqM_wI4Va9IHXeAbFPacx8WJl60kYbQSssQg3yH74z3EDDi5eeZwA-7LWu_WsdBUZJthZeKYz5FgdG00mkHXvd7wc9P1Pe2iWcifCEkWBuV4fU-bZImpNxPQSpEtY2V_98TMnn7Lmkdbg7b9l655FPyZ-2t427IM7sCiuFIQmFbXQ_nguit6LfWDNep-nNstvwA&nome=guia-04-camadas-12)
 
 ![À esquerda, uma rosca com calda rosa só na metade de cima e o buraco limpo; à direita, uma faixa azul que passa atrás da rosca e aparece pelo buraco](img/04_molde_buraco.png)
 
@@ -601,6 +625,8 @@ rect j2 250,120 60,50 r=4 c=none ink=4
 rect porta 175,160 50,80 r=4 c=none ink=4
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=hZFBbtswEEX3OsUPvCWMESUqdgAdZkSOaqUSqZB0geY2QVdd5wi-WEBLSRdZdEdyPv7_b2jZ_-KElgi6Iww_-kPtdN1StfIsOQsm_7M_6EFz02CevPSmqg6ojwh4uQrGyTI4x9tbgmOsHMXJExjz9RVO4MTnGMrIcuJq5t8S98cqis13XUfqTNAnUrUh2P4wjs50QwnSR3y6KtiwYLhGtiHBB4whLpyLedrOactZ2DGe2cvMaU_cHGCvuf8c3NPHKD7L9wKDOTWG7_AFukoXXgVZ5gu7UASP3AzafgnwhJbUuX2AJlKaHtB093thaI7417AsLYoNMfNS9rTX9bc_Abe_WCef2bFCur1DljVKyowv1h1nZ8Blck78hvJc40yq1lRoDCH2LWzvg9_-sN1VGtr8X7aWfqgfjao7giF1-q78AA&nome=guia-04-camadas-13)
+
 ![Uma casa marrom à noite, com duas janelas e uma porta pelas quais se vê uma luz amarela por dentro](img/04_hidden.png)
 
 - A parede é um retângulo inteiro. Os buracos vêm de `cut=janelas`, o nome de uma **camada**: valem as três formas dela juntas.
@@ -632,6 +658,8 @@ line meio w=1 c=#c44536 dash=6,4 : 150,8 150,212
 line olhos w=1 c=#c44536 dash=6,4 : 40,95 260,95
 text nota 156,206 "meio: x=150" size=13 c=#c44536
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=dVBBTsMwELz7FaPm6kq2E4cQyTd4iOtsWqupXcUuLXyHAw_gCf0YclqBQOKyq93Z2Z1ZZ8OLTaiFgFICm62pxoZGatnRTpQzwYe9qdRG2brG5AMZzdhkX2nGHFOOjKbJHxPB2dlCasGlFOgEnKnGcaibYdlQmN-jcdrFZ0il-KNGx6WCMz7sf-FPkA_dHzzlOe4Jm-gszkajh5Say1rf7moN2S01Y1XRurMJA8HFkPJ8un5c32OPdP1EiKDB5zijoAes19uTHyjdjd0JzkYsfVbU40A-4mxkceaaRtctBpt2puVNUaIF75aopLoRio30P6MRxZ5qS2KZLhkh5vLClivRYlXu9bgYqcUKyb-RkfXPpi8&nome=guia-04-camadas-14)
 
 | Exportado normalmente | Com `--guides` |
 |---|---|
@@ -741,6 +769,8 @@ layer contorno
 layer rolha
 rect tampa 314,96 32,22 r=4 c=#c08a55 ink=line
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=dVRLkqQ2EN3XKbKDrcKhHyroCB1hDpGIVBe2SmKE6Jk-jxcOr32EvphDQNHj7jAbBPle6qXypRzGV1xAdxyU4TC82EZ4iW17mTFQKQRT_MM2cpCoFIQpkm3hjiNNGW3TYYsK4XUac7LN6L3w3hiYk8Nkm27QfuxgSOGGtnE9Gu8vM5ZCOcKMMwW4YXE3wPgSyPYcXnC20sAPKzg425Ae5aA3UeRJuv5yaSCBe_97hREhpqnQM-CMmRzBTCHBsGZ0qUZ_x0gBLxTCNC8EYUUQLWcdBylrcu-9dvKM01IyBRTQc3bloA6I9_4zRILoOROKg_x_kAIhOBPtf0GXBhCq3JGg0B3W-0NwTOBTvmP5VXvAN8oPvFuLPf5ncgX8GscEnPHaPKZ4PbHtUC8HL5NLudACt2kcKe6sPQMYzjQHcd0lZmsepHsK45qPLTCnr0hwNqa4-0Lw-nL2MMTOKhlfaVkQhBaV223MT6CZppLyFEB3TPQcRK-Z0JCt_kBuW6hTGS2PDfA-18plv9d-5Z841aZnQ5Z0HzJ-owVBqUrq4MpZV7vCt0ep3VY-4-LS8-5mcAFzYrVDc1pdqlXFpbYiFjoU7YTLcsOZHiy7vx8q6iJF61IsKccEz6CEZELIJ1C18nNxlaA6yURvQPWaSWVAXQ2TdS431QZkp7dvacwWl9dux9eMV3mYK73_9f5nguX9n3MwRoolJxjTLvJQH6bv6zTWQqd5V31UkuKI1Ut1iOEZZMuZlOYJZM-ZFGbXI6u-_VuLA1AXSvCnjVIXZw8GAaqijIQrOLvdCB9BCUprJrWB9mtQgZL1HDToM3hpYL3j0Vn4vtJWLi1u3eqlba7yFG7pDNZ20vQYqYP5UToMgeJo72so0xzePsyzd6Hq3m6koUcz9g9LHnt8SbO4TBQhzeim8mb5b92ZMJMP9DOB7A2TQkM9Mg45FSv5rxfFvsHDN-dIb-WfQ4CghGbVApJJeQxP43iHbXta8F8&nome=guia-04-camadas-15)
 
 ![Uma sala com papel de parede listrado; pela janela de madeira se vê a noite com a lua e estrelas. Na mesa, um frasco redondo de vidro com uma poção roxa e bolhas, um reflexo branco à esquerda e uma sombra à direita](img/04_pocao.png)
 

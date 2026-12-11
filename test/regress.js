@@ -404,6 +404,33 @@ async function audioCase() {
 // WEASEL_FERRET): o cache ao lado do filme (com o .gitignore), a segunda vez sem chamar o Ferret, as peças do loop
 // (a música uma vez, depois o _loop.wav, com a troca de 20 ms) e as mensagens: erro na música, só efeitos, loop sem
 // loop= e o Ferret que falta. Sem ffmpeg: a mistura em si foi medida à mão (docs/planos/trilha-do-ferret.md).
+// o link "Abrir na página" do guia (js/guia-link.js): ler o endereço, abrir o código e os arquivos que vêm junto, e o
+// nome na lista (o mesmo texto só abre; um exemplo que você mudou fica, e o do link entra como (2))
+async function guiaLinkCase() {
+  console.log(paint('1', '_guialink'));
+  require('../js/guia-link.js');
+  const G = W.guiaLink, zlib = require('zlib'), lines = [];
+  const pack = (s) => zlib.deflateRawSync(Buffer.from(s, 'utf8')).toString('base64url');
+  const code = 'canvas 300 200\r\ninclude "rosto.weasel"\nellipse bola 150,100 60 c=#ff6b4a';
+  const url = `#codigo=${pack(code)}&nome=guia-02-formas%203&junto=${pack(JSON.stringify({ 'rosto.weasel': 'circle a 1,1 1', '../fora.weasel': 'x' }))}`;
+  const l = G.parseLink(url);
+  lines.push(`parseLink: nome "${l.name}", junto ${l.extra ? 'sim' : 'não'}`);
+  const got = await G.decodeLink(l);
+  lines.push(`código: ${JSON.stringify(got.code)}`);
+  lines.push(`junto: ${[...got.files.keys()].join(', ')} (um nome com pasta não entra)`);
+  for (const h of ['', '#', '#abrir=x', '#codigo=a b', `#codigo=${pack(code)}`]) lines.push(`parseLink(${JSON.stringify(h)}): ${JSON.stringify(G.parseLink(h))}`);
+  for (const bad of ['AAAA', '@@@@'.replace(/@/g, 'Z')]) {
+    try { await G.decodeLink({ data: bad, extra: null }); lines.push(`${bad}: abriu (não devia)`); } catch (e) { lines.push(`${bad}: ${e.message}`); }
+  }
+  try { await G.decodeLink({ data: pack('x'.repeat(G.LINK_MAX + 1)), extra: null }); } catch (e) { lines.push(`grande: ${e.message}`); }
+  const files = new Map([['cavaleiro.weasel', 'a']]);
+  const name = (n, t) => { const r = G.fromLink(files, n, t); if (r.add) files.set(r.name, t); return `${r.name}${r.add ? ' (novo)' : ' (só abre)'}`; };
+  lines.push(`fromLink: ${name('guia-02-formas-3', 'um')}; de novo: ${name('guia-02-formas-3', 'um')}; mudado: ${name('guia-02-formas-3', 'dois')}; mudado de novo: ${name('guia-02-formas-3', 'três')}; o (2) de novo: ${name('guia-02-formas-3', 'dois')}`);
+  lines.push(`nomes: ${G.cleanName('a/b:c')}, ${G.cleanName('.x')}, ${G.cleanName('')}, ${G.cleanName('rosto.weasel')}`);
+  lines.push(`usados: ${G.usedNames('include "rosto.weasel"\nactor c "coruja.weasel" 1,1\naudio f "som/coruja_fala.wav"\nref r "foto.png"\ntext t "olá" 1,1').join(', ')}`);
+  await check('_guialink', 'guialink.txt', 'text', lines.join('\n') + '\n');
+}
+
 async function trilhaCase() {
   console.log(paint('1', '_trilha'));
   const dir = path.join(OUT, '_trilha'), lines = [];
@@ -2387,6 +2414,7 @@ async function main() {
   if (!only.length || only.some((o) => '_gif'.includes(o))) await gifCase();
   if (!only.length || only.some((o) => '_audio'.includes(o))) await audioCase();
   if (!only.length || only.some((o) => '_trilha'.includes(o))) await trilhaCase();
+  if (!only.length || only.some((o) => '_guialink'.includes(o))) await guiaLinkCase();
   if (!only.length || only.some((o) => '_previa'.includes(o))) await previewCase();
   if (!only.length || only.some((o) => '_contas'.includes(o))) await exprCase();
   if (!only.length || only.some((o) => '_janela'.includes(o))) await jobCase();

@@ -36,6 +36,8 @@ key 4 corpo=0,0,0,1.06,0.94
 key 8 corpo=0,0,0,1,1
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=dY_RasMwDEXf_RV39NUNdup63sBvG_uM4SRqaurYJg7d-vfDyRjrYAghuLo6knoXr65AtmbNbrQxRULw43mxe9FovheNYdkFWhaCjxe7k6fWyR7BR7IKYyqTs7vHbjjojrExDWnBnNJiteKyFYhuIvtWXYx1Fd6nOSdkf_3xMBbcjeatw8rZZdq46O1W6-K6EB-0niaaAyrMbrBnaMWPLaQQ3ChIobmU5gFt-10NN4pRCD4XQgrn9Iqj4sbgyA166-PlF-7O-IJH_a-RdekTmQq6NNwwU7_goLgUClpwqRlz0U_wQ6D3ud6N0-wmKtbglIs17EI3iO1tK3gNyeWqqnu1EZqL5kmtPfN34gs&nome=guia-15-jogo-personagem-1)
+
 ![Uma gosma verde de olhos pretos](img/09_gosma.png)
 
 Repare:
@@ -125,6 +127,8 @@ rect brilho 20,14 6,20 r=3 c=#fff2b0
 
 box pega body circle 24,24 18
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=Pc1BCsMgFATQ_T_FQLdZGLUlG4_QQ3z1J5UaDUZKe_uSFAqzGRjeBC4v3mGnI35xpRahjbP0Lkjl6S5XNjwq5FTEGaKlxtrha_w4bsIovIq7V4lMJDmnbResR4W2g7YYJwR3medobDzBA6ImocO3lB8VWg2jxW3QCs2Z33rWXhH5-sYmC593CKmFLH_2Cw&nome=guia-15-jogo-personagem-2)
 
 ![Uma moeda dourada redonda com um brilho](img/09_moeda.png)
 
@@ -230,6 +234,8 @@ text nomeCabeca 90,20 "hurt" size=11 c=#a07a10
 text nomeLamina 112,110 "hit" size=11 c=#c03030
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=ZZHBjtswDETv_opBfNVBshXHW0CnHnrpTzASnQhrS4YsB9l-fSE7yDbNRYCIR84MaSncaIHqJJSWOF9MzT3zcKxmGjlnhg-fpm6o0W2L0Qc2LWYe2dQfg2u7MybONJra9ta6vqou0cWMFGM2nRaqbRBoYvNrpeSoqkb64oTL_uNx9PPCsHRmS-i00BKNhDVFYVMuik8ujteIUyPaHq3QsMaHzyqxzcgpBhuhtTj20FKcNJJR3dukDeZlJkfotegbHDvRI5kG1mxJvtnqHO-wMc0R5-i-YGle1pGLzY_jLrIjxb0PV8J1TRnWJ7tTW5gNGWnygXD1GZuDXotTX6RVV1U1ZkqEGyfQAkv-TgsCwU904ekH1gmOFw7XCFd25QjrRAKh0DHxAhfBzueYHut9zLis3j0i3zj93JK8bmjbdd0Odui56bboTXmfxefqy4C3K9XD4FTX_de5F5-6v_fs_0TeO490pLfOUqwy3zNCnHi33AklJQ7lBgcs_g8bpcoINfSv9O7vQ4pG4lBu8YKTPJGS3_jDl1KNUKo0-Ffeyla28i8&nome=guia-15-jogo-personagem-3)
+
 ![Um guarda verde com uma espada. Uma cápsula verde contorna o corpo (body), um círculo amarelo contorna a cabeça (hurt) e um retângulo vermelho contorna a lâmina (hit)](img/09_caixas.png)
 
 Repare:
@@ -297,6 +303,8 @@ key 2 braco=0,0,20 lamina.show=1 verLamina.show=1
 key 4 lamina.show=0 verLamina.show=0
 key 8 braco=0,0,-60
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=jZJNrpswFIXnrOJITN3KgEP8KnncSfdQXcyFWDE2Mk76sp1upRurgChNXlWpEw-s8_Mdg6VwpQXVUaJSEt1oStbMw6GYyXPODBfOpqypVk0D7wKbBjN7NuXb0Ddth4kzeVNabW2vi2KMfcxIMWbTKlE1NQJNbL5eKPVUFF0MjC6RjZjdNWZzlEKrovB044RxV7H3bl4Yljq2hFYJJVFLWLM2b0QryUMX_SniWItGoxEK1rhwLhLbjJxisBFKiYOGkuKokEzV_pW011OaaPfxMlNPWOEkWik0kqlhzTb2YcO6xmxrHiwTbShaQX9seZYXXXyHp8kFwsllbK1aiWMLpUXVPmkRg78Zypns-Xty4ykjDkNRlJgpEa4rOCy5d0IguIlGnr4gYuJlikicf_0M48VHgUALbEy8oI_g3uWY7ss3-4Lx4nreX-DK6duO90xlTTkMBzpQ3W6z6vV8XL4MpOAmuN7znXlINPFiFIZ5Mao48w1y_xOMFFJ8auWfzs_LKf4w8h7yMv0eo7eYSiIGy_8XtorqJ1Et7x9gF1QfHdXmUC-if8Tq1-7f&nome=guia-15-jogo-personagem-4)
 
 ![O guarda desce a espada de cima para a frente e volta. Só nos dois quadros em que a espada está esticada aparece um retângulo vermelho em volta da lâmina, inclinado junto com ela](img/09_golpe.gif)
 
@@ -376,6 +384,8 @@ key 8 clarao.show=0
 key 12 braco=0,0,0
 event 6 tiro
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=bVBLrtswENvrFAS8aQH3Qf5Edhda9CTFRB4namyNIasucpyiR-gRcrHCdvKQFG8jAUNyyKGjsNCMwmgUZYvjyWbcMvcHNdHAKTF8uNispLKuKgw-sK0x8cA2a5yruQXFkWx2OB56w-jlJDbre9fXnVIn6SThKN3VujNFcokjokiyps6LskSgke235CN1EpU6SmA4iZNg8ss7bZ8fI7nHvKnzpsZEkUOym0Cpga4cd7XiYfDTzEhRghMYnX_VKE1elXB2Tb9dtV6Ddbd9VclwFjQ6bwzq3MBZHy7PvN1py6MiuwRHQdDUuWlRm7zQiLaCs2sz_xntoofRSILGrD7tx7le6W6gSIKi0nlTodBbtrXxZ7KaxIeEmXxHKMpypT7BOzox7tWqDPPt71olYeEICR1DMElIAp7T7Tc-0QxHI3U04_TTd4xw-yNY1mfTCX7IST7fexl9pJ33HpyGRR5Z1mIy1zRd37_EpuBHzGeR9D360zmhjzTybIsS_bR-6sJX6L12q3Od63shb_NZflm94fUT_qXaZ-aFV2yz9gNtUT4vV7xwSDBIPso_&nome=guia-15-jogo-personagem-5)
 
 ![Um boneco azul levanta a arma, sai um clarão amarelo da ponta do cano e a arma abaixa; um ponto roxo acompanha a ponta do cano](img/09_ponto.gif)
 
@@ -465,6 +475,8 @@ anim walk_down_right frames=4 fps=8
 anim walk_up_right frames=4 fps=8
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=jZNRitswFEX_tYoL-WlBFFmyPWlBP2W6jvJsK4mIrCdsJzOznn7MCrqCbKzISTPpTBMCQli8p3fvPcItxT2NqMu8mrWNHJ1IFNw0Ofi4tQtNujQGwUdnDZILbBcr1ahaoQ005NPKqUYJseaOJwzMkzVaVktE6p39zsHHDQmxQNoFQucQ3N7B9Zi4oxF5Rd_T4fXw2434pJH8swujBKGljtA7zxjdehc7_iwajg4tD4mR_P6s1XBjtVRfKiECvbjh2CJcCD6NDg0HgtHS1NBKao3W5ihzxBwNeaw93hGLo27nB3d4PfxiTK4HYdxlQwOdBBryzwyO4cU-Udj-7PgpysSjexOlYfDrWbfUKApZKLR2pnap97edw4Z_QFfSFDCyRGt93F5rfIT5erXxRMD3dOFvl8S4oeQwUMOX-fXFVXzLbisNs5S1yt-1hq5lrU5DMxQ_Xc4d_Hoznb2tuPVxw6iUNEs8yPqc-L3UP3FQamnUrTQz7scP6pn6Owsn7BrmYeau7uGuYYr7wGuU5R3kP1rdpZPRt2fQN95Ba1mpvNcKRT3vpaxKIfLfgnN4rAbq3WhLrNJolxfVXbpem41cL79RvTX-vx1_AA&nome=guia-15-jogo-personagem-6)
+
 ![Uma folha com cinco linhas de quatro quadros cada: o bichinho laranja de frente, de costas (só o rabinho), de lado (focinho para a direita), na diagonal de frente e na diagonal de costas](img/09_direcoes.png)
 
 Repare:
@@ -541,6 +553,8 @@ key 8 perna_e=20,0,0 perna_d=-20,0,0 ease=linear
 event 0 passo
 event 4 passo
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=lZPBbuIwEIbvfopfymVXSiU7UAhIPuyToCEZICJ4XNvQ9nH22Ofoi62cEFQqethDZE38_-Pv9yQNuQtFVFoPz3ZvC66Zd8_KU88pMTp3tEVF1Xw2Q985tnN47tkWy6aZc63UXlpJ2Er7bpsDBWoSBwSRZI3Wpak1HJ3Y_nEttRKU2opjNBK8wHeXSWb0uOE5ONrwbWtRmpmGp8Au2cH1Vddedat5aar6XqZ6eueA5kCC_blrWWX8nOFAm-FtY4sV0fPW4NUarDHSViP15B8PohQoqpiCHDP8Wz761dZobOeOyER2IlrjSpOXZaW47zsfGZE8Jdm0WNWlWc6wKucP7BP1EGGypiCuEQwXpZ9R1eVMo7F5DsN8hmBDl3uf9AeBMVW5WmB2f9wo_Bpxl--O7zLy44yMNabJDOty8T0lwxhdmuXycUxWqoBE-M-PuMb5BC8uCRwhSk9oGQ21hPOphA8cBSSQGAUtjbT4NahS-Pwb4buYtaqAl3MjOFEXQX2SEk7QUytZ24vb82_lpXMJnjNiZq_1Pdhtvx0HuLgfjypGNP_5gQt1MBr-LX94NMFIwMuZ2iBg93KmnGsAZFykT5m_F1BQ5LoTyLW0Cd3-kLALdOJoa-x8tKbCjjnZzFlmGHXkd-jp97CVLnU5la19utZMkYevgcJgqG4KXT6Z6oFifmv59K3nDy0XN8NPLev_oeQLu5SDUYxyreZj9Q8&nome=guia-15-jogo-personagem-7)
 
 ![Um boneco azul anda no lugar: cada perna vai para trás rente à linha do chão e volta pelo ar](img/09_passada.gif)
 
@@ -691,6 +705,8 @@ key 4 corte.show=0
 key 8 braco=0,0,-60
 event 2 golpe
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=hVPBjuMgDL3nKyz1SldAmYSMxH3_YuQQt40mhSyhM9O_X0FoN-10dw9RAn7Pz352LLoPnEFynp_uYJx3VE04UowEg3s3G4lS7XYwDo6MgolGMpu9tC1yCP48odkobLqew4kijmbT695SDRY7bzYaX3DHq-rgex8heB-N4JwJzcHhicxPCn6oqs47AuvD5GEaPq4gwZfARMHhG91CNRM7DhMGctFk1hrXF1yrmJD6CawLaP_oKNY-gKoRLxRKNowB52qOwb-nCr9S_k-jwZrBvUPKZ66yr1Ak06uRFY3jMM0EM04Y_VsPrWai2UHL1BN6UV1KuFJj8M56yG5wDVIymaSz73k6aSpLmnuixY4sZmKtQCRSmtw_OX48JinNagm7-xoX4NqXfTKM7oyh58YQvMJ1Zvnd1I_WEAjBmWia595QUc6DqwLZCCOeBocghGKtghfJNAQjwZq8hLnN3ZJiRTqcMfSYW9QaaiZ5IaVd_c65FnlCnwtvNTRrH-_AVee_wPpxmNFD5_sLWJzm80jL8KQGlWaoMq5H5-F4DhFyXY1mqgalWMvXdi8ZQyQ4DgWZ--WpX1Gv1MG78WIw4q8zvYXhcIzg9_uqmvzgIkyUDE7Oa35v6y3eLztb329kCXsXEUSdDVh3jG44pT8He19E9wFPNBsN-2k2unqnC_Blow1nnPFlgvl7W_McV7e4ZMuNXjOKCroen2kICXuiaFKLLPVRNEuDRi6ypSGzlU_KAMKZ8k-BIdPlDc_ZVkj2HaFuAtsHhXJ8JNQ3wt9S6v_VvCbQB7mY2sR59uWkyqkYtt6FR8u8s1SM-j4QubqTL8sC_piP_tOIPwO7Xl0ndp9mKUjCwY8T_QY&nome=guia-15-jogo-personagem-8)
 
 ![Um herói de roupa azul com uma espada fica parado respirando, anda dois passos no lugar e dá um golpe de espada para a frente](img/15_heroi.gif)
 

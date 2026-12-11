@@ -26,6 +26,8 @@ canvas 480 270 bg=#20263a
 actor fantasma "fantasma.weasel" 96,20 scale=0.6 anim=flutua hide=ceu
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=Rc07CgIxFIXhPqs4ZBoFGWKUUYss5pqHBjKJ5jEuyEJcx2xMVMTuFD_ncz6McJei1hKmZSUL0xQnKtjuBeRO4HhSnRRy2BBjHRIcxUplJNSkKZoEAkU_0vyY7wnchVYbcSzO3lilbUP1mZCg52fDO8_X5qcEY4NdMtI15f8n_63-ZqnYwHEYVlKgaApWiX74WOqL4Ee8AA&nome=guia-18-filme-1)
+
 ![O fantasma flutua sobre um fundo azul-escuro por dois segundos](img/10_sem_shot.gif)
 
 Linha por linha:
@@ -84,6 +86,8 @@ actor d "cavaleiro.weasel" 1260,540 flip=x
 actor e "cavaleiro.weasel" 1620,540 opacity=0.35
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=jZBBbsMgEEX3PsXI2bbWYIPVLDjMmAwREjYR0DTp6SvaUdWFpXr_nmb-8yGucHnPVpXO0XanAuoNEeYRYbnak9fsee66SE_OsKWVS1f5UaGqBr7MiNBvKa8Ueyjhk61GoBium3W8Vc7g7Ek55cdFvBGMFq84imxxMAfVCc4oak7Vvk54UNSgxllMH8PNPg6KBtQ8iphu5EJ9Whym_x_uyNWUgaB3dKfIIafhg6lw7L-7GY2CLHtIS2Q0wm8hgd0e3KI0WJoIetk93TI09qeCoLyLtuEN_bv7Cw&nome=guia-18-filme-2)
+
 ![Cinco Cavaleiros lado a lado: um normal, um com metade do tamanho, um inclinado para a esquerda, um virado para o outro lado e um quase transparente](img/10_ator_jeitos.png)
 
 Repare:
@@ -118,6 +122,8 @@ actor a "fantasma.weasel" 120,90 scale=0.5 hide=ceu
 actor b "fantasma.weasel" 620,330 scale=0.5 hide=ceu origin=240,350
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=hY_LasMwFET3_orB2Zpw9YiDA_qYG-UqFdgySErT5uuLHXdREuhqNucMMyGOEy637FRpPKdPLhiIYDXhfHU7Tbo33DQ7hDynegIX-Hx7SEGInickRsiSquAyF3Cds5Rm5G_JmDh7Lk-xGWMSTAre7WSwwRxxdxYnKKJuICi7xEbpV0pTd6Q1lPrFzAvWE3XGEHq75sbZV05TZxQ980BNla-KqqAtdZYIbZEJc47XmFyLEh_idA8e4zU5v5zNS2WwEqTfZL2WrfImLmXmQP_6Dfs6ZzDawKlymXh_Fy4ytuvfgVA8j-Jof8BHvIjzctuc8xtn_WTeSfg77Ac&nome=guia-18-filme-3)
+
 ![Dois fantasmas com cruzes vermelhas: no da esquerda, a cruz fica no canto de cima, longe do fantasma; no da direita, a cruz fica na sombra embaixo dele](img/10_ator_origin.png)
 
 Repare:
@@ -147,6 +153,8 @@ actor c "coruja.weasel" 625,250 origin=240,404 scale=0.5 hide=ceu,galho
 actor d "coruja.weasel" 875,250 origin=240,404 scale=0.5 bg
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=jdBNbsMgEIbhPacYOVsrgvFPs-EwYzwmVBgkwGmT01dtyaaWGh_geZmPxfkV5i1plYWhcKMMSkoJHUqYrD4tPS88CuHpzglCXDmLwp8FigKFQ9sphCbEtJJvILsHa0Qg72zQhkPhBEaflFELTtUhdG_VXd3M2vB2UHYw4h_ZWvLXeND3cHm-PNmXRpApMQFBY2La3un8wZTZNz-zcZAQk7MuaOxl28sesiHPWp6HCqcd_N79H4Tnqlowu8KIBwu__1I7865zeXXJZL8A&nome=guia-18-filme-4)
+
 ![Quatro corujas: a primeira com lua, estrelas e galho; a segunda sem a lua e as estrelas; a terceira sem o galho também; a quarta com o céu noturno inteiro atrás dela](img/10_ator_hide.png)
 
 Repare:
@@ -175,6 +183,8 @@ actor b "coruja.weasel" 375,235 origin=240,404 scale=0.5 hide=ceu,galho variant=
 actor c "coruja.weasel" 625,235 origin=240,404 scale=0.5 hide=ceu,galho variant=fogo
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=ndDLbsMgEIXhPU8xcrZWBONbNzzMmAyECoME2L08fZSWRdUsGvUBvl86x_qwwWXPWhVhKB5UYJkk4IuE1emTHdnyLESgD84Q08ZFVH6vUBUonHpcJHSFNzgoe4q1g-I_WSMCBe-iNhwrZzD6pIyyuDaMMCwNN6gjH_ykHmDGX9oml_7UgkxNGQg6k_L-Suc3psKh-14yTJCydz5qHGU_yhGKocBanie4-gtrw3vvKFxT66wPna9Rz3fg5_YWNQ_RGf8XvV9yAw&nome=guia-18-filme-5)
+
 ![Três corujas iguais com cores diferentes: marrom, branca e vermelha de olhos azuis](img/10_ator_variant.png)
 
 As três vêm do mesmo arquivo; só a `palette` muda. `variant=none` volta às cores normais.
@@ -198,6 +208,8 @@ text t2 750,545 "anim=jump speed=0.5" size=34 align=center c=#1c1f2b
 actor a "cavaleiro.weasel" 250,500 scale=0.7 anim=jump
 actor b "cavaleiro.weasel" 750,500 scale=0.7 anim=jump speed=0.5
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=hc7NTsQwDATge57Caq9V5XSblosfxnGdJSj9UZLdBZ4eASs4AOI-38yEmFYIRyGLsFwynfqhGOHtygUsIoKbEPyZ2jBq0MmYxC-aQR55N1mlwhHLDtg5xI98NyEItcuDeI-m6nOFamFw2LnRQcNbXOnpsh4NlPiqdBqBUzxvJLrV915qrdgw-DsdYP5BoRyqC2Hv_i0xLHXPwNAIXzlpzHt_Uy6ams9PiFCEkxL2M3wt3Jn_jc1_s-9jbw&nome=guia-18-filme-6)
 
 ![Dois Cavaleiros pulando: o da esquerda pula duas vezes no tempo em que o da direita, mais lento, pula uma](img/10_ator_speed.gif)
 
@@ -263,6 +275,8 @@ unity root=20,20
 ellipse bola 20,20 16 c=#e94f37 ink=3
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=S07MK0ssVjAxAKGkdNu8_LxUrtK8zJJKhaL8_BJbIwMdIwOu1JyczILiVIWk_JxEBbCQgqGZQrKtcqqlSZqxuUJmXratMQA&nome=bolinha)
+
 `unity root=20,20` diz que o ponto que vai para o `x,y` do ator é o **meio da bolinha** (sem isso, seria o canto `0,0`).
 
 ### Como o valor chega: `ease=`
@@ -298,6 +312,8 @@ at 2s b4.x=440 ease=out
 at 2s b5.x=440 ease=back
 at 2s b6.x=440 ease=step
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=dZLNbsMgEITvfooVuVoWLD-OK_Ew4OAG1TaRIU3ap69IQuRK9onRzMcAYgc_TjBcomYIp-uisZGx6s38bSKIIwVOKdhPfRiEG5yqqtH8uAXmMLlYJXdPMDNAWosWSJxCSGcC0f86jRR6fWA9G9C-QMxgh0BGPzuz7IM8g4y3QPy8T4kHdUQg4Zr2MZkxxBaINf3XPqceXItAYnKXLS5fGwY_Zct2xnYSbhrhZOJZq1rBBwhBayYfC3ayqkyfwgKWAbFh9PPZNDdnohsJME5rQQuA28BRFoBvA4y_K8QO0b475DaB-O5QO4TKT0lAGx7BsuauGadgsQhehChCFqGeIu_G114hKORy_RyXEuE6eg5Iifg68nOxxdoO11R8ufbzn5dA_Ts9ucsf&nome=guia-18-filme-8&junto=q1ZKys_JzMtI1CtPTSxOzVGyUkpOzCtLLFYwMQChpHTbvPy81Ji80rzMkkqFovz8ElsjAx0jg5i81JyczILiVIWk_JxEBbCYgqGZQrKtcqqlSZqxuUJmXratsVItAA)
 
 ![Seis bolinhas correm até uma linha tracejada: uma acelera e freia, uma vai sempre igual, uma começa devagar, uma chega freando, uma passa da linha e volta, e a última fica parada e pula de uma vez no fim](img/10_ease.gif)
 
@@ -335,6 +351,8 @@ at 2s b1.x=440
 at 2s b2.x=440 in=0.4s
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=bc7NasMwEATgu55icK7GaFXJaQr7MJKzagSyXLxu8_P0JSS55TTM8B0mlzoj_yiTw_F3ZTcENVNsf1HhPy1otEjfvMtesozG1HiVFW2ZRc0mlw2N4Gwf9uhUZpTGHbTchJ3FxDuaKLv0lO4uifboSmM7eH1Ha2mCXOb7lA4xHQLO7HCMeuKxH_EF721P4RE-GBOnbVmRCF1aammnOJwlqtQO9GH7YF_AvQdE1pi4wSkSDRf23r6qe1Q87_4D&nome=guia-18-filme-9&junto=q1ZKys_JzMtI1CtPTSxOzVGyUkpOzCtLLFYwMQChpHTbvPy81Ji80rzMkkqFovz8ElsjAx0jg5i81JyczILiVIWk_JxEBbCYgqGZQrKtcqqlSZqxuUJmXratsVItAA)
+
 ![Duas bolinhas chegam juntas na linha tracejada: a de cima anda o tempo todo; a de baixo fica parada e corre só no fim](img/18_in.gif)
 
 - Com `in=0.4s`, a bolinha de baixo fica parada até 1,6 s e chega em 2 s, como a de cima.
@@ -364,6 +382,8 @@ at +0.5s bola.pos=180,60
 at +500ms bola.pos=300,150
 at +6f bola.pos=420,60
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=fc7LCoMwEIXhfZ7ioMuKjJeILvIwE5u0QjTB2Ja-fUEFW0q7nW8O_HZwI2yIqihxvs2qiqLn6c4RdUsoiaAvKrW1saYRwvHTzAh-WnwUxrkhRINQoKGskASJXqW6Y93JQ0sULWXND61Q0Z9xjbr8GgvuFz9De8dItHfDdOX8YTgal-wpQvACymVcv_Lgo9qBF5w-YctbQRKNb7KnrdTY4741vQA&nome=guia-18-filme-10&junto=q1ZKys_JzMtI1CtPTSxOzVGyUkpOzCtLLFYwMQChpHTbvPy81Ji80rzMkkqFovz8ElsjAx0jg5i81JyczILiVIWk_JxEBbCYgqGZQrKtcqqlSZqxuUJmXratsVItAA)
 
 ![A bolinha fica parada meio segundo e depois vai de ponto em ponto, em zigue-zague, meio segundo para cada trecho](img/10_at_mais.gif)
 
@@ -396,6 +416,8 @@ at 1s a.show=1
 at 2s b.opacity=1
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=jdDBboMwDAbge57iFz2uikyAaJc8jAkGItFQ4bRd9_TTBNN2mLQd_cv69NtjWi4Yrxpqh-G2BWc7NZHznRWvRGg8oZ_CyZHzDRuz8FM25PUiaoq8FZQajujctB2qOQ2DZLxA5_UR6gqa3iU4D17SlEOUXGRDDKexlVH8ATj4L2C9ckzliUFAYPwtGI5l3cCoRs6F9cL2IayyVHsrIqxbmlIOrqVz0xE08iKBrMecBglRbthrH1T_C-X_TR0HBDKGC8h2it5-h1xQK9ju__kc3c-F-gM&nome=guia-18-filme-11)
+
 ![O fantasma da esquerda surge de repente; o da direita aparece aos poucos, como uma assombração](img/10_aparece.gif)
 
 - `at 1s a.show=1`: o `show` troca de uma vez, como um interruptor. 1 aparece, 0 some.
@@ -417,6 +439,8 @@ text fim 600,168 "Fim" size=48 align=center bold c=#ffffff
 at 0.5s lua.show=1
 at 1.2s placa.show=1
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=NY67jsMgFER7vmKUtJF1wQ5xCtr9DwKXBAljC3B2N18fOY9pRjrFnAkxTQhLNVLBr8WoKpzNd1sxEqEnwuVq9oqU7q0QnFJcKiOtForoII-EE8GZfRg4sMYtes9ZiGT_uWBJ1tkvK-wawpr9jEHTQRJBje8uRupthM9D6E-i8V9DiBP0ptAjdj9x2qHGB5thhE3xmo3j3LjgMif_8r8ihG2g7li3h129zb9Gbkh2qr7ffOAT&nome=guia-18-filme-12)
 
 ![Num fundo escuro, primeiro aparece uma lua clara à esquerda; depois, de uma vez, uma placa vermelha escrita Fim à direita](img/10_aparece_forma.gif)
 
@@ -451,6 +475,8 @@ at 1s titulo.opacity=1 titulo.blur=0
 at 0.5s rota.draw=0
 at 2.4s rota.draw=1 bandeira.show=1
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=ZZHRbuMgFETf-Yqb5hVZA8auXYmH_ZRrGyeoxFiGbLb79RVuUjW7LyBGV2dmLrMPF5rXZBVoum5WV10SIy-_OZHpQPoVNJzssZ-n2s1CBP5wG114ZZHOvDry4cw02qPrpp478su7NeUc7bGbWmeY3shAagXqIXuQ1pANqG4hDcgYSKVBRkPqGqQbSN1AuBD8mhwFPsVdVA12TlvMntOMfPHLOYqUt_juaIuZ6WabPVVv5vqV3oq3BkgV0sMGoLqGVApU95Ad7pUGXibnN34CfE0c9tvgsAdu7u8Wh0eW7PM1RJHdn0xLvDjSe2hNL7--VjVFyi7F6xZfKPm_zuqWOPjTYke35NLGHtWoZj3QEMMkBGdCunOruPLo84fFQxjCdSt_V0pX08Y3i-_8VTrHm0UhqP8I6omwD6Fq0k9Q0XRlfmrqH7j6BA&nome=guia-18-filme-13)
 
 ![Um mapa de ilha: o título surge desfocado e fica nítido, uma linha vermelha se desenha pelo caminho e uma bandeira aparece no fim](img/10_rota.gif)
 
@@ -532,6 +558,8 @@ text n3 1200,315 "3" size=40 align=center c=ink bold
 text n4 1680,315 "4" size=40 align=center c=ink bold
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=jZDNboMwEITvfoptuIK0_iGESn6Ytb1OUFxAmFZtn74CIsKtOdny7DczXk_9F2WQrUKoDYK72sJF1rEWIyWeZ4auv9tCehmVg9T1bI0QgSN4ygR-mGzBrYm6EQAT-xlGmjgwVBcsK2kQ5BnL5fTWD9PqtrgIgHyjkWHmdKMwgLdFQ9op3kfgHSqJm8sbYFkphW-wv-x5wzQTVArLqkEwWDZLVlE7Tap95nEfhEj0wxP4Gw2CU-rGzJCHBLI5Y9ki1CsZY9AmiNX8OtEHLX_B0iCCrtV28ba4OK8N7Z6UKYvPzNtelHnMHfazi406iFHRuaanKBUeVBO9jgdUni8H1ek2BCdm_p6hl2uoljWc5Aly98vWIFDqrr313M9LSdv1d3BDCg9GrV1WRr3K6K3iCulXIbM1XyHzL_QH&nome=vila)
+
 </details>
 
 - A grama vai além das bordas (de `x=-800` até `x=2720`), para não aparecer um buraco quando a câmera inclina ou passa do fim da rua.
@@ -552,6 +580,8 @@ at 1.5s camera.pos=720,320 camera.zoom=2
 at 2.2s camera.pos=720,320 camera.zoom=2
 at 3s camera.pos=480,270 camera.zoom=1
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=jc3BDoIwEATQe79ig1fSLFsQOfRjFmyVhNqmWzHx6w1RD3rRyxxmXjJ-XgL4JLYhNfFlZYFhj9C1COPJ7kbvjO8UTyVmWOeFodpS3xyLWyrAGpWScyyQXC4RjtdsjaiJg8sM7QFr6lFxAdSdwLPWKYp9Te_qHmOwzQabL9gT1oY-IW2QNP0Hze_jBw&nome=guia-18-filme-15&junto=jZDNjpwwEIRfpReuELV_GIaR_Ca-tO32DFqvGWH2J1ntu0dAMuGWPdly9VdV7c_qbUz0452pcKoulaf8RgXEIBE6jeCupnaRVexsvlPiZWEY87OphRdROkhjZqNttjlwBE-FwE-zqXnQUfU2A8zsF7jTzIGhPWPTCo0gTtispzd-mjfD1WgdLze6MyycbhQm8KbuSTnJjxm4QCtwt3kCbFop8QkeL_8Sp3khaCU2bY-gsenXtLpziuRwSOQc1vaJfvIM_kaTzZzSeC8MZUog-hM2A0K30TEGpYPNW8J1phdaV8JGI4Lq5H7xpj47rzQdfKlQsfm18P5FUv8ZPX7VQ-3lQY2STh0dVCHxIOvoVTzC4nQ-yE4NITibF_5YIIstWIkObCVsBWX8xUYjUBqv2XjOy9rVjPkZ3JTCX0xujXZMfh9Te9WdU9_n9L7Dzun_c9XXbw)
 
 ![A câmera mostra as casas 1 e 2, aproxima até a casa 2 ocupar o quadro, espera e volta](img/10_camera_zoom.gif)
 
@@ -587,6 +617,8 @@ at 2.5s camera.shake=0 camera.rot=15
 at 3s camera.rot=0
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=Zc5BCoMwEAXQfU4xtFsJYzTaLnKYMU1qaNSSSe31ixUX6mZgHv_D9yEO4N9sSiUsjTMx3BsEXSN0T3PtvKu8FmTzlGAOkeCyXPl1xC5eAAsUgvspQxhtDCPB45NMxcLS4BJBfcNCtSgoA0rNsLJMUzZ_LKXaYalXbQ66fdzTy23VlvesEJZZJobRUVoyStanzOr64HheUe3n_gA&nome=guia-18-filme-16&junto=jZDNjpwwEIRfpReuELV_GIaR_Ca-tO32DFqvGWH2J1ntu0dAMuGWPdly9VdV7c_qbUz0452pcKoulaf8RgXEIBE6jeCupnaRVexsvlPiZWEY87OphRdROkhjZqNttjlwBE-FwE-zqXnQUfU2A8zsF7jTzIGhPWPTCo0gTtispzd-mjfD1WgdLze6MyycbhQm8KbuSTnJjxm4QCtwt3kCbFop8QkeL_8Sp3khaCU2bY-gsenXtLpziuRwSOQc1vaJfvIM_kaTzZzSeC8MZUog-hM2A0K30TEGpYPNW8J1phdaV8JGI4Lq5H7xpj47rzQdfKlQsfm18P5FUv8ZPX7VQ-3lQY2STh0dVCHxIOvoVTzC4nQ-yE4NITibF_5YIIstWIkObCVsBWX8xUYjUBqv2XjOy9rVjPkZ3JTCX0xujXZMfh9Te9WdU9_n9L7Dzun_c9XXbw)
+
 ![A câmera inclina, a rua fica torta, a imagem treme por um instante e volta a ficar reta](img/10_camera_rot.gif)
 
 Repare:
@@ -621,6 +653,8 @@ at 0.2s fantasma.pos=150,470
 at 1.8s fantasma.pos=1750,470
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=pdDBbsIwDAbge57CKteuckIL7OCHcVOndApJlQQYe_qJjaINadKmXSJLv-Uvtpv8AdycSaOyHE6c4XmD0LUI_Uir3snadYptiQlOk2eorm9zFs7iK8Aab6HjUDgfGKqlujfpDut2ixDTNE6BTIv1ukPIlr0QNh3sp0HIylEpzxdJMHu2rCHbJBIgBn-hl2MoURV5LTBraHdYdwiVi97HMy1iBXl6E1pvgP00BrISiiSwtNJWO9NDH_3w1TDfDC6JMw8LY35iwPNI2Gx-x6m8jwU-_g_DMZHJyvJBEsPj2OhclkJYPxlExQWwMfl-2GaOmW6nvIa62T2G21v6SS7r_EVdVvuH_g4&nome=guia-18-filme-17&junto=jZDNjpwwEIRfpReuELV_GIaR_Ca-tO32DFqvGWH2J1ntu0dAMuGWPdly9VdV7c_qbUz0452pcKoulaf8RgXEIBE6jeCupnaRVexsvlPiZWEY87OphRdROkhjZqNttjlwBE-FwE-zqXnQUfU2A8zsF7jTzIGhPWPTCo0gTtispzd-mjfD1WgdLze6MyycbhQm8KbuSTnJjxm4QCtwt3kCbFop8QkeL_8Sp3khaCU2bY-gsenXtLpziuRwSOQc1vaJfvIM_kaTzZzSeC8MZUog-hM2A0K30TEGpYPNW8J1phdaV8JGI4Lq5H7xpj47rzQdfKlQsfm18P5FUv8ZPX7VQ-3lQY2STh0dVCHxIOvoVTzC4nQ-yE4NITibF_5YIIstWIkObCVsBWX8xUYjUBqv2XjOy9rVjPkZ3JTCX0xujXZMfh9Te9WdU9_n9L7Dzun_c9XXbw)
+
 ![O fantasma atravessa a rua: primeiro sempre no meio do quadro; depois ele escapa para a direita e a câmera chega atrasada até ele](img/10_camera_segue.gif)
 
 Repare:
@@ -652,6 +686,8 @@ camera fade=1 fadec=#ffffff
 at 0.2s camera.fade=1
 at 1.2s camera.fade=0
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=XY3LCoMwFET3-YpBt0Wutha6yMeMMbFCfJCo_f2Sxm68i7lwGM640U9wa9R1owzngxGvp6B9CLpBl52zd9cqmm0JOEZPFCmrj2W0voDcRKn4XjZw5UD0e9BNVNwgVRthONnAyrG3WhKtr7RGMmk_zpbhVBnPwOXvym2c7fSMLt3v8k5zMeadC5Uv&nome=guia-18-filme-18&junto=jZDNjpwwEIRfpReuELV_GIaR_Ca-tO32DFqvGWH2J1ntu0dAMuGWPdly9VdV7c_qbUz0452pcKoulaf8RgXEIBE6jeCupnaRVexsvlPiZWEY87OphRdROkhjZqNttjlwBE-FwE-zqXnQUfU2A8zsF7jTzIGhPWPTCo0gTtispzd-mjfD1WgdLze6MyycbhQm8KbuSTnJjxm4QCtwt3kCbFop8QkeL_8Sp3khaCU2bY-gsenXtLpziuRwSOQc1vaJfvIM_kaTzZzSeC8MZUog-hM2A0K30TEGpYPNW8J1phdaV8JGI4Lq5H7xpj47rzQdfKlQsfm18P5FUv8ZPX7VQ-3lQY2STh0dVCHxIOvoVTzC4nQ-yE4NITibF_5YIIstWIkObCVsBWX8xUYjUBqv2XjOy9rVjPkZ3JTCX0xujXZMfh9Te9WdU9_n9L7Dzun_c9XXbw)
 
 ![A rua escurece até ficar preta; depois aparece tudo branco, e a rua volta aos poucos de dentro do branco](img/10_camera_fade.gif)
 
@@ -709,6 +745,8 @@ actor coruja "coruja.weasel" 400,225 origin=240,404 scale=0.3 hide=ceu,galho
 at 1.5s fantasma.pos=240,230
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=hY9BboMwEEX3PsUItggNxiTZ-DCTwYArY0e2SZuevoIkCFWVuhpL_v_Nm8G6GYZb0g0KJn-nBOqCIM8I11GXPJjL0Anh6GEi8ERBRMMZxkgzAVZS4pqvOgTW5Zm5O9Er7MNsGgjePbTtSWTzlSE3IBVWCqG4OfIBbE8FJPtttDwBOTt6zcbndZcuG24GeT3g5BN3Dy6_gfIXcPv7FymIc4gwkM-UZoLi_ao_DSXjCrhgJVuEEO1ovV53tB1CYnJGY61gsr3RbBYh0hTyegf0S9RN3SVBGda54-tbSFrhRnzlN81DY9PhEJcPguI5d5WtKbuji0K1u7S7SzWSm8Lf69eWbPEH&nome=guia-18-filme-19)
+
 ![No plano ida, o fantasma anda da esquerda até a direita; no plano volta, ele aparece de novo na esquerda, anda até o meio, e uma coruja aparece à direita](img/10_planos.gif)
 
 Repare:
@@ -747,6 +785,8 @@ shot tarde dur=1.5s in=wipe,0.6s
 shot noite dur=2s in=iris,1s
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=ZdBLisMwDAbgvU8h6NYUv5NZ-DCqHxODm4Q4maG3Hxxn0tLuBP6lT1ZM-Q5xLpYL4nD8wQKqZyA6Brdve-GK9wIJyfgIC9xxHBCmMT_sXpIluBVc2DgwymojrY3OXr6ilyGSkHOaS4AyZQ6yZ7RjIE0NxOil8seAAac6QbA2o43onNMGD3nFxYcm7-Upi3c5CjQaX2UBXDLKDQOtGt2h0k9afNDa9VH90-OU1oPey5OW7zS_Ca7YSecNQZr257aaCjGYJyw_YBE1SiSkDNN6XNtvi-VXXSCNNqIPlF370gLtKK-B3zTXgDkCbfUaEPtzWlKhvPwB&nome=guia-18-filme-20)
+
 ![Um céu azul de manhã surge do preto, uma cortina passa para a tarde alaranjada e um círculo fecha e abre para a noite](img/10_transicoes.gif)
 
 | Tipo | O que faz |
@@ -783,6 +823,8 @@ shot um dur=1s
 shot dois dur=1.5s in=slide,0.8s
 shot tres dur=1.5s in=zoom,0.8s
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=ldDNbsMgDAfwO09htdeowibt0gMPQ_jokAhMQKa1Tz-RIjXqabsZ7L9-YOfDAu6rSCSmVfxWBcaJA31wmG_yiCNOpBgL6m4zrAukGO5yXVi2uoJbo0kIfOAtNLSQlserM8I6Vu1PhYhAIx_wwuGAByj-YSUSBxX8LUptY7W5ZVCjoxnmFEy3TPLlqbVq59G750hdzqp79PLoX17Ntnut2nni3ZvF1Zi5e-LliT96rHym2nZp1iyxPI_bd7eL07mAj7IEb-zAT1Mf2N63H3iktGz9Xw&nome=guia-18-filme-21)
 
 ![O quadro azul com o número 1 é empurrado para a esquerda pelo laranja com o 2; depois o 2 cresce e some, mostrando o roxo com o 3](img/10_transicoes2.gif)
 
@@ -835,6 +877,8 @@ actor b "coruja.weasel" 720,370 origin=240,404 scale=0.55 hide=ceu,galho unlit
 at 0.3s lampada.power=0
 at 1.8s lampada.power=2
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=lZHLboMwEEX3_opRskVoGMwjC3_MYAy4cmxkm6bt11ckpFLbRdXlXN1zdKWZrLvCtCZVIYxbVFQ2SWj2r5zg0iJIRBhmda5kxXUtBF8Ha3wGrc5N37aMsIabiQpLKZydlwyOryuPDGuwPoPssagI9_40DX371YfIo92SkoQwu3BTLQrh-N1EWEPKRkSjMyycsgHZybukooKau4skSTo6euEAWNQd7ouL-lEYSEsS2bxl8BWQxKK-NHDSIW4vfIJkP4wiCezs7JU2Ppu4c_qi67E_OIKOvnGweWfzn7RgnUMEfmLlzXAy7vSY0SGEaGfr1X5KlJA0O6OwbBpY7GiUNlsxs1vCIRp-ie67_iF6DBeCM2BZp-eTyuMZe16V_c-cPgE&nome=guia-18-filme-22)
 
 ![Uma noite escura: a coruja da esquerda está quase preta e fica alaranjada quando a lâmpada acende; a da direita fica sempre com as cores normais](img/10_luz.gif)
 
@@ -913,6 +957,8 @@ at 2.4s heroi.pos=1000,900 camera.pos=1500,700 ease=out
 at 2.4s camera.fade=0
 at 3s camera.fade=1 ease=linear
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=bVJbbuMwDPzXKYjk1xAoOXacAgL2BnsGxqYdLWTJkOSm7ekXfiRtd_tHkTOD4Yi9dSP0UzJKi5b8KyVQF42gsEG4DqblWQyROss-Q8szOOuZImCBgMWKeoEj1nhRNRxVqaikXyhrDUdd6-ZEQtB43djmWDV1TQhTuHM0KCvh7HDL4GicLAWYgvUZNCIWVV0vhL6_NvWDoGQNi5U5mbNGGFy4G1WiENTmEKFlT9EGOOyFvDMldofF6w65cQwWDi29kmMbPyGqQiwuiJBacmxQXoC8HU3K5Lud3JPPlEaCw6N60svFctMghGgH640-YVFWDzUl1abWuznPBDfb8RqscPTOEbLNswuQ2sjsYfbOZgjevZv2xgN1JDK_ZfBhZDhrLHSFcPgN7NvgcwwHSPaDjVK4BnbinmsgZwdvWvaZI_TBZ5M42h6uwXVCpFvIsItDN0dTJtHSyJFAnSssakT4CGFcnffUsVGCMmDarcowUWvz-9ZWCTayXKEISyhmu5Nlrn-maVn_N8BlUKZn1HIKyeiy2sJddcOc9wXSnHL4135TYXH-tH_aff8ouM5kmbazkOsX_ZnHaV1KVt_6HaXb_u6dnczbBmoeoEX3eUR7HGtvN7RtfPoGxx_gi8Ti_7nrg_ct4j2mrz31Nfa_&nome=guia-18-filme-23)
 
 ![Um filme curto: o título aparece sobre os morros, o fantasma chega, o Cavaleiro pula de susto e foge correndo; a imagem escurece](img/10_filme.gif)
 

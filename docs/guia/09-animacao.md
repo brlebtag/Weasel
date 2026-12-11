@@ -47,6 +47,8 @@ key 28 bulbo.c=apagada brilho.opacity=0
 key 32 bulbo.c=apagada brilho.opacity=0
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=lZHRasMwDEXf8xVa8xqKbCdZV_DHKI7Smrp2Zrvruq8fSVrCxqDsxVhwj-6VZMh_UAKFCLJF6A66FIOslSpGcpwzg_UnXYpa1MKAs551AzTSgXrSZdu1w2sPZDiRLoeB5SsVxSFSb9lnOJILMBXkQDRYCdyBEAh7uGsJHz_Egp2zY2LoonXH8AMwempVpBzDiWGwAa66BqNLRWpoJOxnNc5vg0VkkyGGZAiEqivRIChZKYS4UG9ESP082TTR6nxx3Wo89WrB6Pu0qzzzZwbj7PuFQaq2krKFzVK_bCDZL9ZSQhdcD-TswWvDPnOcnB8rIm_P09p8zzBEOnPSSsIwJi1kceIb4BJmu9ova9mGkYzNN433BNt0DFeNM7T7HyRmSMiVmu74mxF_GMn6CbOonueZdUo-1X0D&nome=guia-09-animacao-1)
+
 ![Uma lâmpada cinza que acende amarela com um halo, mostra "clique!" por um instante e apaga](img/07_lampada.gif)
 
 Repare:
@@ -84,6 +86,8 @@ key 12 caixa.inkc=#e8443a bola.ink=14 fio.w=18
 key 24 caixa.inkc=ink bola.ink=2 fio.w=3
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=hY5BboMwEEX3PsVX2KJo7HEoVPJhjBlHFgQicJu0p6-wUqWrZj3v_XnBz59-g20Ihgj92VXRSpRGXf0kOQvSPLrK9MYzK7VKyAg-3T0s1ZagieqOsDpNCK6KcWA7FKdRMk3pugn6ZfIwTHV7gm13rOuF21Awo7a8LqMgpmU_Wd_R0OHmGO9gplozgRuqTwRLVGtDsLz_VirLPSNrdFTrtxMOJeyY5jEcsKVvcfptfz7AT-k8uyBzlvVhmVJUtL1vt15LDG4fUkzL8fafofycLrh8DB5x9RfZnLGI181po0b5AuGZ69I84jfDGZRxx4XT5i9YSWst-yes7YPWbcGNfb37Aw&nome=guia-09-animacao-2)
+
 ![Uma caixa amarela cujo contorno fica vermelho e volta, uma bola verde cujo contorno engrossa e afina, e um traço azul em zigue-zague que engrossa e afina](img/07_contorno.gif)
 
 - `caixa.inkc`: a **cor do contorno** vai da cor dos contornos (o `ink` da `palette`) até vermelho e volta. A caixa precisa ter contorno (`ink=6`) para isso aparecer.
@@ -117,6 +121,8 @@ key 3 braco=0,0,-8 clarao.show=1 fumaca.show=1
 key 5 clarao.show=0
 key 8 braco=0,0,0 fumaca.show=0
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=VZDLjsMgDEX3fIWlbpmReYSSBR9jCEyjJhCRNKP-_SgPjRqxsLDPvX4EyivNoBBBGAT_425JxxQNm2iIyxKhz093k16SUoz5kiP4SqHA1K9lcUIgt8hqDAuEUqcCBrlGaJC3CNUJhOBumlrs2t1KnSzlAgIbfpfQIhcGqtMbarzxd3ugsLVzezsWh6Gf5ghhoEoFpJDcIgjLhdpkKXVKd6fs0XddzJ9qNtA7VkivkQKd9X_L_FrjKEAqwxsLQvNjaG-3R3jlJMjGcG1hW_yCMcr9CLT0lSBVGuPshIQ0bYE94xvwuJxDjhz3jPrIfNlzt-_5UX6dOIc9fzveXIjDwn6aXjT4Bw&nome=guia-09-animacao-3)
 
 ![Um boneco azul com um cano cinza; o cano sobe, sai um clarão amarelo da ponta, e uma fumaça cinza fica no ar um pouco mais](img/09_escondida.gif)
 
@@ -155,6 +161,8 @@ key 22 ilha.draw=1
 key 20 caminho.draw=0 ease=linear
 key 36 caminho.draw=1 marca.show=1
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=ZVDLjtswDLz7K4jkKgQiJStKAX1C73ulZSYx4liGpN20_frCzqZNdm98zQxnIk8fXMBqDWQ1dKewlUPvO9vMPEqtAsN0CduWTUcE4zBJsJBT5bCN1rbGNU2WWGHmWUZAUkhg9k4ROsgBNcSwPXrpe7sSLQRNlV8V6lDfxwSktWotbH7yzNAnqFLSe04bKMMfCeSBx-E0hShTlQxdGvtGxnGYi0BJI-y1Qm2BaNU5dt72TTnzLDCMZ16Ghy4e9vxPHG4ynM416F0LP4A8KW_BtKQOBMaRQuvAoFXoPNDeKjSuKTWni0Dk6zCdE9xCCzEsGUDlWXLQSu9oobNe4cEDaquw1YB7p9A7oJbW3qBXSPbu_8o5MhjSCo2Fzdt_x4vJV9t3tabhabgCz5wlChwzX6UE6-E4l4AEaYrSXOQ36M9wd33mW9BLUI9ySeVRf_p5tOtDu3JOSyNcZM2L80qJ9MKJ69A9M39DPG3v5_gq_xVA9LS-I-jbk19Bxr1e4LMN_As&nome=guia-09-animacao-4)
 
 ![Um mapa que se desenha sozinho: o título é digitado, o sol e a ilha aparecem, a rota vermelha é traçada até o X](img/07_mapa.gif)
 
@@ -200,6 +208,8 @@ key 12 bolha.shape=estrela boca.shape=sorriso onda.shape=zigue
 key 24 bolha.shape=bolha boca.shape=boca onda.shape=onda
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=lZHBboMwEETvfMWgXK1qvSwGIvExDpgEhQLCaar26ysbQtOql57MeOd5lt3GjnfrIUzQhnA614dOXOdMMtvB3W4O_XitD3xim2UY-tHVkiRuGPrZO5ym4WJRkCoJImjqQ9dVVmyEgjnxFzs7OH9b3GBXQ5tJuxtw6dvWjTiGVzJKUbIykkLrUhmToiJVlik0kdLMaXBp4hSy6XytM0d3XgZ4Cz1NTUxsRPLMfCceoUtSBYHNflQULyvaWD8tS--nv_C9YV2QMgZMpAoBM6nCgGVVWy0nVZlY0yTQVZCJvy3T1WEaW4v3Og8hYitqKxyR0TrMeDycn_35zf2y7m0EQhMhY1KGkMkmzSrLVYYHDSWJHftX3PvFolvsq_M1C7rZ15qTq_sArSt9iVOo1_WGOe4XjY19bzp8Rk7zD_Cx7yf0MdEnOv5WxFn-n_sF&nome=guia-09-animacao-5)
+
 ![Um círculo laranja vira uma estrela amarela, uma boca reta vira um sorriso e uma linha vira um zigue-zague, e voltam](img/07_morph.gif)
 
 As regras:
@@ -243,6 +253,8 @@ event 3 sai_do_chao
 event 12 no_alto
 event 21 bate poeira
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=bZDRbgIhEEXf-Yrb-Lo1MKzb1YRvMbPb2Upcgbio6d83oNU0aXiA3HOYSxg5XHmB1RpEGsOXW02tTNKpxLPkLPDh6FY0EFuL2QdxrVJDDIIxnlNE8teYndnohrRWRcB44IjRrXr-mDrBzVns0BaBQF3d1XLgJBj8eKjqdhDbj7WrjigF7l6wQxluSMP0XWM2GmZby95gzPPQFqIUB39CusyM6cwnWRy1mNLiDKmjfEPfH-10U5ZZU6PXPYQXcfGSq2Jfyl9g6Enetw_mQ0VkXpfuQftfkZKrhAyLhf3-M-7LPz0yQwhxz3P-Dchg4CxIUfyZfwA&nome=guia-09-animacao-6)
 
 Um evento não aparece na imagem. Para ver os eventos, salve como `pulo.weasel` e peça o resumo do arquivo com `--info`:
 
@@ -320,6 +332,8 @@ event 11 fala
 event 36 pisca
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=rVPLbpwwFN3zFTeZTSs5yA_weCJ5UTX9kGtjghUGI6BJk9_pp_THKtswnZmoVRaFDb6cc-7xfVgcnnEGISkISsE86l3TtqzdQ-8fu0Xf0VKSO1qqYsTeLYsDPzzpHTcchYDeD05LGF3v9K5tDZcG5nA0E-odHqxsWFGYMDiY0L_B6J_DopmihO9pjls0ziKMOLlh0dcoSouix1c3ge0wFK7v_Ti7NcPXDgNkMQ57SRgFq_OvEytMYyjmDkeXv8Hq6DXdIXqHF5duSUsB0U92cJ9kDxx4rQirFPA9JZwr4IJH6zfAuMofh_yDUR6BW94pzMsfu6HvwjdgNSdsz4ExwiRY7YennDKX4AL9AJyqD6HN5LN6pQiTNYiyJlVZg43tiM8_WDFL9QHWDo6hb9wMTUjuoHW2wybcw_cjgsuSaDtcsEH4NPz6GQBjR607fj7lXElbIRQwTjh0vmnccA3a7n8Jyn00wWI0qlAYYVInxbnd2D0pCWfiJk8HU8AO1VmA8zOpL8ZNC64pTly6ccXK3QJCbj1uscdicT8WCB54TclBwm3wN7cw-zenBQUT-ia3rihw8Mc45dgEaCc8ullXCtpx1owXT-4VaFoRTUl8GWHrZsQABF-GEa1fXjVNYF5doEtaE1oe6j-cKsEq9XfRBFCpBGWqhk6FfZeKsWvMWrEzJMvI-hqZvfL3UC7fJxJVXpSVn5cmLcNZ5GEb-HLuwotm2ySvxywkL4ROc3eudZqzCzl6Kbf6Uv_Bl3t2wxJrmaYmn4SE0c8WfwM&nome=guia-09-animacao-7)
+
 ![O Pingo, um bichinho laranja, respira, diz "oi!" abrindo a boca e pisca](img/07_pingo.gif)
 
 Repare:
@@ -355,6 +369,8 @@ anim vai frames=36 fps=12
 key 0 carro.along=0 ease=linear
 key 36 carro.along=1
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=dY9LbsMwDET3OsUA2QoF9YnjBOBhaIdOBTuyIQkpevvCbjddZEMuOHh8M0p-SUUkgveE4cGncdJ-OptNFm1NkfLMJz94CQFLysrBmNrKOiu0tiJ3wRe7iJFPVxGSO27wZF1PcPv2B9m6CyEQ2Ssh9GQ7MsOaFaOUsmJLr7VxRzYSNmmf_Ec2RceGRZogkvX9MQmFz_u7aeqGKIfgLoYdyAfQ6LKkrSrKeheH2NvYo8PIKc_vYh4X_yZmJKcnXpIwFXlq5dBh2io7b2b9Bv22-JBlzQ8mqFQ9jKQc99D9C7gf&nome=guia-09-animacao-8)
 
 ![Um carrinho vermelho anda pela estrada cinza, subindo e descendo e inclinando junto com ela](img/06_caminho.gif)
 
@@ -396,6 +412,8 @@ anim nada frames=24 fps=12
 key 0 peixe1.along=0 peixe2.along=0 ease=linear
 key 24 peixe1.along=1 peixe2.along=1
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=jZDRboMwDEXf-Qq3vKIpNmGFSfkYA6aNSkNEsqrb108UOhWpm3hyIvmca7thd-UA-l0BaQX10aRNJ2VXJJ57iVHAurNJqSbOc-itE5MnifS99UHA2xAZAbHIkBSURXZQ0Bg3uJlDmkpj0opZcbvmCHK9kYtyixAfQSXs4-foDO4h2G8xeIB66Fvg3h6dacRFGRfkkfFA1H9IUk_5XuxNELy9DtFolZECz_Fk5l2feuiPHoI5Kgkn9gLNMPoBoTFp15Wct_cFp0PCpDJL3AcU5aTRKquAaHnmuEhGrrc4SGekdoCU4VxytXsegyaF5kq11SsFbRljg-PlGAk7ewHHLUM38kWCIQ2dDwYpOcsXqOXyb9wP7miWL_1-hYPcw3i895NeA7gG8Ac&nome=guia-09-animacao-9)
 
 ![Dois peixes dão a volta em pistas ovais: o laranja vira a cabeça seguindo a curva, o azul fica sempre virado para a direita, mesmo andando para trás](img/06_turn.gif)
 
@@ -456,6 +474,8 @@ key 4 raiz=0,-14,8
 key 8 raiz=0,0,8
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=dZLRTsMwDEXf8xVGfQ3ITrIunZQ3-JA0uLRaaaq0Ghpfj5KNwphQH1zZ996TWAl-OvkFNCIoRGjfXNUZ7rgWsx95XRmG6egq1SqvNYzDxM5AO4Q-uqppWdsgRBsnhuSHT5iHU1wd7VCSRSFGf-YEofdRZGe29x6Cq6zfdzXDh9NwAMpqBaopdXPFNEex9H5maCG4wiyHKVGZ6QrzAIWHCGRrSRqBShI-ANH2Y_LkOzuOfVwgTuPZzXFhOfvkX6PgcRzmhcv4BcgoSdrATloIbpiOP8wb5TNQXf-rvBJ56WIK8cIMMSUWy5rikcHPnNb4Ah95r78vpY0kZYFMDt89XBpG3fqe7337q69WV9_-xneiYgmuarxH_woHMCiJEJpSNp260ynMiWBL2XT6Pm8nqUZoShHCT8M7XFYMXfLvvDhloJsXR0oc-QxYHo9DmT-SVJqkbrpPaCQ-NXWZKfPXcYGUxX4z7D8IWxpbwiOZa8v-0nwB&nome=guia-09-animacao-10)
+
 | Pose parada (sem animação) | Animação `parado` | Animação `corre` |
 |---|---|---|
 | ![Um bicho verde parado, de olhos abertos](img/07_only_pose.png) | ![O bicho de olhos abertos respirando devagar](img/07_only_parado.gif) | ![O bicho inclinado para a frente, pulando, de olhos apertados, com riscos de vento atrás dele](img/07_only_corre.gif) |
@@ -491,6 +511,8 @@ key 12 bola=110,0,0,1,1 bola.above=poste
 key 18 bola=0,18,0,1.15,1.15
 key 24 bola=-110,0,0,1,1 bola.below=poste
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=jY7BasQwDETv_gpBrt5gOU42e9DHyKlczHrjkJiU_n2Jk5ZCL0Wgw8zojSaed96gswasMeDfqQlOggxq4SSlCMT5SY31lrsOUpyFevA5MTUhDN4xvPhN4srU8Hh_uKCUz7PUCCxxz4VwMBrRKCUpxWW7vEsFO8JEVTmKjgI4AFVSq0wFlrwVAeydxgHQarwPsJKDia7qn0uleI4v2HMqDGHll2xkHYRlI7TqKZ9gzt9viEYfgxqr0npJ-YNqVQ0OZ9DoG45Hsh37uqqJ9nT_UNjnXX5RcPzGVAq22NdVTev-8cwX&nome=guia-09-animacao-11)
 
 ![Uma bola vermelha dá a volta num poste: na ida passa por trás dele, na volta passa pela frente](img/04_volta.gif)
 
@@ -542,6 +564,8 @@ event 5 golpe
 anim walk_atk mix=walk,atk bones=braco
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=jZBLjsMgEET3nKKlbMmo8YchC84ywnY7sewAslE-tx8BVmJnNrOj6aqup2qNvZkFSkQoEKE560NfUU-SeTNRCASDHfWhaApTljANlnTFWOMsQetm78APNxe0qJGLGvOimU37WnwjFwLBm5ls0MmTVZ5ma_b2vYqmafALQZidbR0kjUAoKl4htPpQGdl3KvFFLohXV-tMbQBavOkMCKl4jSC5TK7u1HVUfrgScXZ5AlFlmgLXpJqMkvjhSfyscQ84u8kTXIYA6YKQyVdiTHyfB2enpzZhBNf3jBk7XOFuphH62Vxp0UJC7xctCjbSEzDXq5Ejx9xVeh8LzP2mSWASq5f4qHbqnfi4qoX87-0MGZFXRrUigrMtrZxvB-YmvpaLu-ucVW7zVf6rN3-nnUek_fffM2qbwuhGNkCdZZsmfyLpdXjoOPA4xPaXXP8v&nome=guia-09-animacao-12)
+
 ![O boneco anda balançando a perna e o corpo enquanto o braço dá o golpe com a espada](img/07_mix.gif)
 
 Repare:
@@ -583,6 +607,8 @@ anim mira_cima frames=1
 key 0 braco=0,0,-50 cabeca=0,0,-12 corpo=0,0
 anim mira blend=mira_baixo,mira_cima
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=dZDBbsMgEETvfMVKvhJpwU5iR-JbqgVvWlQMCLtp8_dVbCdxpPY0Aoa3M-soXmgEfUDQiGDfTcV8Rj6ITIGnicHHT1Npq6muoaSvTKZq6Gh7hMyBTXXWriMEKgOZqqaamkYImyKDSyUnyP6SJtOhVC0u97aQS5CpcJzM1qQQZbeaHFl29JerQ3lEIQJducCYQk99EuMHZYappOgSODMHnaPXcMOtgBMcUbYISq2ipToiHNqbCA7B5_ExukO534NGcObW9IU2O0Twkefi4Mws30bh4lg6nmCpBKqdm90nDJTuL-0WrzefhaDoBxh8oTdL_ifBudDAo1Hik6-AyxoNSpQNrpnnk8Jl8wZls2E4P9D_iN3-hbFT-gHBJwRs4NibZyb5QP8C&nome=guia-09-animacao-13)
 
 ![Nove quadros do soldado: no primeiro, a arma aponta para baixo; no último, para cima; nos do meio, ela sobe aos poucos](img/09_blend.png)
 
@@ -684,6 +710,8 @@ event 34 acende
 event 48 seta
 event 62 estrela
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=hVRLbtswEN3rFON4Kxj8mZYCcNWTjKiRLVgWFYpOmh6nV-gRcrGCFBV_UKDQhsN5bz5vRrQ4vuMMqmIgDgyao9nyTqBSxYQDhUDQj2ez5YorbmHoRzIKcMIjtmi2utHdoQW0NKPZdl0rVQuBfgZntp2ijjTMFJKrwr0tiuiD0Ifr4EAoVu4FvPxwFwcjzpbgekHoW-rxBeb-FxnJoHFDCzj0x9FYGgN5sCZlKIotIAxfvy8TtljCGMkWL9givF0J5q8_sVBPlmB08HbF1jvguhjwkzwMmHhF40ZKBkz9uwuGS1YKxoqjx7anMcAJBwfRwAGik8sKKgWvkPut2XpirKBh6KeZoPH9cHL3eGtSoJjOxHQ36HVobkipS8XAmixxUj-qfkf0ZAN4N1sEznXJDwpEVQoF3sQ02xqRYfsvZlIsDgQIstBZja4fcSjm4N2ZIHi0Dj6MBmsSOuBE3rCdLBm8Aq9EyZUGIXXJWQWi1iXnFUgZ76tiPuFEMLkx4BrgFaSqSq7FBqQQJddsAzLSZbX5FiLVA7KKLWmQqReFNWvr715ybJqDpyFGX3fuu9lT37Y0xoQxjowJ68OSWYlcgmKy5BXfgOKyFDxiIriWG5D7Ot_oesFIpXLhh306FAWO_QWwIR-uHqHzeKHZHAR002y4ADdaKs70CSxv-q71-GHYunK7-eSimQa_u4162Zmdm9D24dOwZQ4rOem5UpNUd0jCmVL_6HPmmMuwMn_pkuuHevhjPXzFPDKX0A3ac_KLBz8vF5b8fzMLTt1w8cl4RuVo-rHz5-ZUde_n98rwZ2USYS-erldY2iaz_AcRqMWDI69ZQe_xHVinmU2uYXJTNqSKb-DYUrZVlX6zbGmxbuxf&nome=guia-09-animacao-14)
 
 ![Num fundo azul-escuro, o título "Como nasce uma ideia" é digitado; uma lâmpada cresce passando um pouco do tamanho e volta, acende amarela com um halo; uma seta laranja se desenha até uma bola azul, e a bola vira uma estrela amarela](img/09_abertura.gif)
 

@@ -10,7 +10,13 @@
 
      npm run docs                       gera todas as imagens
      node docs/guia/gerar.js formas     só os capítulos cujo nome contém "formas"
+     node docs/guia/gerar.js --links    só escreve os links "Abrir na página" (sem fazer as imagens)
      node docs/guia/gerar.js --check    só confere que os exemplos rodam sem erro nem aviso a mais (vai no npm test)
+
+   Depois de cada bloco, um link "✎ Abrir na página" leva o código (e os arquivos <!-- arquivo --> que ele usa) para a
+   página do Weasel (docs/guia/links.js e js/guia-link.js). O npm run docs escreve os links; o --check confere que cada
+   um abre o código do seu bloco. Um bloco que usa um arquivo que a página não tem (uma imagem, um .weasel fora dos
+   exemplos do menu) fica sem link.
 
    Nos dois casos, também roda as conferências do conferir.js: a referência tem todo comando e toda opção do código,
    as funções e a linha de comando estão completas, e os links entre os capítulos levam a títulos que existem.
@@ -24,6 +30,9 @@ const { lookWarnings } = require('../../cli/avisos');
 const { spawnSync } = require('child_process');
 const { W } = require('../../cli/runtime');
 const { makeMediaResolver } = require('../../cli/media');
+const links = require('./links');
+const HAS = links.pageHas();
+let noLink = 0, linked = 0;
 
 const GUIA = __dirname;
 const ROOT = path.join(GUIA, '..', '..');
@@ -32,6 +41,7 @@ const CLI = path.join(ROOT, 'cli', 'weasel.js');
 
 const args = process.argv.slice(2);
 const CHECK = args.includes('--check');
+const LINKS_ONLY = args.includes('--links'); // só escreve os links, sem fazer as imagens de novo
 const only = args.filter((a) => !a.startsWith('--'));
 
 // ---------- a página dos atalhos (24-atalhos.md), escrita a partir de js/keys.js ----------
@@ -102,15 +112,31 @@ const workDir = (virt) => {
 };
 for (const f of files) {
   const virt = new Map();
+  const chapterLinks = [];
+  let k = 0;
   for (const b of blocks(path.join(GUIA, f))) {
     checked++;
+    k++;
+    // o link do bloco leva só os arquivos de antes dele (um <!-- arquivo --> é o próprio bloco, que vai como o código)
+    const before = new Map(virt);
+    const own = b.jobs.find((j) => j.kind === 'arquivo');
     for (const j of b.jobs) if (j.kind === 'arquivo') virt.set(j.rest.trim(), b.code);
     const fromEx = resolver(EX);
-    const po = { file: 'guia.weasel', resolve: (name, from) => (virt.has(name) ? virt.get(name) : fromEx(name, from)), media: makeMediaResolver(() => EX) };
+    // os nomes que o bloco pede ao ser lido: eles dizem se o link precisa levar arquivos, ou se não dá para ter link
+    const asked = { files: [], media: [] };
+    const mediaEx = makeMediaResolver(() => EX);
+    const po = {
+      file: 'guia.weasel',
+      resolve: (name, from) => { if (!asked.files.includes(name)) asked.files.push(name); return virt.has(name) ? virt.get(name) : fromEx(name, from); },
+      media: (name, from) => { if (!asked.media.includes(name)) asked.media.push(name); return mediaEx(name, from); },
+    };
     const model = W.lang.parse(b.code, po);
     // os avisos da linguagem e os do --check (o que não aparece); um aviso de propósito leva <!-- aviso: texto -->
     const warns = [...model.errors];
     if (!model.errors.some((e) => e.level === 'error')) warns.push(...lookWarnings(model, b.code, (variant) => W.lang.parse(b.code, Object.assign({}, po, { variant }))));
+    const lk = links.linkFor(b.code, own ? own.rest.trim().replace(/\.weasel$/, '') : `guia-${f.replace(/\.md$/, '')}-${k}`, asked, before, HAS);
+    chapterLinks.push(lk.url ? lk : null);
+    if (lk.url) linked++; else noLink++;
     for (const p of expectedWarnings(warns, b.jobs)) {
       bad++;
       console.log(`${f}:${p.line === null ? b.line : b.line + p.line}: ${p.msg}`);
@@ -121,10 +147,19 @@ for (const f of files) {
       if (!out) { bad++; console.log(`${f}:${b.line}: gerar sem o nome da imagem`); continue; }
       used.add(path.normalize(out));
       if (!b.text.includes(`(${out})`)) console.log(`${f}:${b.line}: aviso: a imagem ${out} não aparece no texto`);
-      if (CHECK) continue;
+      if (CHECK || LINKS_ONLY) continue;
       const r = spawnSync(process.execPath, [CLI, '-', '-o', path.join(GUIA, out), '--quiet', ...opts], { cwd: workDir(virt), input: b.code, encoding: 'utf8' });
       if (r.status !== 0) { bad++; console.log(`${f}:${b.line}: ${out} falhou\n${r.stderr || r.stdout}`); } else made++;
     }
+  }
+  // os links "Abrir na página": o --check confere, o npm run docs escreve
+  const file = path.join(GUIA, f), text = fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
+  if (CHECK) {
+    const bl = blocks(file);
+    for (const p of links.checkLinks(text, chapterLinks)) { bad++; console.log(`${f}:${bl[p.i].line}: ${p.msg}`); }
+  } else {
+    const next = links.applyLinks(text, chapterLinks);
+    if (next !== text) fs.writeFileSync(file, next);
   }
 }
 // imagens que nenhum bloco gera mais (o .json de uma sprite sheet vem junto com o .png dela)
@@ -135,5 +170,6 @@ if (!only.length && fs.existsSync(path.join(GUIA, 'img'))) {
   }
 }
 if (tmp) fs.rmSync(tmp, { recursive: true, force: true });
+console.log(`guia: ${linked} links "Abrir na página", ${noLink} blocos sem link (usam um arquivo que a página não tem)`);
 console.log(CHECK ? `guia: ${checked} exemplos conferidos, ${bad} problema(s)` : `guia: ${made} imagens, ${checked} exemplos, ${bad} problema(s)`);
 process.exit(bad ? 1 : 0);

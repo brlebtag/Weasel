@@ -1,6 +1,6 @@
 # Abrir o exemplo do guia na página, com um clique
 
-**Situação:** ideia de 11/12/2026, vinda do Ferret. Lá, cada exemplo do guia ganhou um link "▶ Tocar na página" (Ferret 0.36.0, `tools/figuras.js` e `js/musicas.js`). O usuário perguntou se o Weasel podia ter o mesmo. Espera o "pode fazer".
+**Situação:** feito em 11/12/2026, na versão 1.148.0, com os caminhos 2 e 3 juntos. Veja "Como ficou" no fim.
 
 ## O que falta hoje
 
@@ -91,3 +91,15 @@ Medido com os blocos do `docs/guia/blocos.js` e o link comprimido como no plano 
 - **Com os caminhos 2 e 3 juntos, 503 dos 510 blocos ganham o link.** Pondo o chefe no `js/examples.js`, sobram só os 2 com imagem.
 - A página não usa o `#` do endereço para nada hoje: o `#codigo=` não briga com nada.
 - O Ferret 0.36.0 ainda não está comitado (os capítulos do guia dele estão mudados no disco).
+
+## Como ficou (1.148.0)
+
+As decisões: o texto "✎ Abrir na página"; os caminhos 2 e 3 juntos, já na primeira versão, como a medida pediu; no modo pasta, o link só avisa, como no Ferret. O Ferret 0.36.0 ainda não estava publicado: o Weasel copiou o jeito dele (o mesmo `#codigo=…&nome=…`, as mesmas mensagens e o mesmo `(2)`) sem esperar.
+
+- **A regra** mora em `js/guia-link.js`, sem a página: ler o endereço, abrir o código, escolher o nome. O teste `_guialink` confere tudo no Node (o `DecompressionStream` do Node é o mesmo do navegador).
+- **Os arquivos de fora:** os do guia (`<!-- arquivo -->`) vão no próprio link, num `&junto=` (um JSON comprimido com o nome e o texto de cada um). Os de `exemplos/` que a página já tem (o cavaleiro, a coruja…), e os sons deles, a página traz, como o Arquivo › Exemplos (com os `deps` de cada exemplo). Nenhum arquivo seu é trocado: um que você já tem fica como está.
+- **O nome:** `guia-<capítulo>-<n>`, onde n conta os blocos do capítulo. Um bloco `<!-- arquivo: rosto.weasel -->` abre com o próprio nome (`rosto.weasel`), para o `include` dos blocos de baixo achá-lo.
+- **Os números:** 503 dos 510 blocos ganharam o link. Os 7 sem link usam o `chefe.weasel` (5 blocos; ele está em `exemplos/`, mas não no menu de exemplos), o `logo_tracado.weasel` e imagens. O chefe ficou fora do menu: pô-lo lá muda o Arquivo › Exemplos, e isso pede um "pode fazer" próprio.
+- **O `gerar.js`** descobre o que cada bloco usa pelo que ele pede ao ser lido (o `include`, o `actor` e os sons), e não por um palpite no texto. O `npm run docs` escreve os links; o `node docs/guia/gerar.js --links` escreve só os links, sem fazer as imagens de novo; o `--check` (no `npm test`) confere que cada link abre o código do seu bloco, comparando o texto aberto.
+- **Conferido no navegador do Claude**, com links do guia trocados para a página local: um bloco simples; o mesmo link de novo (só mostra); o exemplo mudado (o link entra como `(2)`); um bloco com `&junto=` (o `pecas.weasel` veio junto); um filme com a coruja (a coruja e a fala vieram do menu de exemplos, sem erros); e um link quebrado (a mensagem em português).
+- **O tamanho:** os links somam uns 230 mil caracteres aos capítulos, uma linha depois de cada bloco.

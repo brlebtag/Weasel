@@ -32,6 +32,8 @@ canvas 300 200 bg=#f4efe6
 ellipse bola 150,100 60 c=#ff6b4a
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=S07MK0ssVjA2MFAwMjBQSEq3VU4zSU1LNeNKzcnJLChOVUjKz0lUMDQ10DE0MFAwM1BItlVOSzNLMkkEAA&nome=guia-02-formas-1)
+
 ![Um círculo laranja no meio de um fundo bege](img/02_circulo.png)
 
 - `bola` é o nome.
@@ -47,6 +49,8 @@ ellipse circulo 80,100 54 c=#ff6b4a
 ellipse deitada 220,100 64,38 c=#4a90d9
 ellipse girada 360,100 64,30 rot=30 c=#6cbb3c
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=Rco7CsMwDADQPacQZM2g2KpIBh9GluVgME1xPucvppC--am8bzmACMEhQtzCmMmy8WC1ls9hoKXpVXdYcJoR4UWgYcyZI8lzkpVTkoBzv8Q0-aU_khXT-ryttN48_xtC28_gsW_WGL1-AQ&nome=guia-02-formas-2)
 
 ![Um círculo laranja, uma elipse azul deitada e uma elipse verde girada](img/02_elipses.png)
 
@@ -80,6 +84,8 @@ rect girado 330,60 80,80 rot=20 c=#4a90d9
 ellipse canto 30,50 5 c=#c44536
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=Vc4xDoMwEETRnlOsROtiDMaBgsMstiGWwEuMk_NHgaRIPU9f4zi9-CBjQA1A0zLWswlzsFUOrtDjyT6zF2qhOpAGlAbIjfU8TwAu5TgXFtI3KAvSDVT_NXYyfJklXp32NP1JspSxOaXhAX6oahLaJZWY7kIbZ8ck5DiV3wEvtOe4hZilCusa9yP87d0n5ozpWvsG&nome=guia-02-formas-3)
+
 ![Um quadrado amarelo com um pontinho vermelho no canto de cima, à esquerda, um retângulo laranja deitado e um quadrado azul girado](img/02_retangulos.png)
 
 - `30,50` é o **canto de cima, à esquerda** (o pontinho vermelho), e não o centro.
@@ -100,6 +106,8 @@ rect r10 135,30 100,60 r=10 c=#ffb000
 rect r30 250,30 100,60 r=30 c=#ffb000
 rect r99 365,30 100,60 r=99 c=#ffb000
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=ZcwxDoAgEETR3lNMYksxyyKRgsMIYe0s0Hh-GxM11v_l12U7lx1hJsQTZc2jhWYtDr3VA53wdEoI6SJR82hWSN5ZCNHpBXqWv1LCT_wo_auUoPH7SulRFw&nome=guia-02-formas-4)
 
 ![Quatro retângulos amarelos: de cantos vivos, de cantos pouco redondos, e dois iguais em forma de cápsula](img/02_cantos.png)
 
@@ -136,6 +144,8 @@ rect b 145,30 110,60 r=16 corner=notch c=#ffb000 ink=3
 rect c 270,30 110,60 r=16 corner=chamfer c=#ffb000 ink=3
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=dcsxDsIwDAXQnVN8qWuH7zSEyYdJLJsiRCqFivMzsFHY37PaX_WJTEIS0a46RfbwchpuOyoS54UQ4VyIoVJgOkU0krj1uy4f2CD5fJDb6D60b7utv5shXfin2Vof4eM7vgE&nome=guia-02-formas-5)
+
 ![Três retângulos amarelos com contorno: de cantos redondos, de cantos mordidos para dentro e de cantos cortados em diagonal](img/02_corner.png)
 
 - `corner=round` (o de sempre): o canto redondo, para fora.
@@ -159,6 +169,8 @@ line serra w=3 c=#4a90d9 : 20,90 80,40 140,90 200,40 260,90
 line esquina w=6 c=#c44536 : 290,40 420,40 420,110
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=LY1BCsMwDATvfYUg1xxkWxV1wI9RHaUJBJfEtP1-kZ3TMuyOlKV8pQIRgmOE5ysNC-mifNu3opBXecMvBZjA4-gCAvXsddXzlNbnNJBEnGNfRoQHjnaUGnhs5Nmou1qPz1bMZrMz0T2w2bFN7c8VzuEf&nome=guia-02-formas-6)
+
 ![Uma linha preta de chão, uma linha azul em zigue-zague e uma linha vermelha grossa que vira a esquina](img/02_linhas.png)
 
 - `chao` tem dois pontos: é uma reta só, de `20,130` a `420,130`.
@@ -181,6 +193,8 @@ line l3 w=3 dash=20,6 : 20,120 300,120
 line l4 w=3 dash=2,6 : 20,165 300,165
 line l5 w=3 dash=16,5,3,5 : 20,210 300,210
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=Tc1NCoNADIbhfU8R6DaL_EwiFOYwox21IG6E9vqiUesqi-_hTVfmb1lAhUASQTvkZ59qX_0xfeYKE8MvK7xACJVAaTvHJPv0LsuYmYI0tpPGDqJ_IoQeiCVCLGcp3dilPFrsZ8xu_xwNFS2ocASFaQU&nome=guia-02-formas-7)
 
 ![Cinco linhas: uma contínua, uma de traços e vãos iguais, uma de traços longos, uma pontilhada e uma de traço e ponto](img/02_tracejado.png)
 
@@ -238,6 +252,8 @@ ellipse c3 360,170 4 c=#c44536
 ellipse c4 310,100 4 c=#c44536
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=fZDBbsMgEETv_oqxfM1hga3dWMrHLBjSSG6wStTvr7DB7QH1OPsYZnecPL8lgZmgiWDvtyGwD37s0odsHusjRbjbwHKl5YoZ73QxBGXoooiyUhPhUMXi5PmKKZtCsESEGVpnVw897Q_7faAm6qHKpHjv8SXZOTprjcMMMx5OVkdg1nviobtuQEzY4h655PBFEOLXp3R-XR9b8hBVlub8s2N-M-Mv1OctTWzqiU3K-MdrVbm7TXVto41N7aiNuTbXxE6V4tpUn3U2sTlbbmKu5f_FPw&nome=guia-02-formas-8)
+
 ![Os mesmos quatro pontos viram um círculo azul (todos lisos), um losango amarelo (todos com !) e uma gota verde (só o de cima com !)](img/02_pontos.png)
 
 1. **Todos lisos:** vira um círculo.
@@ -259,6 +275,8 @@ shape s0 smooth=0 c=#ff6b4a : 80,30 130,80 110,150 50,150 30,80
 shape s1 smooth=1 c=#ffb000 : 220,30 270,80 250,150 190,150 170,80
 shape s2 smooth=2 c=#6cbb3c : 360,30 410,80 390,150 330,150 310,80
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=TcxBCsMgFIThfU8xkK2LeT5j0kAOo6LNpk3B0vOXGANdDQz8Xwqvb6hwjpCZiI91KC6X7G91C--MStTnvn-2lUjrUIqPLmDBTKOEKM1MiNDISIzntPPq5erl7CNJLLC2AXZqgO2l3PtO_4S9CHsQPsWoCQvUN8JJI7Snqn3b_QM&nome=guia-02-formas-9)
 
 ![O mesmo pentágono três vezes: pontudo, arredondado e bem estufado](img/02_smooth.png)
 
@@ -294,6 +312,8 @@ stroke onda w=8 c=#4a90d9 : 30,60 130,30 230,70 330,30 410,50
 stroke raio w=8 c=#ffb000 : 30,170 110,110! 170,160! 250,100! 330,150! 410,100
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=NcxNCoMwGAbhfU_xBrdZzGei1kIOE39SSkFBS3v9guJyFs-MefnmXTGiGjQ8U1XiXOb2tn-29T1rXaasX7prTFXMPVOvhwK-RRbwAdUB36FwVjR8w6W3_FovXcoAnNo6ZIY3w8k6vLU41Q3ewB0va3DHzeAP&nome=guia-02-formas-10)
+
 ![Uma onda azul lisa e um zigue-zague amarelo de linhas retas](img/02_tracos.png)
 
 - `w=` é a grossura do traço, em pixels. Sem `w=`, 4.
@@ -316,6 +336,8 @@ line e1 w=2 c=#4a90d9 dash=4,4 : 100,10 100,190
 line e2 w=2 c=#4a90d9 dash=4,4 : 300,10 300,190
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=dc9BDoIwEAXQPaf4CVsWAzYkmPQwY1ukESh2ih7JxGt4MaMgunH1N-_nzxgeLyxQRKiIcDjqvFWudXUmKYaTQ3Q2jJZx1ZXCHiVRoQi7d3xNWoHhSR_mlFZZ0kJL2ux5ZhvZ_ng5zxzdp1GvjZqyHCzo_dix4PK4D7BuCl4KTBwZrTccMYUI4weGDYIU-XELkvV-dHDlawJG54obsg0sS6dVobbblmho9dV_v_ywRENP&nome=guia-02-formas-11)
+
 ![Três traços grossos entre duas linhas tracejadas: o de cima e o de baixo passam das linhas; o do meio termina exatamente nelas](img/02_pontas.png)
 
 - `cap=round` (o padrão): a ponta é redonda e passa do ponto metade da grossura (aqui, 12).
@@ -336,6 +358,8 @@ stroke t10 w=14 taper=1,0 : 30,95 140,85 260,105 330,95
 stroke t03 w=14 taper=0,0.3 : 30,150 140,140 260,160 330,150
 stroke t11 w=14 taper=1,1 : 30,205 140,195 260,215 330,205
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=Vc1BCgIxEETRvadocBukKkkHI-QwUTIuBJWZoNcfSIuO26I-71Lvr7pISBCvkPO17KfYppZ2S58ftyYdkHdhlJMEuAhhhAsQn-AUEsb4PfNz7vXZ5kIHy7KO7KgjI3R0WX9I2HZwOAQrqSYyGslkJnWD8h-lpR6mMhvraayHrg&nome=guia-02-formas-12)
 
 ![Quatro traços ondulados: um de grossura igual, um que começa fino e engrossa até o fim, um que só afina no último pedaço e um fino nas duas pontas](img/02_taper.png)
 
@@ -388,6 +412,8 @@ ellipse p1 240,50 5 c=#c44536
 ellipse p2 400,50 5 c=#c44536
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=Tc5BCoNADAXQvaf44NZFHEcrgoeJYyzSwZFxWne9S1el5_BiRbHaVUj-C4nh4cETtCYoIjTXOu60dFJEU_DuJuB7cJjrAhUyStILIVWU5ASVbu3hrOHdqR1mG3yWlBD0rmMw2C5vrtAKSsLInhH88prAYfkcI0bnZQiC1mF0Q3CR7QdB49k4mDo2WudZgblW60W9vaRpLZFY24-TYEx_QX5unKna_X_6BQ&nome=guia-02-formas-13)
+
 ![À esquerda, um morro de topo redondo; à direita, o mesmo morro com uma alça vermelha deitada no topo, que deixa o alto largo e achatado](img/02_alca.png)
 
 A alça `~80,0` faz a curva passar pelo topo indo reto para a direita, e o morro fica com o alto largo.
@@ -404,6 +430,8 @@ line la c=#c44536 w=2 : 60,50 100,50
 line lb c=#c44536 w=2 : 190,50 290,50
 line lc c=#c44536 w=2 : 310,50 490,50
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=Zc7BCoMwEIThu08x4DWH3WSTqpCHiSGWUrFQS7357CUxhRavw_fDxLC8wwpLBO4I49W3k6QpuWZ9PR_3hIDNWwzQpNgROlKWdk2KwFKmLxwr5MshtRRqMzX8R2OlxhxUqNA-UznyZr4tCXNA9G0UscZh8xoDXKbgUlQ0nhD3Ren-R8WTyq8sQYr6AA&nome=guia-02-formas-14)
 
 ![Três morros com uma alça vermelha deitada no topo: com a alça curta o topo é quase pontudo, com a média fica redondo e com a longa fica achatado como um n](img/02_alca_tamanho.png)
 
@@ -434,6 +462,8 @@ shape coracao c=#e05050 : 320,170! 270,95~0,-40 320,80~15,40~15,-40 370,95~0,40
 line l1 c=#c44536 w=2 : 90,50 210,50
 line l2 c=#c44536 w=2 : 305,40 320,80 335,40
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=ZY5LbsMwDET3PsUU3qrA6OfUAXwYVVHSoK5pWEay82W6yEF8sUJCusqGBIeP4IthuoUM5whD4vMytGeXzqlr8rrId8J4zYL70OEIS6UPhDZUnpul4tZTEUbXRZO_wpwQZQkxCOLQJnp6lktTiTeYA1XvN6p3x5p-cNNeuVpr9g84Ni1CRhj3R8g4CVaZpfQfWRZBwilglmkNJStP98f-K814nRJGXd5H57ztcB8MjuiLdFX1fELmBbIsLk8xWFumPw&nome=guia-02-formas-15)
 
 ![À esquerda, um morro que sobe depressa e desce devagar; à direita, um coração vermelho com as duas alças da ponta de cima desenhadas](img/02_alca_quebrada.png)
 
@@ -467,6 +497,8 @@ ellipse a2 220,110 4 c=#4a90d9
 ellipse a3 220,170 4 c=#4a90d9
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=bY9BasMwEEX3PsUn3mYhO0qKCzrMRBrbU1TJ8YhieqRcIxcriakTSlcD__8HbzylL1JYa9Aag_Pg6t5yz6eqBiFKGgllJs8fFAgTqRImjhkLQlaU-XZVFF5K1ipKYrAsGd7VljoTOgTS0dm9xTva1uwbs57OVHcIrJdHcDTYUZQhuch92UHlm11r19EnS16xZpt5ToXnbYjXFOccw4oGmVfybSNnGcbyF3yEkEJR_N3eW3s8nCqOUSZlUPNraZ-_Pdt2s_u3PmwKL_UP&nome=guia-02-formas-16)
+
 ![Três textos na mesma linha vertical azul: um começa nela, um fica centrado nela e um, vermelho e inclinado, termina nela](img/02_texto.png)
 
 - `x,y` é o **ponto de apoio** (os pontos azuis). As letras "sentam" na altura `y`.
@@ -489,6 +521,8 @@ text s2 110,205 "size=24" size=24
 text s3 250,205 "size=40" size=40
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=Xc47DsIwEATQnlOMTAMSSPbaiZQiFQUddzCwjtzEyA4fcR2OwsWQwUGBdufNag62v9gEU0uQlth37dwZdlzPBr4NcAokV6aCSLZP68TROywCTvYYn4-wFEj-zi2NnDJvJMSWQ-y8_eZwoR_aci1YZ6x0BbEJ5-g5YsfXv8ZP9Oml9yaSeVSmikpHUQEEpaaCzPjVFKFB1VQYWYSRLw&nome=guia-02-formas-17)
+
 ![Três linhas de texto em fontes diferentes, uma simples, uma com serifa e uma de máquina de escrever, e embaixo o mesmo texto em três tamanhos](img/02_fontes.png)
 
 - `font=` escolhe a fonte pelo nome. Um nome com espaço vai entre aspas: `font="Courier New"`. Sem `font=`, a fonte é `sans-serif`, a simples do sistema.
@@ -509,6 +543,8 @@ text desce 260,60 "rot=20" size=30 bold rot=20 c=#c44536
 ellipse p1 60,130 4 c=#2b2a33
 ellipse p2 260,60 4 c=#2b2a33
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=bc1BCoMwEIXhvad46NbCJBlDXeQwSRyLEBppgpSevkiVdtHt_Hxvor9vvoCZoK6EcHPdzDKLbao8K0oOAku9MoT2kau7qKFFWV7iDCHkNOG4IrqO_UjT-JGTlCjQlnp7UE1_pKYdRubB2EZSWtYiWNX5k_eqg_bGfKs-Z3_qGw&nome=guia-02-formas-18)
 
 ![Um texto azul inclinado para cima e um vermelho inclinado para baixo, cada um girando em volta de um pontinho escuro](img/02_texto_giro.png)
 
@@ -682,6 +718,8 @@ rect caixa 140,25 100,100 c=pele ink=3 rough=1.5,10
 ellipse bola 320,75 50 c=pele ink=3 rough=3,20
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=bYxLDoJAEAX3c4pH2E5M93xETOYwzaT5xAkQQOPxjbpl-VJVL8v8kh2BCBwJ3ZDqPmivV7NK0eNQTPMj1SzcsMOqRVOtt9y2YvZRVsWyaRkFOX3ZT_bYlucwJmc54A5Plj1VaMg6qsD832bTfCDL9BZwIOsimMgy0dkXX6JlMlrKtO6KbikC78g2EfE08NbRBw&nome=guia-02-formas-22)
+
 ![Um triângulo, um quadrado e um círculo bege com o contorno tremido, como desenhados à mão](img/02_rough.png)
 
 - `rough=força,tamanho`: quanto a borda sai do lugar, em pixels, e o tamanho de cada onda, em pixels (se não escrever, 12). `rough=2,14` é um tremido leve, de ondas longas.
@@ -766,6 +804,8 @@ text sobrenome 312,236 "da Doninha" size=24 font=Georgia italic align=center c=#
 rect etiqueta 318,272 104,36 r=8 rot=-6 c=#e76f51
 text aberto 370,297 "aberto!" size=18 bold align=center rot=-6 c=#fff3d6
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=hVVLctw2FNzPKVrSRqqCXAAIYsip4ipK5RyPIDhDhyTGAMZxeeHDZOOytznCXCwFkJqxrDhasfjYr7vxPqCh-SMFqIqjUBztvrmTWumy2Gzu4HD0du9gQTDOd4T700QYh9mis4j-_D3g6ObowsMmRxeUae5s3VWk8VdTYAfBOROSQyrOFEdR5deNHcfhGOwqsn7cpmzq2rLtkgXCcSRDOyTh4KbWE2wwp_QAYaLODp5wdB5mmIjBuAmGkiV427m5c2HjrYnPyVozITUKzZmoOHwjVVIUXaEVX5BZEQkgqldAWxulKTszLsRkJHoy9j11xHCacHQn43AkT-jsHL1DR2hTXZ5LtGSZ5q7v-6JLRZLoKBwawZnGDlvFRCGhuL48ZaVSeH2IQi616dw8zAfagQKct-OBAj6ev0-gOdrAFhcEQ609fyX0gyF_qRU6O1K4dGHJ_x2CKyY0h8idqI3WSl1Ay4muoDqXpKyruv2J6Ami0m8RXUE_Et1dLe8Qzv-sI4ZxCC4sHabx_JUCZgcao8M9mQNF6twDbAp-ONnhk8O9DdHbIbqHTTjQ0WZWQ1c7aTZVyYSqvijJOERdMcnLHJTb6sujUIyjlimY92ElNiN5t3ues_ubB8zJH3UuLAYmOziG1pmDNakp4xAorCaeOS793yHJFtUNhJRMSr3oF_IGQldLIHnIiOxMfnkUkl03yI2H1BSpmKgrVCxXU7SiFfYF5gkizf8vMa0fVqaEKiHflavPvu9_Qj1lc79GzeSHz-tJFLYsY4pOtqLfhOjdnzbVh67RtAfvytSSomRSpS5wJku-cCh9A1GugTIDUkcC2mHvOhtA_TDTBIrnbwinafCYKU8OXeQyUrxURKSj9Q1nIilLzqTiqPViOhV9-zJdvpmuc7qq8sKW-mV68X_p20Vd1CrLS1G91ldvEuiFQFWQQmcHeXRnN1l0Dob687dNtJ_iEipEGm-O29_Sh1uE4bNtSo7ezbH5wzq_H9L9NXagcdjPjbFztP6HZmaq4Fpvr3yFxm1HeFrup5VUqpekQ6RxMK9odauk1MsFZ-Pw4WQjITofKW1W3rkdHLyN57_n_WlM_yeH5MJhP3ia8P6U9nK5zC8MRarmVuarq9DwTQXvYvOo882z1X0plqNQa310KFIx6y1ul_eb9RCi-o9iXImWlf4X&nome=guia-02-formas-23)
 
 ![Uma placa amarela de cantos redondos, pendurada num prego por uma corda, com uma costura tracejada, o rosto de uma doninha, o nome Café da Doninha e uma etiqueta laranja torta escrita aberto!](img/02_placa.png)
 

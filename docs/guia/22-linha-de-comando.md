@@ -304,6 +304,8 @@ ellipse brilho 24,13 12,4 c=#ffffff80
 text rotulo 48,25 "Jogar" size=12 align=center c=#14141c
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=PYxBDsIgFAX3PcVLu2VRfn8rXXABbwHktxIJGIrGeHpTF85idjPB5Zc7sC7gEX63A3naeO6qhAZfmitgxTBGTYRqFwQ7hNVdZoeY75ZOBzto1qxDJynFxyHwNaZbAbHSEzQpPrPthxm7Ju-GWtozFbBRNKO_lt3VHkf8iNUEl-KebZDcpOK__wI&nome=guia-22-linha-de-comando-1)
+
 ![Um botão dourado com a régua por cima: uma linha a cada 10 unidades, mais forte a cada 50, e os números em cima e à esquerda](img/22_regua.png)
 
 ```bash
@@ -1029,10 +1031,14 @@ repeat i 0..{pontas*2-1}
 end
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=lY5bSsUwGITfu4qBIvSWmp62ngsE1_Lb_keCMQlJPCKlq3Epbkza4waEeZiHmfkmB8cU2FD7yRTZXEAR3tlEsYFDIO3AcIguJNYO8efbwXBq4CkQHISInPaIEDcKX0jBTRT4PZvI3ijiJDe9vKr8OvCVnzLD6Y-gxh2geonIPCuZeTKcEkPbN5V31B27A9xHcCqfznQcKQvsmRI0ZNsu95XqILo1A9gY7SPDL3rFMsh6crHQVXeSj_egOMuyKvTDAc87t5LtMOKy-3JttkrU9h8VLH0dyM6Frrf_VSdlWfUrJrV9ztjOvw&nome=estrela)
+
 <!-- gerar: img/22_opcoes.png --vary pontas=4..7 --vary seed=0,1 -->
 ```weasel
 include "estrela.weasel"
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQSi0uKUrNSdQrT00sTs1RAgA&nome=guia-22-linha-de-comando-3&junto=lY9dasMwEISvMtgU_F85tpvEIHoRv2ztTRBVJSOpKcX4ND1KL1bs9KWPhX1Ylpn5ZpeIfXCsqfpg8qyjPorx99SDPGZrAvkCFo6UBcPCWxdYWfjvLwvNocBMjmBRlp7DLinLG7lPBGdHcvw2mJHMjTxOYpuXq4wvLV_4aTCawy9DdjtCNgKeeZJiMDNpDoGhzKuMa6qP9QH23VkZj2c6djQYxzNTgIKoquWekx3Keh0MwFqr2TPmRa1YWpGP1icqq0_i8a4szyLNEvVwwPOOzkTVduj3PV2LzeKV-YcFS5M7MlOi8u2FrBYizZoVo9xaD4bNFK0_)
 
 ![Uma folha com oito estrelas de pontinhos dourados: de 4 a 7 pontas nas colunas, e duas linhas com outro sorteio do tamanho dos pontinhos](img/22_opcoes.png)
 
@@ -1068,6 +1074,8 @@ shape suco c=liquido : 64,152 192,152 196,198 60,198
 rect rolha 96,20 64,30 r=8 c=#a0703a ink=line
 ellipse luz 86,170 10,22 rot=20 c=brilho opacity=0.7
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=PY9bbsMgEEX_vYpb-deKBmKTOBKLIXhcoxIP9SN9bKcf_eoqsrEKN81I6AjEnLlTIol3sntjN3M8QXD78TIyOsZ6cUhy-759SYWOZx4H1wn4At0YpPfCu_Hq5u2Wz_nZjjJykVzkZWGE8cWWyqtenxHDyFYRrqGbxJa-Z9MTYnhdQye2ZKrrxuE8hTiILfutimIeXGL0k5u9wNutedNmHU5QVFc1PUE1-sHWQJOpVEMbNRk09I_8mptac3fP62a-B8EJpq5Uo6FafaepVHuEoYxiYr9gkjg4tNmdv-8Jkz3C29LRgfbuEbDgGEOaGXH9xNFU6pCHV1pjksVqgrd_C0OS82H5sLQ7_AI&nome=guia-22-linha-de-comando-4)
 
 ![O ícone de uma poção vermelha em 128, 64, 32 e 16 pixels, numa linha de fundo claro e numa de fundo escuro; os de 64, 32 e 16 aparecem também ampliados, com os pixels quadrados](img/22_tamanhos.png)
 

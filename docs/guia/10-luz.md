@@ -45,6 +45,8 @@ light lampiao point 286,84 c=#ffb860 power=2.2 radius=300 glow=70
 light luar dir -0.4,-0.9 c=#9fb4ff power=0.2
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=dZLLbuQgEEX3_oqKvCUWL9M4ErvMh5QxdDOhjYVxovn7EXY_kpFmYyPqcavOxeL8iStISYFrCuPZtGzkTNJmwehKcRDmD9MyySSzEMPsjHyEFsxucqadtNWjhOLiBadk2pH2QiDkDU2rUeOgYElrcaYVKFBK-AxTTqb13nHUMAZ7SaYdRie0bZqIf1yG8xawfibXVFVYwprgDSjhgtdx6_-ea90G2xxDaVyMYVkdxA1BDJRIBZyCNa1znnsP7hqKaUc7ce8Je9bP2GRnSx35m4TUYE3ebjGLK4KghDEOrKeE7Z0PBjulOmezXnBxdxRgzf10T4A3YJowpl6A0Z70-gXYwPeLQ-Y3zi4i9JowSUEoIlRdwPuJn_DZ5tjE-1ErSminj-Il5YLAqoLSIDRRshYrlCiexffctTjgmpOBw6FmzXH5MzHiXFyeEfiJk1N9KIQryKa23p38z1SsezhULQ7zJVWIxVQvCe16Im-4bMpLhbW_hO-oROW8byIJGxQIras7LyCYuh04rZGH8yle0i8QkhE2aJCkwgvzx4_4OwjF_4k3eB2Dm0vF1WulkMKSvlw2tOubGM6XyuG6BEywpDAX4FoRLQ9r6rq3dN5xyDiFbTWCUjjH9GVO9N5hwwxTyPBKO0leaTfU-sGP0vuHHP8L&nome=guia-10-luz-1)
+
 <details>
 <summary>Código da versão sem luz</summary>
 
@@ -71,6 +73,8 @@ shape corpo c=bicho ink=line : 350,168 384,196 388,232! 316,232! 320,196
 ellipse olhoE 341,198 4,6 c=ink
 ellipse olhoD 362,198 4,6 c=ink
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=ZZFBjtswDEX3PgUDbbUQJVmRB9CuPQgt07U7gmTIzgC9fSEnmTTojuD_IPk-I-Uv2sFaBdorGH8FgaNGq7qNEh8Hw5o_g0CLFiOkNXOw39JGlScOYvLRjxYOTgtNJYhR9cYQ1BsF4cnT4GAr-8FBGDJkLXytUy1BzDNr8jCucSlBDCMbH7su0R-uEPnWcUrrtjOkG4EZlLQOtIIYBPOs5_llzdRVjkfbCEpqoxuQtB5iqLeHFmknMEoiasBeSTxH3RFOyAbX7Qtt_CSBGJ7V0wAfgF4iugug6mXvL4CDPhv3Nb8pcyLovUSrwDhpXLt4nid9pdee07uVehBgG-g8GC-dbV5Hlsz_3v1g0F7LQcN9eAz35rsxUT64ZgJ91fLa3iq1gxra6DP3l_-RX8t_zUt5wMdSt4Z-vuVfcNNSOw-1EgcHxvuW9QUMukehVVO-H1fSUn6CsShx8GBli2LNn2_6DzBOv-t_AQ&nome=guia-10-luz-2)
 
 </details>
 
@@ -120,6 +124,8 @@ ellipse olhoE 174,100 3,5 c=ink
 ellipse olhoD 192,100 3,5 c=ink
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=VY9BbsMgEEX3PsWvsiXVDMYOieRde5AxGcWorrGMU7W3r3DSVNkA0nv8-RNk-pIM6wjcUjXLqOuqiNNHt2PHjgPGOGlXV9UoP7rgco1SjrNWBWCOOeEEMmx9iSn3nxt0kiUm5EHO2lG1aFgR9Iq9JbO3BOvJsPMI3e4YgtdwUy6LfMombaGeTEvFOYS-buSRnmKWjCB57UoLQ6-tsfchEr8F1hrv4JxxrnxXEmpo261Ur3Qc45wVfRoFTM4wE3hro74hJ_9qHmRW9DEMaSvba-3DA-ME9tYcLCw7w0Sw7Ev3F7Br74-GCnkMTeOQ3sGHm1-bBqGL08cTfwMf7TP_BQ&nome=praca)
+
 ![Uma pracinha de dia: céu azul, grama verde, uma caixa laranja, uma bola vermelha e um bichinho verde](img/08_praca.png)
 
 Vários exemplos a seguir começam com `include "praca.weasel"`: o arquivo inteiro entra naquela linha ([capítulo 6](06-componentes.md#vários-arquivos-include)), e o exemplo só acrescenta a luz embaixo.
@@ -144,11 +150,15 @@ include "praca.weasel"
 ambient power=1
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQKihKTE7UK09NLE7NUeJKzE3KTM0rUSjIL08tsjUEAA&nome=guia-10-luz-4&junto=VY_LboMwEEV_ZUq2TjRjDHGQ2LV_wWZwRsGKaxAmfajqv1emaZNsbEv3-D6-imlmx7t34SShaArH8Y0TaINANXZx4iDLIuDjud2QIUMOgo_Sll3sYuBPmeF08ZyPo3QxazD5NEIDqEjbbJXvG-4k8uxHSAMfpcUuzuIWcHKBrUa11QjaoiJjwbWbg3NW3JU5zfzKK7UaW1Q1Zmjv-rLiu4TRJ07gOC1t7qJwVyv9F8T-g0FrZQ0Yo4zJDoKMFa4r84IuSgh-SgL9GBgIjSJCoLWS2AoN37Fp4Emg924Y18q9lNb969AAWa32GjQZRYigyeYBT0Cmvj4qzMotdgzD-AK0__1Qqgpc6-P5EXgGOuhHoPj-AQ)
+
 <!-- gerar: img/08_amb_padrao.png -->
 ```weasel
 include "praca.weasel"
 ambient
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQKihKTE7UK09NLE7NUeJKzE3KTM0rAQA&nome=guia-10-luz-5&junto=VY_LboMwEEV_ZUq2TjRjDHGQ2LV_wWZwRsGKaxAmfajqv1emaZNsbEv3-D6-imlmx7t34SShaArH8Y0TaINANXZx4iDLIuDjud2QIUMOgo_Sll3sYuBPmeF08ZyPo3QxazD5NEIDqEjbbJXvG-4k8uxHSAMfpcUuzuIWcHKBrUa11QjaoiJjwbWbg3NW3JU5zfzKK7UaW1Q1Zmjv-rLiu4TRJ07gOC1t7qJwVyv9F8T-g0FrZQ0Yo4zJDoKMFa4r84IuSgh-SgL9GBgIjSJCoLWS2AoN37Fp4Emg924Y18q9lNb969AAWa32GjQZRYigyeYBT0Cmvj4qzMotdgzD-AK0__1Qqgpc6-P5EXgGOuhHoPj-AQ)
 
 <!-- gerar: img/08_amb_noite.png -->
 ```weasel
@@ -156,11 +166,15 @@ include "praca.weasel"
 ambient c=#6070c0 power=0.8
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQKihKTE7UK09NLE7NUeJKzE3KTM0rUUi2VTYzMDdINlAoyC9PLbI10LMAAA&nome=guia-10-luz-6&junto=VY_LboMwEEV_ZUq2TjRjDHGQ2LV_wWZwRsGKaxAmfajqv1emaZNsbEv3-D6-imlmx7t34SShaArH8Y0TaINANXZx4iDLIuDjud2QIUMOgo_Sll3sYuBPmeF08ZyPo3QxazD5NEIDqEjbbJXvG-4k8uxHSAMfpcUuzuIWcHKBrUa11QjaoiJjwbWbg3NW3JU5zfzKK7UaW1Q1Zmjv-rLiu4TRJ07gOC1t7qJwVyv9F8T-g0FrZQ0Yo4zJDoKMFa4r84IuSgh-SgL9GBgIjSJCoLWS2AoN37Fp4Emg924Y18q9lNb969AAWa32GjQZRYigyeYBT0Cmvj4qzMotdgzD-AK0__1Qqgpc6-P5EXgGOuhHoPj-AQ)
+
 <!-- gerar: img/08_amb_tarde.png -->
 ```weasel
 include "praca.weasel"
 ambient c=#ffa060 power=1
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQKihKTE7UK09NLE7NUeJKzE3KTM0rUUi2VU5LSzQwM1AoyC9PLbI1BAA&nome=guia-10-luz-7&junto=VY_LboMwEEV_ZUq2TjRjDHGQ2LV_wWZwRsGKaxAmfajqv1emaZNsbEv3-D6-imlmx7t34SShaArH8Y0TaINANXZx4iDLIuDjud2QIUMOgo_Sll3sYuBPmeF08ZyPo3QxazD5NEIDqEjbbJXvG-4k8uxHSAMfpcUuzuIWcHKBrUa11QjaoiJjwbWbg3NW3JU5zfzKK7UaW1Q1Zmjv-rLiu4TRJ07gOC1t7qJwVyv9F8T-g0FrZQ0Yo4zJDoKMFa4r84IuSgh-SgL9GBgIjSJCoLWS2AoN37Fp4Emg924Y18q9lNb969AAWa32GjQZRYigyeYBT0Cmvj4qzMotdgzD-AK0__1Qqgpc6-P5EXgGOuhHoPj-AQ)
 
 | `ambient power=1` | `ambient` (branco, 0.6) |
 |---|---|
@@ -217,6 +231,8 @@ ellipse lampB 240,64 6 c=#fff2c0
 ellipse lampC 400,64 6 c=#fff2c0
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=fY_daoQwEIXv8xRTvFWYaNZmC7no34OM41jDpkaMW-jbl-h26bbQq8B3vjnhME0flMBYBG0RujdXaNRNjWqmIOsq4KeTK7TRRjMEP4lrlOplgM7zGIHj4opjJ41llUaaJZM5AjuOy3abb-ABsKxMCw2WVY3QmFLjHVTXd8NKQvBzEohhjK9QHXe3PAA7P51u4hf4k069UoE-ZYFEgSCN1ItDtQivMNMivQCWmKeWukVgV7DtLNnd4JEi7Ek26k2wdE8tfddui5M6J7mMz00H_AFq85sY3MmlItD7TD0lOE_Br9dFGT_mutZAmz8ehqFmvMmftvZ_hOfts1vhCw&nome=sala)
+
 ![Uma sala clara com três bichinhos verdes e três lampadinhas no alto, ainda sem luz nenhuma](img/10_sala.png)
 
 As lampadinhas são só desenho: quem ilumina é a linha `light`. Elas estão numa camada `unlit` ("sem luz"), para mostrarem a própria cor mesmo no escuro ([`unlit`, mais abaixo](#lit-e-unlit)).
@@ -237,6 +253,8 @@ light a point 80,64 c=#ffd27a power=0.5 radius=200
 light b point 240,64 c=#ffd27a power=1 radius=200
 light c point 400,64 c=#ffd27a power=2 radius=200
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=jc9BDoIwEAXQfU8xwa0hpRZh08MMMGKTWkg7DerpDYqGRBKd5c-85H_rW5c6giyiw3wijOQyIRzeKEAYOLkhQvLOsmC6MnABtdwrCdk4TBSMzMsMor2TKTSgs703LXmmAK3ZnZ63QAVKr2XxpzuAlmunfjqBl8aS5znSUteVhHdZLZztzwwI42A9z1uO-kU7VeHnr4SAnU3RKCkX0ixkXrFhim_RLmLuvyHUSjwA&nome=guia-10-luz-9&junto=fZDNTsMwEIRfZUmuCVonbnAr-cDfW_iycTYkqrGjOAUhxLsjp4VSVeJkaebb2R1_ZpEc3b4zRXbZLrPk3yiCVAhCIbQvOhco6gqNn8jxsjCMfq9zIYUUFtzoWdfGG99xD-1ohwA2zDrftlwra3wcaOIkTQGstmFex9MY7ACLUjZQY1FWCLUsBN5A-fuusvHs3DhFhuCG8Azl9ggXG7B69PtL_wmubd-l8xx98AypK8SBOtZo_Mx2gYlm7hiwwFS6EA2C1blVrSJ1QuxAAY5WQqqVUHRHDZ2j1-7R-EPk0z-ktA3-VSp5JUk8ST85jl4n6ijCwbtxOddL-n3KbCQ06YC-7yuLl8DDuuI_4nHdeElkX98)
 
 ![Três lâmpadas numa sala escura: a da esquerda (power=0.5) mal ilumina o bichinho; a do meio (power=1) ilumina mais; a da direita (power=2) deixa o bichinho verde-claro e a parede bem clara](img/08_power.png)
 
@@ -262,6 +280,8 @@ light a point 80,64 c=#ffd27a power=1.5 radius=70
 light b point 240,64 c=#ffd27a power=1.5 radius=130
 light c point 400,64 c=#ffd27a power=1.5 radius=200
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=jc89DsIwDIbhPaewyooqJw2UJYcxrSmRQooSV_ycHhUCUhfA4yc_w-tjF6aeocoUqL4wZQ6VUoFunCCNMoUxwxSDFyV8FRANO1wbhCpR76fsWqwg-zs7bYGCH6LrOAon6Nzq8LwCDRi7kLr5lzZgcUEN_qaKTnvPUebJot21COfxwslhbVXww1GA4Dz6KHPR1r5ob1oqf7rewCeyiH0Rc8p3opu36YqZG74bg_gA&nome=guia-10-luz-10&junto=fZDNTsMwEIRfZUmuCVonbnAr-cDfW_iycTYkqrGjOAUhxLsjp4VSVeJkaebb2R1_ZpEc3b4zRXbZLrPk3yiCVAhCIbQvOhco6gqNn8jxsjCMfq9zIYUUFtzoWdfGG99xD-1ohwA2zDrftlwra3wcaOIkTQGstmFex9MY7ACLUjZQY1FWCLUsBN5A-fuusvHs3DhFhuCG8Azl9ggXG7B69PtL_wmubd-l8xx98AypK8SBOtZo_Mx2gYlm7hiwwFS6EA2C1blVrSJ1QuxAAY5WQqqVUHRHDZ2j1-7R-EPk0z-ktA3-VSp5JUk8ST85jl4n6ijCwbtxOddL-n3KbCQ06YC-7yuLl8DDuuI_4nHdeElkX98)
 
 ![Três lâmpadas de mesma força: a de radius=70 faz uma bolinha de luz na parede e não chega no bichinho; a de 130 faz um círculo maior e ilumina um pouco o bichinho; a de 200 ilumina bem o bichinho](img/08_radius.png)
 
@@ -307,6 +327,8 @@ light b point 240,64 c=#ffd27a power=1 radius=150 glow=30
 light c point 400,64 c=#ffd27a power=1 radius=150 glow=70
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=jZDNbtswEITvfIptfJWDpcjISgAe0p8HWVEriwhNCiLdNHn6gjJrNCmQ9ERgdr5dzlgKPymB7hFkjzAczU6iVC2KhTznzODCk9lJLbW04F1go4QYeYLB2TmCjavZ3Q-seivSTAsXZYlgjY3rxhYGHgCbve5AYbNvEZRuJH6B_fXdZMHeuyUxRD_HH7C_v3ibO7DGhac34-_wzzSMQnh64RUSeYI008gGxco2g50pAjaywxK1aRGs2SlSWnd_oC1PEufENVqPjbzDv4RWv1c0XpS6wtNpoZESnIN3-frfIj-WdZ2Grhyepqm1-Gb-ddv-geHbduydIfOvDFnCJdJN4hMcfXy-geRe2UgN5N0xGMsh81q5aZoq1243C1ggo_A_ObV95codPucEnQbHIRdJo-4PCEt85tXgrRbeHecMBEt0IdeaNnRsD1R9ElYa3TmZ0vYFGCpQe_uIgJqvkraStdDPyQP-Bg&nome=guia-10-luz-11)
+
 ![Três lâmpadas iguais no escuro: a primeira sem halo, a segunda com um halo pequeno em volta e a terceira com um halo grande; os três bichinhos estão igualmente iluminados](img/08_glow_luz.png)
 
 Repare:
@@ -348,6 +370,8 @@ ambient c=#3a3f66 power=0.35
 light canhao spot 200,10 aim=90 cone=16 c=#fff1d0 power=2 radius=320
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=fY_NbsMgEITvPMVWuaJo-QlOI3FLHmSNcYxCwLJJq759hZ1YSg-9LCvNN8Oso_RFM2hEkAahvdqdQKEkspGiL8VDSDe7E1po4SCG5K1mLNKPn-D6CFRH51kVYAxzhhMglwprYn1f7EjRZTZ5V6B_pC4D8o0BZ3eGDtTQChRqIy3IK2hlGjqQ1ivj8lRCosuS02wxRye8pKVzrfTGnkGp_-lnV5pKmAuBo7nYehTHveGKzQONvqaNubr7vlWu2dxwAonIhUaQynDRIEi9fPUBwmyLrgrzMYZx9pDjkC8gjkcuGgmaN-BsSLc3_QxSyD86o3sbfCq1hyLVGwNj_vaTxb06sBiuQwFHaaAM85jL2gyBwt1-IricvBVmPaIXHT7NEibqwmO2SuIv&nome=guia-10-luz-12)
+
 ![Um palco escuro com cortinas vermelhas; um holofote de cima ilumina só o artista no meio](img/08_holofote.png)
 
 O holofote está no alto do palco (`200,10`), aponta para baixo (`aim=90`) e abre 16 graus para cada lado. Fora do cone, só chega o `ambient`.
@@ -387,6 +411,8 @@ light b spot 240,0 aim=90 cone=20 c=#fff1d0 power=2 radius=300
 light c spot 400,0 aim=90 cone=40 c=#fff1d0 power=2 radius=300
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=jZHNbhwhEITvPEXHe521moF42UjckgfpYdo7yBhGwObv6SOG8SqbSHG4IFXXV3QJR_ErFdAGYUSE6WIPEqUaUawUuFYGH1_sQWqppYPgI1slxMzPMHm3JHAp28N5YmWcKAut3JQ1gbMu5Y1tDHwCHI76CRQOxxFB6UHiBzje7k0WHIJfC0MKS_oCx3P3Dh_BWR9f7saf4a9pnIUI9IMzrBRcgrLQzBZFZldhpcwzAw7Yug7SIDh7cGYyZLrDLZSgT5pj3AyGTvREb7lb5SKuhff2LemEvwmj_lPR2JU9Iqd6DanANQZfReXvFarccs4aHlyKbM0DFP-TrVRAwV-idRwr57bO83Z2bOyv3bgR_xNUfakbqN8HBb1OnmNtkkZtTghr-sbZ4qMSwV-WCgRlTbVVQSD_as8Ivc4eI-c3ZoRMs78WqxB3eOpwK3RP9294D3cdb7Xucf1v_Bc&nome=guia-10-luz-13)
+
 ![Três holofotes no teto apontando para baixo: o primeiro faz um facho fino que só pega o meio do bichinho; o segundo um facho médio; o terceiro um facho largo que ilumina o bichinho inteiro e boa parte da parede](img/08_cone.png)
 
 Repare:
@@ -423,6 +449,8 @@ key 8 farol.aim=-30
 key 16 farol.aim=-150
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=dY_LjsIwDEX3-QpL3WaQ82jpJgtmvsSkLkS0SZUURvz9KK2QYDE76-rYPtdTfFABoxE0IpwvrkGPo_JioYnXlSHEm2uUVVZ5mEJkZ4SY6MkZPN-hXGlghyKzXyGmsDKgxHpPqh7Bu6alzva94GkKS2GI9wfPJziibBEsSmUr5HvvGT-hb9AtyiOC7aTq_qN-QHUoDYJBqfCNekleKe12S-YhJFAVbBG6zcC7RpMm0209a78dnlPOCfYStYzeUEWKNQlB8zlwXGtk0fZHhCX9cnZ4MK2YwuW6wkg5TVCWtG6C9SOF2X3VwafIbpcdx1ENr3UNmYZwL84gCkExzPCgnBnGTDMXpzoYl-J6ceMn4P7i8Lq6hf17aPasbn2Qfw&nome=guia-10-luz-14)
+
 ![Um farol em cima de um prédio, à noite, varre o céu da esquerda para a direita e volta; as nuvens acendem quando o facho passa por elas](img/08_aim.gif)
 
 Repare:
@@ -452,12 +480,16 @@ ambient c=#6070a0 power=0.4
 light sol dir -1,-0.6 c=#ffd890 power=1.2
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=NcoxDoAgDADA3Vc0uAopxqAOPKZCVRJUghi-bxy8-cLp4uMZRMrkSFWmm6No6FgCnwWcbQ2OSAjpqpwtqqGJYdsL3FcEHzJI3UlU5pvr6qf5n1r1Lw&nome=guia-10-luz-15&junto=VY_LboMwEEV_ZUq2TjRjDHGQ2LV_wWZwRsGKaxAmfajqv1emaZNsbEv3-D6-imlmx7t34SShaArH8Y0TaINANXZx4iDLIuDjud2QIUMOgo_Sll3sYuBPmeF08ZyPo3QxazD5NEIDqEjbbJXvG-4k8uxHSAMfpcUuzuIWcHKBrUa11QjaoiJjwbWbg3NW3JU5zfzKK7UaW1Q1Zmjv-rLiu4TRJ07gOC1t7qJwVyv9F8T-g0FrZQ0Yo4zJDoKMFa4r84IuSgh-SgL9GBgIjSJCoLWS2AoN37Fp4Emg924Y18q9lNb969AAWa32GjQZRYigyeYBT0Cmvj4qzMotdgzD-AK0__1Qqgpc6-P5EXgGOuhHoPj-AQ)
+
 <!-- gerar: img/08_sol_dir.png -->
 ```weasel
 include "praca.weasel"
 ambient c=#6070a0 power=0.4
 light sol dir 1,-0.6 c=#ffd890 power=1.2
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQKihKTE7UK09NLE7NUeJKzE3KTM0rUUi2VTYzMDdINFAoyC9PLbI10DPhyslMzyhRKM7PUUjJLFIw1NE10DMDKUxLS7GwhCk01DMCAA&nome=guia-10-luz-16&junto=VY_LboMwEEV_ZUq2TjRjDHGQ2LV_wWZwRsGKaxAmfajqv1emaZNsbEv3-D6-imlmx7t34SShaArH8Y0TaINANXZx4iDLIuDjud2QIUMOgo_Sll3sYuBPmeF08ZyPo3QxazD5NEIDqEjbbJXvG-4k8uxHSAMfpcUuzuIWcHKBrUa11QjaoiJjwbWbg3NW3JU5zfzKK7UaW1Q1Zmjv-rLiu4TRJ07gOC1t7qJwVyv9F8T-g0FrZQ0Yo4zJDoKMFa4r84IuSgh-SgL9GBgIjSJCoLWS2AoN37Fp4Emg924Y18q9lNb969AAWa32GjQZRYigyeYBT0Cmvj4qzMotdgzD-AK0__1Qqgpc6-P5EXgGOuhHoPj-AQ)
 
 | `light sol dir -1,-0.6` | `light sol dir 1,-0.6` |
 |---|---|
@@ -504,6 +536,8 @@ light b point 240,80 c=#ff9a4a power=1.4 radius=120 glow=60 flicker=0.4
 anim tremula frames=12 fps=12
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=jZDNcgIhEITvPMWUXrcs_rLqgYO-yYizKxVgtwA1ydOnWLGSnAwXoKu_6QaL8YYZlOQgeg6n0ayFFjuJbEZPpRC4-L5oWljwLpJRjHn8pASBMrJEtkDBME_AO6F4HdUpDtase9So8Om-kcf8sNfjAbay29fUTnNIRlZi4NSf-RJZo37cR5Dqtb0l2QsGzHCN3hVG3rs500M8wI53Ow5v3X7hh7PcIlBwpV72qLETf4kjSP0aKfRRoIg6XWpYZQoweGffKa0guy8yQgN6N0ZjKZZascJ1NVQuMZVtnOEb_ZJlGE6OYqmSQi23HObpvsCKeTdeCiDMk4ulvds-Ozef2GhIeHbXbITkMPrpbnre0FND2wf8j4Vf_RnD6AKUROHqEYaEgaoZhrlu3w&nome=guia-10-luz-17)
+
 ![Duas velas acesas: o halo da esquerda fica parado; o da direita pisca, ora mais forte, ora mais fraco](img/08_flicker.gif)
 
 Repare:
@@ -547,6 +581,8 @@ light luz point 160,94 c=#ffb860 power=2 radius=220 bone=corda
 
 anim balanca frames=16 fps=8
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=ZZLNbuQgEITvPEWtfPWsGrAdTyRu2QdpYxyjMGBhz4yyTx9hT35WewGpuvRR1cJyvPEKrQhKEYZXU0mSWpFYOLhtc_DxzVSykY20CD46ozG5nJOpNGtuGiFGN2Hwdk6wKZvqPDjdW7HOvLiiLAnW2JR3UiHgGVSfmg6a6pMi6KaW9Aunr3uXhQvBL6tDCnP6g9P58NYtrPHx7Z_xC_6bxlGIwO8uY-XAIju7wc6cQLUiKoVrRbCmarmlrvs07z1WcV3do9IT1fJMPwTVHooYUtz7jYzF39JmZEc1Yb3zu9FUqwcx8GXxnHCNwW9i7z_5spJ9i7gbhUIyB-kZB6WcPR2xb37MCbItCkruDtk0Jfs0OcX992K_QULwZfAubsXWUNM_EZZ0d9nQb92K4F_nDeH6F0vycdufOz-QQ999ehUyj_66mv1v_IRHf8HAgaNlTJkvbjWyw7Sspv8A&nome=guia-10-luz-18)
 
 ![Um lampião pendurado balança de um lado para o outro; o bichinho do lado para onde ele vai fica claro, e o outro fica escuro](img/08_lampiao.gif)
 
@@ -604,6 +640,8 @@ text t2 235,130 "unlit" size=14 align=center c=#ffffff
 ambient c=#404870 power=0.4
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=nY9NSsUwEID3OcXwulEoMpPkaV1k0S5F8Axpmj7Ci0lJp_5dx6N4MWnpQnEhOsuB75tvnE1PdgYlEeiI0J9MRUhKophs9MweQjqbijRpchBD8kYJEe2rLzBF62wrincM45KG3ILCWiMQYX2NUEwDzlTjOCg9bJ6VF-xfGKLnYltojnWDcLh_uGsPMIc3b6QGG8MpGecT-7IKHKpb2UOf4_DtdAdLioG_BHRAzZ8KOpDqnwkl8xLzvDdsSqb1IVIIhxgYLjJMdigf7_lyN9NP87jNzsstZxNs2l8xYR_74BOvK426uUGY8rMvBq_0Jw&nome=guia-10-luz-19)
+
 ![Duas placas amarelas escritas LOJA numa noite escura: a da esquerda (lit) está quase preta; a da direita (unlit) continua amarela e vermelha](img/08_unlit.png)
 
 As duas placas são iguais. A da esquerda, sem nada (o padrão), recebe a luz da noite e escurece; a da direita ignora a luz. Use `unlit` para o que tem que ser lido sempre (placar, legenda) e para o que **é** luz (fogo, lâmpada, tela acesa).
@@ -632,6 +670,8 @@ text t3 350,140 "shade=2" size=14 align=center c=#ffffff
 ambient c=#8090c0 power=0.5
 light sol dir -1,-1 c=#fff1d0 power=1
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=jc9NTsMwEAXgvU8xajYgtcjjOLQsvCicZOJMU6vGjmy3_FyHo3AxlChUWUFnac335tlSuFAGrSTgo4S2N5UiddCNGMhzKQwunEyFGjVa8C6wqYXw9MEJ2uhpD_lIHRsp2Hs3ZAaCrVxvJWgF1lS8a6SmKWTEC_l8FS0ovIm8zMfUlVqomz_obFMsZx8znIN3RRR-L1BwrIlawmr-wAqy-2SDGsi7PhjLoXAaUw_TzE5NZZfwoYG7gbr0_RXvbwypp9qLEPUvFPTaOg5lfNrJJ2klDPGN03hfeNcfC-TooXMJNrje4Eyx-93DHw&nome=guia-10-luz-20)
 
 ![Três bolas vermelhas com sol vindo de cima, à esquerda: a primeira lisa, de uma cor só; a segunda um pouco mais clara em cima à esquerda; a terceira bem clara desse lado e bem escura do outro, parecendo redonda](img/08_shade.png)
 
@@ -674,6 +714,8 @@ ambient c=#404870 power=0.5
 light lua dir 1,-0.6 c=#c8d4ff power=0.6
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=jZDLbsMgEEX3fMU03toRYPxQJRZ9fQjB4xiFgAW4r6-viJMoURctG6SZc2eORiv3riIIToF1FHZ7WTDKak7JrCymhGDcQRZMMME0WONQ1oQMOMLO6MmD9kEWjepVw0mc1Iy5MnvQUvtwyuYMPAItq6aFui0rLkDQkvEHqC7_WiZorZkjgreTf4OKsRUuW9DSuMNd_xV-t91AiFVfGFa5J7JEPHt2eRO97T5DMEdZjCNy1Zf1DcvZL_hlhbtxEONY9jdw3azwmQ4-LdZHWJw1iST8TJDYaXvTwibiMQ_aQDTfKJkAZc3eSY0uYQCdbfI75_hqkoN3qv-M16vbNX6R_zNO1HFn0KVcElT0HYXZf2CQdNsQa_ZTArsoGEwAVlZ0m-9f6D5Pv4LtDw&nome=guia-10-luz-21)
+
 ![Três bichinhos escuros com a lua à direita: o primeiro sem fio de luz; o segundo com um fio fino amarelado na borda direita; o terceiro com um fio largo azul-claro na borda direita](img/08_rim.png)
 
 **Na luz**, com `rim=largura` (de 0 a 100): o fio sai **na cor da luz**, e vale para todas as camadas da cena que não têm o seu próprio `rim=`. Compare com o [sol da esquerda](#sol-e-lua-light-dir):
@@ -684,6 +726,8 @@ include "praca.weasel"
 ambient c=#6070a0 power=0.4
 light sol dir -1,-0.6 c=#ffd890 power=1.2 rim=4
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=Nco7DoAgDADQ3VM0ugopxvgZOEyFqk0QDWK4vnHwzU-iC49nqK9EjnRhujnUFR2LcMzgbDPgiIRwnYWTRd1XQbY9w30G8JJAmVahHr65rn6a_2l0B0kO278&nome=guia-10-luz-22&junto=VY_LboMwEEV_ZUq2TjRjDHGQ2LV_wWZwRsGKaxAmfajqv1emaZNsbEv3-D6-imlmx7t34SShaArH8Y0TaINANXZx4iDLIuDjud2QIUMOgo_Sll3sYuBPmeF08ZyPo3QxazD5NEIDqEjbbJXvG-4k8uxHSAMfpcUuzuIWcHKBrUa11QjaoiJjwbWbg3NW3JU5zfzKK7UaW1Q1Zmjv-rLiu4TRJ07gOC1t7qJwVyv9F8T-g0FrZQ0Yo4zJDoKMFa4r84IuSgh-SgL9GBgIjSJCoLWS2AoN37Fp4Emg924Y18q9lNb969AAWa32GjQZRYigyeYBT0Cmvj4qzMotdgzD-AK0__1Qqgpc6-P5EXgGOuhHoPj-AQ)
 
 | Sem `rim=` | `light sol … rim=4` |
 |---|---|
@@ -720,6 +764,8 @@ text t4 405,130 "emit=#ff6a3d,3" size=13 align=center c=#ffffff
 
 ambient c=#404870 power=0.4
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=lc9JbsMwDAXQvU7xEW-NgLTkIQstOlxEdphAqSwHttLp9IUTo4ugaF0uCb5P_M7FVzfBNAQuCe3RZkysC1JnFyQlgY8vNmPDhjsEH8VqpYL7kBEnFyW4SY3SJZweYCg3hJryitDZ7HDYF7W7-tktZ4_zn9_uIL1P87ZtKsppWy7wCUX1D8gLe4au17HK6X3-XW4c0iUMEy4x-KSSvCckRl3mrAmbSfqr22Dyn2JZwwV_jLaTmGS8fZlngQW4WeR9u5UJGsXupwRe6Q0M3flb3z-9cn3rJaZ5Zcg0NeE8vMloaWu-AA&nome=guia-10-luz-23)
 
 ![Quatro janelas amarelas no escuro: a primeira quase preta; as outras continuam amarelas, com um halo cada vez maior; a última tem um halo grande e avermelhado](img/08_emit.png)
 
@@ -771,6 +817,8 @@ text t3 390,180 "cast=piso,0.3,14" size=13 align=center c=#ffffff
 ambient c=#8090c0 power=0.6
 light sol dir -1,-0.8 c=#fff1d0 power=1
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=jZDLbsMgFET3fMVtvLUj8COxK7Ho60MwvrFRKFiA-_r6CjtunXbRsgDpcmaYQQrzIjyUNQXWUGh7nuQiP5UVGYXGEBCUOfOElaxkErQyyAtCOjxBq-RgQVrHk6bFopbED2LEOBktSC6tm7VRA7dA06w6QHFIs7yEkqYsv4FsPZcxQa3V6BGsHuwTZIwtcHoAyZU5X90_wu9r0xGixTs66Ccl4tYhmd8flbdzCFbSWDaeKysHYYlDGSCgc2IDVRQkT46iFpVY6bn2HUjhA4-uZPJ4-YtjbFNvuftvLqX7JqUbOi9-4Q9XeJGycsMXzcJfBM6GSVsPk9EqkIBvAQKbI9QUdl8-O_DqAzkrQGjVGy7RhNiZJ6d5XZT5EudKuiT-p0Gx5PtpEDv86UDEc6vQhDiqaUMlhdG-ouN0fyBa9UMAbzV0ykHG0ozu64uYdSvJPgE&nome=guia-10-luz-24)
 
 ![Três bichinhos com sol da esquerda e a sombra deitada para a direita: a primeira sombra média e borrada; a segunda bem escura e de borda nítida; a terceira clarinha e muito borrada](img/08_cast.png)
 
@@ -829,6 +877,8 @@ text t2 270,24 "uma sombra com from=" size=13 align=center c=#ffffff
 ambient c=#8090c0 power=0.7
 light sol dir -1,-0.6 c=#fff1d0 power=1
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=jZFNbtswFIT3PMUg2ioGKSl2bICL6iZP1JNNlPoJSaVtjpRtjuCLBZTlwGiRpFyQAPHm48zQ0PBMAZWUKKREc9RZQUVXPYiJHMfIsMNPnalKVcrA2YF1iYGfWWfMXdF1Qjj6wx7H2VLaWhZpCpMNIw6QudrKhE_nddacaBSeTURk7-lmqJIwOjOPrWQpRAYOTzP7lg4w1BIM9eno6AWEyZ_fJm8JYewbTyu7ocA_YChEnSzkcrPNpWDn7BQYjcJe5qqUKNNLKcgSMFleAT3b8QtAkQB7iaL6RG-oYUNfEMpEeNhC7f4hiAyt9WwjHTD3H3nD-Q0trzlzmLEHIVh3mjkSWgqI_vwaVgOXsfpvA-j82OtUT52njHV-cVrfFFd_uDQKxe4_mrpRFIvi-2puJOUi-aSLi8aPcXZjwDw4G0Xk3xFx-cSiwl2KiOGaf60r3CHYF9aqBDl7HLThIabXddYta6Vc_CZMqvrS2tLtUtS3EEF9Y3mI6epR7qWRmMZf7LXc7ISzx1NEGF36T9yr_F5utqtYtddJ9Q4&nome=guia-10-luz-25)
 
 ![Dois bonecos de neve iguais com a sombra deitada para a direita: a sombra do primeiro tem faixas mais escuras onde as bolas se juntam; a do segundo é de um cinza só](img/08_from.png)
 
@@ -920,6 +970,8 @@ anim procura frames=48 fps=12
 key 0 braco=0,0,-28
 key 24 braco=0,0,26
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=dVTRcqQ4DHznK3Q1r86ULBsPpMpvdz9wfyCMyXgDmDJMcvv3V4KZJJvbe8FVptVqdQsCz2-8gkUEcgjdiz9hh7121cJj3LYIaX71J2211QHGNEdvYOI-psL-1HDNJsDG3Y39ybFlY2GJY_SntoumCVU18s9Y4OWWWB59rIQDlrRmeAZURCTN5Xxgl1w4w3rlPnqsSgwbLFxiH-FJo3rSCJZQkSEI_nRhNzR3VLhy3jE7KaGyjUBqkRUf7D94jiPDbR7TdpRNeexvhYFap4jANco6qSMmNm6fXzQf4LfUlwwGSVEDtVPGCrQLPQ0DxClt_tQOnR0Ghefm0TNw-odXCLxuXiZXeK5rZe6q5aUG0lZp58ChqqX93eNv7XcwAZFTmhowjTIy4x7AN2jHpaQRjHZK1wi2UReC4vXdNssUPiv2ULhkDcGn-RXevYHno_ZCYJyV8wNF_0ER4o4ixMfQb99sDlE8tqg0NiAhoQgZMLoedyFUxXFMyxolyEmwtdKowarLjhx6uvDd42Fo2bLSVdXlOULIZcmwpLe8-fbIv8udJ0XH-65wyPsWzZv_CtYoE7qH5i6Fa_41J2Wq9crLo0fwst4fxoHQ3xmfoUWlyYEmUrqWUxaK_oDa3s9G7j_GzOM1_wVto7RDsMrdXf2k_AX5J-h9Rf4HemQuc_4NGknpi3wnSkvm7veyd_RROPK8xTIzaAnIOSCSgIo3Yr1hw9b-trriqUtx3g6YpQvCkt9j8Xg2dTWml-sGA4ur65I30E6UOeA0eYQgPNod6Q66f9TS2ULhPt1Wbwi_tjsI99Vacpq3fUna9mCQlfjo3j4YtEZ4GfO7Nw6GMYXXQ9ydarxxgT4V0OoJz_v_4vh-P8eAkiZPVcVzmmApOcjPYig8xdXbBoZl9Zqq1_gT8AjAo0L1RM1-R_bLJbl_AQ&nome=guia-10-luz-26)
 
 ![Num porão escuro, um bicho verde aponta uma lanterna para cima e para baixo; o facho branco passa pelas caixas e pelo barril, e a sombra deles gira no chão; uma vela tremula em cima das caixas, e uma janela azulada brilha no alto](img/10_porao.gif)
 

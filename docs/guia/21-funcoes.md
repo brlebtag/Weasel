@@ -28,6 +28,8 @@ shape telhado c=#c44536 ink=3 : {(w-lado)/2-15},{h-lado}! {w/2},{h-lado-60}! {(w
 ellipse sol {w-45},45 {lado/5} c=#ffd34d
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=VZBBboMwEEX3nOJXbFIFFAI4aiNxGMceAqrBxDZlYbHvujfothfoAXKTnqTCNGq6mq-ZP19vRvD-lVv4aYZvZpzOVSxqeqpZpMhhqoo8Q1PlWQbFpa72eRbF4Bi4IUmoW8HRa3TU6iM0BO-dBtnLSEYuwl0_QB02ipvzaDi-395D0COuX8gjQ8LdsvxmSsNol8-Jb4Ke4UNJ1gJRxfVePp8Y2v6lKqIYGo5Uw6U-wpnrp10RbALBlRiXLbviutZA3sAj2_CBbqtLrChLVhzWWBzvYdI9--N5gJ_u-NJDtrQ20_bXvP1nDnxWKzjqMHa4jO3yH6nDD-5wSKl2sBS8fkpLNiclW2_fsfXsWhal_AE&nome=guia-21-funcoes-1)
+
 Mude `lado=120` para `lado=80`: a casa encolhe e continua no meio, com o telhado no lugar.
 
 **Cuidado:**
@@ -61,6 +63,8 @@ repeat i 0..{n-1}
 use bola {50+i*passo},70 tam={12+i*7}
 end
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=TY9LboNAEET3c4qS2GEbDRiMFInDNKZJRpkPGQY2iMMkO2ebI3CxaCBS3KuWuqvq1Z3sTCNKKZGXEu1rk_Ql93wTCSwYA42jw7x9G3QOmsMLZtJsYB3If0xqdlA2sPJOaA6wTXVomroSCQIZbA9MBgP57ctw8O5wwLj9oGMbvIvOHfei4x6t0xRVTSEFa62GkdFCniWWQGbFvUn6_taWBGXfm-v_j1f6zWG5BDKpzK7Ven7ad3Eqs6L6c4gj2HYigYqAhJm82j5n1pHG88AUnkApbA84RMVxg4LMssVe8lVMMT9yL5U8qXSvv55rufdY8uKk0nqNab8&nome=guia-21-funcoes-2)
 
 As regras:
 
@@ -176,6 +180,8 @@ ellipse roda2 {x0+2*pi*r},{chao-r} {r} c=#ffd34d ink=4
 rect fita {x0},{chao+12} {2*pi*r},12 c=#4a90d9
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=hY5BasMwFET3PsWAd0kLsqwGYtBhvq3vRFSVjKQkBuPTdNVz5GJFdULpqrtZvHkzA_krJSglIIVAf9L1qHjkQ-U4I2olMAt9EBjOFHSjROWsZ6TgAm66xaBr2UtqW3QQL0uh1mJ7xKoGIQZDIJ85gWF4CjbBMC4fhGtwmWB9ZhupA7sCmnCB3E12Fyt2zk6JfxQNllmsm_g1rljiWubH0bTKwPp3rf7wsvD7TfRPrbwcbSbcv0DoQzQE8zhuOLGPwZEh-IDhfP8MHeRbg8nO7FIVechb-_ffvpErlud2I8uioqMwx28&nome=guia-21-funcoes-3)
+
 ## Ângulos: `sin`, `cos`, `tan` e `atan2`
 
 Os ângulos são em **graus**. O 0 aponta para a direita, e os ângulos crescem no sentido do relógio: 90 é para baixo (no Weasel, o y cresce para baixo), 180 é para a esquerda, e 270 (ou −90) é para cima. É o mesmo sentido do `rot=`.
@@ -202,6 +208,8 @@ text t90 {cx},{cy+r-16} "90°" size=15 c=#4a90d9 align=center
 text t180 {cx-r+28},{cy+6} "180°" size=15 c=#4a90d9 align=center
 text t270 {cx},{cy-r+28} "-90°" size=15 c=#4a90d9 align=center
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=jZHNjtowFIX3eYojshkgGTk_MMlIfpg7zgVZJDZjmzYZxMu0i6q7Sn2D8mJVwjCwxBvLls75Pl8rMt_Io8gFCiHwtpXxpuQNr6OWA1Qvs5WAGqbNyUyIKAahs15RAobF-YfZHlqLxqJjPe2O2_PfrbagcP4Nbmnq6nqZ1yt0gywESB4pkMmfuiFVQ9L1qernpyjittV7zyMgOGqsw1H1p-SohhOyXEDJeDMtaLOTZRQjy9GRU-QTHDoCQVFDKAS2jg4-AcFhr3tu_VUxcrxnCthBPD9n2Y051oy8pbL-abcoxHzhJvbSa_N1gfVokb_lVBQRmyaKYbG3JrB2FmQaQiWuSENotOPzr_NPi-ZzcJEPzu74Fvoup05Vlqtijde7N19taL6oxM3lcryf1mjejaluOOHlznD8Lw8O-v3AgcYh-Ouf-ShwHxDEhHFpXl4I6xNm4t-fGbz-YJmtxraSatHUoFZvjVRsArvPdC2-fJcuzcZw_Xg6q6Z46pZ5daNn1eMN-ctN4FKDWfqIwX8&nome=guia-21-funcoes-4)
 
 ![Um relógio branco com 12 marcas pretas; etiquetas azuis mostram 0° à direita, 90° embaixo, 180° à esquerda e -90° em cima; um ponteiro vermelho sai do meio e aponta para uma mosca fora do relógio, em cima à direita](img/20_angulos.png)
 
@@ -230,6 +238,8 @@ let base=200 chao=180 angulo=25
 # o topo da rampa fica base*tan(angulo) acima do chão (subir é diminuir o y)
 shape rampa c=#ff9a4a ink=3 : 50,{chao}! {50+base},{chao}! {50+base},{chao-base*tan(angulo)}!
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=dY5LDoIwFEXnrOISJuAnqXyMmnQxj9JCI_QRPiaGsBpHroONGdSRidOT-zmK3I16JEIgFgJ5KQOTaqOPXq0H5NRruXJVEcvDSYBcOdYs48wLwBi4ZRSEjpqWYKyid2UzkAs_yQikbEMoGKpaHoywH3PbYXmisI11o-3AuEdeX1Grv0NKBsacKSVYd5UJLsjEblodZh9TJrbryfyP7H8VZv8F&nome=guia-21-funcoes-5)
 
 ### `atan2`
 
@@ -285,6 +295,8 @@ end
 shape triangulo c=#ffd34d ink=3 : 330,215! 390,215! 360,{215-60*sqrt(3)/2}!
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=bZHRbptAEEXf-YobWZXAAXfZha3tiN_o-8AuzqjAEhbiSJY_pn3rd_jHoo2TtFHyNCNdzZ1zZxoaHsmjkAKyEKgP1app7bYtoxWo9nssPWoajIPt8fMODuPlt_c0ORiH3rJDzFWRoOWG0BN72L4mfnIpLJyHIY_RDTP5FKXGyE-286CGe4omO1qawRCbzTbqeLCgR4tjpdBUK1lLUgp7nH6IW16rMtud09NOZ1T7mLMiWedFVp7f5U_iP-n2y8nIDiZaYXTHPQi16wgPCzcUyBsyhHHpHGbbQ4tvMATq5mWiEJyG2U7spit0c0_uE7VIpRThsKF-iFpGtut49Pa681QESB34pdhmuRTr0R1jsdEpJ2fkMti2ra4LeiX2D9P88pl54suf4RAwjUVHxnnwYQlfiLV4PXZyh3f0y19osQ7zsUq-y8jf02iDDV1dXjYZVRjw8KsKMZQSqczLG6jdW6NFepJ5mf3vdL55Bg&nome=guia-21-funcoes-6)
+
 ## Arredondar: `floor`, `ceil` e `round`
 
 As três tiram as casas depois do ponto: 2.7 vira 2 ou 3. O resultado é sempre um número inteiro.
@@ -337,6 +349,8 @@ rect ladrilho {20+(i%colunas)*62},{20+floor(i/colunas)*62} 54,54 r=8 c=#4a90d9 i
 end
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=XY9BasMwEEX3PsUHU0gb15VsOSQBHWYqyY2oLAVZKRTjA3XdXbe5WFHippDlzPx580aR_6ARrWBoGobXN1n2wvRmUziT4CUXUMGdPI2yK0oQhuD0KRKSGUAgl3KhDZSxbuVflvAjeuuMjTTu0VZQIYfPPy7ZgWC9CsPRmURFNCrdkJxVnGFaEE-bZr2dq-kOfG0jSt5AydIIbXRblOACjnS07hDGy73TgGiOhhLG8_ce9mEh4PwFWp6q0LsQ4sr-e1-mzvpDlrusW7C6nvwzn6-6f2cwNWy9unGz2Vzl3j0zD9CJqhOIcputBe2Y3sH6d9kiHEnZ9CknVvNubZ9YzTZzYbz-BQ&nome=guia-21-funcoes-7)
+
 Os ladrilhos são contados como se lê um livro: o primeiro fica em cima, à esquerda, e o mais forte, embaixo. Mude `n=14` para `n=10`: ficam duas fileiras cheias, e a moldura encolhe junto. Com `n=11`, a terceira fileira volta, com um ladrilho só.
 
 ## Menor, maior e prender: `min`, `max` e `clamp`
@@ -378,6 +392,8 @@ rect degrau {i*26+5},{170-clamp((i-3)*20,0,100)} 26,{clamp((i-3)*20,0,100)+30} c
 end
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=bctNboMwEAbQPaf4JDb5caLBgTSqxGEm40lkFWx3DN0g7t5Nl10_PeH0wxU9ETwRnu-xlZc-XkPTgsHTshojKIQDQ_K0Jv4EIXHF98qLZRSLs0bj6hC05FhR81PhCSXbX4GisDF0RkfUmBblBRF0vXZ9YyoLgr6NV2zx5O_nYXdb90EXmXguh0O83I4nT45cR3Tc4e9u-5fON9ohYyvDg3tBTF-jbzSFXw&nome=guia-21-funcoes-8)
+
 Troque as duas contas `clamp((i-3)*20,0,100)` por `max((i-3)*20,0)`. Sem o teto, a escada não para mais de subir.
 
 ## Misturar e suavizar: `lerp` e `smoothstep`
@@ -399,6 +415,8 @@ end
 text t1 40,38 "lerp(40,400,k/10)" size=15
 text t2 40,138 "lerp(40,400,smoothstep(0,10,k))" size=15
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=fZFNTsNADIX3OcUT3bRSBDMhLQWUwziJk4yaxFE8KRWIw7DiBJygF0NTSvmrWI3k8fP7nl1QvyVFmhok1iCvs1mVcsWrqHU9w4-ubcTiIUtQZLN8nSe0RknaZKt4iTukJr4xSE14vkuSfyX2qLE3JprBWgyibv-6f2NFyZg6Qi6t6xuKUUgnoaUSLwrlenIlaTTywOSxgbm8tGEKdyhcR3cQtDwOQQefba6sQbl_wUCqonD1RE5jME4WKEbWgkGiGGQqRCNuWzcoY2RPeArj5qmJA3GYt3gOmT_Ky9gmx2JIW1WrPKUDTU5uJ4HGH7wJA7cC7UR8o54HUO9Z779xKDmUvKWaxhB7HBm9oGMnYBQN1_T5fQLUibb8k_DLYW5ia-LNYvF8WPhZ4JRuTXkbcV9Gnnce3ob7XK9x8Sf1BdQ9cmaXx87kcMnfrWfsT8J3&nome=guia-21-funcoes-9)
 
 ![Duas fileiras de 11 bolinhas que crescem da esquerda para a direita. Em cima, vermelhas, a distância entre elas é sempre a mesma; embaixo, azuis, ficam juntinhas nas duas pontas e espaçadas no meio](img/20_suave.png)
 
@@ -446,6 +464,8 @@ end
 end
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=PY1NboMwFIT3nGIkNtA6qU1gU4nDvNgv1JL9TDBURFHOkQP1YhWozWJ-9GmksSTflHHSetd56EvjGtPqIvAMu_am07C3LYoSSyQMEzmGYxiDn-fm5xS8fFH-xHUhmRMi-YyQZGC4hMg-KUSWNKGKlCGLWNpBxnVhmLqYeGSaEbxAH49G_wObwh_gEPyYGWPaHu5N925TeGu6h9p68LJ13COtlVFGH5zPc_VaqddG2VXZW_1h2voB25eXizu1rmDZ9Qs&nome=guia-21-funcoes-10)
+
 ### `mod`
 
 `mod(x,n)` é o resto da divisão de `x` por `n`, mas sem ficar negativo. O `%` fica com o sinal do `x`; o `mod`, não.
@@ -466,6 +486,8 @@ ellipse nuvem {mod(i*100+vento,400)},60 {25+i*6},{12+i*3} c=#ffffff
 end
 rect grama 0,120 400,40 c=#7cc56a
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=TVDbaoQwFHzPVwz40mq6nLhqC8WPOU2OS8AYN1EpLP570Xah8zgXZhjL08YZDRFMR_i69YUd5GNo1SgLNpmW2L-ZllSBBtO6yZQ1HCPIFBNmTgxGYB-TBsOyYxgizP5bxqwhYV5TYscZpn3Sz5jk-yrJMWYZ42_XpyrAGW7ljPsqyCzhkP-Ztzgu_Ec6n8QvrJLMwgs86HK5KhlHP2c55wY8QnQvvjRE1VmhG6LXXXeER91Wvux2_TB15cvrDtsXwwklk1NJ7IJb4sAgbWo6XtINHa53a9uOfwA&nome=guia-21-funcoes-11)
 
 Mude `vento=-150` para `vento=0`: as nuvens voltam para a ordem, da menor (à esquerda) para a maior. Depois, com `vento=-150` de novo, troque `mod(i*100+vento,400)` por `(i*100+vento)%400`. Com o `%`, duas contas ficam negativas, e duas nuvens somem para fora do desenho, à esquerda.
 
@@ -498,6 +520,8 @@ text t1 110,218 "rand(i) nos três" size=14 c=#9a96b8 align=center
 text t2 330,218 "i, i+100 e i+200" size=14 c=#9a96b8 align=center
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=hZBfbsIwDIffe4qf1hcqIpSkLWqZehiTGojUpiwJiG3iLnveNbjYFIHGtD_aiy1Z9ufPNuSOFFBVErqUWG-7XPVaVTLLcXkDh6cD-55WmDByGCeEyUe2E9yEk0jxGZxSpJHcbnoEBXCIngcKMMQj3GEkDNbtKPO8Z4qwkIuFbjMeBrsPDPaeesKrJ9fPrFC10FIWZ_GloJq6ON87RFWcYbp8s9ksTZOx66--vfVsI61wGD9N9-QJJi0wkw2EmRWwcyUlGHaeNv3lZdjHu5aupKh0ffdKjB9uCfirn2cT0dtjUtCqFRJapJebLi_XZV3LLPIpIiooJYVWDR6uxAJuCoj-8h4eEOwLd6pKUy21y3UDGuzWdYZdZH9DaJTlDfH91v8IHw&nome=guia-21-funcoes-12)
+
 ![Dois céus noturnos lado a lado, com 30 estrelas cada. À esquerda, as estrelas estão todas numa linha diagonal, as pequenas em cima e as grandes embaixo; à direita, estão espalhadas pelo céu, com tamanhos misturados](img/20_rand.png)
 
 Escolha números somados maiores que o total de voltas. Com 30 voltas, `i` vai de 0 a 29, e `i+100` vai de 100 a 129: nenhum sorteio se repete.
@@ -515,6 +539,8 @@ ellipse vermelha {rand(i,10,390)},{rand(i+100,120,190)} {rand(i+200,4,9)} c=#ff6
 ellipse amarela {rand(i,10,390)},{rand(i+100,120,190)} {rand(i+200,4,9)} c=#ffd34d opacity={rand(i+300)>=0.7}
 end
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=pZDBTsMwEETv-YqRcmmEFW3StKVA-JetvWkt2XGwk4oK9d-RgXDixnGfRvNGq3m8ckJHhJYIp3Nf6kEeh10RRc84R_YMUk1DOaOOBN2XB613ey6iTMIzLKiu264osXikEGexARNHhmbD0MEmfsI7NrZSuGFjHxqiSmFmz-MlZNASVRDoEPO1JaqKEpxgFk4YXIiSsCT2CAlekg9pFSUYgVvOHCFr4zP4q8qItkbwtrADTxxFSyHO2SkJrhK9uAvjI_JoNlY1pLZHqu7qB-SRqmlJNZmusbxUdepY3fMfhmF_6hhhYm3nW79m8v4Xqg_3Xxt7juL-KzPbzvwpe-2_baP5BA&nome=guia-21-funcoes-13)
 
 Troque os dois `i+300` por `i+400`. As flores ficam nos mesmos lugares, mas algumas trocam de cor.
 

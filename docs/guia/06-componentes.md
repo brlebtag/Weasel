@@ -32,6 +32,8 @@ use arvore 200,168
 use arvore 330,168
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=ZY9JisMwEEX3OsUHbWWoSPKw0WEqlVJiIiRjOzl_cNrQDb19_FG4vnlDJIInwvWerGSdcm8WLrrvirk-k_VXzyGgzFVTxL62Ki3ZkSN7QW7lwVuyUTj3ZMxNM3h9t1UNsKrspwHd6LpAuEQXPCSd9Cg4gg2gpczLppC2MMh1_YTgXRgg6afkV6z1Zsw3XB7cQO4yDMcNFwmS7CjSD2xem55TMB6S6S_x9A-F8EUf&nome=guia-06-componentes-1)
+
 ![Três árvores iguais lado a lado na grama, cada uma com um tronco marrom e uma copa verde redonda](img/06_arvores.png)
 
 Linha por linha:
@@ -71,6 +73,8 @@ use arvore 265,186 copa=outono
 use arvore 380,186 alto=110 copa=#2e8b57
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=TZDBboQwDETv-QpLuVWhCiEJ7CEfY7ymixoRBNm9rPj3KkBbbtZMMs9jwumFK1ivwRgN_VeQNHA3ODFj5JwZxuk7SNMbbBqI48TBQl7SRCnIFi0agvTMaUpB0q3tDQpx5wFweaWFgdKMQVrCwWnAmFPwWgAsTPlMgapVlemgtqrRQOFUC7XQBADHOM4rw5DiA1fQ6l0ZW5WwD_1p3Qbvc3ab-hvdBhQK_T-Jp7sQO5kemECrurOluLKFK1si51E8V_5d3pcn_qrUh3Q0uemrZbzbrb3xcZGr3XSXn3Wtz8sY7nrX_gA&nome=guia-06-componentes-2)
+
 ![Quatro árvores do mesmo componente: uma pequena verde, uma maior verde, uma pequena laranja e uma grande verde-escura](img/06_parametros.png)
 
 - `def arvore copa=#4caf50 alto=60` cria dois parâmetros. O valor padrão diz o tipo: `copa` é uma **cor**, e `alto` é um **número**.
@@ -104,6 +108,8 @@ text t2 165,130 "borda=10" size=14 align=center
 text t3 270,130 "cor=vermelho" size=14 align=center
 text t4 375,130 "cor=ceu borda=0" size=14 align=center
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=fZBNbsMgEEb3nGIUtk7Fn-2mEocZ4yFBdcEiJEp7nR6lF6tM48iLKuzgex_zNA7jFc9gjADZCRiOlntDnjo240SlEIT4brkaFGoNV8ofNJ2S5SRarUd2zDgGigUcXWAKkTCDaASIRsKQbvAGfPCkfQtcY__qFGMjeRhSwQQuZcsNHsgvL3lEaxhNU5jPBJhT_UgbcNalXDUq9ECGHKZTgr1UzV4qODQt5FTsXrfgLPf1QJrRhfJpxUvPKI6MXZZmHd-JpjObu-zapjN3Eyk2ieoXtPquG9ikum_XdNnCX18wVuhWoMhljtQCdjOO-ec77eAcvshKAziFY7SOYqF8p1W1qPjq8ZTX1a3yW7unHVONH52N8_-1Xw&nome=guia-06-componentes-3)
 
 ![Quatro botões redondos: azul com borda fina, azul com borda grossa, vermelho, e um com degradê do azul claro ao escuro e sem borda](img/05_parametros.png)
 
@@ -150,6 +156,8 @@ text t4 385,150 "rot=-30" size=14 align=center
 text t5 480,150 "rot=90" size=14 align=center
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=fZBBjpwwFET3PkUxbBLJtGxsaDoSh_m4Pz1oaBsZpjXKkbLNEeZiEabTwyLpne2q96u-Hfkbzaisgj4qdJc2dz03fSUmGnlZGIN_a_OyK8kYIc7cY-Lhg8X8ShMjUhfg2rzvT2QpeQ1-oNC1VBkKY2WhzXbQJrtDHcWOFvL0L7KRhVYZrCzKMoMuZXHKBI_jMM0MF-IUoKRCaaW2G98Ze9z4hy-MrwFay8LCwLWDfxM5CCEOF77iW8AU_JIGfZfgK24cr7wy8-dvTBQJt-A-f63vCP7M4JHQD46-ErZRa5U1IXfWVqYW7M9CvM-8fRJqJRu1u-u6ko3C7GjkVh3qnVQe1ZekD5VUh-NONk0iY1jawuxH2kb9FU5KiIU_Fix6TdaVwosP8UrjC-bhJ7fagsbh4lvHfuF4N5epVnI_ij0FTCq7A-51n0I2rZCg-xJP7VVa7GE__cf9Bw&nome=guia-06-componentes-4)
+
 ![Cinco peixes laranja do mesmo componente: normal, menor, esticado e achatado, inclinado para cima e virado para baixo](img/05_use_escala.png)
 
 - `scale=0.6`: um número só muda a largura e a altura juntas. 0.6 é 60% do tamanho; 2 seria o dobro.
@@ -188,6 +196,8 @@ text t3 300,150 "flip=y" size=14 align=center
 text t4 415,150 "flip=xy" size=14 align=center
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=fY9BjsIwDEX3OYVLt6kUJykUpBzGDS5EhLRqMyOY049oEXQxw87-fv_b9pS-aQLbKMCdgvbkSt9x09VioMg5M4R0caVuNRkjxJE7GDjcWExnGhhGanvwruy6PVmaWQMHqHArVQGVsbJCsxRoiqeppbGlTIn-cjayQlWAlZXWBaCW1b4QHGMYJgbfj0MPSirQVqJd_K2xu8X_4vp47gFRVhYMeBfS5T0aw4mvc8ZjVHpra7MVnI5CfE28fAc7JRu16rGpZaOgi2Fwt5VulHrp95VuccXfhch8y5DxkYu1gk3qxyvFDUzhhx1aoBhOyXlOmccnrOelM73EfKTNfMqbvn-k7XzgKvsf_Bc&nome=guia-06-componentes-5)
+
 ![Quatro peixes: o normal nadando para a direita, um nadando para a esquerda, um de barriga para cima e um virado dos dois jeitos](img/05_use_flip.png)
 
 - `flip=x` troca a esquerda e a direita: o peixe nada para a esquerda.
@@ -221,6 +231,8 @@ text t1 75,155 "normal" size=14 align=center
 text t2 200,155 "opacity=0.5" size=14 align=center
 text t3 325,155 "opacity=0.2" size=14 align=center
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=fZDdboMwDIXv8xSmvQ2T80NLJ-VhTOpQVBYiSLduTz8B1cSmane2fL5z5OMpvtMEFhHUEaFp3d4HrkMlEvWcM0MXr26vG03GiEQ58xiB-pYmuFD2F6DY9uxOCC0lpy18uBq82x8CcR22huLMARJ3dxbThRLDSM0wS0M4kaUlyMArlOogsYDSWFkqsw7KFA-oobGhTJGekbUsFRZgZal1AUrL8lQI7vsuTQx-GNMAKBG0lcqufGPsceV_dEN_GUApWVow4F0Xr4LjWYiRfYZwi-fZxODcmVSI4N1Sh7hNvL4Hx0rWuNk1oqwRhkS-y58OX6rN0ejq91ELkfmeIavZSFUV7OIwvlG_g6n7YqcsUN-10XmOmceHWC8pi3qT8y9iluw_iH6OfAM&nome=guia-06-componentes-6)
 
 ![Três peixes na frente de algas verdes: o primeiro sólido, o segundo deixando ver as algas, o terceiro quase sumindo](img/05_use_opacity.png)
 
@@ -259,6 +271,8 @@ use flor 200,100 scale=1.3 cor=#e05a8a
 use flor 320,90 cor=#4a9eff
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=fZFRbqwwDEX_WcWV-E2fTAgMU4nFeIwzQg0EBWilt6Ouoxt7Cqjt6H3MX5xj-9rXwvM7r3BEsDXhdu9L8dr5plg46LYpxvmtL-3Ncl0XRYl9YixfnxsHfkUEGcLXJyImHSMGhg8xGSh-suBHYSycGDJOjEGDFoN6LHpgiakvvW9vjgsNYVxWxQIyL7ZFVRvrIL3EdMxhC52HPMWpg33lByEZZ4l417-6GtzHxPMQcbG4J95XMIQHzvhQP-oftdctxTeF8B4UH30D6Uvnr1wrXkGmIrw0pqX8rKjY85TnAtmC3Ehi-v87xa2_2Ge0cu4ZtlX7FHfdD_72bhpjOO9S2byD90Pthkf7ksqWTZlyo-pK-frGUU6-iDQtH1KHQR2ZK_2GlrIRhFU4aF_9qU8HlRruHqpqm8tO5viq3v8D&nome=guia-06-componentes-7)
+
 ![Três flores de cinco pétalas com caule verde: uma vermelha, uma rosa maior e uma azul](img/05_flor.png)
 
 - A `petala` fica para cima da origem. Girando em volta da origem (o meio da flor), ela vai parar em outro lugar em volta do miolo.
@@ -294,6 +308,8 @@ rect grama 0,190 400,40 c=#7cc56a
 use flor 110,95
 use flor 290,95 cor=#4a9eff giro=25
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=TZBdbsMgEITfOcVIfqtIhDFO6kgcZoOXCMUOFsbtQ9UD9Ry9WAXu39uuNDsz3zp6vNAKoxR0p3C92cZ5fva9WGjinBnhcbeNvmrqOiFG9lg400RwMdnG-9PVkOBpCsvKWKDkQZ_QdlIbOOtiqvda8GMUogHBTzHBxRnbjMQLU74ghhyxfH4U31XC0UjYZsItpIhbom3FyEsMK0ZC3HKiWuTb6rdG1VvTizWneGc42ibGq-3hbGP8QB3jAiVbhUMvT6qMrRJ7CwSo4_EstoKxEyqpkGK2b-GpOL_XLBdThflBnkOcYpW2uuR4P3Zm_E-d2OVCMRfHdlDl2dKoIj4715-oZlaYtlVy6P92PZR9ZzQ0sPc7o-6_AA&nome=guia-06-componentes-8)
 
 ![Duas flores: a vermelha com oito pétalas em volta do miolo, a azul com as oito pétalas juntas de um lado só, como um leque](img/05_repeat_def.png)
 
@@ -349,6 +365,8 @@ stroke antena w=3 : 196,74 184,44 168,34
 stroke antena2 mirror=antena@200
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=ZY_BToVADEX3fMV9YTuLtlNGMJnEhX5I4Q1KQCBA1M83wMtT47K3N-e0jY0ftkKJIEqoX2PeampTyGYb0rYldGMfc6nFvMfQjSlqlq1vNifYai9oYt62lakdxb2AR3CljpnAnpxXFOKKgKCOpbwcIWsJrmQPfmDPeO-WZVriDn4Sotuqtu5rupmuXq__TF7ASo4DgVmcsFzAgZxQOAuF_EbdPSd4N53wUKtlaRi6eU1opmWeIEQHv3JB0MRu7LN1W6Y-wcYtjYbP6I8zgntQcKlOFRxK5_VvUe7PHeMu_QY&nome=guia-06-componentes-9)
+
 ![Uma borboleta: as asas da direita são o espelho das da esquerda; a de baixo à direita está vermelha em vez de amarela](img/05_mirror.png)
 
 Linha por linha:
@@ -378,6 +396,8 @@ shape montanhaR mirror=montanha@y180 opacity=0.35
 shape neveR mirror=neve@y180 opacity=0.35
 ellipse solR mirror=sol@y180 opacity=0.35
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=bZBbasMwEEX_vYob_NOCKZL8iBMQdA3dwdgex6ayZCQlNMvpWrqxoiQNoa3-ZnTOhTs92RMFlI1AKQS6g877kduxzlYyHCNjtu86V52isoSZLesqyzz3EYYODqKQrUh6IZVAr_OKtmNXZ2GilbE4G8lOlD5a2nWduMSlGOxRXeQNZC2KRmygmuviJls-cRLHy8P-zknVFrub16oN5FalOWNj5jUwgjNQO1FIKaCaa8RQVkOW5XDwPBr-cHvE4-DAYWUz0eBgKdWbCAPh6_NwJDydtWzFc4GF5oDoyYaVPNvIv-q9YZm9d17_LF7P6SpupX6OZy1eyvqh051Owz_kQ407Gpz5S34D&nome=guia-06-componentes-10)
 
 ![Uma montanha com neve no pico e um sol, refletidos de cabeça para baixo num lago azul, mais apagados](img/05_reflexo.png)
 
@@ -425,6 +445,8 @@ rect entrada -10,-34 20,34 c=porta ink=line
 end
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=Rc7NasMwEATgu59igq9Skf_SJKCHWUtjbGpLQlLp6xcnob3NMizftEh0Uj5-KIX7A1LgYmYBEc94pBgYKotC4YHAsH4f8CwMa2yS7KyV2MKXbfu5l2HAvgXaEUkyPW27dP4-T6jcV_HRtm6cun5GirmKbT9llN41jecCJ2ULq5y-fX03ma5iyecA6NEofTW4GXU1cNbF_HRPrymrJKKyRjj7tv5aPKAno_R0u8Ao3Rlzwft-CQw1ixfozig9jOiNGkY4-xz5jzD4Xw&nome=pecas)
+
 Sozinho, ele não desenha nada: só tem a `palette` e um `def`. Agora, um desenho na mesma pasta que usa essas peças:
 
 <!-- gerar: img/05_include_pecas.png -->
@@ -437,6 +459,8 @@ use casinha 80,162
 use casinha 200,162 cor=#bfe3f5
 use casinha 320,162 cor=#ffd34d
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=VYs7DoMwDED3nMIiK6pMPpQlhzGOXZBQqAi010d0Kuv7MJUPVQiI4BBhfCXLKoNGMxdejizQvIWpPr5CVZbGmE14B55oBWy7Hq-1DQic7JM59mSOKsBU5zIRDFfjbsjhjwGvW7Kjitd48979edXsQz4B&nome=guia-06-componentes-12&junto=TY7NasMwEIRfZWJfpSL_pYlBb-LLWlpjU2clJJUeSt-9ODUlt50dhu_7riI7ym9fTJn3aqxqvD5GUIYLiTMY4TgfMQhL4ayQ-QFhWT8f8JxZ1jBJpJ1LYWzyYet2bqnrsG_CtkekxJ5tvTT-Pg8ovK_kg61dPzTtjBhSIVu_U0-tm2QSzwsc5U1WOhTs336SxK5gSYcEdG-UvhrcjLoaOOtCeqIP5CR5pcgoXAKcPXn_NUbowSg93C4wSjfGXHDmk8FSEnmCbozSXY_WqK6Hs0_TFwyLr35-AQ)
 
 ![Três casinhas iguais na grama, com telhado vermelho: uma bege, uma azul-clara e uma amarela](img/05_include_pecas.png)
 
@@ -489,6 +513,8 @@ rect bracoA 140,140 20,60 c=#3a6ea5 ink=line lock
 rect bracoB 240,140 20,60 c=#3a6ea5 ink=line
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=hZAxbsMwDEV3neIDXjXQsuS4g4fmJrRCJ4YF0bCdAr19IQdBinTowIV4j_xk5PzFGzwRGiIM174avYzSmoWT7LtgynNfucFx0yBNWfrGmMTfsmK854siaZzNKnFHvLGCrPNU5tmWEPuq4xMHfiqDZolqrqveF0QeJLIBJKVp2QSrbrvCEdmayozijxQ7piNF2W6Ah6zpppsBXnbpfKLuWvsREGyL2E95_oOc4Wr_jki-mFKPO3RdFPUp2NoTAtnuSNJwKxxeSQ52WDmWrZ4O2D3PfoN_fekwznD_GD8&nome=guia-06-componentes-13)
+
 - `group cabeca` … `end` junta o rosto e os olhos. No editor, um clique numa delas escolhe o grupo inteiro, e as três andam juntas.
 - Um grupo pode ter outro dentro: `olhos` está dentro de `cabeca`. O recuo de dois espaços é só para ler melhor.
 - O nome é opcional. Ele só serve para você se achar no código.
@@ -525,6 +551,8 @@ rect janela2 238,140 36,36 c=janela ink=fino
 
 variant noite ceu=#1b2140 grama=#2f5a3a parede=#a99a8a janela=#ffd56b
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=fZHBkoMgEETvfsWkvHKYGcBoqviYASFx10XLmHz_FhqtPe2Nmn7QPU2Q_JYnGETgBsHfXYivapYxrmuEIX-7mj2L1jAOOToLaciT0ycR4svVPkWdLMyyxD66OlHfeQtrHB_ST64OxhJ7mKdlFVdfxQgH-JIcR3F1bJNJHu6L_BQxBNtIVS0xrBAeMgEqZi75lEEIbuN2ebcDIlTECNSiIirMRyjhS-jq-ZA5HnEguON0AHCDrrxhLsCIyuIFNO2Dj1NJvhs0CMaoK8LimmK1KafTRu-bERC3igyCbpQu7D7f4FLiX5iB9f9w9ZZlkLxCnoajdvJcrnyq42RFy_kJ0nXSyllzSr1t_C8&nome=guia-06-componentes-14)
 
 | Sem variante | Com `--variant noite` |
 |---|---|
@@ -567,6 +595,8 @@ ellipse gema 148,36 9 c=#7ae0ff ink=line
 variant mago pele=#ffd9a0 hide=elmo,espada show=chapeu,cajado
 variant sem_elmo hide=elmo
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=VVHLbuMwELv7K1j4qoNeVpQCurXfsRhJ48SNX7DdFPv3Czldp71IB5JDcibReKcVWkooJxEvoU4t-7apZup52xjdeAu1jpqMQd-NHCxm7jnUbRuNi1XV019eEKeR01Rx33fzykgUORGUlOLkYCxSKKp9WplyEKf-Or3De3HSsMIhhW68_ULfoJT-DS-cNnA_THBOGAfnhdZYgkcK9ZnIRf10Wq80M1J5PwvuyMZkDxzXLmce8bqHtS9QRopGvuC0f__78TpTpodzT0M3EpTVopHYo6dQ53PObJ6-O_XySUsmKKOFUhbaC48lmMJPjSebnvxvo0QflKfvVNW6LdONcaeF8BVK_9pTQzqWvNYLq6EaLZR1x84uPNCOGYdzEZyIZdv-MLrT0tG4YaDLdBwzn0kWVw5lseLRF-t1-gqP3YlHskO98vBnv8Eh-gc&nome=guia-06-componentes-15)
 
 | Sem variante | `--variant mago` | `--variant sem_elmo` |
 |---|---|---|
@@ -644,6 +674,8 @@ repeat k 0..19
   line onda w=2 c=#ffffff30 : {rand(k+300,0,430)},{218+k*6} {rand(k+300,0,430)+rand(k+400,20,70)},{218+k*6}
 end
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=hVRbbtswEPzXKRbQT2zTBl-S1aIEeobeYE2tXDWyKFBymsTwYYp-FDmHL1aQlpwoDdAPC9ZqZjmcHdJi-4A96IKD0hx2e9O6eqBk77GsqR0gvkJTt4QeOOPAmRQcPkPKd4IrDqlSmm8x6bChYSCo23uTCi0KmUeaUWBdaz0NzqRqp3Wew1D_cI0zaUaqyiQ8kC_JpLLKskxCc3w2aVWVWb4D7HCPJZpUKom6ANwf0aQil1JjkqRwPEDnLy9l7aAkwOHyAgVgW6KnnoF1B0Bwvt7TAVoHBwo4B_b75bdLSqqg8xS41nkziZzoJoOeDtQOZHgC4MkO0KGnkmAtC3Zaj7illGshz5Dl7PRaWoWSNdb5aEgwIjbpCAdA4JvNNgG4VWyoiFgZl_qBLTUIp7UoVnYp5Zmd1oqvMfwFoZnQYM1oD7gObT08mRN-GSWc3_ZCS_3_WjXH59c2d7c-i-Wdx7a8w6Vc2dVoyFLyxRe-yRbXVagtk-sz_JIUEGxdYhmyMFDt8f0kEHahDCXC5df-iHEUV0oCcOxpmosOgZvmoW_zEHOU4Nkb2DZO85qwG0O-Y2zfNs4iI4bwRlBzgpwpKW4wPYepmRL1kZLsHWOmJP9ASf7OElXMpE-w7dX8MU_3IU_qUxhL09RdT0D94GOg4jjvWcb0Nluc2fi-EpyzjAnJF-cJs5KcM74pmFyELKdVVeW2iOtMXZsjxk1_ykEUI0ZYmQTBYwbifXFNRRw2EDjwVDX06D4DwoH6wxQYFk6xxR1d_mA4bAg7rB9dElPc4N6Nt48uOBOKhxMQ4tPgE_mp5y3FfKOyf4RA1dSdeXq7gW9wqL133jRH_PoUxV4burbEfuaoCI6Gsxy_wU8jxz1XVaXCpTg5p4JzTCseHJaiWN0v8_MHX1djRXPOJGfbGT44_Rc&nome=guia-06-componentes-16)
 
 ![Uma cidade à noite na beira de um lago: sete prédios de alturas e cores diferentes, com janelas acesas e apagadas, um céu estrelado e a lua; na água, a cidade e a lua aparecem de cabeça para baixo, mais apagadas, cortadas por ondinhas brancas](img/06_cidade.png)
 

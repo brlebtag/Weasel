@@ -13,6 +13,7 @@ O editor escreve o código por você: cada ferramenta, painel e ponto de arrasta
 - Uma linha com erro ganha uma marca na margem, e a barra de baixo mostra a mensagem.
 - Os desenhos com `anim` tocam no player.
 - Cada item dos menus tem um ícone à esquerda, o mesmo do botão que faz a mesma coisa (as ferramentas, as chaves da barra de baixo, os botões de alinhar). O ✓ de uma chave ligada fica à direita.
+- **Os exemplos do guia** têm um link **✎ Abrir na página** embaixo do código. Ele abre o exemplo como um desenho novo, com o nome do guia (`guia-02-formas-3.weasel`), ao lado dos seus; os arquivos de que ele precisa (o personagem de um filme, os sons) vêm junto. Se você mudou o exemplo e abre o link de novo, o seu fica, e o do link entra como `guia-02-formas-3 (2)`. No modo pasta, o link só avisa: abra o guia na página do GitHub.
 - O menu **Ajuda** tem a referência da linguagem (F1), os atalhos (Shift+F1), **O guia** (este guia, no GitHub) e o **Weasel no GitHub**, com a versão aberta no nome. Os dois links abrem numa aba nova.
 
 ## Vistas
@@ -159,6 +160,8 @@ shape antes c=#6aa84f ink=3 : 30,130 41,114 53,100 64,86 76,75 87,67 99,62 110,6
 shape depois c=#6aa84f ink=3 : 250,130 261,114 296,75 330,60 364,75 387,100 410,130 399,139 353,166 330,170 296,161 261,139
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=bY9NagMxDIX3PYUgWy_8LFmyCnMYJ_W0oTANTMn5i-UusxTvR9-79ePZTxLJVEqm6-d22WXsQ9_Or_4Y1I_fcdJtu2jvTXa6H98b0ztxTuBMggQIVU7ImVRSUzJNVqlZUiP3pIWAnDQTCuJinhJEpg9VZwhqUQHzaISvB3GzL10s7Kg10lBEGVSjG-rxCpbn43k2C9U0zCqRnbRiwc7-v_NjPH7ur4aWukCKrqnFYx5zTGKNEdwWvWCZ2Rc110U33ZNqhidIlLH_AQ&nome=guia-23-editor-1)
+
 ![Duas folhas verdes iguais, lado a lado: a da esquerda com 28 pontos, a da direita com 12](img/02_simplificar.png)
 
 As duas folhas são iguais. A da esquerda tem 28 pontos; a da direita, 12. Foi o Simplificar que escolheu quais ficavam.
@@ -196,6 +199,8 @@ text t1 80,185 "antes" size=15 align=center
 text t2 235,185 "Unir" size=15 align=center
 text t3 392,185 "Borracha" size=15 align=center
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=fVJBjtQwELznFTU7F5Cslu22HXukufAHzsjxeHYiMsniJCvEc7hz4gn7MeTM7CIB4uTqVrm7quwUx-c4w7QSWkp0j8f92eRzds1THPKyZPTj5-NedzoyN80ecVzyfMB6RcnLy_fxcR0m5Fqnlx8lrcPUlJwWRAUthbUIUrQS6bg_nzsp5TaPmzwM_dOc0Sko5UXQYP8Xqdnj49iXA6YZp6mf8dyXWOK1bpsv8SljfvkpkKYrJozTNeMUcZ7KNeKUkfprbG60Tv85Gwfo1pMT1pCBDp60cEwOLFvyonXkwUqSE6HduopaoZSjAO0DWaG0Iw3tJRmhdCCGdu0dO2hrSAml7Q6qtb-BtTtoZ4grqv4-TKXEdIlbomnov6wZsSv9WuvzWia8S-tyfC9uGcdS4rxkXKdyyisiuqmcXl0mri5d6jpOd5f1buJPl2nICgcwW2HlDsbKtzNoMjsYU434lgIMW1LCWzIw2tVuDcPoLQxD7QaDUFLCaENOKOnIbrOUCsS3scrY3bavgjeBdyWX_nTKYxXkmILwDLaBgghMDHZWKKkogFsmL5Q0YK_q9hoz-9oMkjS49dQKf6Mq4SXpplny1wWLgpdCeYuH7cM-YO6_5aOyiEP_OB5THpdc7lwNXXVWcv1u_-UyOOgb9_Xp_s3_BQ&nome=guia-23-editor-2)
 
 ![Três desenhos lado a lado: um retângulo laranja com um círculo laranja por cima, os dois contornados; a mesma dupla unida numa forma só, com um contorno só; e um retângulo verde com um furo redondo e uma mordida na borda da direita](img/02_caminhos.png)
 
@@ -242,6 +247,8 @@ text t1 75,185 "Faca" size=15 align=center
 text t2 238,185 "Construtor de formas" size=15 align=center
 text t3 385,185 "Tesoura" size=15 align=center
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=fZRLbiNHDIb3OgU93kyAAlFkvR1oFSAnyN4otUqexsgqpR-JkYUuk0VWOYUvFrBaLXkAIzuBTZE_v5-sLp_-yCPYoIG1ht3L9vFgy6H4zTkfyzQV6E_ft4-842zMZvMIv-YuP8H8Ct37v0M3Hyt0dZjyvsK5DhLPw5DHqUA97eejxL9WOJd9fv-nwr7ALvdvFQ61h_P8Jp_nVzjXuatwzkNePv-0Gb_lc4EM3fbxcPA7m5sMA08QGFkZjQTJKGPQAJHGoKwDYlaeMQKxxaRCQG4_o4oW6QGSl6hDAmtUYgzAXsWE6QHYIaloMAJ7ZOUjJjAOjbIJPThCo4xfVT3TJ7qWRilKI2KDRpH2mIBYIysityhVxAkDJIdOkZHiIWBUZA0m8BqtIksYwVr0iozBAIYlgbWIixgUETedirQR7XZpFZb5YkISn36pp3Ea5qkOQv1Qh9c8PsG-9uPNufHn5uOx_30ucMowlJf-_e8K-wqvpa-QYSznPNQZvhYoxwwv-fStzlDnachi--rTrgGxOel9ugFh8hiV9cjAhtArp9EAm6icRfMAbIxyET0wC2if0AIzqRivERnKtzSiIB-NYCAMD9eCxE48bH0EawRKVgi2OIUgjEmjAwqt7hLyTiItUyStM_Bi6k5rfZ_hrtYG5WXb2BGSClrGcq6pbRHSTlyxiz_hB7Wc1mBbzGvqOmvb1VaPU-txU_T8Kdd4h5niOo_Ri5YWWYZeEq-QXJItbJDY3iF9VGlvoJ0c1BX_OqOEFo_s6tsHOCvMayNxXZbwtzLWeVjei3Ea6vdyey1O99X7-EBk2PdD6adPl22pMMKf2yhgfLfbmQ6ewBi5Kw3GO-X0hSOy0heSS9ZgohxjYqQLy1YldLdKz7TWisXt9iS17ukkFCxasLrVvxBhUhrjhYMQbGeqlXObzVTeJpgIglMUHXyRV_ILjP1fZUsO8rF_OW27cprKcE3lBb3kfnap__tfAyZe-1wBf57-Hw&nome=guia-23-editor-3)
 
 ![Três desenhos lado a lado: um círculo laranja cortado em dois por uma linha ondulada, com o pedaço de baixo um pouco afastado; dois círculos azuis que se cruzam, com a região do meio separada e pintada de amarelo; e um traço em zigue-zague cortado em dois, metade verde e metade roxa](img/02_cortar.png)
 
@@ -627,6 +634,8 @@ anim acena frames=24 fps=12
 key 0 braco=0,0,0
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=XY9BasQwEATvekUHX3UYyV7vOjCfyA_Gyigx65WELBby-2A7BJLbQHdXMUHSUzb0RPADYf7gLg4adTRFVm1NsaQ7d3720vdYl6R8QdFVuYsxxEmNmXNShFxLRlmeubG7kPWezmCuEjKKVE2N_7Su3jpPxmyfUhSt5hQyAneDTPQ-Hd7dhx3zs3zFzp4I7jbuY7jpUL3Aud9jOLBVQzvlb3DjaJ3zuJJ1IyrfEHj_4Z_jaBsjaXlAgiZBrPLQjf2AWDZ23tz1C3RimSxZ-gY&nome=guia-23-editor-4)
+
 1. Ligue **Exibir › Ossos**.
 2. No player, escolha a animação `acena` e deixe-a pausada.
 3. Vá para o quadro 12: arraste a barra do player, ou clique no desenho e aperte **.** doze vezes.
@@ -676,6 +685,8 @@ ellipse punho 60,140 9 c=pele ink=line bone=mao
 anim pega frames=12
 key 0 cotovelo=0,0,-20
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=TZDNbsQgDITvPIWlXFPJYdFKrMTDGGq2aPlTQlP17StCE-3BF3u-mQFHeacNJOIx9mkmr9jzXVSK3BpDyC8zSSvpdoMYMhsFlSObyXvnNQthS2Yoya4FathLM3ecFY61K63sHN8uGqHSyrmZAxmyRG-KRV2SExeiJ4NdyRVwZlKk8VPDj1kkdIPhBQ84ouGIGQjlxifWa3cGB3N1ewwARrbgGEPdGOp3_ir_S9An379jlOkeiYoQlEOCyk8Cv1LizSxSvPgX8Hq-wRnnD4l_&nome=guia-23-editor-5)
 
 1. Ligue **Exibir › Ossos**, escolha a animação `pega` no player e deixe-a pausada no quadro 0.
 2. Segure **Alt** e arraste a bolinha da `mao` para a direita e para cima. O ombro e o cotovelo giram juntos, e a mão segue o mouse.

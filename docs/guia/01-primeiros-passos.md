@@ -57,6 +57,8 @@ canvas 400 240 bg=#f4efe6
 ellipse sol 200,120 60 c=#ffb000
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=S07MK0ssVjAxMFAwMjFQSEq3VU4zSU1LNeNKzcnJLChOVSjOz1EwMjDQMTQyUDAzUEi2VU5LSzIwMAAA&nome=guia-01-primeiros-passos-1)
+
 ![Um círculo laranja no meio de um fundo bege](img/01_sol.png)
 
 Linha por linha:
@@ -75,6 +77,8 @@ canvas 400 240 bg=#ffe3c2
 ellipse sol 200,170 70 c=#ff7b3a
 rect chao 0,180 400,60 c=#3f7d5a
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=HcxBDkAwEAXQfU_xE9suvha1cZgxWiQNouL8UvuXp3K8UtCRcB0xr1OTUvTqTMx5v0pEOTMcadtABEIrCLMXc0d9oJucoG1H1sMOP_ApLL18&nome=guia-01-primeiros-passos-2)
 
 ![Um sol laranja pela metade, escondido atrás de uma faixa verde de chão](img/01_por_do_sol.png)
 
@@ -129,6 +133,8 @@ ellipse p 300,200 8 c=#2f6fb5
 text tp 312,232 "300,200" size=20 c=#2f6fb5 bold
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=fdJdTsMwDAfw953C2l6N5DjpB0g7TNqmW6R-aSvQciPOwcWQ0zCgg75sU_tz5r_j0nYv9grGEGgiKE7HQ13Uec27A1g4XWzlnuC5tdD47mzBQmkrC4oIBj-55rprfOfgRR6Ux4PTVVlW8CQAKXxqomh4ZTgY_mX0yuhg9C9jVsYEY36a87ofQnliTPiOhu8MR8NEu9FNI3RSpShFZtgroj1c_Zs7qkQKc5ubLI9QSjlC3oKSUEeot6DENBGaDdiGHhkV03aPLS-QBf7T4wF6cH7qYUIY7EUuvPIX50eL4L7ezfFdYf3UL8N0E7wejRxUGpPoVK4ONWSEegHDPUgZHxLIGLX8VCqeNP95ksYs3ttwDx4STFkIg1KY8pJ3nCDLUcJOMSrTj7Kib6oIZxnLI8N-3ob9xZ9cC8qgIdgT3kaYr7nMcei7sQ-7K4OX6ZW29d25Bzt-vINr3BLIymhYTnisisJRSMxEX6VRzfdKVv6mXNP44epguP1l6IrrtC6SGHQALQugl93D7yVYAi82JPgE&nome=guia-01-primeiros-passos-3)
+
 </details>
 
 Escreva um ponto sempre **sem espaço**: `300,200` é um ponto; `300, 200` são duas palavras, e dá erro.
@@ -154,6 +160,8 @@ ellipse estrela1 60,34 3 c=#ffffff
 ellipse estrela2 150,80 2 c=#ffffff
 ellipse estrela3 200,30 3 c=#ffffff
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=dcy7CoNAFITh3qcYsN1iziVi48OsehRhCeImef6AhUgg0_4fM-XnJ1eoE6LEuA6tzCrOJkrZ9hoo7wwnU0cYMQ3t4ovMcfWoryNKFnRM5rCTnPslCnkw9YT-NwYlk_H-8wU&nome=guia-01-primeiros-passos-4)
 
 ![Um céu escuro com três estrelinhas e sem a lua](img/01_folha.png)
 
@@ -207,6 +215,8 @@ ellipse s4 189,197 6 c=#c44536
 ellipse s5 170,203 7 c=#c44536
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=hZJNjtswDIX3OcVDslUBkfKPFCCHkSW5FeBYqWVPB3OhQRdddtOtL1bIEyTTYn5WFPA-knoknR0fbIZiCW4kuq-nQ9_1uufdAQlu_TW5ZUhHLGf4mF2Ci-OTRRC4pAkunq24a97CpQk-oV9Gn3ZhGOIlB9gpgRopSEkYhjsdXO_aTt8AH8b5FaNNYW7_sBnfF1sAH6ewPq-_QxawuNhpjls7t-XvhjgGeIkfp61JZzq2FY63ulxziVfOvA-WyMxXkPT7ZKNfVeT245Lq7tj967gqOdrqqtVl8Bnj-uccppR3c3icMW_bEaQa7OUeOT6FE-mSwx1bpdClwV9RI0G1FFxp7M1ncLFG-qUw6c_o4o-IBTfYl3da8OWDFuWCchjn6BMuKcc5PqRjkeL4bdtpgJtCduEMHyBh5_UnjLzNKBNYKUE1Q21HU1W1au4yg5kFtfQyvv9lBZatIN2gfkuuQNoIMi2at-Qa1ErBUqG9y38B&nome=guia-01-primeiros-passos-5)
+
 </details>
 
 O `rot=` gira uma forma em volta do meio dela:
@@ -218,6 +228,8 @@ rect deitado 30,70 100,20 c=#b9b2a4
 rect desce 160,70 100,20 rot=30 c=#c44536
 rect sobe 290,70 100,20 rot=-30 c=#2f6fb5
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=XcsxCoAwDADA3VcEXBViWqsOfUwTG3GxYIvvFxVB3O8kbEfIYAmhcwi8-FpZR6Vqj1JgjmsJcwKDzYDQITaEIL7miSnY12SJ1_6QPRVvbinW9sY9MieOQNMfto8kdcr9CQ&nome=guia-01-primeiros-passos-6)
 
 ![Três barras: uma cinza deitada, uma vermelha com a ponta direita para baixo e uma azul com a ponta direita para cima](img/01_giro.png)
 
@@ -250,6 +262,8 @@ rect parede 120,100 160,100 c=#f2e3c6
 rect porta 180,140 40,60 c=#7a4b2a
 ellipse janela 200,70 18 c=#9fd3e6 hidden
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=Lco9DoMwDAbQnVNYYs3w2UQhHTiMSZyWKkpRQJy_6s_0lpe0XXqQB0gEtN6X0az4Eodu6aRdu2UjFjgGiMPPtIxFbErhv179VOIIxx7k4cK3zOpX0cFq3fbD6KnNqpIAbgZx_JRbyZMFemw5W3sD&nome=guia-01-primeiros-passos-7)
 
 ![Uma parede bege com uma porta marrom, sem janela](img/01_anatomia.png)
 
@@ -288,6 +302,8 @@ ellipse sol 120,100 50 c=#ffb000   # o sol fica à esquerda
 # ellipse lua 280,100 40 c=#e9eefc
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=Nc1BCsIwEEbhfU7xQ7YupqGFuugxPMB0MlMCiVFDPI9bz9GLiRXXj4_ncSmQ_d0htaDVDEUvjNwZUVtOG0d2wtcnN4xECERYt8WL6WyTc5pzujU96BDoNBBhIsjizVYiAuBRj2xJGPsL2u5dH5Gdx19_d2H-6fHQelY1-QA&nome=guia-01-primeiros-passos-8)
+
 ![Um céu azul claro com um sol laranja à esquerda e nada à direita](img/01_comentarios.png)
 
 - A primeira linha é só um recado.
@@ -310,6 +326,8 @@ ellipse baixo 150,190 50 c=#ffffff
 ellipse meio 150,{190-50-32} 32 c=#ffffff
 ellipse cabeca 150,{190-50-32-32-20} 20 c=#ffffff
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=bczLCsIwEIXhvU8x0G0LJzNEzKIPMxknGqgXKIhQ-u6igSLi4V9-HNPrQ2cSgHgPyqexYxOPtvNpqvfZyc56oxDR8wHEjD6CbOyOxVORTWWtz8ZCAjVSPtvIxWsTS0gYIgbhlYT_SNPspj_2HWMl_vp-AQ&nome=guia-01-primeiros-passos-9)
 
 ![Um boneco de neve de três bolas brancas, cada uma encostada em cima da outra, numa noite azul](img/01_contas.png)
 
@@ -480,6 +498,8 @@ rect poste 384,222 8,34 c=#7a4b2a
 rect placa 330,190 116,38 c=#f7f0dc
 text nome 345,217 "Vila Sol" c=#5a3a22 bold
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=fZVNjuM2EIX3PsXDeJMADMAqUpRsoE8RIPsyRbU1kERHP41BbpNkNQFyCl8sIKX22DPueCPA_Pzeq2KVvMdvbSf4NXZHLL3AyyQYIrz0l6gwLD3qVlAH-OvXBV3bX-LOy_AmE2ylYbTG6fVlf2qCaXi32yNiSmK_LzKPEaO0ccJrO0odJwRE-Ou_o1-6iEsc4ds-iXdh2o3BzxknGGuVYxCxKuBf9k1TW3f6RvAjMcb55aCfgeZH0D5VtD-CvzyQoevayxRSbbBaK2dheD33bOpUeGrfsLyF_oh5vP4z3SpNdS89xjBf_xpely7e1DJOIG1VyeBNMH0eEQYZq1xq90eIATmnSgu-R3KB-dyuLhaO1QOy20Mm-Ni1g0zH-9BDHPswKfjYp3sLQ7rQU-ghJ2m_RNSCJnZnuQVZRQgHrazW4NVHiprK5juIYRJlNNhmqvKenayB_VkitOJCpxlTRQacSGXXuLj-Ob7FMRwRMY9x8BEBAh8vcpuqVWk7dVZRpUG5Af5lX4o98X3uixBKUlRqGJcI01SNfSQYTisqKlCViKKUqghrnrQ1x_Q8S98O168qBQvdWeqIn5Y-LUOdNmBbhJ9z3IuMoQ6Pa3Crv2-HAC6dImKQ23ogZMWUW2mbPmutyGhQemp9N-S-KgpTr_RmRpXeOqFVuc43B-PdBsVxFrBJE1LAvLtu3crIZxlCJwQ6WEUHB3aKc8MOTW2Cu4cYnNw-gvy4_EFg7VZkI-7nNhGcnVhXWeQZYcAH_l8Nm4M80djt0XRxDFN-452vf3_bzPQ9gYxWXDKKJ1uXCAYVrLiyePauSIQBlSlXtRFcNSf9QFiY5FJ97FLAJJdSP2jkwbt04mVb0CH24f0epznAVFYxMypl7PfXuP4uGdNBg8gpk4e6KRtd-90cvsxZD8YWiqnEp_e_iU959sUIM06xq_8D&nome=guia-01-primeiros-passos-10)
 
 ![Uma casa bege de telhado vermelho num campo verde, com uma árvore, uma nuvem, um sol amarelo com raios e uma placa escrita Vila Sol](img/01_vila_sol.png)
 

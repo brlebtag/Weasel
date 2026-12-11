@@ -714,7 +714,7 @@ Os mesmos exemplos estão em [`exemplos/`](exemplos/) como arquivos `.weasel`.
 
 As referências dos desenhos foram gravadas antes de o filme existir, então o teste mostra que os desenhos e as exportações de jogo continuam iguais. Quando algo muda, o teste diz o que foi e grava a saída nova em `test/out/`, com uma imagem dos pixels diferentes em vermelho. Se a mudança foi de propósito, `npm run test:update` regrava as referências; `node test/regress.js coruja` roda só os casos com esse nome.
 
-O `npm test` também roda os exemplos do [guia](docs/guia/README.md) que geram uma imagem ou estão marcados para conferir, e falha se algum der erro ou aviso; ele também confere se a referência do guia tem todo comando e toda opção, se os atalhos do guia são os do editor e se os links entre os capítulos levam a um título que existe; `npm run docs` gera as imagens do guia de novo.
+O `npm test` também roda os exemplos do [guia](docs/guia/README.md) que geram uma imagem ou estão marcados para conferir, e falha se algum der erro ou aviso; ele também confere se a referência do guia tem todo comando e toda opção, se os atalhos do guia são os do editor e se os links entre os capítulos levam a um título que existe; `npm run docs` gera as imagens do guia de novo, e os links **✎ Abrir na página** de cada exemplo, que abrem o código no editor (o `npm test` confere que cada link abre o código do seu bloco).
 
 A comparação tolera diferenças mínimas de antialiasing, para os testes passarem em outras máquinas; `node test/regress.js --strict` exige pixels idênticos. As referências foram geradas no Windows; em outro sistema, textos podem sair um pouco diferentes por causa das fontes.
 
@@ -745,6 +745,7 @@ js/export.js        PNG, JPG, GIF, SVG, sprite sheet, Godot, vídeo e a janela d
 js/worker.js        a folha, o Godot, o GIF, o WebP e o vídeo da janela de exportação, em segundo plano (Web Worker)
 js/examples.js      exemplos do menu
 js/icones.js        os ícones dos menus (16×16, de linhas), muitos iguais aos do Wombat
+js/guia-link.js     o link "Abrir na página" do guia: o código comprimido no endereço (#codigo=…)
 js/app.js           a interface: arquivos, editor, desenho ao vivo, arrastar pontos, player
 cli/weasel.js       linha de comando (usa os mesmos arquivos de js/)
 cli/runtime.js      carrega os arquivos de js/ no Node (para a linha de comando e os testes)
@@ -765,7 +766,7 @@ tools/corpus.js     o --check em todos os desenhos do repositório, com o tempo 
 exemplos/           os exemplos do menu como arquivos .weasel
 docs/               imagens deste README, geradas pela linha de comando
 docs/logo.weasel    o logo, desenhado no próprio Weasel (logo.svg, logo.png e icone.png saem dele)
-docs/guia/          guia da linguagem: capítulos com exemplos; gerar.js faz as imagens (npm run docs), blocos.js acha os exemplos
+docs/guia/          guia da linguagem: capítulos com exemplos; gerar.js faz as imagens e os links (npm run docs), blocos.js acha os exemplos, links.js escreve e confere os links
 referencia/         capturas do vídeo e transcrição do código mostrado
 ```
 

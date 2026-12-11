@@ -38,6 +38,8 @@ expr feliz sobE=0,-6,-10 sobD=0,-6,10 boca.shape=sorriso
 expr susto sobE=0,-12 sobD=0,-12 boca.shape=grito cabeca=0,-6
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=jVLNbuMgEL77KUbKFVcDxpRE4pY8CKakQUFgAUnbffoV2I5ySFd7QGCY7288Roe7zsAQ25o-VYjBdrP2thQLLlzVjk1MDwN4F6ziMFtv1e58Nmepu-4WXPmBFGNRFJHQPXZTDBaMnqzRMLv79jKuLzlOp_VeIpEMZp1sKGpBPGqOG5a9KOq8_rEJUswldtZ7N-cqmTQ0KYogkIwCjKpuW4rqHir5xrHBor_EE0gkFBkIsgejXLj-WnqE6uj32lxSvLYESQdj_UWf4EuNz5WtAwcQgkgOe04kvkAdX6COcACKgkgEOnAieZcveq6xjAajdobzcRAt7vBsCg4gOaEDAqVi3RmhgwQp67bS5JiSy_GfTBf38WEDHOBdEMr40u-BAWV8-a4CfL0fsely_ujgZ3LlvwQWXgnVp-g6-z0nmJK-xzY_CgknbGxz0s49G9v_fzN1NPf6XS-Qs_XuzwbpBekpbqBeEIqtdW8tvlrjL8B8y-Wh1VP2QFH2jFnzNOuN8y8&nome=rosto)
+
 ![Uma carinha cor de pele com sobrancelhas e uma boca reta](img/10_rosto.png)
 
 - `expr nome …` se escreve como uma `key` ([capítulo 7](07-movimento.md)), mas sem o número do quadro.
@@ -63,6 +65,8 @@ actor b "rosto.weasel" 300,190 expr=feliz
 actor c "rosto.weasel" 500,190 expr=bravo
 actor d "rosto.weasel" 700,190 expr=susto
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=jc_LDsIgEIXhPU9xUrfGAPW64GEoDqYJBcNQb09vrDVqN7o-_5fM-DZ02PfZKBbOxpNlbKWEriWag5n5JXlaCxHslTJi6ohFoUtBVFBSzrWWqJg60OWYK3B7I6M1bGgP0TiKhTKcmSmnvG5GqVG_5EMZT6G9_WlrrL5sk-0p_WmX2HxZ7rn8tsK6kjIsqpy4pMWZLFOohu_VTo5zM53r54z3h2PppuXqsxz-Gcv9tNx8lsP1dw&nome=guia-19-filme-atuacao-2&junto=jVLBbuMgEP2VUXLF0YAxJZa4JX_hC6akQUFggZu2u9p_X0HsNIdstQcL45n33rzn-b1JMc9x92F1tn7Tb4wOV52BIdZnfFMhBjuESXs7zxZcuKgtG5luW_AuWMVhst6q7elkTlIPYQjvwc1fkGKcFUUkdI9DGGOwYPRojYbJXddSt5ZyHI9LQSKRDCadbJjVDfLddFjR7FnXELz-sgmqpyFY792Ui27SUPUogkDSCTCqTF3dFBdQ-O80Ky76czyCREKRgSB7MMqFy797D1DG-qE5zyleqo-kg7H-rI_wobrH1hpED0IQyWHPicRnsMMT2AF6oCiIRKAtJ5IPIZ_1VLwZDUZtDeddK6rn9nEu6EFyQlsESsVyMkJbCVKWY-XJMSWX449UZ_f6agP08CIIZfyWesuAMn67FwW-fO-wCnP-HeNbcvN_KdyIJZRJRfnz9nNKMCZ9jXWZFBJOWFd3pr43rKuLsDNlV_f6RS-Yk_Xu14ppBGkorqhGEIo1v12NQC0RLMj8nue7WkPZHUbZI2jxVMevpJs_fwE)
 
 ![Quatro carinhas: neutra; feliz, com sobrancelhas para cima e boca sorrindo; brava, vermelha e de sobrancelhas para baixo; assustada, com a boca aberta em O](img/10_expressoes.png)
 
@@ -109,6 +113,8 @@ at trovao heroi.expr=feliz
 at trovao+0.3s heroi.expr=susto
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=dY7NbsIwEITvfooROda11j-EtJIfZjFOiZpgZCeh7dNXoSBoUfe2O9_sTNv1A9pj8dpgN2Vviwh8mLnANQSzIWzffKW3RjsSoufPmBH208yi7w4RvUbw1bqpayacvMErapKG4Eg2dGHMA2OIpCPohqSmK2YfMOsWHdaQ3Fwp90A5S7ImOE1SGxKCw5gy9jGnDqucypjUKXKJ_QrGkTQ1IX4cs29j332JwEPMjJZ3MfiqPY8QA-d3jDnNnKDVugjB42V_JqULfmxqsXm6ib_v6gVLsF-ac75RT6Ts_y_OzdVdxT--O71MZUzf&nome=guia-19-filme-atuacao-3&junto=jVLBbuMgEP2VUXLF0YAxJZa4JX_hC6akQUFggZu2u9p_X0HsNIdstQcL45n33rzn-b1JMc9x92F1tn7Tb4wOV52BIdZnfFMhBjuESXs7zxZcuKgtG5luW_AuWMVhst6q7elkTlIPYQjvwc1fkGKcFUUkdI9DGGOwYPRojYbJXddSt5ZyHI9LQSKRDCadbJjVDfLddFjR7FnXELz-sgmqpyFY792Ui27SUPUogkDSCTCqTF3dFBdQ-O80Ky76czyCREKRgSB7MMqFy797D1DG-qE5zyleqo-kg7H-rI_wobrH1hpED0IQyWHPicRnsMMT2AF6oCiIRKAtJ5IPIZ_1VLwZDUZtDeddK6rn9nEu6EFyQlsESsVyMkJbCVKWY-XJMSWX449UZ_f6agP08CIIZfyWesuAMn67FwW-fO-wCnP-HeNbcvN_KdyIJZRJRfnz9nNKMCZ9jXWZFBJOWFd3pr43rKuLsDNlV_f6RS-Yk_Xu14ppBGkorqhGEIo1v12NQC0RLMj8nue7WkPZHUbZI2jxVMevpJs_fwE)
+
 ![Uma carinha feliz na chuva; um clarão branco cobre tudo e, quando ele some, a carinha está assustada](img/10_trovao.gif)
 
 Repare:
@@ -150,6 +156,8 @@ actor b "rosto.weasel" 290,200 scale=0.4 path=morro2 turn=0
 at 0.2s a.along=0 b.along=0
 at 2.3s a.along=1 b.along=1 ease=linear
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=hY_bTsMwDIbv8xRWdztFiduyg-SHcYNbKrJkSjIGPD1qu3IYSNzZ-vV99t-P_gT9OZM18HhJhLrNynF44QzN3gA2BrqBNn0jvTwo5flNEpxiSjGrXFJ8lmWzcKUaHG0OvWtlD0dozRaNAVub7c4A2nn9weAvBg8LVO9mqFkcqshrgWBnF9YI1ZnLEy13K8jju5DdA_txCOQkFEmT1TrbY3eDcXbewQjlkgKZfx2KXYkJGKoUc4n6KpzFV2vH7NgLGd3At8duTHfPrB3_gtaHlOICRmMG1uxjGMhAt05Thrr-yuxnZmE6Qn4MwukD&nome=guia-19-filme-atuacao-4&junto=jVLBbuMgEP2VUXLF0YAxJZa4JX_hC6akQUFggZu2u9p_X0HsNIdstQcL45n33rzn-b1JMc9x92F1tn7Tb4wOV52BIdZnfFMhBjuESXs7zxZcuKgtG5luW_AuWMVhst6q7elkTlIPYQjvwc1fkGKcFUUkdI9DGGOwYPRojYbJXddSt5ZyHI9LQSKRDCadbJjVDfLddFjR7FnXELz-sgmqpyFY792Ui27SUPUogkDSCTCqTF3dFBdQ-O80Ky76czyCREKRgSB7MMqFy797D1DG-qE5zyleqo-kg7H-rI_wobrH1hpED0IQyWHPicRnsMMT2AF6oCiIRKAtJ5IPIZ_1VLwZDUZtDeddK6rn9nEu6EFyQlsESsVyMkJbCVKWY-XJMSWX449UZ_f6agP08CIIZfyWesuAMn67FwW-fO-wCnP-HeNbcvN_KdyIJZRJRfnz9nNKMCZ9jXWZFBJOWFd3pr43rKuLsDNlV_f6RS-Yk_Xu14ppBGkorqhGEIo1v12NQC0RLMj8nue7WkPZHUbZI2jxVMevpJs_fwE)
 
 ![Duas carinhas sobem e descem morros: a da esquerda se inclina para a frente na subida e para trás na descida; a da direita continua reta o tempo todo](img/10_turn.gif)
 
@@ -269,6 +277,8 @@ key 6 perna_e=0,-12,0 ease=linear
 key 8 perna_e=20,0,0 perna_d=-20,0,0 ease=linear
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=lZLdisIwEIXv8xQD3kZI0tpGIc8iYzvVYk1CGtz17Zf0Dyv1Yi9KCHPONzmHVmif2IMSYvguV7MjTdQcmMeOYiRo7d3sFKo8y6BrLZkcPHVkdmVV5aQZuzhLULngHfj26aKRQnApxTjwFCyeaRkVXGYCPAay0Qyud1096Y45l0qvZazDF4VJiDFgz_oY3D0t_03WH6OhMq29QyKamXiCiZaOUjHqutb3BD16jO5cw1FzWWZw5PmGfdo6PmG2xuBs5WAIKg6gNM8EVCb1MvSVehopa5_rbg6kVPxYQLZeNwrfIzYpO60y0nZGghPMzQ5nWXymJJBScFmW2zGJMe9aG8FTkiaGFmvBMq_HIot1TQxt-wC0NZ5De71FaAI-qDcaGt8bqaAhiibheWKwO71AzH-HUYILPl9rs5_uhD0NZWIYDGpRCL6XakORL8j9B_MLslgM35D6H6_8Aw&nome=andador)
+
 </details>
 
 Os dois andam juntos: saem devagar, aceleram e param em 3 s.
@@ -289,6 +299,8 @@ actor b "andador.weasel" 80,360 origin=100,180 anim=anda_right speed=auto
 
 at 3s a.x=640 b.x=640
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=hZBBTsMwEEX3PsVXuo0qO3FLiuSzoIk9SS0ldmS7ULgOK87Ri6HQorJAsJrN-0__z-CnGcOSjWrgTsnoLCyFZ8o4SAktJfrRbLhjHnZCTPTKCfZIUSS2BYvPUUHW6kGufN1KWLOxB9c6dycayLrdXwn9kyh8LigKeidrddCo8sLsjHpEzFguHxmcbUyJR5orZP_GptGgyY_BWA5l7WI2yqqh6W-y5kvWdt23jE4l3n2DtzQjRNjj5T3-6xRkS0wgVBQcuZi2L0yZpwrddXRMfvTBKClr1UlQ8LNZ0afkx2O5xftf4-tH_o7jvkAIKmgzaHs2ey3RX-8n&nome=guia-19-filme-atuacao-8&junto=lVLRasMwDPwV0b66w3ayxC34TwJFTZQtNJWNY7aVsX8fTpOwZt3DHowwujvpDn1ukBtsXHh6Jxyo3xw2NfIbDqClHN_pxW7JELXPFXvsKUaCjs92q1HnWQZ9x2Rz8NST3ZZ1nZOpuOKTY4LaBe_Ad28uWiWlUEpOHU-B8UhLrxAqk-AxEEc70u6AzQTc50Jps8JV3OOVwgTFGHCoeIjBndMGH4n9bg3UtuMzJFE7ix5gEkyl1BVT33d-IBjQY3THBvZGqDKDvcgf8OfB0x4zOQbHtYPRsHwGbUQmobYpoTG5lNhNZ0V0_asDpbTYF5DdT5yQP422KQO6d0qPnRIcYM54rGXxyyuBUlKosnxsllLO3nUcwVMCJxkjV5AF0NwiLVZ5VYzcXSDd3DF0L68R2oAXGqyB1g9WaWiJok0TRFKp-ExXkPO5WC2FFPO3sbvpn053jBXDjaEXiBQ7pR9B8kV0t1L9S7RYGH-Kmn9suvn6Bg)
 
 ![Dois bonecos azuis andam para a direita, acelerando e parando. O de cima mexe as pernas sempre no mesmo ritmo e desliza; o de baixo apressa as pernas na aceleração, pisa firme e para no meio do passo](img/10_speed_auto.gif)
 
@@ -403,6 +415,8 @@ actor b "cavaleiro.weasel" 750,520 scale=0.8
 actor c "cavaleiro.weasel" 1250,520 scale=0.8 front
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=jc9NboMwEAXgvU8xgmVRNDa1oQsfZnDHqSUDke2mP6evAlSNGqpm_74383yIIzy_JiuzcDSdKYPUiGAQYTja2nnuvRYi0gcncC80i8SuQOGUCLDRChfQ9AjO1u6JjBlE4fcCkwSlsTEI1TiHQhXk8Mm2NUAxHCfreCqXTltLJ736Vgq6awU-zVO507Yg1S2GB6AypzubtqmLl4JjDKfMMK5j9COC7LCRepmrvOGWroVar_y4dc6_rv3ttin7UJC7DCKoHJ0pckjz4Y0pc6zWNxVCdhTZ4qHfwsNeuPsj7PbC8qZ6ffoL&nome=guia-19-filme-atuacao-10)
+
 ![Três Cavaleiros atrás de moitas: no primeiro, o Cavaleiro fica na frente da moita; no segundo, a moita cobre as pernas dele; no terceiro, ele volta para a frente da moita](img/10_front.png)
 
 - **moita**: sem `front`, a moita é pintada antes do ator. O Cavaleiro aparece por cima dela.
@@ -490,6 +504,8 @@ sub 0.65s "Uh-uuh! Boa noite, Cavaleiro." dur=1.6s
 sub +0.2s "Cuidado com\no fantasma…" dur=0.95s
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=JY09boQwEIV7n2LiLUMcw7KEFG6yZ0gXKRqMAUfGs_JgVkqV0-RgOUkEVPPm_egbfJhhuLFpgXPHpssp7sp_O1PVm7TmNAxOtygsxhUZ6lZD9aKhG82prEs8n4VAu1ACSyl_IcjjqrtDdkFCVeuirDRQ8qOPZnurRgNbDM5o1cLke2esy8WIYaJiwIBC8EQLWIqrS4zQ52TOqmaBufcEWwUk0_x8sD43Q91xlYCL0apmCP7G5kgF5w60ai4M8n16ynl6gDdCiOQXV8AVVwzOJ1Jy55Sq4X3yqFXFIK_Z99gTWJo_4saOC_KMfz-_R1-r1wv_Aw&nome=guia-19-filme-atuacao-11)
+
 ![De perto, a coruja abre e fecha o bico enquanto fala; embaixo aparecem as legendas amarelas, a segunda em duas linhas](img/10_fala.gif)
 
 Linha por linha:
@@ -523,6 +539,8 @@ sub 0.65s "Hoo-hoo! Good evening, Knight." dur=2s lang=en
 sub +0.2s "Watch out for the ghost…" dur=1.6s lang=en
 audio eco "som/coruja_fala.wav" at=4.6s from=0.4s dur=1s vol=0.5 text="(eco)"
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=dZExTsQwEEX7nGIwDYgQnGx2xRZuoACJGlGiWceJjRzPymMHSk7DwTgJ2jVCUFDZ8vz57-t7dH6Gcc-q68FjmNQ-VRrDggzttpPQymsJu0mdtn2Lq1VVYR4cwRSdJwbBNF-Ve_OKiwBPtIeFvJLNal1VqBNF0BTzC4IoZ_NqkI0XsN3IeislUHSTC6rrZd3LHqwbjNIm1xN6S_WIHquKLSXQFBYTGWHIUW34O8pBUIIU_-fDQ0mDScmmZ_Buz6pMK847kM1mzSAe7WXO9gRuCCGQS6aGW1zQGxepEUdKx8eFC9l0DOI2uwEHAk0zHMAhIc_4-f5RxG2z4d_-90SXlugE7ogGMIsJLkw1PAQ32fQDKLWb8Bv0hElboJxgpAjJGpgscfpD-tkrNRhN_7fQH_RjpLn0cbTg739aQzJvSYkzo-lcfAE&nome=guia-19-filme-atuacao-12)
 
 Linha por linha:
 
@@ -610,6 +628,8 @@ unity root=20,20
 ellipse bola 20,20 16 c=#e94f37 ink=3
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=S07MK0ssVjAxAKGkdNu8_LxUrtK8zJJKhaL8_BJbIwMdIwOu1JyczILiVIWk_JxEBbCQgqGZQrKtcqqlSZqxuUJmXratMQA&nome=bolinha)
+
 <!-- arquivo: cena01.weasel -->
 ```weasel
 film fps=12
@@ -625,6 +645,8 @@ actor bola "bolinha.weasel" 60,190
 shot rola dur=1.5s
 at 1.5s bola.pos=420,190
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=HYxBbsMgEEX3c4qRvbWsAROnWXCYMQwJEjYW0Cbt6Su8-n_x3gsx7RjOapUGx8cPVzRfhPpOuD3t-Ah-kQCQ-FcK-sggKcWzCtac0BBNK-Fi0NkxBL8YD0Vcw2fhnZEmrajnOuTseHfutjI0-TQ88i6oaTKEg5ODSQ1Y459YfcWUU0FvuOXkAdi1XPpnHLac4vHi-S1cJQ240qQeBFBfuWHpiP8uVs23Ctyw7yXOZ67W6Av-Bw&nome=cena01&junto=q1ZKys_JzMtI1CtPTSxOzVGyUkpOzCtLLFYwMQChpHTbvPy81Ji80rzMkkqFovz8ElsjAx0jg5i81JyczILiVIWk_JxEBbCYgqGZQrKtcqqlSZqxuUJmXratsVItAA)
 
 A segunda, de noite, com dois planos:
 
@@ -649,6 +671,8 @@ at 0.5s bola.pos=240,90 ease=out
 at 1s bola.pos=240,190 ease=in
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=dY7LbsQgDEX3fMVVso0iQ5m0s-BjHGJmkBiIApk-vr5Kq6pV1e4s33OuHWK6IazVaaM85ztX2CeCeSTMF9fr2WhLSiV-lQ25xCZKUoprFaSdYYmGiWAmeNcHK0EmtYlvuGx8Y9BgNB2FB-Rdb8KJH1g1eWnI5SYwNFhC5yUzmQ41vokz9rsMc0mLUuxb2Y6Z0c0lxXzl8Vm4SupgDQ36TErVa2m4l9QYy745XRGzC7yI4gZdP_RxLdUZ-9NY9_QlHCD9AR7r8fQrOBOOD1zZ2z8HPvOY3wE&nome=cena02&junto=q1ZKys_JzMtI1CtPTSxOzVGyUkpOzCtLLFYwMQChpHTbvPy81Ji80rzMkkqFovz8ElsjAx0jg5i81JyczILiVIWk_JxEBbCYgqGZQrKtcqqlSZqxuUJmXratsVItAA)
+
 </details>
 
 E o filme que junta as duas:
@@ -661,6 +685,8 @@ canvas 480 270
 scene "cena01.weasel"
 scene "cena02.weasel"
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=S8vMyVVIKyi2NTTiSk7MK0ssVjCxMFAwMjfg4ipOTs1LVVBKTs1LNDDUK09NLE7NUUIRNYKJAgA&nome=guia-19-filme-atuacao-16&junto=jZHdbsMgDIVfxaK3UWUITddKvAk3hECHRk0VyH61d59I2nWdtmkSF2CO7ePPb8w6MsjXT85kF9me-RCP4E9ZcaHJGno0GeQdgtgi9Ae12vmhdV6Tpmhe3AhDMJpcjOGUHeQUQSI2HUIrwaqV90MrB02jswUOozkawEZwrCWryqrV1tpNZzQV91yA0tGBwEYi6LM1zSCHV6fEXJBb7kUPfYpD9WBsSWN9GdCsTzHQvTnPohl02PAdVl2-TwXGKhumUfH1JmsyBeplzl6fUlZSzHrWfKvE9uwCAuvpD4oSOU0ThfICY0pFCWwEXkHMjuYY8K76djvp2y0EelAta5bRxP-p815wiVfqlEJx13ZxMhfuYm7npfOu-5O78BvT_s5d3HJfCv6T-xnkJ_jHFMuZfIZAypvBLfy_0BfyNuk0Xba17Ap_0tb4zQ7rzw6hOlFpKr91WQSB2PsH)
 
 ![De dia, a bolinha rola para a direita; a imagem dissolve para a noite, a bolinha volta até o meio e dá um pulo](img/10_cenas.gif)
 
@@ -749,6 +775,8 @@ sub 0.3s "Cuidado com o fantasma…" dur=2s
 at aviso-0.2s heroi.expr=feliz
 at aviso heroi.expr=susto
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=XZFNktwgDIX3nELl2RIHY-zppIpVDpJSY2wzg60uBD1Jr3KaHCwnSdnuSbpmw4_0-PQkxhAXGC9sT8DlzPZc0rqfws3bZg86-zSOXp1QOFyvyGBOCvSzgvNknxrTYNsKEfGnT-B8ET7GcGEPsSCYRslOgdawQYwfff-unJFE8i7DlHBBUFLrfiNLYzaxHjts8S6eSsBtGbzgnOjVQ04hzghfoVVSGwWNUVK3Pejjfn-3UMgIY6I1_7O1NPCspO409EZ2uzFtTKe9EOgyJXCUygtCdez1m0f2sYL2tFXQQClMYbXaKGmUAXYYvVV128EcBm-dL3LCOJMcMeIdOftEAapEnOk_8HD-Dujggnm298ZySatV4H9ckh19DDchFkyvgNfABLruWQieKYOb_YQwlGQ1C8ygas1HvRojrZNVW_RDrIHNg6WS75TN6w5pGcJqRxy8VLVh4XDxCaFVnWy-KLgRLbap-73SB6bAMgSCK92gYlo-H_P7vqHrN7xWgNmquuHDbG0Ytg-xh0xwOYOqW4bqWwkDDgSOFiAYcc3IC_759bt6aHOfw6eHZh8m9Z5-zHDhTH8B&nome=guia-19-filme-atuacao-17&junto=jVLBbuMgEP2VUXLF0YAxJZa4JX_hC6akQUFggZu2u9p_X0HsNIdstQcL45n33rzn-b1JMc9x92F1tn7Tb4wOV52BIdZnfFMhBjuESXs7zxZcuKgtG5luW_AuWMVhst6q7elkTlIPYQjvwc1fkGKcFUUkdI9DGGOwYPRojYbJXddSt5ZyHI9LQSKRDCadbJjVDfLddFjR7FnXELz-sgmqpyFY792Ui27SUPUogkDSCTCqTF3dFBdQ-O80Ky76czyCREKRgSB7MMqFy797D1DG-qE5zyleqo-kg7H-rI_wobrH1hpED0IQyWHPicRnsMMT2AF6oCiIRKAtJ5IPIZ_1VLwZDUZtDeddK6rn9nEu6EFyQlsESsVyMkJbCVKWY-XJMSWX449UZ_f6agP08CIIZfyWesuAMn67FwW-fO-wCnP-HeNbcvN_KdyIJZRJRfnz9nNKMCZ9jXWZFBJOWFd3pr43rKuLsDNlV_f6RS-Yk_Xu14ppBGkorqhGEIo1v12NQC0RLMj8nue7WkPZHUbZI2jxVMevpJs_fwE)
 
 ![À noite, uma carinha sai de trás de uma moita e anda até o meio da grama; a imagem dissolve para um close da coruja falando, com a legenda amarela, e a carinha fica assustada](img/18_aviso.gif)
 

@@ -25,6 +25,8 @@ ellipse meio 150,{chao-r1-r2} {r2} c=#ffffff
 ellipse cabeca 150,{chao-r1-2*r2-r3} {r3} c=#ffffff
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=bcxBCoNADIXhvacIuCsKmYQpdTGHmUljK1gtUaQg3r2MC7HQt_7-J3FY4gSMCHRFSI9QkrB6KXqdQZ5xDK5BMBc8glFgAuNAWGjfd-9JYdBFwXms6IZAhJVHkFDeW21aPlSK3Wfc2Zo_N1jNbdm1-w730u7EanO1Ucb0D0tMKvGX08WoNs4Nn5ov&nome=guia-05-contas-1)
+
 ![Um boneco de neve de três bolas brancas, cada uma encostada em cima da outra, numa noite azul](img/05_boneco.png)
 
 Linha por linha:
@@ -53,6 +55,8 @@ ellipse olhoE {cx-r*0.35},{cy-r*0.2} {olho},{olho*1.4} c=ink
 ellipse olhoD {cx+r*0.35},{cy-r*0.2} {olho},{olho*1.4} c=ink
 stroke boca w=line : {cx-r*0.45},{cy+r*0.25} {cx},{cy+r*0.5} {cx+r*0.45},{cy+r*0.25}
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=lY_LCoMwFET3fsWAu2pLjLGUQnbth8R4bcWgEqUPQv69JIJQ6Kar-5o5zNVqeKgZgjFwwVDfZNoKaumYTMrQshC6oZcpr7kqS5huIFklhhbol-SMQb9lwRmsPDGM5j5KZ3fsUAifJGRMN80ErayC0y-fO_32cNZDy7Rtm1I0kR6omzpArkG-D6Cyiq7Ycw8Xrj6PZVccRCB1Q_9lvgRz9od5XuzYE-pRKzxjGJy3AGJlRB6v_PZHXKxz9kP3AQ&nome=guia-05-contas-2)
 
 ![Uma carinha amarela sorridente](img/05_let.png)
 
@@ -148,6 +152,8 @@ end
 rect trave 0,95 400,12 c=madeira ink=line
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=bc6xDsIwEAPQPV9hKRtE6NI0pQz5mOtxhQgoVQgsiH9HFEZ228_C04NvaInQEGE4JCuj9mM0M5-1VkWeTsk2Q8Mh4JwnTQEX3msunKzEnlsxRaVCjnwFOR_ps-YiQZLdisSOTdFZuSKDNputAZZC5eHOePq4zqtIL9cRAjnvCSW1kPRTlgMf2Oi0_1K18ENBbhcXyjd_0m8&nome=guia-05-contas-3)
+
 ![Uma cerca de oito tábuas de madeira lado a lado, com uma trave atravessada na frente, sobre a grama](img/05_cerca.png)
 
 Linha por linha:
@@ -172,6 +178,8 @@ repeat i 0..6
   ellipse bolha {40+i*52},{190-i*26} {5+i*3} c=#ffffff40 ink=2 inkc=#e8f7ff
 end
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=HcRBDsIgEAXQPaf4CTuqzRQp2gWHoTjoRIKNNW4Idzf6Fi_F-ok7HBGsJay3oKfs8xLVizeObwhoHL0CuBTZdsb6LPeI5mgQM9t-aNNCRzHWd7R5EHPqSEHnP0eQ-gj2dwqaL_mcs-J6_QI&nome=guia-05-contas-4)
 
 ![Sete bolhas no fundo azul, subindo da esquerda para a direita, cada uma maior que a anterior](img/05_bolhas.png)
 
@@ -199,6 +207,8 @@ end
 rect borda 20,20 240,240 c=none ink=line
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=ZY_NCsIwEITveYqFIvhTZF3j3yEPs9luJRiSUqMg4rtLKnrxMDBz-IYZ4XTnK9ARJ_mza3qrve7NwFFLUQjp4hryxNstxJDUWWNGlQKF_S1qGDMQtoRAFluyCOKaftOd_M6MOiiXSgGu178sOX6zFBC-MjwJV5Lj0uKrrT6GVD1YbD-NB7ZMAnlgCeXhnvMYUiUWM3oZTd2kqc_nseO_SSmnz5V64Q0&nome=guia-05-contas-5)
+
 ![Um tabuleiro de xadrez de 6 por 6 casas, claras e escuras alternadas](img/05_xadrez.png)
 
 - O `repeat col` de dentro roda **inteiro** para cada valor de `lin`: são 6 × 6 = 36 casas.
@@ -224,6 +234,8 @@ repeat lin 0..4
   end
 end
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=LY5BbsIwEEX3PsWXsilJQIM9uLDwYQZnoFYtJ4KoqoS4ezWF7dP_Ty9L-5E7AhN8JJyvqbuwXjS6Raquq6K079T5s5cQUEvTFJCl_ErqppNQjO6meUX-khk0eiZzjZ6QU3fKR_4fLCqrnUG7HTvgTfJcjdTSHGDURObGY_9J249a2rDf9IGGPNc-0hCe48PTUEvrmZ848MiEmxWl189iLdIB2ianbfoD&nome=guia-05-contas-6)
 
 ![Uma pirâmide de caixas: uma em cima, depois duas, três, quatro e cinco embaixo](img/05_piramide.png)
 
@@ -252,6 +264,8 @@ end
 text t1 440,78 "0..4" size=20 align=right bold
 text t2 440,178 "4..0" size=20 align=right bold
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=dc5BDoIwEIXhfU8xgZ2aZigj6KILvUmBKTY2lUBjjMa7mxKjsnD_53uvNeFqJqAKQZUITa9zS2y5EoPxHCODC2edq0aZsgTvAmsSYuSBTQQHKCUJ9t4NE0Nz8eYAjwrXblXhc1Mj0BZanVvbldTNUhIEh-5LkJS4II4_RPExyOzZ2qUhIt8ixAKIcFPvIEt3MpjcnbVCMN71QY-uP8UEd-9czXmR-rT9v38B&nome=guia-05-contas-7)
 
 ![Duas fileiras de cinco círculos encavalados: na amarela, cada círculo cobre o da esquerda; na azul, cada um cobre o da direita](img/05_repeat_volta.png)
 
@@ -295,6 +309,8 @@ end
 rect placa 70,120 100,26 r=6 c=#1b222c ink=2 inkc=ouro
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=LVBLjoMwFNtzCktsSstUL6GlwyJzl0f6WkV8QpOARkIcZs4yFxt12o0Xlm3ZtjwuHKFPBFUT2rvJbye5SZ1N3EtKAjd2JlesLkrDz8Gb3DZ8OXOWo6ph_Zg4QgYsvk-Mq2Ae4BfuSwwy-giOeMwCyy44HsAp_P5EXBlTz5axk6Fl9-1LTBKSfwY0hHvgORZZkEk4oQMdj9UZ7mZWbuOu2yv6aKj4qmjLAOl7N0WBXbsNq9J0sP4lKvYNbeX6SYfoxjdT04YK1jy3ZDJesyA2vctcqFSaoIhKXSOYGtbkqtVa2_8f9BNf1j8&nome=guia-05-contas-8)
+
 ![Um oval de contas douradas, aberto embaixo, onde fica uma placa escura](img/05_repeat_if.png)
 
 - A conta usa a variável do `repeat` e as do `let`: `abs(k*10-90)>30` dá 1 longe dos 90 graus e 0 perto deles. As comparações (`>`, `==`…) dão 1 ou 0, como mostra a seção de comparar, mais abaixo.
@@ -317,6 +333,8 @@ repeat i 0..39
   stroke capim w=3 c=#4f9a3e : {i*10+5},135 {i*10+5+rand(i,-6,6)},{130-rand(i+100,15,50)}
 end
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=NcpNCoMwEEDhfU4x4KbWUWaISWvBw0zH2IbiD1HahXj3IqXL9_hUxrcsUBMBe4L7o820D9femRR0BX3KBIRs6SBoCbTNLqrOi0lhDrJCBKoq2xiAZU3TK4DKHAf4tPawdd-IDXCDLZ6ZCrcjW_ePIsnYnSKWHn2-48aWyt8qmAjZoaN8N2Hsvg&nome=guia-05-contas-9)
 
 ![Uma fileira de quarenta folhas de capim, cada uma com uma altura e uma inclinação diferentes](img/05_capim.png)
 
@@ -351,6 +369,8 @@ end
 rect chao 0,170 400,30 c=#2c3a2e
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=bdBNasMwEAXgvU4x4E1TK2FkOb_gw0ykSSPjSEZSsqjxabooPUcuVhTqXbdvHo-PMeQflKBFhAYRzh9dpWyjWhQDZ_Bdi0JU0CJwypEHSicYQ3LP7-dXAIZMN_LXACnEzGRDEpFHpgwOcLOZ_FrNgofBjYmXBZgiefvmpEKpj7ia5V9QK8QSKoWreWnVTQmlXs1guupyuezMQbC3RaUQxvj8sS6kExDQkO-RFgoBjRTZMNg7JXjwJyfwBIPzV1qUfVEeRWSTYYxsXYCpf2-xbhZVX2tEeUCp2qLSOzmpPa7_u5mu0me93eLL99o0VwqAUu2xfFhqLKXGaGr4Fw&nome=guia-05-contas-10)
+
 ![Um céu escuro cheio de estrelas pequenas de tamanhos diferentes, em cima de uma fileira de prédios de alturas diferentes](img/05_rand.png)
 
 - Nas estrelas, `x`, `y` e o tamanho usam três sorteios diferentes: `rand(i,…)`, `rand(i+100,…)` e `rand(i+200,…)`. Com `rand(i,…)` nos três, as três coisas andariam juntas: as estrelas ficariam todas numa linha diagonal, e as mais à direita seriam as maiores.
@@ -380,6 +400,8 @@ repeat i 0..36
   line traco w=2 c=ink : {30+i*10},30 {30+i*10},{30+(i%5==0 ? 30 : 14)}
 end
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=RYxNCoMwFAb3OcUHUuiPyEuitgqhZ4nxpQQllTRtF8W7F7vpbmYx42x82QdqRZCaMNxM4Wv23IrFzpwzI8TJFGpQVmuR2GUkvj0tZFNqgu6oPBOSaeFM4f3YXeyvUCLxwjYjgKpKtwKYQ2TkZN0db6PgTIgTenw0ncJR0rr9_rLRPuwaYwhXaEIPWR9WwXH8Ag&nome=guia-05-contas-11)
 
 ![Uma régua amarela com 37 tracinhos; a cada cinco, um traço mais comprido](img/05_regua.png)
 
@@ -426,6 +448,8 @@ line horas w=9 c=ink : {cx},{cy} {cx+cos(-150)*50},{cy+sin(-150)*50}
 line minutos w=6 c=ink : {cx},{cy} {cx+cos(-30)*78},{cy+sin(-30)*78}
 ellipse eixo {cx},{cy} 8 c=#e0533d
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=fZDBboMwEETv_oqRUKVAmsiGkNBIVr_FcZZihdjIpg0R4t8rCE3ppYfVrkaat7Orlf1SAWnBpzp9yKjcUUl71qia2pZg7EVG6SlVWYbaWJI5q6mF7qTYcej71LwUgjOqa9MEglamU-h1N7z2-j6g9wO0jMqyVCWfgCOIeWpItajAt1shGPDjvyqvJ_9au7CqkozHycpvUh5PwHUw9q-KvnrJpOR4R4EjduM6Yy-M7JlFcAGNsy0Z78IRgqNyXgXQOF6N_WxdYGOgWb_Jt4cdx-UNc5qNyHmc5Pw3yVN5QGYibnL_H2ZMfygWlFl4PpFM5xbGYvwg8TzLzt8&nome=guia-05-contas-12)
 
 ![Um relógio redondo com doze marcas, quatro maiores, e os ponteiros marcando dez e dez](img/05_relogio.png)
 
@@ -493,6 +517,8 @@ repeat f 0..6
   ellipse miolo {40+f*66},{rand(f+200,212,248)} 6 c=miolo
 end
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=tZNdauMwFIXfvYoDZqCJ1aIfV3ECXsytLHdEHMtITn8IXs08DLOObmyQkv5SmKd5s6Rzrz7dc2xofKCIuuFQnOPuvjX2WNwH6pwdZxh7xOBGSwGccXCWRDuUujfK9iit7nVviokGO88Wbty3pbyTpFQuaxUO1FkXqC3NbUO1Qe-Hn9SWqm96RQg-Ulv2_YaoAR0o2MGndafqDgfn06qhmoQpBjsjPrU154jP7YYXRQmP6IcdhEQg5yPsAQ9-mAmdx8E6XwQ7WZqxB7-5EaJApspiPLa3MOkus1UddjjFp8r4eLVfK75a1_XCTvG5im583_mi0fKrRsulsGNX2GFwU7SJLtVk2QJVw7SXR2b6iIMPIXGDYGww9FaZDwSEOI9cNpyJDU_AW-qapv4slKgVZ0pwyJozcZuFjTZG29cRuDSCbQEEa2bMdHcknHTl1nWzMKEbKM62HKFNkBfTsp9pYvlR58JADxaciS1PoWGCfyfP1hia3GEHGuZjIKRwmMGN9PL75VfyLcyWOoqf-DYJMM7B7-25HI-tgmlzaJJHbq0rtTDF5eW7CjR2V45da6ZXCzspzq_PW5XgnImG1Xp1NqUoQRH94IONu8x3HCyDcaPxmF7-zDRQjlDwXeL15wC-AvYJUH_kOw4Wj3leb3w1r_q11hfCt9UpI_WV5JxJIZmsm9WSvcitp9S6LgDg1dbJJpy3Fjl103ojr7d8tRby-5Y5iR9VEJxpBD-3p8v2AtOmn-6by-T_ue0SePiJjJuf21P_Q6a3J0veEfKo_zUx6BS2bIodu78&nome=guia-05-contas-13)
 
 ![Um jardim num dia de sol: céu azul-claro, um sol amarelo com doze raios, morros verdes atrás de uma cerca de madeira, capim alto na frente e sete flores, rosas e amarelas alternadas, de alturas diferentes](img/05_jardim.png)
 

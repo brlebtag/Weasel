@@ -304,6 +304,8 @@ rect ceu 0,0 240,140 c=#8fc9ee
 rect chao 0,110 240,30 c=#7cb342
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=LcsxDoMwDEbhnVP8UtcMdmIIHXqY1HEEUgSoAc6PaDu_72laztTghcBCndU6b83Q1gqO5HqCH6CvRyk5SO4-pjvUDpCje3IsdOex6NPsn6e0ghzzT4QviPoO4i8&nome=guia-25-problemas-1)
+
 <!-- gerar: img/13_ordem_certa.png -->
 ```weasel
 canvas 240 140
@@ -311,6 +313,8 @@ rect ceu 0,0 240,140 c=#8fc9ee
 rect chao 0,110 240,30 c=#7cb342
 ellipse sol 170,50 26 c=#ffd34d
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=LcoxDoMwDEbhnVP8UtcMdmIIHXqY1HEEUgSoAc6PaLu-72laztTghcBC3cd0h9oBcnRHx0LQ12Ms-jT785RWkGP-HeE7RH0H8Z3VOm_N0NYKjuR6gh9uLyUHyRc&nome=guia-25-problemas-2)
 
 | Errado: o sol vem antes do céu | Certo: o sol vem por último |
 |---|---|
@@ -367,11 +371,15 @@ canvas 240 140 bg=#f4efe6
 ellipse bola 120,70 50 c=#ff6b4a
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=S07MK0ssVjAyMVAwNDFQSEq3VU4zSU1LNeNKzcnJLChOVUjKz0lUMDQy0DE3UDA1UEi2VU5LM0sySQQA&nome=guia-25-problemas-3)
+
 <!-- gerar: img/13_com_contorno.png -->
 ```weasel
 canvas 240 140 bg=#f4efe6
 ellipse bola 120,70 50 c=#ff6b4a ink=line
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=BcExCoAwDAXQ3VN86OqQllinHCYtiRRDFQqe3_e6zk8XChMyE9olydnc6mYR412G9oQiF9pPwkHoktxrY8WYt8SY9gM&nome=guia-25-problemas-4)
 
 | Sem `ink=` | Com `ink=line` |
 |---|---|
@@ -438,6 +446,8 @@ line base c=#9a9a9a dash=6,4 : 0,110 240,110
 shape morro c=#6cbf4a ink=4 : 30,110 120,30 210,110
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=JcvBCoMwEATQu18x4DWH3ZgGWsjHbNJNFW0sBvx-WcschoE3RdopHT4Q-EHInzTWoFXjsC1NkaUrShqfYsFb-pyiC3iBHDPZz3ros_wU3_04duOx5BoES1uT2emP2ZObCJ7veQE&nome=guia-25-problemas-5)
+
 <!-- gerar: img/13_curva_meio.png -->
 ```weasel
 canvas 240 150 bg=#f4efe6
@@ -445,12 +455,16 @@ line base c=#9a9a9a dash=6,4 : 0,110 240,110
 shape morro c=#6cbf4a ink=4 : 30,110! 120,30 210,110!
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=JcvBCoMwEATQu18xxWsOuzENKORjNummSttYDPT7yypzGAbeFGk_6fCBwHdCfqaxBq0ah_fWFFm6oqRxFgse0tcUXcACcsxkP-uhr_JVfPbj2I3HkmsQbO2VzE4nuoE9uYng-dp_&nome=guia-25-problemas-6)
+
 <!-- gerar: img/13_curva_cantos.png -->
 ```weasel
 canvas 240 150 bg=#f4efe6
 line base c=#9a9a9a dash=6,4 : 0,110 240,110
 shape morro c=#6cbf4a ink=4 : 30,110! 120,30! 210,110!
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=JcvBCoMwEATQu18x4jWH3ZgGWsjHbOKmSttYDPj9ZStzGBjeFGmndPhA4BshP9NUg1aNw3triixdUdJ0FwsW6WuKLuABcsxkP-uhr_JVfPbj2I3HkmsQbO2VzM5_NII9uZlGeL6GHw&nome=guia-25-problemas-7)
 
 | Os três pontos lisos | Cantos só embaixo | Os três com `!` |
 |---|---|---|
@@ -487,6 +501,8 @@ shape telhado c=#c4512b ink=4 : 60,62! 120,20! 180,62!
 variant noite ceu=#1b2140 parede=#8a7d70
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=Nc7BDoMgEIThO08xxiuHhaLYJjzMAms1NWoUff6mNR4n_xy-xPPJO6wjGEeI75DkUCtPUoogyRHq2Mujb7DyJllC3Zv8jI3aJBUk3hmedEswRNoTUrh-GOdPcGofeBUUmQbOC1Kok2uMjVfFCy3p1lYwlrSlCqb7b3XyNvJcMC_jrTDR_oC3omOfPX0B&nome=guia-25-problemas-8)
+
 <!-- gerar: img/13_variante_certa.png --variant noite -->
 ```weasel
 canvas 240 140 bg=ceu
@@ -495,6 +511,8 @@ rect casa 70,60 100,70 c=parede ink=4
 shape telhado c=telhado ink=4 : 60,62! 120,20! 180,62!
 variant noite ceu=#1b2140 parede=#8a7d70 telhado=#5a2a20
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=Rc7BCoMwEATQe75iitccNqkaW8jHbNa1SkVFo99fapHeZhgGnvB08AZfElxJSK8oupuFR81ZIbrHInV67yosvGqrsehc-0gVso49t3MspKycT2ZVyRDeGIFsTXBENhAk_n4YpncszdbzotcXEq90rniiJlv7G5wn6-kG15zdHLwOPGVM83CpXPJf8KVqOLSB_qqKPXv6AA&nome=guia-25-problemas-9)
 
 | Errado: `c=#c4512b` (as duas na variante `noite`) | Certo: `c=telhado` |
 |---|---|
@@ -531,6 +549,8 @@ key 6 braco=0,0,30
 key 12 braco=0,0,-30
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=Vc67CsMwDIXhPU8hyOqCfMGJBz-M7MolpLGDYwJ9-5LL0C4afj4OipR32kAZBGkRwsv3yXBi26305tYYpjz7XgVFWnehZIZQKRZYp700P6AYsascG8RS1wIGhcXjOoTqR4i-N-Tw6c4dfdGFCgwoBgMSUUgF1dtDJhUd4S0pTwtQ5EyQKi28eam6mT-A1wceBYqHxrPZn3Ynqf7dFw&nome=guia-25-problemas-10)
+
 <!-- gerar: img/13_com_bone.gif -a acena -s 0.5 -->
 ```weasel
 canvas 240 160 bg=#f4efe6
@@ -543,6 +563,8 @@ key 0 braco=0,0,-30
 key 6 braco=0,0,30
 key 12 braco=0,0,-30
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=VY7BCoMwEETv-YoBrylsYoj1sB-zpmuR1kRSEfr3Re2hvczh8ZiZJHmTF3wguEgY7tyMQUeNZpGnrqtiyg9u_OClbc1QsmKokgqWaSsrd2SvZKqmFanUpSCQjbRnT6h8ReImSE-3_uhpT3WWgo5sF-CIrPOoHHdz9KkXOk3sW3xsGcnTDEmaBWOVWV_svHnoG3SeYbJkLy0dLP6wL3L-3_sA&nome=guia-25-problemas-11)
 
 | Errado: o braço sem `bone=` | Certo: `bone=braco` |
 |---|---|
@@ -587,6 +609,8 @@ key 6 braco=0,0,30
 key 12 braco=0,0,-30
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=VY7NasQwDAbvfooPcnVB_sGbHPwwiqsUs4ltnLDQty9Jeti96DCMNEpcXrzDeoIJhPknDouXRYJqvMpxCHJ5xsHOlp1Tcy2CuXOqaPlVj2gs6ZFUl3Qg1d4qPOlA55wIPY5IcfA80fd0HXK3unHFg_TDwxBpY9FjOM3FponpNnHG4hVTsq657YKWS8XdhD8XZPTeseKSN3CSwlg6b7JHY9VTfkH3t5E06S9HFwtv7B8Z--n9AQ&nome=guia-25-problemas-12)
+
 <!-- gerar: img/13_pivo_certo.gif -a acena -s 0.5 -->
 ```weasel
 canvas 240 160 bg=#f4efe6
@@ -600,6 +624,8 @@ key 0 braco=0,0,-30
 key 6 braco=0,0,30
 key 12 braco=0,0,-30
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=VY67boUwEER7f8VItI60fshA4Y9ZnCWyLtiWQVfK30dAiqSZ4ujsziQubz5gPcEEwvIVh9XLKkE13uQ8Bbm84mAXy86ppRbB0jlVtPyuZxxJT6S6pBOp9lbhSQe6cib0OCHFwfNMn_P9xz3qzhUj6dHDEGlj0WO4zNWmmekxcXXFu0vJtuV2CFou9-FE8Jcvk_eOFZe8g5MUxtp5lyMaq17yDXq2RtKkPxzdLPxhv8jY_94P&nome=guia-25-problemas-13)
 
 | Errado: `pivot=120,80` (meio do braço) | Certo: `pivot=70,80` (ombro) |
 |---|---|
@@ -628,6 +654,8 @@ key 6 braco=0,0,20
 key 12 braco=0,0,-30
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=XY9BisMwDEX3OYUgWxdkxXWShQ4ju0oJbe3gmsLcfkgMJTMbLZ7-50lR0kfeQA7BeoRw535xuqjvNnlqrQprenBPgWQYupCTQigSM2zrJ1ce0UzYsKSq55WlY1c0Voi5bBkcGo_7nBEKTxC5dzLjbT4cQ4tuUqpaGNGMDq5oLEFhv2cXirNgy8Ku5EN3qhHs0v89xYDTdO59T-0krS-QqElgKfLSN1vqHvoD2N5kNGguAx7Mnxg1ZOlv7hc&nome=guia-25-problemas-14)
+
 <!-- gerar: img/13_com_parent.gif -a acena -s 0.5 -->
 ```weasel
 canvas 240 160 bg=#f4efe6
@@ -642,6 +670,8 @@ key 0 braco=0,0,-30
 key 6 braco=0,0,20
 key 12 braco=0,0,-30
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=XY_BbsQgDETvfIWlXKlkHEqSAx9jWKeKtguIRSv17yuCtEp78eHNjGYcOb34CWQRjEMIX37areziVOFvaU3gSHc_USCeZxVyEgiVY4ZyvHLzC-oVB-bU5CoZ6hoUrpKaPxVVJTaIuZYMFrXDfjeE6leIfrK84W07C-dhLVybGFhQLxY-URuC6l337hQ3xuGF3n9tOGMEfcH_nGDAdb3m3rsVp-MBHCUx7JUf8vSG1F1-AMfPHjXqjxlP5i6MBjL01_cL&nome=guia-25-problemas-15)
 
 | Errado: sem `parent=` | Certo: `parent=braco` |
 |---|---|
@@ -665,6 +695,8 @@ key 0 b=0
 key 12 b=160
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=HcsxCsMwDEbh3af4IWsH2XW96TBSKhUTxw51CfT2pdkeH7xV-ikTKRMiEfTFi2dzK0FHNyiOeo4PZ7o9KFhr9ZgGHU1wEWLByot70SyofeM7_iNrkF53SH8K_C27TY4pbPYFQZmuignKsdAP&nome=guia-25-problemas-16)
+
 <!-- gerar: img/13_sem_tranco.gif -a anda -s 0.5 -->
 ```weasel
 canvas 240 100 bg=#f4efe6
@@ -675,6 +707,8 @@ key 0 b=0
 key 6 b=160
 key 12 b=0
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=JctBCsMgEEbhvaf4IdssRmvdzWFm0jFIjIZaAr19Sbp7fPAWaacMhEjwRNCVpxwtW3Lam0FxlLN_ONL8JGe1lmMYtFfBTfAJC085J42C0jZ-4BpZnbSyQ9pLkN-y22Af3GZfEJTprgRln_7tw8U_&nome=guia-25-problemas-17)
 
 | Errado: a última `key` é diferente da primeira | Certo: a última `key` repete a primeira |
 |---|---|
@@ -779,6 +813,8 @@ key 0 caminho.draw=0
 key 12 caminho.draw=1
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=VY5BCoMwFAX3OcUTt6H8fNMohRzmm8YqYiJGKr19sdBCVwMDAxMkPaWALcEQoX_4erBxiE6VfctzRJBlSmPG4R2Cr7lnaRrcwEzaEYwl3RA60i2BSVtSZZQ1Ys1pl7OInbWN_IoKTFdtu5Otdq5SkqYF21SCYNhkicUbRk4hqjm-QN-Dy32Tw9NHGv635g0&nome=guia-25-problemas-18)
+
 <!-- gerar: img/13_draw_certo.gif -a risca -s 0.5 -->
 ```weasel
 canvas 240 100 bg=#f4efe6
@@ -788,6 +824,8 @@ anim risca frames=12 once
 key 0 caminho.draw=0
 key 12 caminho.draw=1
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=VY5BCoMwFET3OcWI21B-vmmUQg7zTWMVMREjld6-KHTR1cAbHrwg6S0FbAmGCP3L14ONQ3Sq7FueI4IsUxozDu8QfM09S9PgASZtCR3plmAs6YbATNqRKqOsEWtOu5xG7Kxt5DSuuwLTXdvu3FY7VylJ04JtKkEwbLLE4g0jpxDVHD-gX8Htucnh6YKG_6n5Ag&nome=guia-25-problemas-19)
 
 | Errado: o traço começa na seta | Certo: o traço termina na seta |
 |---|---|
@@ -1289,6 +1327,8 @@ rect frente 70,20 100,140 r=10 c=#fff6e0 ink=4 bone=carta
 text nome 120,100 "SOL" size=30 align=center c=#e8443a z=1 bone=carta bold
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=TcxBDoIwEEbhfU_xB7YsplARF3MDExeeoNQpacRiSoPC6Q26cf_e52xc7IzaEHRH6AcuvREvreqnKHA2ZYtnWKbMuqbqRFjti_WB1GhXSb9gVklchk8Ss-BIVU3QRJU2hMSa4Lj03rdCCPHOBrvN31VleWfE6SHYfU2E4no5F5jDJtwQ7BiGyG6X0-5IZ0xjsbH-U9BP4-0D&nome=guia-25-problemas-20)
+
 <!-- gerar: img/13_com_verso.png -->
 ```weasel
 canvas 240 180 bg=#f4efe6
@@ -1298,6 +1338,8 @@ rect frente 70,20 100,140 r=10 c=#fff6e0 ink=4 back=costas bone=carta
 rect costas 70,20 100,140 r=10 c=#2e86ab ink=4 hidden
 text nome 120,100 "SOL" size=30 align=center c=#e8443a z=1 bone=carta bold
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=bc4xbsMwEATAXq9Y2K2Ko8woSnE_CJDCLzhSR0ewQhokYcd6fcDYRYq0i8XseolXKRgswUwEd-J9sBp07FyKCi-5Ci7LNVU2A_VvhLvc2LxQt8pd86NQsJWUa5fVV4SssSpeqR8Ihqg3lpDZEDzvQwijEpZ4Zgsn_sw-lQa0Nf7FHsoz_l8ZdBrFPZXPZZ41dlW_K2L6UrSfhgi748f7DmXZlA8EWZdTZN--5WboZO1BsLH5sw2X1vkH&nome=guia-25-problemas-21)
 
 | Errado: sem `back=` e sem `zsort` | Certo: `back=costas` e `zsort` |
 |---|---|
@@ -1319,6 +1361,8 @@ rect grama -200,-300 640,450 c=#7cb342
 rect estrada 100,-300 40,450 c=#5d5d5d
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=RcpBCoMwEAXQvaf44FZhTCbtKoeZjIkWrAOjFNrTl1JKedunsj_kQGDClAhlyX1pNbbUbfKsDl3F0DYzx2p-e9memTqvemJxuQvGQDSMkQgXpoETQXN_1RI5fFs9TpdZMP3ev6X54w0&nome=guia-25-problemas-22)
+
 <!-- gerar: img/13_chao_comprido.png -->
 ```weasel
 canvas 240 150 bg=#bfe3f5
@@ -1326,6 +1370,8 @@ layer chao floor horizon=40
 rect grama -20000,-20000 40240,20150 c=#7cb342
 rect estrada 100,-20000 40,20150 c=#5d5d5d
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=TcyxCoNAEITh3qdYsFUYzz1S3cPsrXcqGBdWCSRPH8QiYYq_-RiV_SUHBQYNEZTn1OZaxhqbTd7FSRcxqpuZ02K-fmxPjMaLnjS7PIX6AADdHWIERhdwfWlqH5pHDjcvx-kyCQ3_-kfjdO0L&nome=guia-25-problemas-23)
 
 | Errado: o chão vai só até `y=-300` | Certo: até `y=-20000` |
 |---|---|
@@ -1362,6 +1408,8 @@ rect caixa 8,8 24,24 c=#d7a86e ink=2 thick=24
 rect caixa2 64,64 24,24 c=#d7a86e ink=2 thick=24
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=hcsxDsIwDAXQvaf4UlcPjuWGMOQwwY0gKmpQExBweoS6sLG_Z2l9pAZRhpsYp3MchUUlD9f0yhv6fa4orUYnTMJ4t7r1YcvWcSutgonhmMkxw-J4NDM_oaxLlF1ZKs-EQAGiJPpF8yEFn3eEfim2RNEfLfBKXv-EDw&nome=guia-25-problemas-24)
+
 <!-- gerar: img/13_iso_certo.png -->
 ```weasel
 canvas 240 150 bg=#20242e
@@ -1371,6 +1419,8 @@ layer coisas iso=120,20 zsort
 rect caixa 8,8 24,24 c=#d7a86e ink=2 thick=24
 rect caixa2 64,64 24,24 c=#d7a86e ink=2 thick=24
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=hcxBCsIwEEbhfU_xQ7dZTIZpjIscZhyDDZVGmiLV04sUoTv373um81MbWAh-IFxuqWdi4dzd9ZUX2KgVpdXkmRxTt2Rb8SitghzBEzlPBEv92czCgDJPiX-2lqbtoPFudVn3h2nZFNFFsDiW7-J60hjyvsA6FpsSy6FmBHFB_oAP&nome=guia-25-problemas-25)
 
 | Errado: chão e caixas na mesma camada | Certo: o chão numa camada própria |
 |---|---|
@@ -1397,6 +1447,8 @@ ellipse olhoE 80,82 6,9 c=ink bone=rosto
 ellipse olhoD 120,82 6,9 c=ink bone=rosto
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=lc7BasMwEATQu79iwFcdVkqs2oe9JR-yVteNiJCMrKakX18cSqGFHHod3jATJN9kgyOCHQnzG_fLURf13SpJW1PEfOXeBru4Gasm5X5xYRLq5pIVtWytYI230tgSGftCqOU9v7InswcT4S4ffBi6JHetCDJrEHxupbZOU4rrpghVciz49p4QeJ96bB9-VKmaLnLGkcw0wJKxwy-I_RE_Hv3pnGD9f0rpUs4YyYwO3kwIHPP1GTzBuqfyCw&nome=guia-25-problemas-26)
+
 <!-- gerar: img/13_orelhas_certas.png -->
 ```weasel
 canvas 200 180 bg=#f4efe6
@@ -1409,6 +1461,8 @@ ellipse orelhaD 160,95 10,15 c=pele ink=3 bone=rosto z=-20
 ellipse olhoE 80,82 6,9 c=ink bone=rosto
 ellipse olhoD 120,82 6,9 c=ink bone=rosto
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=lc7BasMwEATQu79iwFcVVkqs2oe9JR-yVteNiJCM7KQkX1_cltIUeuh1eMNMkHyVBY4ItieMr9xOe53UN7MkXVdFzGdubbCTGzFrUm4nFwahZixZUcuyFszxWla2RMY-E2q55Bf2ZLZgINzkjXddk-SmFUFGDYL7UuraaEpxXhShSo4FX94TAm9TH9u7b1WqppMcsSczdLBkbPcAsT3iz0d3fnL0q3mA9f-vplM5oifTO3gzIHDM5x_8AR5g3Z_yHQ&nome=guia-25-problemas-27)
 
 | Errado: orelhas sem `z=` | Certo: orelhas com `z=-20` |
 |---|---|

@@ -6451,6 +6451,35 @@
     openFile(name, x.src);
     hint(`Exemplo "${x.title}" aberto em ${name}.`, 3000);
   }
+  // o link "✎ Abrir na página" do guia (#codigo=…, js/guia-link.js): o exemplo abre como um desenho novo, ao lado dos
+  // seus. Os arquivos do guia que ele usa vêm no link (&junto=); os de exemplos/ (o cavaleiro, a coruja) e os sons deles,
+  // a página já tem, e eles entram como no Arquivo › Exemplos. Nenhum arquivo seu é trocado: um que você já tem fica
+  // como está. O endereço volta ao normal, para recarregar a página não abrir o exemplo de novo
+  async function openGuideLink() {
+    const G = W.guiaLink, l = G && G.parseLink(location.hash);
+    if (!l) return;
+    history.replaceState(null, '', location.pathname + location.search);
+    if (DIR.on) { hint('O link do guia abre na página sem pasta (a do GitHub, ou o index.html direto do disco): aqui, os desenhos são os arquivos da pasta.', 6000); return; }
+    let got;
+    try { got = await G.decodeLink(l); } catch (e) { hint(`Não abri o exemplo do link: ${e.message}.`, 6000); return; }
+    st.files.set(st.current, editor.value);
+    for (const [k, v] of got.files) if (!st.files.has(k)) st.files.set(k, v);
+    // os exemplos do menu que o código (ou um arquivo que veio junto) usa, com os de que eles precisam
+    const names = new Set([got.code, ...got.files.values()].flatMap(G.usedNames));
+    const addEx = (x) => {
+      if (!x || st.files.has(x.file + '.weasel')) return;
+      st.files.set(x.file + '.weasel', x.src);
+      for (const d of x.deps || []) addEx(W.examples.find((e) => e.id === d));
+    };
+    for (const n of names) addEx(W.examples.find((e) => e.file + '.weasel' === n || e.file === n));
+    const want = (W.exampleMedia ? Object.keys(W.exampleMedia) : []).filter((k) => names.has(k) && !st.media.has(k));
+    for (const k of want) addMedia(k, W.exampleMedia[k]().buffer, true).then(() => { fillMediaList(); reparse(); });
+    const r = G.fromLink(st.files, l.name, got.code);
+    if (r.name === st.current && !r.add) { hint(`${r.name} já está aberto.`, 3000); return; }
+    openFile(r.name, r.add ? got.code : undefined);
+    hint(`Exemplo do guia aberto em ${r.name}, ao lado dos seus desenhos.`, 4000);
+  }
+  window.addEventListener('hashchange', () => { openGuideLink(); });
   function newFile() { openFile(uniqueName('desenho.weasel'), W.blankProgram); hint('Arquivo novo criado.', 2000); }
   const openDialog = () => $('fileIn').click();
   $('fileIn').addEventListener('change', (e) => {
@@ -6831,6 +6860,7 @@
   }
   if (dirInfo && dirInfo.files) startDir(dirInfo);
   else startLocal();
+  openGuideLink();
   function startLocal() {
     let files = null;
     try { files = JSON.parse(store.get('weasel.files') || 'null'); } catch (e) { files = null; }

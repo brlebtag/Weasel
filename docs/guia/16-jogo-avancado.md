@@ -30,6 +30,8 @@ tile plataforma 1,0 oneway
 tile rampa 2,0 collision=rampa
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=RY9BbsMgEEX3PsW3vEUVYIfWkVjkKGNCYlQMFpBW7ekrTNpu0MyHr_cwFD4oY1YYJZa7DjHYbidvS7Fw4V0PksRVKHgXrJa4J9pID8ost4lQbEqkh5nUMo3Y6Gpd3c3pjSbTdcV5m21Bdt9Wj7LrkjWllS7grDKZVDD6iLq80m4b4QKjj-FwqGzkLcayav6icAZnvK_tdgreQ74yMUJKNkOoOgrBZpzqxOuDJ5uWBx3F1kPSEkY_zf9gT5VE206_ev8mZ6iJjbLHrKrArOrSfguzUqx2yNG7a8t2T4VuMW0EwThisJ_01a4aoeqY6L3LLgZ9ZD8&nome=guia-16-jogo-avancado-1)
+
 ![Três blocos lado a lado: chão com grama, uma tábua e uma rampa](img/09_tileset.png)
 
 Repare:
@@ -133,6 +135,8 @@ tile cc_so 3,1 solid terrain=laje match=n,ne,e,se,s,w,nw
 tile cc_se 4,1 solid terrain=laje match=n,ne,e,s,sw,w,nw
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=jZNBTsMwEEX3OcVI2YBkodhJTYXkNceIpu4AAWOjOCSCG7HmCFwMjWsggjRlk4X935_vb8eiHzHCtoJmC7tb44On4gkdDQNB5x9MKa20SoHrPBkFDu_JlBvcoNYwYjClQoV1VRRD5yjSALF7JSN1UTh8oR52LtgQi57skOAaKsHDRLMFa3gljWH7g8ja1od2x5IKpBZSZ918ezxsa8GbI4YFD2p3oJujHtSOcNmse8ScQ-plk5iDKL3qkpMcdclRll2KEoLfE2BqDz7ewIZ-wD0CPeZy4Sx-vIPHCNfPHcbz3DzrCG6fuz0VbAVWgjXlzQ3fHkymutjAFUdKFTXbLFILolqJij_fonpBVPHZUltZ1CyKasWiWmXRZkGUrk03LErPKh299SE9nRhct4eB-h47f3hAjzjYO0MikohzAOSafhJxEpEhmkME6jQ1AziVPK73wpP4HQ3kGoLOzfwdqBP-k_gTKnIqdSrVHAC5pp94yl-IuzpJHYD030K9Vu2sKj7P9AMSNOvgjBL-B4w88X-X8wvkif8AvyZ-Ag&nome=guia-16-jogo-avancado-2)
+
 ![Treze blocos de uma laje cinza: à esquerda, a laje inteira, com o contorno só na borda de fora e linhas vermelhas finas mostrando o corte em 3 por 3; à direita, quatro blocos inteiros, cada um com um recorte escuro num canto](img/16_terreno.png)
 
 - **Os 9 de fora:** o canto de cima à esquerda (`laje_no`) continua para a direita, para baixo e na diagonal entre os dois: `match=e,se,s`. O meio continua para todos os lados: `match=all`.
@@ -191,6 +195,8 @@ layer relva terrain=grama,0.25,0.08
 rect g 0,0 160,96 c=relvado
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=VY5LDoMwDET3OYUlthFK-aSwyGFMMBQ1JChxkdrTVwS66NbjefMs-h0T3LSCXsMwGx88iQ0dMRMwxYim6FBj04kNmSl6iOR2HAOkjewTrCnu4zA1dLSLduqpRkgWHRkNuIaXZ6PKVgheHCViSMuHTF2JDF88zBFXBCWVEA7fFME-MIhIls_9IzoEZa_Bmnz6fWYTuEAmg6Qqq1aqUnUnYv6vX-5f&nome=guia-16-jogo-avancado-3)
+
 ![a grama recortada nos 13 blocos: as bordas e os cantos ondulados, e os 4 cantos de dentro à direita](img/16_passagem.png)
 
 - `0.25` é a borda: quanto a beira entra no bloco (de 0 a 0.5 do bloco). `0.08` é a onda: quanto ela sobe e desce.
@@ -223,6 +229,8 @@ tile pedra 0,0 solid
 tile pedrinha 2,0 collision=meio
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=ZVA7bsMwDN11igd41WDLjuIW0NxzMBKdCGWswFKKttfpEbp1zcUKy0EzdCGER-r9PM1vlPFk0Rscjm5OM6sLCZfCiPOrawx1obOQOLMzuHBYyDUjjfRkMUlaXDNNe6IRU5ITuWbnaRxIqRKFMxfk-MmuN6BrSUoJffCCgySfslrYl43xZaE5MFrdoje6N_Cu4tXCKr3deroKY7C6sxjW4V1VVSwSL5lx4UJCGEbdDdiva0nLg-RxFpY4nwhjq41FZ7T9r6gaEHySmG9fCSHh9iMlntPm_hlnjve3Rr59g3DmQoERGAeK7-ketlIkzjheY7gHqX9tjdCbLUgzTTva0dBWB906_8Ctza2qWlJOEsMDrFmMblctiTmm2a0Kvw&nome=guia-16-jogo-avancado-4)
+
 ![Três blocos: uma pedra quadrada, uma flor cor-de-rosa e uma pedrinha achatada; sobre a metade de baixo do terceiro bloco, um retângulo vermelho transparente](img/09_auto.png)
 
 Repare:
@@ -253,6 +261,8 @@ tile vigaE 0,1 solid
 tile vigaD 1,1 solid
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=jY9BCsIwEEX3OcWHbrtI0lq7yULRg0zTQYI1lSat6OklUVBExOU8Hm9mLPmFApoalUZ3MH70LM40cIwM54-m0KR61WBwno3GiXp2E5nCrlqqLTjYOY0traiSQkQ3cOCI4G5sKl2qRoiJbUSkbqYNZFkhYYnJaFjz7OVVacWbvE3iP_biDrms1lmuYc3jrC9ejv4Q8wM4jz7yHrKUGD1f6PqGd1AfOHWTrBDGwfUvmNQnvAM&nome=guia-16-jogo-avancado-5)
+
 ![Quatro blocos baixos: duas tábuas claras em cima e duas vigas escuras embaixo](img/09_tabuas.png)
 
 - `size=32,16`: 32 de largura e 16 de altura. O `canvas` de 64×32 tem duas colunas e **duas linhas**. A linha 1 (`0,1` e `1,1`) é a de baixo: as vigas.
@@ -277,6 +287,8 @@ rect c 0,0 32,32 c=caixa ink=line thick=32
 tile grama 0,0
 tile caixa 1,0 solid
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=VY7NCsIwEAbveYqFXnPIH7Ee9mG26VpDYypNEPXpxSYIHvdjhtlA-UEFtBnBO5gWzFtmcafEtTLEvOKgg76YCVLMjAaWnW6EwzgF6wgCxSfhMJ9o9CxEjYkLVyjxzeid9A5i2YRI9OK9qd8BrZHWiJ1DhQWUVHAMELAjecVvrntH5PDO_ueFP68j3YN6jWFFa9pHPaykameDtVRQthTnDw&nome=guia-16-jogo-avancado-6)
 
 ![Dois blocos isométricos: um losango de grama e uma caixa de madeira que ocupa a célula até em cima](img/16_tileset_iso.png)
 
@@ -323,6 +335,8 @@ godot ui=button slice=12 pad=14,8 fontc=texto
 rect corpo 2,2 92,36 r=10 corner=notch c=fundo inkc=ouro ink=3
 rect luz 8,5 80,6 r=3 c=brilho
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=PY5LjoQwDET3nMISWxYhCb-FD2MS040GxSgENJrTj0g3eSvL0qsqR-GiA6YerIL5hUECVzttnBKDnFGwdhMNHcFyBi9Yd2RIa5jjur0F64E6bTQk_k2C9aK496q6KK4UErzl4vhNWRavByreRD1ZVbxM8fbIx8H-qTSkbWuLaklzS4_qRzfSWFS_HjRv7L-tQ-YJspkS1GWeoClTVS_xkuBccT5TkgDHtjrGVsNOHlvbjLBISA6zVlWRXQIncRfQjYZJN6aHiK26n4EjBknuDQ7zBljDj8N7232h-ejb-Qdj08Gomts14PCz8R8&nome=guia-16-jogo-avancado-7)
 
 ![A folha de conferência do botão: os quatro estados, cada um em três tamanhos, com as linhas do corte tracejadas](img/16_interface.png)
 
@@ -398,6 +412,8 @@ rect corpo 2,2 92,36 r=10 c=fundo inkc=ouro ink=3
 rect volta 1,1 94,38 r=11 c=none inkc=anel ink=2
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=Pc89DoMwDAXgnVM8iZWBhJ-WwYcxJiBUFKOQcP4qUOrJlvX5ycL-5ANDj7bGuJBX74qdNxejg6agVMrAr44xJz8plR03bC3Yu43K-lfFyWFlHzGrpOPnnuUj__Nt56uKRSeNSCuNKUb1OLZVHBlbBCcRomFX2MpisFXTI5CpIXRdxOo_Qjkrd9Tc4tQtMkxlMLRV887CQK6_bpDTL2C_&nome=guia-16-jogo-avancado-8)
+
 Sem a variante `focus`, o botão escolhido não ganha nada por cima: o quadro azul do Godot não aparece em cima do desenho.
 
 ### O tema do pacote: `_tema.tres`
@@ -459,6 +475,8 @@ ellipse ponto{i} {30+i*20},60 3 c=brilho
 end
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=Jc4xbsMwEETRnqcYQJ0jGBQpxUmxF8gt1tTaIkJxCYpKY_juhpxigF9M8QLnP94wOPve9U5Zs5jCSVoT3PY8K3UTe3YOulelLnzzZWJca0yLUnfhyXln7jprwx6pcJaELcUg5EZsrUoLC7WYBJlXoZ_jwKZKaFg1zXtljP2IYXD9MDhU-kLQmqVSWHi9SUWgNwQx_wY6FEfRaKoU4YYIez57IynFsgmK5qaP-MTD2494cvbZf1p4BPo3G8nzCw&nome=guia-16-jogo-avancado-9)
+
 ### Na pixel art
 
 Com `art pixel … small`, a imagem sai com 1 pixel por bloco, e as margens também são divididas pelo tamanho do bloco: `slice=12` com `art pixel size=4 small` vira 3 pixels na imagem. Por isso, as margens devem ser múltiplos do tamanho do bloco; senão, o corte passa no meio de um bloco, e o Weasel avisa.
@@ -507,6 +525,8 @@ key 8 corpo=0,0,0
 
 anim stop from=run to=idle
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=fY_BbsMgDIbvPIWlXmlFIM1oJV-m7UFIShpUghHJKvXtJ0LTrZo6iQv258-_OxOuZoKmzq89Y6BgWTTezrMFFy64kUbWSoF3waKCaD3hphetaARjZzrRDIloRiX5XkMwo8V38i4MhrGWgoWOUiSI7rpCpUzJ-sH81CsN0SQbZlwGGPPmZlOZZtNg4joyQYc5xZJOQpbhXXYEKbmUIBuuoTiV5hrqXGXWexcnCy15k7uqASky_suXryzKsnidIT_QJ8g9VxUoXkOHLlxegR-gDi9BZoIbIX0F6JMZ7YQN9HHCSrKLvYEoB6Pggm8reT95-VZiIdSD2Gr-TGzvSPOvpARwJ2_XBHpJ0PwJUGz1o1JlwU4oLnaHt6Wnn-hinmaK0CcaMR85E-ZV3w&nome=guia-16-jogo-avancado-10)
 
 ![Uma folha com cinco linhas: a bolinha correndo (inclinada para um lado e para o outro), parada (respirando) e três linhas de quatro quadros em que ela sai da corrida e vai ficando reta](img/09_transicao.png)
 
@@ -600,6 +620,8 @@ key 8 corpo=0,0,0
 
 anim vira from=idle_right to=idle_down frames=4 every=4 turn pairs=olhoL->olhoE born=olhoD->cabecaL
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=lZPBbusgEEX3_oqRsqUSYJuwoat2l394GmOcoBDGwm6e8vdPENdNlEZ9teSFZ-ZyuQdsMZ5xAiF5ebu9iRRdNWJw8-zAx6PZyE5iXcPoApmN48hbDjZgIrMZlJOWw0SnLqHZ8PLUdVXtqacZEtFsFGdC8Kqj6MBSGglGf17q_LOOnbP41VAKRkwuzqYoqirgxSWwB6TKheDHyS2mUJZRIBVrwZpr8XM-YE9AMVyM74P7k_z-MK96ix897qBumFYgJFNgTc5YQteQ97W4r4r8tYNWM92AlEzonyUl2A6UYq0EoZhov9OUqVU0kPXxQDvQgrVb2JZkhXgRyW9FFLJiK1mzhZrVYI2Px7vJBcqQubobLD39jfcZM9T_jthhSn5fDkLrDFLwdbtPieTpXwMpIv0LHu_QNs953E6-5RN6Tg6jP8HXHYIh4clNRsMwTkZXR3cBfkVnOOOMLymvH6XdrG15325KWz9X35jnk_rR-9Hu0WFZ9OwTwpDodPN_wEzmwawBd3bpYhqYP1KEEX2aTLlxL69X0B2lWCpvL6_Lpf8H&nome=guia-16-jogo-avancado-11)
 
 ![Folha de conferência com três linhas: o bicho de lado respirando, a peça vira_0_right em quatro quadros (o focinho vai para o meio da cabeça, a cauda some, a barriga e o segundo olho aparecem) e o bicho de frente respirando](img/09_virada.png)
 
@@ -738,6 +760,8 @@ key 4 corpo=0,0,0,1,1 golpe_right.show=0
 event 2 golpe
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=fZDdbtwgEIXveYqpckssYDEhkbhrlceoMB7baFnGwnTTffvIP6mySlshhDTnzPlmCD5f_QJS2e12o8uUEVIcp-oeRWP4o2gsm33CWhFiPrsHOSgvA6SY0WkYabl49_DU9SfTMTZSTxU66m8uTL74ULFAIarOaC6VgOwv6F7XJsa6lRWozARzvP7xMJb8DcuusGXyM-4YCG5_1zlWPrzhNqloTrCGuT3sBYzmrQIpBLcapDBcSvsNlDpey61mmFKcFwRKE_2AVnNroeUWgov5_Cnuzvgdnsw_jayj3zDjsu0PBUOFk-ZSaDCCS7PJvc8E069Sd10Z3po10-hNHinN-LOsW8EUD9Oz5casU2sNlNPN-Vp9OB82GgbGfI4XiH366B2Kv-DiLAzz4iw74w3E_qFO8PVILreqvq82wnDRPOtNs186ds4d_iCZjSQVUA74H546qvIDqFouGtt-3rxZJnpzf52Py69GwfCKuYLapXc&nome=guia-16-jogo-avancado-12)
+
 ![Os 14 quadros das duas animações da gosma numa imagem só](img/09_folha.png)
 
 ```bash
@@ -802,6 +826,8 @@ ellipse moeda 24,24 18 c=#ffd34d ink=line
 rect brilho 20,14 6,20 r=3 c=#fff2b0
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=JY1BCsMgEEX3nmIgWwlGJ62bOYzRSSudajCm0NuXNPB4q8f_MZRP2AH9yfKgUgurLQj3zpDLi4Y5uDAZkFyYnFJHyf0Lpwk9tFo7WdToIVaRnLiRGe-zvqTNOCvFInnbGd6VUwCL2iJMHiIN65ocpv_Pua8axw5Ly_KsYI2eEG7aGmjkrnq1i_kB&nome=guia-16-jogo-avancado-13)
+
 Com `-f sheet -o sprites/moeda.png`, o fim do `moeda.json` fica assim:
 
 ```json
@@ -851,6 +877,8 @@ key 4 braco=0,0,-20
 variant armado show=escudo
 variant noite roupa=#2a3550 roupaS=#1c2540 pele=#a08070
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=XVJbjuMgEPznFCX5l10BwTgZiVPkBG3cyVjjAMJMVnuiPcAeYS628iObaH4QFN2lquoOFO80QxsFrRX6q2-YL4qdyDRxrYwxfvjGkB60wzRG9uZni8wT-4aPvT0GlPSZyTeWOurV9jr75tC2p-6CG1eafNOfgg5BXNOQKkpK1TsltVKiT5ERUskJebx_w_tCISFT4Vj9a1FnZauEKBwqakkxJFgrDwoHI51D8UcEvypZ9S-6sTBuJGJ-p8x74_lReUaYxux3umc13uCMNBYntZ9aKbR2ldkggefwOSRcxkDgWAsjPUQt177Q15_0hvnrL2jxEhiRcKcyUqwMKjcakuBpGvPMD7bOSWegjdQOwa8pPq28j8PAcdO4ZrQlcaOETknrcJKHJQWL4JdRfQthaxEUxxuuacqMS6Ebz97hkmd_RIqBxQf_htpG4JVUUq2IeUF-tBtmXzGjhNi97dYwv6dffvP1_yumsfJjdQwd2va5OjqY1qp9yUgdVaf-AQ&nome=guia-16-jogo-avancado-14)
 
 ```bash
 node cli/weasel.js boneco.weasel --overlay -o godot/boneco.tscn
@@ -1102,6 +1130,8 @@ def moeda
 end
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=fVPbrpwwDHznK7ziNa1yIwtHyseYJBR6AkGBVX-_cthlOW3VF5SRxvbM2KwYw74HmJZPW0sUXhiI0xKshB8ZZ7S1cf2gEfaQM9q6Q9NrBWvwhFpssTMwow8TYde0qB2kR062HgavtIchpkzgjtjCkOKIttZDh8pVlQ8DuBFTBZCD22FLMQFnBpRk0oCzZWoFEGKc1i2UudMyIkjJpAbNFDhb331jlK4AthHXAHtaEzhb9BdjZAi2OaV9tPy7gQ_gjN9oyPEV_AbyzoSith0IQ08hWAcNvTgRqrD4Q_BL01UxpzZK_kexgI4J_pfiP2kSpCJnzRfeOTvjvOJptAx_jiymlLy4UvJGzD2nz2cmv2xz5lLoRfY3efGG_eP0tmZc3IjAmTxSgmzJ4nPdZ7Tv8jlM5y4j_gwUXVmmMJAtOSqH84_KsK3TMqbt9LamZceNMvCtd8G8F_kyqplob9CWt5AFCFOQ5AVJfaC2oGci50S6y5dWh48YQDRMtKCY0OBsudQvC9oxYrkNA3SaVP828ibOE23l4FFa9DNcEkrBX9v6aXMvdvdkX7sWeX2e4phAKNqBOhYhKJphGGTPqftv&nome=pecas)
+
 O tileset põe um componente em cada célula:
 
 <!-- gerar: img/16_blocos.png -s 3 --guides -->
@@ -1133,6 +1163,8 @@ tile meio 0,1 oneway collision=colMeio
 tile espinhos 1,1
 tile moeda 3,1
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=hZDNboMwEITvfopNekUVBoKSSjxCL32DjVmCVceLWGiUPn3lH5By6sXSjD3j0WfQ_6CArs7QNnC9dZ49KeuNW3uC40QG5f1BKOSOSi3WkdACYn-pqyvAdWGlHD5phqtjw6JWITAjMpRFGcVC84xQV1nOeJ8Q2ma7xeuKcGmzvJMNybqKimSyfmQJ6WwNjueQzvLO1Md4XW07DDsrTAK31fakZMSJgvkVPzbd2zCc8IRNCdZ_dzqcuwkfqfsQFx1S8UHNZJZQ8ZnWNecwSLf_lCVcOwwQdrZPXmKiX81EpirK8JWzYtl32-4ci7DqogT29MBncjMznc3XdJicnu0wdaFzMMKrC_0H&nome=guia-16-jogo-avancado-16&junto=fVPLjpwwEPyVnuHqrPwAD6zkP5lLj20CWWMjw2gPUf591Z4HwybKBbnkcndVdfP7OHuLy9unx8WH4_txxuDX1cMYP0wlUTihIYzRGwk_M05oKm0vfY2w-pzRVB3qS61g9o5Qiy12GiZ0fiRsmxZrC-mak6n63qnaQR9SJnBCbKFPYUBT1X2Hyp7jOTrfgx0wnSNA9naFJYUEnGlQkkkN1pTGdO1DGOfFl95jHBCkZLKGmimwpjq5RquaeMuAs4c1zQmsKSaKO3IFy5TSOhj-puEdOOMHanP7Cn4AeWJCUd0OhKajEKyDhk6cCOfoo3vIfgp71c2plJL_0y2gY4L_rfs7T4JUZLDZE18UZJxm3CwXCffGxZ6SL_6UPBTqmtPHPZ5P0zwjKvyi_ofc28TLdbM5Z4x2QOBM3kKDbMjtfQWeSe9KTH7cBhzwl6c0y4SFhmzIXlmof7_2yzzGIS2b0TnFFRcKxbXOer3N9-G6ZqI9QFvOQhYgdEGSFyTrG2oLesTz0pXW9qnZ4jV4EA0TLSgmarCmbPJ-bCsGLHujgRaXKrw42pjTSIO6ESk7-l32eSXvdrXduNjHi-7-Yle6qLzkMQwJhKKxqNtsBKXU97288NLi-OcL)
 
 ![Oito blocos numa grade de quatro por dois: chão com grama, terra, rampa e tábua em cima; meio bloco de pedra, espinhos, uma flor e uma moeda embaixo. A rampa e o meio bloco têm a colisão marcada em vermelho](img/16_blocos.png)
 
@@ -1170,6 +1202,8 @@ use flor 32,192
 use flor 128,192
 use flor 448,160
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=bZDRboQgEEXf-YrJ7ltDDAxo8GE_BnXskiAa0G2apv_eiBu2NuVtzty5uZfehodNoI0ArBvo3m_XbiQ11syF3m8DwWWh3qbqg2wif2HM20-KELYHhcTIe7ckyuMkoRVca1CaSw397TrmdxYhqEZwJUBrLptfqqfxaBOxSAvZFRyIqqoZwJYI-rud4cu9KfzmiJpRGNjOKS0u3OcEssW8OEFEXWB2wLopINppsYDGcNliJivFeJBdU2JIUVVS_xNkvzvocfknXzFQrx6r7bYilGieeJppKLhtSr2J3AzK7J8l2EuYCZpMRj9HUFhK5FmiOQOtze7xAw&nome=guia-16-jogo-avancado-17&junto=fVPLjpwwEPyVnuHqrPwAD6zkP5lLj20CWWMjw2gPUf591Z4HwybKBbnkcndVdfP7OHuLy9unx8WH4_txxuDX1cMYP0wlUTihIYzRGwk_M05oKm0vfY2w-pzRVB3qS61g9o5Qiy12GiZ0fiRsmxZrC-mak6n63qnaQR9SJnBCbKFPYUBT1X2Hyp7jOTrfgx0wnSNA9naFJYUEnGlQkkkN1pTGdO1DGOfFl95jHBCkZLKGmimwpjq5RquaeMuAs4c1zQmsKSaKO3IFy5TSOhj-puEdOOMHanP7Cn4AeWJCUd0OhKajEKyDhk6cCOfoo3vIfgp71c2plJL_0y2gY4L_rfs7T4JUZLDZE18UZJxm3CwXCffGxZ6SL_6UPBTqmtPHPZ5P0zwjKvyi_ofc28TLdbM5Z4x2QOBM3kKDbMjtfQWeSe9KTH7cBhzwl6c0y4SFhmzIXlmof7_2yzzGIS2b0TnFFRcKxbXOer3N9-G6ZqI9QFvOQhYgdEGSFyTrG2oLesTz0pXW9qnZ4jV4EA0TLSgmarCmbPJ-bCsGLHujgRaXKrw42pjTSIO6ESk7-l32eSXvdrXduNjHi-7-Yle6qLzkMQwJhKKxqNtsBKXU97288NLi-OcL)
 
 ![Uma fase de plataforma: chão de grama, um buraco com espinhos, uma rampa que sobe para um chão mais alto, uma plataforma de tábuas com três moedas, um meio bloco de pedra com uma moeda em cima e flores](img/16_fase.png)
 

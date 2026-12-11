@@ -53,6 +53,8 @@ text te 370,130 "gold" size=14 align=center
 text tf 450,130 "none" size=14 align=center
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=hY9BboMwEEX3nOIrbFmMjUPpgsMMZkBIxES2iaLcpl32GlysopBKVBFdvzd__rfsbhxwJoIqCHVXpa2RVookxXRhtNzfGRLs5Bkc_fwR0IwBXuL86bppGEOGK3vGTTwY0bMLV_bzl7M9J15s3DIoM8XyJ9MGtkp1rTnPV4GhKdOEgrKSFtiWtJIaiv6gtixpoxaqfEWf1w10seNxvHAcVyjIzQ5249BshWH2hdzoJIlyj4iMM2UqJ5yWlieE_iGVMuCh71xlxUXxm1pD5b_uT7FD3UKrvf5PfgP9vh2sww5tQf622cvSQ7eFea5cpr92vwE&nome=guia-03-cores-1)
+
 ![Seis retângulos sobre uma faixa escura: dois laranjas iguais, um laranja claro que deixa ver a faixa, um vermelho-tomate, um amarelo-ouro e, no último lugar, só a faixa](img/03_jeitos_cor.png)
 
 - `#f80` e `#ff8800` são a **mesma cor**. Na forma curta, cada dígito se repete: `#f80` vira `#ff8800`.
@@ -73,6 +75,8 @@ ellipse vermelha 160,90 70 c=#e8443a
 ellipse azul 240,90 70 c=#2f6fb580
 ellipse amarela 300,90 60 c=#ffb00099
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=TcoxDoJAEAXQ3lP8hJbiA-O6W3CYWTKDJoMxECk4vQmF-uo36XPXDSJEl4k6j42LuaWLRTxem2G3dbG4K7rEthA3YhobyyKDfpMe70Avf6H35PWa-SuLrhaKgedK53KvJEv5AA&nome=guia-03-cores-2)
 
 ![Um círculo vermelho sólido, um azul meio transparente por cima e um amarelo transparente por cima dos dois](img/03_transparencia.png)
 
@@ -108,6 +112,8 @@ text t3 260,135 "ink= inkc=" size=14 align=center
 text t4 360,135 "c= ink= inkc=" size=14 align=center
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=hY5BDsIgFET3nmLSbl1AC-w4SwP005A2aASN8fQGrE2Mpm7-YvJm_nMm3kyCEAxcMthJt16QJ3WgZQnnRIhmNFDsqCQE29J0Ghz4O4bTrfeWsQ8gxBndhoQ4a1Wu023nlbdyY00axqtJ6L_3ftUy3TMyL1K8l2iKYYMUHqS5gFnCFLWjmOmyol01razTu2RfhStZHr_-7jZEtV638a_0BA&nome=guia-03-cores-3)
+
 ![Quatro círculos: um todo quase preto, um laranja sem contorno, um só com o contorno azul, vazio por dentro, e um laranja com contorno azul](img/03_contorno.png)
 
 | Você escreve | A forma fica |
@@ -141,6 +147,8 @@ text t1 110,180 "ink=4" size=14 align=center
 text t2 320,180 "ink=24" size=14 align=center
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=dZBBasMwEEX3OcUn3rQQyshRTLLQYcbSyBFVpCA5ofROPUUvVuwEg6HZzOq__x9jOd25QmuCOhH6wTRei5duIzGGaxX4kDKUot2J0BGsabzviQghfRo9XWua1ne-PyzMUHKtGfv2f6pdY0faNGD0uTiGE9ylOHYClytcDhX296fYW8wVb4VDRkfvO6TbhRFDOvMEXCSeeXLlRWLuUyv1lJPMBurj8FSwWh_23RpqV-avoVG-RoyPCXUkbOeXbFHDtxilwTEMyVhJo5Rn-FG9hNsX6T8&nome=guia-03-cores-4)
+
 ![Dois círculos laranja de mesmo raio, com uma linha vermelha fina na borda; no da direita, o contorno azul grosso fica metade para fora e metade para dentro da linha vermelha](img/03_contorno_meio.png)
 
 - As duas últimas elipses são só a linha vermelha da borda: `c=none` e um contorno fino.
@@ -166,6 +174,8 @@ text lb 160,110 "ink=3" size=13 align=center
 text lc 270,110 "inkc=#c44536" size=13 align=center
 text ld 380,110 "c=none ink=2" size=13 align=center
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=jc47DoJAFIXh3lWcQEsxb2xmDa5hnmQiGRIhxrgtl-DGDDBRC0WbW31_7nEmn80IoQgoJ7CdrqMIMajdFC4TDBhpWoLqkCqM6Rq0VLBD7-F0HaPnwq_QzvkPiZSPmq_egYn__Hydrp0QkpdVHlx-jfOQw1KyFfcGkjSUElTj_QanS0E5TJ-6rF3IUzgVbEFV0cv3TezA2hd-jtxsPPi-NO9bPzcP&nome=guia-03-cores-5)
 
 ![Quatro palavras Oi: amarela sem contorno, amarela com contorno quase preto, amarela com contorno vermelho e só o contorno, vazia por dentro](img/03_texto_contorno.png)
 
@@ -193,6 +203,8 @@ ellipse borda2 330,90 60 c=none ink=1.5 inkc=#c44536
 text t1 110,180 "uma forma" size=14 align=center
 text t2 330,180 "duas formas" size=14 align=center
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=jZFRTsMwEET_e4pR8xshu3EjWpTDbOJ1MSR2sZ0KcRo4A0fIxZCbUlpRJL68kv1mZscduQNFKCUgNwLtrimMYsP1osD0Do4vIwdNJcaBYHwYCHH63MKj8y754PLQBgah9UETtEdPgdwTLbjv7T4yXMZ6SCnKjUAt0DWFMa0QAtY9NyuVj64pVqY27Xo21jawTVRCjxRn4wi7G8nGLQiakcL0EZF4uMjykK8IJrBLXOak-B0nBYqoqv-F-YZmyVvYovjZnXHIbWkuwUOeB-4f_Vnk-EpeFeG846OxvFufnDul1lV9Da2unP-GEr8mpNlC3gssz9-2RLRv3EgF6u3ONV3eJ5yAWf4IXPR9G_kC&nome=guia-03-cores-6)
 
 ![Dois círculos laranja com contorno azul grosso e uma linha vermelha fina na borda; à esquerda o azul cobre a borda do laranja, à direita o laranja vai inteiro até a linha vermelha e o azul fica todo do lado de fora](img/03_contorno_fora.png)
 
@@ -224,6 +236,8 @@ text t0 80,160 "weight=0" size=14 align=center
 text t1 220,160 "weight=0.5" size=14 align=center
 text t2 360,160 "weight=1" size=14 align=center
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=hc5LCoMwFAXQuau46FTDi02ikyxG5cWGhlBq0NLVF7SlFvqZn_sZujh3E5QiyIbQj7Zwih0bBD8ek61ImLIi0WYcgj9PjIXQUtloaMJgC-d6IoKPJ6tfRqKuvyAsvDaT2PkaB_PHyyzxNSGt89IQ8mdRjsnf2EqFLvgx2oFj4suDb0_evNA_E9uXfUJ-9nc&nome=guia-03-cores-7)
 
 ![Três círculos laranja: o contorno do primeiro é igual em toda a volta; nos outros, fica mais grosso embaixo, à direita, e mais fino em cima, à esquerda](img/03_weight.png)
 
@@ -277,6 +291,8 @@ text t2 220,158 "opacity=0.6" size=14 align=center
 text t3 360,158 "opacity=0.25" size=14 align=center
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=hc7NCoJAFMXxvU9xyK3E9c446WIeZpyuMmQWOoT19IFGRvSxPucHf-_6ixuhNSHfEerWpo2WRkwyiI9oXJgcmDLD0ESZMvA25ZqdUol0XTiPglOOkrKSoOdVu4r2FUJ_sHr9MJi_nHA6Ox_i1dLWrEBBmf-AiyTKFBHnhrwosRnl-DxsMIab2FzDdaHtrZc-yvAgS9JsXgp-kiXqjXDx2dwB&nome=guia-03-cores-8)
+
 ![Três círculos azuis sobre uma faixa escura: o primeiro sólido, o segundo deixa ver a faixa através dele e o terceiro está quase sumindo](img/03_opacity.png)
 
 - A faixa escura passa **atrás** dos três círculos. Quanto menor o número, mais dela aparece.
@@ -298,6 +314,8 @@ ellipse forma 330,90 60 c=#4a90d9 ink=10 opacity=0.5
 text t1 110,184 "c=#4a90d980" size=14 align=center
 text t2 330,184 "opacity=0.5" size=14 align=center
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=bY1BDoIwFET3nGICW2J-4VNh0cPU-iGNWEhpDHp6IyGGRNfz3htnw8MuYCZURLgMpuhZetFZFJfQW79aVFSeKzBRWWs4UzjmptaZjKOfF4GbIpSisiNo-uxsO7p2LcGHm1H0Bfsp3i3q-gfdQUyzdT49DZ2aLMmakNRWVi0jP4RzLP4lRjHs6IdgnIQkcVeq7WFTDr3_yhs&nome=guia-03-cores-9)
 
 ![Dois círculos azuis meio transparentes sobre uma faixa vermelha: o da esquerda tem o contorno escuro sólido; o da direita tem o contorno meio transparente, e a faixa aparece através dele](img/03_cor_ou_opacity.png)
 
@@ -330,6 +348,8 @@ rect porta 180,160 44,70 r=6 c=porta ink=grosso
 rect janela1 128,140 36,36 c=janela ink=fino
 rect janela2 238,140 36,36 c=janela ink=fino
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=fY9LcoMwEET3nKJdbLUY_TB2lQ4zCAmcOIgSOOdPCdmJV9mppp_643n55g2GCKojDJPz4dGsfA_7HuDDw7VDDDparJzDGFwb5XgZLPZwn3lMrvXGSjVgTXln157ZsPL44CXc2bWhjyYOmDJ_FdF72_Gv-5TTtiVnEW9LcrppcvA7_MwJJJRSpZUwBO-O_1WuNSAlCakIsichZWGewm35dNW42WZew6sovHu9_hBccSk-5gRFJCydoGU9PNPKqhrSEYwRZ0J2XYk7lLe0g6-7JaTqhTQE3Qld6Ho_8DL2HVZQ-l_4Bw&nome=guia-03-cores-10)
 
 ![Uma casa bege de telhado vermelho e porta marrom, com duas janelas claras, na grama, com o céu azul-claro atrás](img/03_palette_casa.png)
 
@@ -382,6 +402,8 @@ text t2 240,190 "ink=inner" size=20 align=center
 text t3 390,190 "ink=edge" size=20 align=center
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=fY_NTsMwEITveYpRe83B3vyQVPINHiR11mEVY6PYAsTToxoaVKlwXM03n3bsFN6mhHZQIK1wXszRtey4ryr2Xl4TY9liShGjqkeFroM1R-dmahwkrMZL4B194VkiqL2PSgi87ayTENH8YeV5-bVG_xyfQET1A6GvR1gjYb2JH0HdcBunvMWVcY52wnsR4gTSXa2VKi9qPYD6cldV5o-MrC8r9ahwuE47IMknG1KYvCzBWA6Ztx-cvj1Xvuz7t9CUwXvh8tR9_gs&nome=guia-03-cores-11)
+
 Agora o mesmo desenho, com uma linha a mais no começo, que muda três dos nomes:
 
 <!-- gerar: img/03_nomes_mudados.png -->
@@ -400,6 +422,8 @@ text t1 90,190 "ink=line" size=20 align=center
 text t2 240,190 "ink=inner" size=20 align=center
 text t3 390,190 "ink=edge" size=20 align=center
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=fY_NasMwEITvfoohvvogrX9qB3RrHkS2V66wKgVLNKVPX6w2hkDa47LfN8xM2n_oiKYXICkwLqo0DRvuiqt2nBLD-lWVva5HSXDWs5INeF5YyaJg5-w1MpYtxBgwiGoQaFtMqjRmptpke7cO9J1nG0DNc9R6z9vBGusD6j9S9w4HGdxbuICIqhdCVw2YlPXrw_sV1PaP75i2sDLGMGncciDOINlWUohcUcoe1OW7KBJ_JiS5r5SDwOk-7YRov1iRgHZ28Wpin3j7xekn587nff8KdR58CHup5_w3&nome=guia-03-cores-12)
 
 | Sem `palette` | Com `palette ink=#8a3b12 line=14 edge=1` |
 |---|---|
@@ -431,6 +455,8 @@ ellipse olhoE 100,112 5,7 c=ink
 ellipse olhoD 140,112 5,7 c=ink
 stroke boca w=3 : 104,140 120,148 136,140
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=bVDLboMwELzzFRPl6sOuMcaO5FvyIcbaFBoLUEDJ71cmEUqrHkfz2tkUx0dcoA1BE6H7Csd0FXdtqjlmWVfBMN7CUXc61jXyMEowOzVLlvDsJa5IsZM8hWMjhmraFcvU3eOYJPcxvCRVJTkP8yKbJUWwJsVMsIQUSuLWWJqqpY-z4HqP43dEegfsNE6wWnmLllTjthxjwG_UOuXtAdyQavVGOoIv4FAt6326vY674BksUvg4FCc4p7yDd8prMJPy9tNz_tfDddGBjd5cjVbe7Vun3E8XMJWpGo1qkcIw3n7xZ7D5y79buylFPENdasgoNvR6m3Hg2hb8Aw&nome=guia-03-cores-13)
 
 ![Um rosto de pele clara, com franja castanha e sobrancelhas castanhas](img/03_copia.png)
 
@@ -504,6 +530,8 @@ ellipse sol 220,196 34 c=#fff1b8
 shape morro c=#2a1f3d : 0,190 120,160 240,184 360,154 440,176! 440,220! 0,220!
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=JY5BDoMgFET3nmIMWxb_I6I18TBfBGtC1UDt-Rva3WTyZvK8HB8psJZgDGHZZh_uZsuy7uF4w4cbaT-CZJAmkK7QBMWLkd5DhdFFK1Ax-jhIE1LarxJQzlTvND8cOgs_qxgjL2NTnnIFvM6cz9oa4ditmFBRAteJIxhLmkeLzpHm3lY7zYNrf8EYav8i7Rc&nome=guia-03-cores-14)
+
 ![Um céu de pôr do sol, azul-escuro em cima, laranja no meio e amarelo embaixo, com o sol se pondo atrás de um morro escuro](img/03_ceu.png)
 
 - `gradient ceu` cria o gradiente com o nome `ceu`.
@@ -539,6 +567,8 @@ text tb 220,170 "220,20 220,140" size=14 align=center
 text tc 360,170 "300,20 420,140" size=14 align=center
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=fZDLboMwEEX3fMVV2LIwxqFRK3_MYIbEqsHIcdMqX1_xTGhpV5Y8Pmeur6HuRlcoJSCFQHXWaaO44TLpyXGMDNu961RWkooCdP9wOpVN2VRHUEuBnddp09SFqnHj0LK7eJ0apY5FmZwD1Za7iJptpNrD2Y4pQIrsJJCr8XgdpYvswXDb8wpIkUkxHrn6G4k-xHVJIUZG7TOBTQRh8ubDGylg9Bx0GlfIyx_zIdQ0NMuCx3Bcn6SgIcKFUDMM1YQlH2fgdm3pDYTKTy9bCobg0Qfbsg0eve-iT4afwBGMXiB8aonXTYEJO2f7K6On-f74BMyOasex6fRhqZbJjsb81mxrfmjWfjaayF8RkXASWf4icHj-yAFXe2edK5Cz506bobIwI1OqidkE_5cyKMqZ2ubcp74B&nome=guia-03-cores-15)
+
 ![Três quadrados do azul ao amarelo: um da esquerda para a direita, um de cima para baixo e um na diagonal; uma linha vermelha mostra a linha do gradiente de cada um](img/03_gradiente_direcao.png)
 
 - As cores do gradiente podem ser nomes da `palette`: `azul` e `amarelo`.
@@ -571,6 +601,8 @@ text tc 235,131 "azul@0.5 amarelo@0.5" size=14
 text td 235,176 "azul branco@0.2 amarelo" size=14
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=fZDdasQgEEbv8xTD5jYEHX9aCkJeZTQaQlO7ZG0p-_Ql2gQbuvVCkO-cYfwcxU-6gZQMkDGwk2mD9MHr5kqLT8nDHF9NixZJCKD7x2JaDDpYBfRGq1_eTRvCKOQIdqXo8nM7zbTSOPuYYOKwzNHTCsg6Bpjvlzxrn1HB-BAeWC93YWC9riTxn6QqSVWSfLxW-crAejw2XL1LQBuLuapOMHBm4iWwW6BVFWAJ3BZwXiuiJGNOVO3IJvmvBIkAheokh0td0gVu890bvlM2U8-6UOd2zrTLNBf8wH_1csbHgj_9TP-jkcP4Bg&nome=guia-03-cores-16)
+
 ![Quatro faixas do azul ao amarelo: uma que muda devagar de ponta a ponta, uma que só muda no meio, uma cortada ao meio sem mistura e uma com uma faixa branca perto da esquerda](img/03_paradas.png)
 
 - `azul amarelo`: o azul fica em 0 e o amarelo em 1. A mistura ocupa a faixa toda.
@@ -594,6 +626,8 @@ ellipse a 120,100 70 c=centrado ink=4
 ellipse b 320,100 70 c=focado ink=4
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=hY7LCoMwFET3fsVAtlJuHqgtCP2Va7wRaYiiod9flBK763Y4c2Y8pzfvcI5giDBMvQpOgjTVylFyFszp1SszGLa2mjYeZ0kZXlLeeFxwBByhDdWaCB3hARXCSN5BSeec5SfdGqjOa9F8GcLif_r26ps71e0_jcQ4r7uAy3JL8H25dZx2hRqK_6S-0yfzAQ&nome=guia-03-cores-17)
+
 ![Duas bolas vermelhas: a da esquerda clareia no meio, a da direita clareia em cima, à esquerda, e parece uma esfera](img/03_radial.png)
 
 - Os dois gradientes têm o centro no meio da bola e raio `80`, um pouco maior que a bola (70). O vermelho mais escuro só aparece bem na borda.
@@ -615,6 +649,8 @@ rect pote 150,110 140,80 r=12 c=vidro ink=4
 rect tubo 330,20 40,170 r=20 c=vidro ink=4
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=bY1BCsIwFAX3PcWDbIO8n6StCgWv8tMmpSitxCgeX4q4czsMM6OuL30gBMI5Is6DySHl1DV3vaVaE5b1OhgXnXrfzEWnJa0Vr2UqG27LmrSAlhBLxO2NM4zLXY4tzClPzO2FB_9jFx56GOm9dl1T0lgxaymaFYE2ED2ttEQZHDEO38e-D1_5vtUEaWlFCAm0x90V98-tz7jBe1rHPS79v-wH&nome=guia-03-cores-18)
+
 ![Três recipientes de tamanhos diferentes, todos com o mesmo brilho em pé a 30% da largura de cada um](img/03_box.png)
 
 `0,0 1,0` vai da esquerda para a direita de **cada** forma, e o brilho cai sempre a 30% da largura. Sem `box`, as três pegariam pedaços diferentes de um gradiente só, preso ao `canvas`.
@@ -631,6 +667,8 @@ ellipse media 250,120 50 c=bola ink=4
 ellipse pequena 360,140 26 c=bola ink=4
 ellipse oval 380,60 46,26 c=bola ink=4
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=dc_NCoMwEATgu08xkGuQzY9BCkJfZdVVpGm0aqWPX9JCD6U97GHgY4btOB28wXuCJUI7NmrwMkgoFo6y74IpXRplW8vOFePK_SRpRztHRg4cQWWlqazwPpeDQzs_cIIahp46DyW1947Pmai6M2K4kBinZROMK6deYIi0IUJN6JpXfR72H3aVfmLYirSxhOqPWuR2l8RwgbTJP4Xfbj44wtWkA8EH_cWe&nome=guia-03-cores-19)
 
 ![Três bolas vermelhas de tamanhos diferentes e uma oval, todas com o ponto de brilho no mesmo lugar, em cima, à esquerda](img/03_radial_box.png)
 
@@ -653,6 +691,8 @@ stroke onda w=10 c=arco : 160,110 220,50 280,110 340,50 410,100
 text nome 220,190 "Weasel" size=48 bold align=center c=arco
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=LY7BasQwDETv-Yphfc1BTpTgLvg7epYdOZh1nRKHtuzXL8lWhxFvJJiJUn-kgZkwDISwepNYk87dusuStR6QPW4ouarsGKgn8KV3GHXMo8CkFIgIZo4hjBFmSHMKE4xTZlk6LSV_N0XYisBR7wgTIXqTrkGuD2_pXNGfYV079u2h2Ooi-D1Pbx932Jl6a6-u_UQY3BtHvpAt9ZaoO_TvQN2-9PqzH4Tbp0rTckPLT_Xszi4LpOS1-qj10P0_4wU&nome=guia-03-cores-20)
+
 ![Um círculo branco com contorno do vermelho ao laranja, uma onda que passa do amarelo ao verde, ao azul e ao roxo, e a palavra Weasel com as mesmas cores](img/03_grad_onde.png)
 
 - O gradiente `arco` vai da esquerda (`x=20`, vermelho) até a direita (`x=420`, roxo).
@@ -674,6 +714,8 @@ gradient corpo radial 0.35,0.3 0.7 box : claro escuro
 shape peixe c=corpo ink=4 : 30,90 90,40 170,60 200,90! 240,50! 230,90! 240,130! 200,90! 170,120 90,140
 ellipse olho 75,80 7 c=ink
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=RY1LisMwEET3OkUN3grT-tiyAzqMrGknIsISthNy_KBJYFbdr6jXHcP2DAf0SFATYbn6brW88ihqyHyejLTdfacXHYxBzGEvvltXpimAj_hoyOQWInHdw2_i7UQsey1oFDKoN4Ok3oB6h6W8cPlc-dpCHLdQGZXTixH9x20_LS4wJGfCTNISlCM5EjS17AfakhzaNP-sTFu-hdZX-s9WlgTnnOrBKPlW4AY5ERyiT9v9DQ&nome=guia-03-cores-21)
 
 ![Um peixe laranja com um brilho amarelo em cima, à esquerda](img/03_grad_palette.png)
 
@@ -731,6 +773,8 @@ text t3 275,136 "dots" size=13 align=center
 text t4 380,136 "c= e bg=" size=13 align=center
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=fdBNbsIwEAXgfU7xBFuKPLaTwMKHcc0QokZOZE-h6umr_JQmUsX-mzfzJvh49xnWKlCp8N64_dXylW0x-I5FGG38cHvyVJMuBi_CKaLjO-PmJdzgY9OxsyUaP7gTHo6einP4TH7j3oyaoB3hUSOkPufnwNBH6TMuveRJ1UiOjvZvbZsl-bxJPM-BpPFwJYLbB2tLU81NrqwvVVEkDoJE0OqgFc7qcFYIbioxttML0CBdrsVSYG0MtNmkLDevjYUxm5zfu2ck_CUQQlUeyFTYTW12yO03OzLwXdtEFzgKp8VqUK1WeH7byxEDXS_54ztfWgtzWuKDA4-v-9__AA&nome=guia-03-cores-22)
+
 ![Quatro quadrados: hachura simples, hachura cruzada mais escura, pontos e listras vermelhas sobre um fundo rosa](img/03_padroes.png)
 
 - `hatch` faz linhas. `cross` cruza as linhas com outras, a 90 graus.
@@ -762,6 +806,8 @@ text t2 170,136 "angle=45" size=14 align=center
 text t3 275,136 "angle=90" size=14 align=center
 text t4 380,136 "angle=-45" size=14 align=center
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=fY9BasMwEEX3PsUn2TqgkUZ2tdBhpmLimDoiOEMoPX0gmCYqNOv3_hupSL3JFcwOFB0-p7w_sh516C6yqJlirl95T0Ij-e4iZrpWiMNJrJwgdVo0uyfg2BCOT5TaUXpZnf_MDhy7VYthJXjXe4fk-uRQsrjHg_yGPcjHhnNshAAf2kBqC4wQ2sL5N2H6bTDCEHsKA3bbb3e4zj-aiSHLPNVctJqum-1Bo3vVOb71A_zY5NP7PiN8NP3Dfwfu&nome=guia-03-cores-23)
 
 ![Quatro quadrados hachurados: com linhas deitadas, descendo para a direita, em pé e subindo para a direita](img/03_hachura_angulo.png)
 
@@ -799,6 +845,8 @@ text te 170,269 "w=2" size=14 align=center
 text tf 275,269 "w=5" size=14 align=center
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=fZFBboQwDEX3nMJitqiKTRLCIocJGcOgjiLEREPV01ekdAityva_5y878S483QNqKYCMgG6wl15yz7qY3J1jZBjDu72gwwapmFyMPAcYJNxc9DcY3GTlHpssNnuMOstRv8AiVA4ELFa8qR3Tb7pvsPyZVMXMPoIDEhUJaEXVCvB2kOkC-qYdIKkDNjn2QPVxGnXOr2s5KvXi6wUZ51R_ECjnfeo_8J_5yB8RogOtKqwllOllS3iMn2xRgruPQ7CeQ-R5czvARuyyOZU9UJM1oz61r-sapFso04-cupzW2GQ6Vfu0xKb-0_oF&nome=guia-03-cores-24)
+
 ![Seis quadrados hachurados: em cima, as linhas ficam cada vez mais separadas; embaixo, com a mesma distância, ficam cada vez mais grossas](img/03_hachura_gap_w.png)
 
 - Em cima, só o `gap=` muda. Linhas juntas (`gap=4`) parecem um cinza escuro; separadas (`gap=16`), um cinza bem claro.
@@ -834,6 +882,8 @@ text td 65,269 "gap=5" size=14 align=center
 text te 170,269 "gap=9" size=14 align=center
 text tf 275,269 "gap=16" size=14 align=center
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=fdHBaoUwEIXh_X2KwbsVyYxJbBZ5mBhHkV6sxFBKn76YWo1SXH-_hwl6N326BWopgN4EtIN99pJ71o_ZvThGhnF6t0902CA9ZhcjhwkCQvcRFxjcbFFAsHgQXYgqdaC8oNxpUAepdbHKzBxmroY629SbBvYRHJAoSYARpRHgbcD0GPrVFpDUiSlnD1Sfv5Y5d-s2KrXzoHLmNH5yk3uf1k-Oegsif0WIDrQqsZZQBIsFLOM3W5TgXuMwWc9T5LCVLWAj_lKq1G3sgZp9V96m3XoBaQNF-ie3Lacb9tjcxn26YY9R_1__AA&nome=guia-03-cores-25)
 
 ![Seis quadrados pontilhados: em cima, pontos cada vez maiores; embaixo, pontos do mesmo tamanho cada vez mais espalhados](img/03_pontos.png)
 
@@ -876,6 +926,8 @@ text t3 275,136 "speck" size=13 align=center
 text t4 380,136 "as três juntas" size=13 align=center
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=fZJNbuMwDEb3PsWHehsU-rOdFPBhaJlx3cZSIMlFMdeZ3VyjFxvEVuKkKLrm90jikZbcB0UYIyArgW5oy6PhI9fFmU6cEmN0720pSTZSgULv40htKTullC3OlBIHBzd_8ATnx8iwbak7Q3W3NLOHXnONaOnErRKgyc8uteK5ucETOftKETHR6C54Q4aUXXDe28OBrrjZcF3d-CGQRzyzfb_AedMFPnLdqyu8sWpj4_zGY6BtttDCiJpEprS4xxCZ-3ajz94lH7fZ_b5X1mRUPlcbK1VRBLYJQUKJnRI4iN1BwLaruotklRMKUlX3kaug-5CG0g99FgtrokQKX_8iEn-mOVDE2-wSxRcQrA_gqaPx0-9A8eae4TGEr78eZx9gx4l2iDxdNOaBBlo_bJV_4WErM31PZcHX-vC9viosLqsiSdTVTuoaT8srPSGOf7iVGnQaB9dadolDzirIRqzh5Xi_hjVUkzsvx_o1bKD3uTPFrHI1-DP2Hw&nome=guia-03-cores-26)
+
 ![Quatro quadrados: nuvens azuis num fundo azul-claro, manchas marrons num fundo bege, pontinhos pretos num papel claro, e um quadrado escuro com manchas pretas e grão claro por cima](img/03_texturas.png)
 
 - `noise` faz **nuvens**: onde o sorteio é baixo, aparece o fundo (`bg=`); onde é alto, a cor `c=`. O `amount=` é a força, de 0 a 1 (se não escrever, 0.5): com 1, os picos ficam com a cor inteira.
@@ -899,6 +951,8 @@ pattern tabua2 wood c=#6b3f22 bg=#c99a6a scale=16 amount=0.3 angle=90
 rect a 20,15 120,100 c=tabua ink=3
 rect b 160,15 120,100 c=tabua2 ink=3
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=hc7BCsIwEIThe59ioFeRTWIDPezDbNakiDWRNq2vL5qDCIKnuXw_jEreZYUjgnGEMHGfTjFF392l1rhkVAmb4FHKGcq9Dy5Z-3Y6juIFq8oc2VjIrWy5Mh2H79b-j_0ndpA8zZFH6paoFQJLBzPAvIYIyu3QJV_ZNRJg_C9jG3oC&nome=guia-03-cores-27)
 
 ![Duas tábuas: uma com veios deitados e ondulados, outra com veios em pé, mais fracos](img/03_madeira.png)
 
@@ -976,6 +1030,8 @@ stroke cabos w=3 c=cabo : 410,296 400,240 404,206
 ellipse cereja1 372,296 20 c=fruta ink=4 weight=0.8
 ellipse cereja2 412,300 20 c=fruta ink=4 weight=0.8
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=fVRbjusoEP3PKiryL9eCAhMSCenupFUmuOO5jrGMu9OznvmYhdyNjQDb6W5p7k9iHudQ59QBR-M7RVCGg9Qc2lc70eyvHob-9bbYH7w-sfRzOFRAEVyYfQSfPl_nEOPbTPEw0eCXxUM__rKVbFEKDUM_etvsS4X0hYaFbNV1nby6ba6l_iNNolPmCne6-n4mWzk8kWq28YuPzlaG1BX1TnonRy9uoDlzOiSTp2zluVTYlvUC9EIJBY7aYKuGJCHuLF0YbmQr07muacqogLA7ERK8-57sPp18CEk8XXs_Lj5egFYlDAIsdJ8CXAnuPhJLNnXz20LZssJ92KCwGz16moEzDpyh5nD57NYXl57Ycs4OTTDOZAavjn127onL1UAa0QC8bhivG-C1Bl5LZLxGA234yCybt_nzJ69zM9w3vnc_f5UgmFgZslr4YhxFWPzHkkJzSS6--z7E7FaplQFBDPd2JvAQYKIxHCZaFj-P694bLe4GNL4O3nJ4pcme4WFF3YCzlW4lCbcjVqYCcSmtK_CHLNAmQROwZHYHtmHoxxtFuIYlfjlMaJitLKd1Xac9pRtTubNqZVGYG3-B8EwIeAZTmMH1d2JP1XffB1hmGmPqcErSYfZuyfi1o8pwJjgHZ3O71_W1rYXl-8YyGyZy_fK35bXMec1OlltbTEmmb9E8xBtNvmxxdteeLrOEC5w5Q4NHUJwzPPEjqIYzKc0R0r8yx4Mfhn6KfqV-SSEB1Mgk5yC4YpgKW5vxrOz0Hef87P-iCPKMTAoEpZj4H2Qxmn7_-_uftfp8qLMl3qn0FEl4-PyI8drABVBxJhQCmoYJRJCSMyENyEYxYRRIpRkqDlJohkYBnnSWkHB4RkCuiiSt8rqQKu8XqDNeNIVPnDP_Lq-d--EWQBjFxEmDkAwVzGGxuMWo67rz-RCXOfzy-Y2Chz2Bs_lzK1wDSp0LR6XZ2azCyy1LjU8XsTRtl91ktGJCqCOg1izJFJwZfgQ0hglutmPTKwcPiyVDlIGGCYEguWYGt_d_bdJbpDuEFNb756hfn215qonwsPIpR54w-ymNZig1qBwR_QeEEqkDukRQ8R2xOVyKEiuzhhy4ZxTUpxx8wyAoUYL6B8x_&nome=guia-03-cores-28)
 
 ![Uma maçã vermelha brilhante com cabo e folha verde, ao lado de duas cerejas, num pano vermelho de bolinhas brancas, sobre uma mesa de madeira com veios, diante de uma parede creme](img/03_natureza_morta.png)
 

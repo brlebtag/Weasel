@@ -1,0 +1,14 @@
+parseLink: nome "guia-02-formas 3", junto sim
+código: "canvas 300 200\ninclude \"rosto.weasel\"\nellipse bola 150,100 60 c=#ff6b4a"
+junto: rosto.weasel (um nome com pasta não entra)
+parseLink(""): null
+parseLink("#"): null
+parseLink("#abrir=x"): null
+parseLink("#codigo=a b"): null
+parseLink("#codigo=BcFLCoAwDAXAveAdQt2KvPrpzsOkNYVCaMX4ub4zievLRgtAM9B3pSZ9DiF3Nbvb9AmbqOtEtZwmFJsy-Q2jByiA0j7kHOLKPw"): {"data":"BcFLCoAwDAXAveAdQt2KvPrpzsOkNYVCaMX4ub4zievLRgtAM9B3pSZ9DiF3Nbvb9AmbqOtEtZwmFJsy-Q2jByiA0j7kHOLKPw","name":"","extra":null}
+AAAA: o link está quebrado (faltou um pedaço dele?)
+ZZZZ: o link está quebrado (faltou um pedaço dele?)
+grande: o código do link é grande demais para um exemplo
+fromLink: guia-02-formas-3.weasel (novo); de novo: guia-02-formas-3.weasel (só abre); mudado: guia-02-formas-3 (2).weasel (novo); mudado de novo: guia-02-formas-3 (3).weasel (novo); o (2) de novo: guia-02-formas-3 (2).weasel (só abre)
+nomes: a-b-c.weasel, x.weasel, guia.weasel, rosto.weasel
+usados: rosto.weasel, coruja.weasel, som/coruja_fala.wav, foto.png

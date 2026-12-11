@@ -31,6 +31,8 @@ ellipse olhoD 118,90 8,12 c=ink
 ellipse brilho 76,60 11,6 rot=-35 c=#e6fadf
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=dY7BTsUgFET3_Yox3aK5QIv0Jez0Q4DetuSR0lDy9PNN1Y0LV5OcyZlM9PvDn1BEkIYQVtfHhe0ydofP3Boj7XfXq6C81shpZzd2a_Vz4r3hwXXmb-orSBBISITyiRv6KbC2Eb1eJj_47tz8wYilHgXR_YjX9CXjg9O6NUcvGjdIIqGG646YDOSohNT2CYP9zQt3nHM6TkbJW3mHHcREsEIqRJf2-5_6DVLaf_pQU94KXo0wBCmFQS3NPesR0fVsFj8vXw&nome=guia-12-acabamento-1)
+
 <!-- gerar: img/04_finish_flat.png -->
 ```weasel
 canvas 200 160 bg=#cfe8f5
@@ -42,6 +44,8 @@ ellipse olhoE 84,90 8,12 c=ink
 ellipse olhoD 118,90 8,12 c=ink
 ellipse brilho 76,60 11,6 rot=-35 c=#e6fadf
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=dY7NTsUgGET3fYoxbNHw0yK9CTt9EEo_WnIJNJRcfXxTdePC1SRnciYTfHn4E0oISCOwbI6FSDZOQ0wlnTti9n04fKbeCancHVOL8lojp0JuGrbm10Sl40FtpW_qGwQXEFxiqZ-4gc0LaRvAdJz96Idz9wch1HZUBPcjXtOXjA9K296deNG4QQrB1Xhd47OBnBSX2j5htL954YFyTsdJqHmv77AjnwUslwrBpXL_U79BSvtPv7SU94pXw42AlNyg1e6e9YTgGJno1_gF&nome=guia-12-acabamento-2)
 
 <!-- gerar: img/04_finish_pixel.png -->
 ```weasel
@@ -55,6 +59,8 @@ ellipse olhoD 118,90 8,12 c=ink
 ellipse brilho 76,60 11,6 rot=-35 c=#e6fadf
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=dY67TsQwFET7fMWgtAb5kRhnJXfwITfe68RaY0dOtOznowANBdVIZ3RGE6jcaYeWEspKzIvvQ2QXxy6mkvYVC30wtvTg7Iduo8zHwUjl5ns9azIGORX2Y7c0uiYuB-7crvxNqUEKCSkU5vrABf00s3EBvYkTDdTtK22MUNtWEfyPeE6fMj45Levh5YvBBUpKoYfzopgs1KiFMu4Jg_vNE3ecc9p2Rs1rfYcbxCThhNIIPpXbn_oNSrl_-rmlvFa8WmEllBIWrR7-2YwIvmcb6Rq_AA&nome=guia-12-acabamento-3)
+
 <!-- gerar: img/04_finish_posterize.png -->
 ```weasel
 canvas 200 160 bg=#cfe8f5
@@ -66,6 +72,8 @@ ellipse olhoE 84,90 8,12 c=ink
 ellipse olhoD 118,90 8,12 c=ink
 ellipse brilho 76,60 11,6 rot=-35 c=#e6fadf
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=dY7PTsQgHITvfYoxvaLhT4t0E27rg1D6oyWL0FCybnx6U_XiwdMk3-SbjHf57g5IziE0x7za3gcyYexCzPHYsLp3wl6ORjV-kh263SVqjRDzzfZylk4ppJjJjt1a3RIpN9ypLvRNXQVnHJwJzOWBC_ppJmU8ehUmN7ju2NxO8KXuBd7-iOf0KeOD4ro1y18ULhCcMzmcN9mkIUbJhDJPGMxvnrijlOJ-EErayhvMwCYOw4SEtzHf_tRXCGH-6eca01bwqpnmEIJp1NLssxrhbU86uCV8AQ&nome=guia-12-acabamento-4)
 
 </details>
 
@@ -102,6 +110,8 @@ ellipse olhoE 84,90 8,12 c=ink
 ellipse olhoD 118,90 8,12 c=ink
 ellipse brilho 76,60 11,6 rot=-35 c=brilho
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=dY-9boQwEIR7nmIiWifyDxBzkrvkQYxZwDqfjYzvEuXpIwIpUqQazY7m046z8WE3SM4hOo5hNrWbSE9tNfnotwWzvRHWtBXK_ovMagOVQtWp8PFqajlIqxSCj2RaOLr_QuCCzcnU_UBKO9Dm7rtVU28biyH7sCRTUzfZcarmbEdPseBBeaQfms3gjIMzgSF94nLwTk61LXYluJTXBGeO1v7P3sQH-Xkphr8oXCA4Z7LZF7K-g2glE0o_odGn7ueKQvDrRkhhSe_QDes5NBMSzvh4_RO_QQj9T36swmvHOg4hWIecinlWLZw5sm8&nome=guia-12-acabamento-5)
 
 | Sem `posterize` | `posterize=palette` |
 |---|---|
@@ -140,6 +150,8 @@ rect janela 42,72 22,22 c=#ffd56b ink=line
 rect porta 78,78 20,34 c=#2b2233 ink=line
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=RY5LjoMwEET3nKIitr1wtz9YI3GYxpiBGQtQcOb8I0KULFv1ql8lXf_0gBgDdgbDd9_yKOxMs2vJtWYs62_fsmMrBmVZc--ae04VadYNhpjN2SZrkPpWklXJTS5l2Y-M8lCwD2QDuDvzaZpCiq8HeigkkI-Ijrw7c69O_eU8Xc0x655Rc5l13E7ADjI5_wbwBY4UzA0hkoQb-Dovw4-uuSicUCcQIZFrw-jD8HE80X27V0UXqYsQQ_a5RgYRa9_kPw&nome=guia-12-acabamento-6)
+
 <!-- gerar: img/04_finish_bloom.png -->
 ```weasel
 canvas 200 140 bg=#1d2140
@@ -152,6 +164,8 @@ shape telhado c=#3b2f45 ink=line : 18,60! 68,26! 118,60!
 rect janela 42,72 22,22 c=#ffd56b ink=line
 rect porta 78,78 20,34 c=#2b2233 ink=line
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=RY5LboNAEET3nKIstqNouufDyBKHaYbGkIwBGZLzWxjLWZbqqV5lmf9kA1sL8hbdra2pZ_K2GqZ52kbc5K7oyrLcW_oK1SpF910xzT9tTZ4cW5Rp1tZXD8078igLrCGyx6ZxFrmtOTthrbSUad0U5VdAIRoXQc3RD8MQc3oPyCbgaEJC8ib4ow_iJZzOw1Vto6yKXcso_XIAruPBhw-AKyiZaC-IyXC8gM54Gr5l1iLwbBoGs2E-P_Qhdv-OF7ouj13QJNMksDXu9YY7Zuc-5BM&nome=guia-12-acabamento-7)
 
 <!-- gerar: img/04_finish_vignette.png -->
 ```weasel
@@ -166,6 +180,8 @@ rect janela 42,72 22,22 c=#ffd56b ink=line
 rect porta 78,78 20,34 c=#2b2233 ink=line
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=RY5LboQwEET3nKJGbL1wtz9YkThMYww4cTxoIHP-yEM02XWrnupVlPqUA6w1yGpM69jTzGR1t-Sajw2rfCc881rTeaaRul1Ku5Dr19iTJcMaJdc02u6R4om4yR1aEelWqoxGHHuORjh1qZS8HwnlR0DOK-NBQ8uXZfEx_BXIIWCvXECwytmWO7HiLmdzdccme8KZyibzvQFm4sW6N4APUFBe3-CDYn8DXe9l-JSaisCyGhjMivnaMDs__Tte6H5_nIIhqCGAtTKvNTwxG_MmfwE&nome=guia-12-acabamento-8)
+
 <!-- gerar: img/04_finish_grain.png -->
 ```weasel
 canvas 200 140 bg=#1d2140
@@ -178,6 +194,8 @@ shape telhado c=#3b2f45 ink=line : 18,60! 68,26! 118,60!
 rect janela 42,72 22,22 c=#ffd56b ink=line
 rect porta 78,78 20,34 c=#2b2233 ink=line
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=RY5LboQwEET3nKJGbK3I3f5gReIwjTHgxDEISM4fMUSTZame6lWU-iMHWGuQ1RjmvqWRyepmyjUfC2b5Sph3ybXXb-SaTUo6z4RcP_uWLBnWKLmm3jZ7iifiIiu0ItLXqDIasW85GuHUpFLydiSUbwE5r4wHdVc_TZOP4W9ADgF75QKCVc5evRMr7nZeruZYZEs4U1lkXC_ADDxZ9wLwDgrK6wd8UOwfoDvehg-pqQgsq47BrJjvD6Pzw7_jiW7rfgq6oLoA1so83_DAbMyL_AU&nome=guia-12-acabamento-9)
 
 </details>
 
@@ -219,6 +237,8 @@ rect janela 42,72 22,22 c=#7fc8f0 ink=line
 rect porta 78,78 20,34 c=#8a5a3c ink=line
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=RY5LbsMwDAX3PsULvNWCoj5WAvgwjCzValXbiIyev1BSpEviDWYYZfuRBiaCtoT7xzxe80KZhly20lbsdcmlfs96OKSm80wo29c8aqsNE2rZ0myHR4on4io7SGlNXacMIc6jFwk2D6nWcrSEtldo55Xx0FPfc048yZ9AmoC9cgHBKmf7nsJyvbtns7eGtsqRcKa6yrJ3IFrrjH8DuEEH5ekCHxT7C_TrfBU-ZUtVYFlNDGbF3BVTjiHTf-OJHvvjFExBTQFMyjy_CeLExDf5Cw&nome=guia-12-acabamento-10)
+
 <!-- gerar: img/04_tela_vhs.png -s 2 -->
 ```weasel
 canvas 200 140 bg=#9fd0f0
@@ -231,6 +251,8 @@ shape telhado c=#c44536 ink=line : 18,60! 68,26! 118,60!
 rect janela 42,72 22,22 c=#7fc8f0 ink=line
 rect porta 78,78 20,34 c=#8a5a3c ink=line
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=RY5LbsMwDAX3PsULvNWCor4J4MMwslS7FWwjMnL-QkmRLok3mGGS7SkNTARtCfevabyWmQoNZd3WtuC5tEkPh9R8nhnr9jON2mrDhLpuebLDI6cTaZEdpLSmrlKGkKbRi0RbhlzrerSMtldo55Xx0KHvpWQO8ieQJmCvXES0ytm-5zhf7-7V7K2hLXJknLkuMu8dSNY64z8AbtBRebrAR8X-Av0-34Vv2XIVWFaBwayYuyKUFAv9N17osT9OQYgqRDAp8_omihOTPuQv&nome=guia-12-acabamento-11)
 
 <!-- gerar: img/04_tela_crt.png -s 2 -->
 ```weasel
@@ -245,6 +267,8 @@ rect janela 42,72 22,22 c=#7fc8f0 ink=line
 rect porta 78,78 20,34 c=#8a5a3c ink=line
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=RY5LbsMwDAX3PsULvNWCor4p4MMwslS7FWzDMnr-QkmRLok3mGGS7UcamAjaEh6f03gvMxUayrqtbUE6r0kPh9R8XRnr9j2N2mrDhLpuebLDmdOFtMgOUlpTVylDSNPoRaItQ651PVpG2yu088p46ND3UjIH-RNIE7BXLiJa5Wzfc5zvD_ds9tbQFjkyrlwXmfcOJGud8W8AH9BRebrBR8X-Bv06X4Uv2XIVWFaBwayYuyKUFAv9N57osZ-XIEQVIpiUeX4TxYlJb_IX&nome=guia-12-acabamento-12)
+
 <!-- gerar: img/04_tela_glitch.png -s 2 -->
 ```weasel
 canvas 200 140 bg=#9fd0f0
@@ -257,6 +281,8 @@ shape telhado c=#c44536 ink=line : 18,60! 68,26! 118,60!
 rect janela 42,72 22,22 c=#7fc8f0 ink=line
 rect porta 78,78 20,34 c=#8a5a3c ink=line
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=RY5LbsMwDAX3PgUDb7WgqG8C-DCMQsVqBduIhJ6_kFOkS-INZph4--EGhAjaItyfy3zND8w45bKVtsKzlp7WRU8HV-ldoGzfy6ytNoRQyyaLnV6SOqSVd0ClNQ6bMghpmT1ztHmSWsvRBNpeQTuvjAcdxp6zUOA_ATcG8spFiFY5O3aJj-vdnc3RmtrKh0CXuvJjH0Cy1hn_AeAGOiqPF_BRkb-Afp_vwhdvUhksqUBApIiGIuQUM_43TvTYX50hRBUiECpzfhPZsUkf8hc&nome=guia-12-acabamento-13)
 
 </details>
 
@@ -320,6 +346,8 @@ ellipse olhoD 142,100 7,10 c=ink
 shape bico c=#e8743b ink=4 : 112,118! 132,118! 122,132!
 ```
 
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=ZZFNbuMwDIX3PsUrstVClFVbCeBd5yC0Q7dCFMmQNB3MieYgc7HCjlMk6I4SPz7-vInjJxcYq2GMxvg-HGYrs3TNwkFqFfh4GQ5mNNy2CD7K4JpPzp5jxexjgo9R8mCaJvBfyZhSXlIjIfilCMYUGGS0IurgNKbhMM9ja_tNdpVrmgO4YJHI5YSa-f-_VHAWnCXWnBTi7ytj4iufGVmmlOsaLRJ4U9_bbvWYgl-G7bfUnC4CLow_wzYiTui1Ojp0VpGx6DtF1oK0UfRq7gULPfBHo6hbEauotyDq1vc3ah7QPQcy7sZa_cS2j-yq53a9417j7HqJhJxKTRAk1LRIldPTAYpctyX3rTf43uPGP81kVOtA5BR1oNYq0t_OpPCRft221xq9otUcHy9PwBvI_gDKBy-C0U9ptVNcb9txs9PuPYncC6i9B8Yoas3LFw&nome=guia-12-acabamento-14)
+
 <!-- gerar: img/04_inner_04.png -->
 ```weasel
 canvas 240 220 bg=#f4efe6
@@ -341,6 +369,8 @@ ellipse olhoE 102,100 7,10 c=ink
 ellipse olhoD 142,100 7,10 c=ink
 shape bico c=#e8743b ink=4 : 112,118! 132,118! 122,132!
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=ZZDLbsMgEEX3_oqpskUVM0xtUold-yHYGicoFJCxWvXvKxI7StQdj3PmcSefvn0FYg1EGsaTO8wss_TdHFKoZzj5L4GQkixOv3JXfJR1bS8Xd6CRvDEQQxJnuy76X1lgykvJncQYShUYc_SApBViD1bD5A7zPBoerhWauXtFkq8wxVBck7q6Lvki4KuHH3cdAN5h0OpooWeFxDD0CpkBNSl8o10o-MAfSWHfEFY4MCD27X5H6QHd_gDJ3ljWT6x5ZFs9u9U7bo7lfZUl1zXv4pqLrPLUiJSxgGgV9oCGFep7Xjme8-dtJa1hUNgiC-nyBHwA8j-gnn0RGMOUW8hiBzbjNWTeeiLaF0CzH4gUGnr5Aw&nome=guia-12-acabamento-15)
 
 | Padrão | `--variant fino` (`inner=2` na palette) | `finish game inner=0.4` |
 |---|---|---|
@@ -390,6 +420,8 @@ text l2 340,145 "line" size=12 align=center
 text c 120,220 "contorno (ink=)" size=12 align=center
 text c2 340,220 "contorno (ink=)" size=12 align=center
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=jZBfjtsgGMTfOcXIeWklqwJs72Yj8ZYchJAvWbQYXCDbP6fpXXqxCuyVslYVxS9G9m-GmTHav-uE_olDDhzHi9qcezrTEztbb9MrLnokWO8pKv6tY5N2lHP58qY28ih118FZT6pfoC1jTv-iiElPZBOLZHI9uwMkb3sOyXkrXgZEJTiM2pzrUx2L041iD9k_JGEb_P0DSt-vFE96B6NHfdJINMI4Oy2JnH2PxFKO4Y2QozbhgB-qxsYOA2-3HOKlvFhxLb1e9QoRcqiMkAMj5-yUCMfg9AFC8lY8D5BLwlPXn2rCql4inmwkm_UOGiOlUcMEm3QLfy3nObUJn1JHMiHm-sPZSc3DfGqxv4kon2uNXqxqrJnSo0DrHnt0_f0eS6qQry4klulnRha1vdyiWS3fINnfpMQA7ezFK0M-U1xUst51o_poru7J0rw052jmET5g-R_YzXA_oClb3EPTHOdR44V-xNnM60iOxgSfQ_QBX8qiX--qlnkelv0D&nome=guia-12-acabamento-16)
 
 ![Dois cartões brancos lado a lado, cada um com um traço, uma linha e uma bolinha com contorno, todos da mesma grossura; só o traço do cartão da direita está bem claro](img/04_inner_juntos.png)
 
@@ -456,6 +488,8 @@ key 0 pulo=0,0
 key 8 pulo=0,-60 ease=out
 key 16 pulo=0,0 ease=in
 ```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=fZLRjpswEEXf-Ypb8eqtPLYxSaV5aPslxjGJNwQjA1G3X1_hZLPa7bbiAXnmzPFwhXfj1c3QVkIZie7IPqxVH8c4nzDFX2FggynNS8jxd-DJDWFZAnxeWH611es5jmeuyZFXHkMcAxv4sHJtyNneYlyv4cJ1b7YHx-wujmu961prsIScHddONp32WOJzGhLXHenQaKQ1J6773h_aBqeQU-Q69O2haatqcC8ho1_HQ6rCMMRpDreLvqM1olHQSpCG51J8j_wASSOMgjL_ZH5CtUrYHbQUpB5MDn7BJeWcoJQVZAxIW2ElMmsJz-XzSiJbEo893Rxus_7kEp52gnYWurXCbu6SwttQAW-ijWzbQpL5W1_Ibkg-EcgYQbIsXDa5hfkZq0Dte3ZL-jNSQ8n_W6sujQHHmBOmeE0L024vWosuddwIeoR6SeHgcG8SCWo-XovNxJvpLp3W4VW6l1sM9zDLn1DNJzcF-JSnBM-l9kFV5r9hm9UKREZQo0HUbq4vsPr-tlv9sWgaTgn7vaBGwggLz3E8vwmryo3xgud0dOizu4SZlUE_zUyqOocXyLI3SyHLcfd6fLISwc2B07qUDtkHeWvE8Q8&nome=guia-12-acabamento-17)
 
 ![Uma fase de videogame em pixels grossos, com céu azul, nuvens, um morro verde, três blocos e uma moeda dourada que sobe e desce; um herói laranja pula; a imagem é curva, com os cantos escuros e as linhas de uma televisão de tubo](img/12_fita.gif)
 
