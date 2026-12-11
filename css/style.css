@@ -237,16 +237,21 @@ input[type=range] { accent-color: var(--accent); }
 .menubar > button { border: 1px solid transparent; background: none; padding: 4px 9px; border-radius: 5px; font-size: 13px; color: var(--text); white-space: nowrap; }
 .menubar > button:hover:not(:disabled), .menubar > button.open { background: var(--raise); border-color: var(--line); }
 .menu-pop { position: fixed; z-index: 60; min-width: 230px; max-height: calc(100vh - 16px); overflow-y: auto; background: var(--pop); border: 1px solid var(--pop-line); border-radius: 8px; padding: 4px; box-shadow: 0 12px 32px var(--shadow); font-size: 13px; user-select: none; }
-.menu-pop .mi { display: flex; align-items: center; gap: 18px; padding: 4px 10px 4px 26px; border-radius: 5px; white-space: nowrap; position: relative; cursor: default; }
+.menu-pop .mi { display: flex; align-items: center; gap: 10px; padding: 4px 8px; border-radius: 5px; white-space: nowrap; position: relative; cursor: default; }
+.menu-pop .mi .i { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; color: var(--dim); }
+.menu-pop .mi .i .f { fill: currentColor; }
+.menu-pop .mi.on .i { color: var(--accent); }
+.menu-pop .mi .lb { flex: 1; }
+.menu-pop .mi::after { content: ""; width: 10px; flex: none; text-align: center; }
 .menu-pop .mi.hot { background: var(--pop-hot); }
 .menu-pop .mi.dis { opacity: .4; }
-.menu-pop .mi .kb { margin-left: auto; color: var(--dim); font: 11px var(--mono); }
-.menu-pop .mi.on::before { content: "✓"; position: absolute; left: 9px; color: var(--accent); }
-.menu-pop .mi.radio.on::before { content: "●"; font-size: 9px; top: 7px; }
-.menu-pop .mi.sub::after { content: "▸"; margin-left: auto; color: var(--dim); }
+.menu-pop .mi .kb { margin-left: 8px; color: var(--dim); font: 11px var(--mono); }
+.menu-pop .mi.on::after { content: "✓"; color: var(--accent); }
+.menu-pop .mi.radio.on::after { content: "●"; font-size: 9px; }
+.menu-pop .mi.sub::after { content: "▸"; color: var(--dim); }
 .menu-pop .mi.sub .kb { display: none; }
 .menu-pop hr { border: 0; border-top: 1px solid var(--pop-line); margin: 4px 2px; }
-.menu-pop .mh { padding: 3px 10px 2px 26px; color: var(--dim); font-size: 11px; }
+.menu-pop .mh { padding: 3px 10px 2px 34px; color: var(--dim); font-size: 11px; }
 
 /* as vistas Código · Dividido · Design */
 .seg { display: inline-flex; flex: none; }

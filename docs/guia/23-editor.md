@@ -12,6 +12,8 @@ O editor escreve o código por você: cada ferramenta, painel e ponto de arrasta
 - O botão no canto de baixo, à esquerda, diz "sem erros" ou conta os erros e os avisos. Clique nele para ver a lista; um clique numa mensagem leva à linha dela. O que cada mensagem quer dizer está nos [problemas comuns](25-problemas.md#achar-pela-mensagem).
 - Uma linha com erro ganha uma marca na margem, e a barra de baixo mostra a mensagem.
 - Os desenhos com `anim` tocam no player.
+- Cada item dos menus tem um ícone à esquerda, o mesmo do botão que faz a mesma coisa (as ferramentas, as chaves da barra de baixo, os botões de alinhar). O ✓ de uma chave ligada fica à direita.
+- O menu **Ajuda** tem a referência da linguagem (F1), os atalhos (Shift+F1), **O guia** (este guia, no GitHub) e o **Weasel no GitHub**, com a versão aberta no nome. Os dois links abrem numa aba nova.
 
 ## Vistas
 

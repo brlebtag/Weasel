@@ -194,7 +194,7 @@ Com erros, nada é exportado e o código de saída é 1 (`--force` exporta ignor
 
 ## A interface
 
-No alto ficam a barra de menus (Arquivo, Editar, Objeto, Exibir, Janela e Ajuda), as três vistas e o **Exportar**. À esquerda do desenho fica a barra de ferramentas e, embaixo de tudo, a barra de status. Os botões das barras mostram só um ícone: pare o mouse em cima de um para ver o nome, a letra e o que ele faz. As chaves (Guias, Ossos, Réguas…) ficam no menu **Exibir**, com ✓ quando estão ligadas.
+No alto ficam a barra de menus (Arquivo, Editar, Objeto, Exibir, Janela e Ajuda), as três vistas e o **Exportar**. À esquerda do desenho fica a barra de ferramentas e, embaixo de tudo, a barra de status. Os botões das barras mostram só um ícone: pare o mouse em cima de um para ver o nome, a letra e o que ele faz. As chaves (Guias, Ossos, Réguas…) ficam no menu **Exibir**, com ✓ quando estão ligadas. Cada item dos menus tem um ícone, o mesmo dos botões das barras quando existe um (as ferramentas, as chaves, os botões de alinhar).
 
 | Área | O que faz |
 |---|---|
@@ -229,6 +229,7 @@ No alto ficam a barra de menus (Arquivo, Editar, Objeto, Exibir, Janela e Ajuda)
 | **Pintar** | Repete a pintura traço a traço, com o pincel laranja, como no vídeo. |
 | **Exportar** | PNG, JPG, GIF ou WebP animado, vídeo MP4, SVG, sprite sheet ou Godot, com prévia; uma variante ou todas; uma animação ou uma sequência delas. Num filme: quadro atual, GIF, vídeo MP4 ou WebM, sequência PNG, legendas ou a linha do tempo para o editor de vídeo. |
 | **Referência** (menu Ajuda) | A referência completa da linguagem, dentro do app (F1). |
+| **O guia** e **Weasel no GitHub** (menu Ajuda) | Abrem o guia e a página do projeto no GitHub, numa aba nova. |
 
 Editando pelo desenho e pelo teclado:
 
@@ -743,6 +744,7 @@ js/zip.js           .zip simples para a sprite sheet
 js/export.js        PNG, JPG, GIF, SVG, sprite sheet, Godot, vídeo e a janela de exportação
 js/worker.js        a folha, o Godot, o GIF, o WebP e o vídeo da janela de exportação, em segundo plano (Web Worker)
 js/examples.js      exemplos do menu
+js/icones.js        os ícones dos menus (16×16, de linhas), muitos iguais aos do Wombat
 js/app.js           a interface: arquivos, editor, desenho ao vivo, arrastar pontos, player
 cli/weasel.js       linha de comando (usa os mesmos arquivos de js/)
 cli/runtime.js      carrega os arquivos de js/ no Node (para a linha de comando e os testes)

@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="64x64" href="docs/icone.png">
 <!-- o tema (Exibir › Tema) antes de pintar, para não piscar; a troca fica em js/ui-theme.js -->
 <script>try{var p=localStorage.getItem('weasel.theme');document.documentElement.dataset.theme=p==='dark'||(p==='system'&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'}catch(e){document.documentElement.dataset.theme='light'}</script>
-<link rel="stylesheet" href="css/style.css?v=1.146.0">
+<link rel="stylesheet" href="css/style.css?v=1.147.0">
 </head>
 <body>
 <header class="top">
@@ -271,7 +271,7 @@ at 3s heroi.pos=1400,900 camera.pos=1300,540 ease=out</pre>
     <h3>A tela</h3>
     <ul>
       <li>No alto, à direita, três vistas: <b>Código</b> (só o código), <b>Dividido</b> (o código e o desenho) e <b>Design</b> (só o desenho). Também no menu <b>Exibir</b>. No Design, um erro aparece na barra de baixo; clicar nele abre o Dividido na linha.</li>
-      <li>Os menus: <b>Arquivo</b> (novo, abrir, exemplos, os arquivos do projeto, salvar, exportar), <b>Editar</b> (desfazer, recortar, copiar, colar, colar na frente e atrás, apagar, duplicar), <b>Objeto</b> (repetir a transformação, organizar, alinhar, agrupar, símbolo, travar, inserir uma forma, esconder), <b>Texto</b> (negrito, itálico, alinhar, tamanho), <b>Selecionar</b> (tudo, nada, inverter, a mesma cor ou camada), <b>Efeito</b> (os efeitos da camada da forma escolhida), <b>Exibir</b> (vistas, zoom, camadas em 3D, réguas, guias, hitboxes, ossos, papel vegetal, trajetória, estilo de arte, linha do tempo; no filme, câmera), <b>Janela</b> (Propriedades, Amostras, Camadas, Símbolos, Referências, Sons, Acabamento e estilo; no filme, Filme) e <b>Ajuda</b>.</li>
+      <li>Os menus: <b>Arquivo</b> (novo, abrir, exemplos, os arquivos do projeto, salvar, exportar), <b>Editar</b> (desfazer, recortar, copiar, colar, colar na frente e atrás, apagar, duplicar), <b>Objeto</b> (repetir a transformação, organizar, alinhar, agrupar, símbolo, travar, inserir uma forma, esconder), <b>Texto</b> (negrito, itálico, alinhar, tamanho), <b>Selecionar</b> (tudo, nada, inverter, a mesma cor ou camada), <b>Efeito</b> (os efeitos da camada da forma escolhida), <b>Exibir</b> (vistas, zoom, camadas em 3D, réguas, guias, hitboxes, ossos, papel vegetal, trajetória, estilo de arte, linha do tempo; no filme, câmera), <b>Janela</b> (Propriedades, Amostras, Camadas, Símbolos, Referências, Sons, Acabamento e estilo; no filme, Filme) e <b>Ajuda</b> (esta referência, os atalhos, <a href="https://github.com/brlebtag/Weasel/blob/master/docs/guia/README.md" target="_blank" rel="noopener">o guia</a> e o Weasel no GitHub).</li>
       <li>A coluna da direita tem <b>Propriedades</b> e <b>Amostras</b> (no menu Janela, cada uma abre e fecha). Propriedades mostra o que está escolhido (sem escolha, a forma da linha do cursor; sem forma, o documento: o tamanho do <code>canvas</code> e o fundo). <b>Transformar</b>: X, Y, largura e altura da caixa (sem a grossura do contorno; o elo estica sem perder a proporção) e o ângulo (o <code>rot=</code> de uma <code>ellipse</code>, <code>rect</code>, <code>text</code> ou <code>use</code>; nas outras, um giro a partir de 0). <b>Aparência</b>: preenchimento, contorno, grossura, largura do traço, cantos, afinar, pontas, tracejado e opacidade. <b>Texto</b>: as letras, o tamanho, a fonte, negrito, itálico e alinhamento. <b>Camada</b>: opacidade, mistura e os efeitos (desfoque, brilho, sombra, tingir, claridade, saturação, contraste, matiz). Enter grava; ↑ e ↓ mudam de 1 em 1 (<kbd>Shift</kbd>: 10); arrastar o nome de um campo de número muda o valor; ↺ tira o atributo do código. Cada mudança é um <kbd>Ctrl</kbd>+<kbd>Z</kbd>. Amostras: clique numa cor pinta o preenchimento (ou o contorno, com <b>Contorno</b> marcado ou com <kbd>Alt</kbd>); as espessuras vão para o <code>ink=</code> (ou o <code>w=</code>); as variantes trocam com um clique; <b>+ nova</b> guarda a cor da forma na <code>palette</code>.</li>
       <li>A barra de baixo mostra os erros, o caminho da escolha (<code>arquivo › camada › forma</code>; clicar na camada escolhe ela inteira), a linha do código, as coordenadas do mouse, a variante de cores e o zoom (clicar no número volta a 100%).</li>
       <li><b>Exibir › Camadas em 3D</b> (ou o botão de camadas na ponta direita da barra de baixo) afasta as camadas no espaço, para ver o que fica na frente de quê: cada linha do painel Camadas vira uma peça. Arraste para girar; <kbd>Espaço</kbd>, a Mão ou o botão do meio movem; a roda e o Zoom aproximam; <kbd>Ctrl</kbd>+<kbd>0</kbd> volta de frente. Clique numa peça escolhe a linha dela (<kbd>Shift</kbd> soma ou tira), e as setas, <kbd>Ctrl</kbd>+<kbd>3</kbd>, <kbd>Ctrl</kbd>+<kbd>D</kbd> e <kbd>Ctrl</kbd>+<kbd>Z</kbd> valem como no desenho. Na barrinha: <b>Explodir</b>, <b>De frente</b>, <b>De lado</b>, <b>Juntar</b>, quanto as camadas (e as formas de cada camada) se afastam e as molduras com os nomes; o olho de cada nome esconde a camada só ali. O mouse numa linha do painel Camadas apaga as outras peças. Acompanha o player (pulando quadros num desenho pesado), sem estilo de arte e sem os halos das luzes. Num filme, ele abre o Palco em 3D; num arquivo com camadas <code>view=</code>, as Vistas em 3D.</li>
@@ -438,53 +438,54 @@ at 3s heroi.pos=1400,900 camera.pos=1300,540 ease=out</pre>
   </div>
 </dialog>
 
-<script src="js/geom.js?v=1.146.0"></script>
-<script src="js/lang.js?v=1.146.0"></script>
-<script src="js/views.js?v=1.146.0"></script>
-<script src="js/simplify.js?v=1.146.0"></script>
-<script src="js/trace.js?v=1.146.0"></script>
-<script src="js/pathops.js?v=1.146.0"></script>
-<script src="js/art.js?v=1.146.0"></script>
-<script src="js/scene.js?v=1.146.0"></script>
-<script src="js/film.js?v=1.146.0"></script>
-<script src="js/audio.js?v=1.146.0"></script>
-<script src="js/nle.js?v=1.146.0"></script>
-<script src="js/webm.js?v=1.146.0"></script>
-<script src="js/svg.js?v=1.146.0"></script>
-<script src="js/gif.js?v=1.146.0"></script>
-<script src="js/webp.js?v=1.146.0"></script>
-<script src="js/mp4.js?v=1.146.0"></script>
-<script src="js/zip.js?v=1.146.0"></script>
-<script src="js/normal.js?v=1.146.0"></script>
-<script src="js/export.js?v=1.146.0"></script>
-<script src="js/godot.js?v=1.146.0"></script>
-<script src="js/rig.js?v=1.146.0"></script>
-<script src="js/editor.js?v=1.146.0"></script>
-<script src="js/examples.js?v=1.146.0"></script>
-<script src="js/ui-theme.js?v=1.146.0"></script>
-<script src="js/timeline.js?v=1.146.0"></script>
-<script src="js/keys.js?v=1.146.0"></script>
-<script src="js/app.js?v=1.146.0"></script>
-<script src="js/ui-menu.js?v=1.146.0"></script>
-<script src="js/ui-shell.js?v=1.146.0"></script>
-<script src="js/ui-3d.js?v=1.146.0"></script>
-<script src="js/ui-compare.js?v=1.146.0"></script>
-<script src="js/ui-strip.js?v=1.146.0"></script>
-<script src="js/ui-props.js?v=1.146.0"></script>
-<script src="js/ui-select.js?v=1.146.0"></script>
-<script src="js/ui-draw.js?v=1.146.0"></script>
-<script src="js/ui-pen.js?v=1.146.0"></script>
-<script src="js/ui-pencil.js?v=1.146.0"></script>
-<script src="js/ui-trace.js?v=1.146.0"></script>
-<script src="js/ui-paths.js?v=1.146.0"></script>
-<script src="js/ui-cut.js?v=1.146.0"></script>
-<script src="js/ui-layers.js?v=1.146.0"></script>
-<script src="js/ui-symbols.js?v=1.146.0"></script>
-<script src="js/ui-bones.js?v=1.146.0"></script>
-<script src="js/ui-pose.js?v=1.146.0"></script>
-<script src="js/ui-anim.js?v=1.146.0"></script>
-<script src="js/ui-film.js?v=1.146.0"></script>
-<script src="js/ui-style.js?v=1.146.0"></script>
-<script src="js/ui-keys.js?v=1.146.0"></script>
+<script src="js/geom.js?v=1.147.0"></script>
+<script src="js/lang.js?v=1.147.0"></script>
+<script src="js/views.js?v=1.147.0"></script>
+<script src="js/simplify.js?v=1.147.0"></script>
+<script src="js/trace.js?v=1.147.0"></script>
+<script src="js/pathops.js?v=1.147.0"></script>
+<script src="js/art.js?v=1.147.0"></script>
+<script src="js/scene.js?v=1.147.0"></script>
+<script src="js/film.js?v=1.147.0"></script>
+<script src="js/audio.js?v=1.147.0"></script>
+<script src="js/nle.js?v=1.147.0"></script>
+<script src="js/webm.js?v=1.147.0"></script>
+<script src="js/svg.js?v=1.147.0"></script>
+<script src="js/gif.js?v=1.147.0"></script>
+<script src="js/webp.js?v=1.147.0"></script>
+<script src="js/mp4.js?v=1.147.0"></script>
+<script src="js/zip.js?v=1.147.0"></script>
+<script src="js/normal.js?v=1.147.0"></script>
+<script src="js/export.js?v=1.147.0"></script>
+<script src="js/godot.js?v=1.147.0"></script>
+<script src="js/rig.js?v=1.147.0"></script>
+<script src="js/editor.js?v=1.147.0"></script>
+<script src="js/examples.js?v=1.147.0"></script>
+<script src="js/ui-theme.js?v=1.147.0"></script>
+<script src="js/timeline.js?v=1.147.0"></script>
+<script src="js/keys.js?v=1.147.0"></script>
+<script src="js/app.js?v=1.147.0"></script>
+<script src="js/icones.js?v=1.147.0"></script>
+<script src="js/ui-menu.js?v=1.147.0"></script>
+<script src="js/ui-shell.js?v=1.147.0"></script>
+<script src="js/ui-3d.js?v=1.147.0"></script>
+<script src="js/ui-compare.js?v=1.147.0"></script>
+<script src="js/ui-strip.js?v=1.147.0"></script>
+<script src="js/ui-props.js?v=1.147.0"></script>
+<script src="js/ui-select.js?v=1.147.0"></script>
+<script src="js/ui-draw.js?v=1.147.0"></script>
+<script src="js/ui-pen.js?v=1.147.0"></script>
+<script src="js/ui-pencil.js?v=1.147.0"></script>
+<script src="js/ui-trace.js?v=1.147.0"></script>
+<script src="js/ui-paths.js?v=1.147.0"></script>
+<script src="js/ui-cut.js?v=1.147.0"></script>
+<script src="js/ui-layers.js?v=1.147.0"></script>
+<script src="js/ui-symbols.js?v=1.147.0"></script>
+<script src="js/ui-bones.js?v=1.147.0"></script>
+<script src="js/ui-pose.js?v=1.147.0"></script>
+<script src="js/ui-anim.js?v=1.147.0"></script>
+<script src="js/ui-film.js?v=1.147.0"></script>
+<script src="js/ui-style.js?v=1.147.0"></script>
+<script src="js/ui-keys.js?v=1.147.0"></script>
 </body>
 </html>

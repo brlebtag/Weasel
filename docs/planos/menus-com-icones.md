@@ -1,6 +1,6 @@
 # Os menus com ícones e os links da Ajuda
 
-**Situação:** pedido de 11/12/2026, espera o "pode fazer". Você pediu duas coisas:
+**Situação:** feito em 11/12/2026, na versão 1.147.0. Veja "Como ficou" no fim.
 
 1. no menu **Ajuda**, um link para o projeto no GitHub e outro para o guia;
 2. ícones nos menus do topo, como o Wombat já tem.
@@ -77,3 +77,15 @@ As duas não dependem uma da outra. A 1 pode sair já; a 2 é a maior, por causa
 1. Os nomes dos itens: "O guia" e "Weasel 1.146.0 no GitHub", como no Wombat, ou outros?
 2. Ícones em todos os itens com uma figura clara (recomendado), ou só nos mais usados (Arquivo, Editar, Exibir)?
 3. A lista de ícones dividida com o Wombat (copiada nos dois projetos), ou cada um com a sua?
+
+## Como ficou (1.147.0)
+
+As duas etapas saíram juntas, numa versão só: as mudanças moram nos mesmos arquivos (`js/ui-shell.js`, `index.html`), e separar não ajudaria ninguém. As decisões seguiram as recomendações.
+
+- **A Ajuda:** "O guia" (o `docs/guia/README.md` no GitHub) e, depois de uma linha, "Weasel 1.147.0 no GitHub", com a versão aberta. Os dois numa aba nova. A F1 ganhou o link do guia; o capítulo 23 e o README contam.
+- **Os ícones:** `js/icones.js`, com 105 desenhos, um para cada item com uma figura clara (as listas ficam sem: exemplos, arquivos, efeitos, formas do Inserir, camadas, símbolos). O `js/ui-menu.js` aceita `icon:`, como o Wombat. Conferido: todo nome usado tem desenho, e todo desenho é usado.
+- **De onde vêm:** uns 25 do Wombat (novo, abrir, desfazer, as vistas, o zoom, o tema, a ajuda); uns 30 das barras do próprio Weasel (as ferramentas, como a tesoura, a junção e a varinha; as chaves da barra de baixo; os botões de alinhar do painel Propriedades). O resto é novo, no mesmo jeito: colar na frente e atrás, a ordem, agrupar, travar, as operações do caminho (desenhadas com os pontos certos de encontro dos dois círculos), o texto, os painéis da Janela.
+- **O ✓ e o ●** passaram para a direita, como no Wombat; o ícone de um item ligado fica na cor de destaque. Os títulos apagados (`head`) acompanham o texto.
+- **O menu do botão direito** ganhou os ícones junto, porque usa os mesmos itens.
+- **Conferido no navegador do Claude:** a folha com todos os ícones, no claro e no escuro, e os menus Objeto, Exibir e Ajuda.
+- **O que ficou de fora:** a barra dos arquivos continua com os SVG escritos no `index.html` (os desenhos são os mesmos da lista); passar para a lista não muda nada na tela.

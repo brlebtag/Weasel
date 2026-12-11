@@ -18,7 +18,6 @@ Antes de fazer qualquer item, a proposta é explicada de novo, e o trabalho só 
 | [Limpeza da linguagem](limpeza-da-linguagem.md) | tirar o `finish inner=`, trocar nomes que confundem, componentes isolados | esperando você |
 | [Abrir pelo guia](abrir-pelo-guia.md) | cada exemplo do guia ganha um link que abre o código na página, ao lado dos seus desenhos, como o "Tocar" do Ferret | esperando você |
 | [Um diagrama do Wombat no filme](diagrama-do-wombat.md) | o filme mostra um `.wombat` como um ator, desenhado pelo Wombat, com cache e erros, como a trilha do Ferret | esperando você |
-| [Os menus com ícones e os links da Ajuda](menus-com-icones.md) | a Ajuda ganha "O guia" e "Weasel no GitHub"; os menus ganham ícones, como os do Wombat | esperando você |
 
 ### Ordem sugerida para o editor (editor visual e ferramentas de desenho)
 
@@ -92,6 +91,7 @@ Riscados em 16/11/2026 (2, 5, 8 e 12). No mesmo dia, com a interface decidida, o
 | ✅ [Ideias do Spine](ideias-do-spine.md) | o 2.5D do Spine com a conta certa (`x,y^z`, também nas vistas), a mola com amortecimento, gravidade e vento, o `follow=`, o `blend=` com `misturar()` no Godot e as lições de desenho na skill | 1.140.0 a 1.144.0 |
 | ✅ [Ícone em vários tamanhos](icone-em-varios-tamanhos.md) | `--sizes 140,64,32,16`: o ícone ou logo em cada tamanho, no fundo claro e no escuro, e os pequenos ampliados para ver os pixels | 1.145.0 |
 | ✅ [A trilha do Ferret no filme](trilha-do-ferret.md) | o `audio` aceita um `.ferret`: o Weasel chama o Ferret, guarda o WAV no cache e emenda o loop; no editor, pelo servidor. Cortar no compasso fica para depois | 1.146.0 |
+| ✅ [Os menus com ícones e os links da Ajuda](menus-com-icones.md) | a Ajuda leva ao guia e ao GitHub; cada item dos menus tem um ícone, como no Wombat | 1.147.0 |
 
 A fila combinada de 10/11/2026 (ajudante do Godot, contas novas, folha de conferência e transições) está toda feita.
 

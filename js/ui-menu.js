@@ -2,7 +2,8 @@
    Não sabe nada do Weasel: quem monta os menus é a casca (js/ui-shell.js).
 
    Cada menu: { label, items }. Cada item é '-' (uma linha), { head: 'texto' } (um título apagado) ou
-   { label, key, run, on, radio, enabled, visible, sub }:
+   { label, icon, key, run, on, radio, enabled, visible, sub }:
+   - icon: o nome de um ícone de W.icones (js/icones.js), à esquerda do texto; sem ele, um espaço do mesmo tamanho;
    - key: o atalho, só para mostrar;
    - on: marca ✓ (ou ●, com radio); enabled e visible: false apaga ou esconde;
    - sub: os itens de um submenu (uma lista, ou uma função que devolve a lista na hora).
@@ -45,7 +46,9 @@
         row.setAttribute('role', on === null ? 'menuitem' : it.radio ? 'menuitemradio' : 'menuitemcheckbox');
         if (on !== null) row.setAttribute('aria-checked', String(!!on));
         if (!ok) row.setAttribute('aria-disabled', 'true');
+        row.innerHTML = W.icone ? W.icone(it.icon) : '';
         const t = document.createElement('span');
+        t.className = 'lb';
         t.textContent = val(it.label, '');
         row.appendChild(t);
         if (it.key) { const k = document.createElement('span'); k.className = 'kb'; k.textContent = it.key; row.appendChild(k); }
