@@ -16,6 +16,9 @@ Antes de fazer qualquer item, a proposta é explicada de novo, e o trabalho só 
 |---|---|---|
 | [Bocas por texto](bocas-por-texto.md) | você digita uma frase, em português ou inglês, e o personagem fala (pedido do seu irmão, para o storyboard) | proposta de 12/11/2026, ampliada para inglês em 13/11; esperando você ler o capítulo de filme |
 | [Limpeza da linguagem](limpeza-da-linguagem.md) | tirar o `finish inner=`, trocar nomes que confundem, componentes isolados | esperando você |
+| [Abrir pelo guia](abrir-pelo-guia.md) | cada exemplo do guia ganha um link que abre o código na página, ao lado dos seus desenhos, como o "Tocar" do Ferret | esperando você |
+| [Um diagrama do Wombat no filme](diagrama-do-wombat.md) | o filme mostra um `.wombat` como um ator, desenhado pelo Wombat, com cache e erros, como a trilha do Ferret | esperando você |
+| [Os menus com ícones e os links da Ajuda](menus-com-icones.md) | a Ajuda ganha "O guia" e "Weasel no GitHub"; os menus ganham ícones, como os do Wombat | esperando você |
 
 ### Ordem sugerida para o editor (editor visual e ferramentas de desenho)
 
