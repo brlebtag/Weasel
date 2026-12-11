@@ -148,6 +148,19 @@ function dirApi(req, res, rel, q) {
     });
     return;
   }
+  // o diagrama do Wombat de um actor (cli/diagrama.js): { svg, w, h, warnings }, ou 422 com o erro do diagrama
+  if (rel === '/__dir/wombat') {
+    if (!f || !/\.wombat$/i.test(f)) return send(403, 'só os .wombat da pasta');
+    if (!fs.existsSync(f)) return send(404, 'não achei');
+    const d = require('./diagrama').render(f, path.join(DIR, '.weasel-cache', 'wombat'));
+    if (d.error) return send(422, d.error);
+    let svg;
+    try { svg = fs.readFileSync(d.svg, 'utf8'); } catch (e) { return send(500, 'o SVG sumiu do cache'); }
+    const body = Buffer.from(JSON.stringify({ svg, w: d.w, h: d.h, warnings: d.warnings }));
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Content-Length': body.length, 'Cache-Control': 'no-store' });
+    res.end(body);
+    return;
+  }
   if (rel === '/__dir/raw' || rel === '/__dir/file') {
     if (!f) return send(403, 'fora da pasta');
     if (req.method === 'PUT') {

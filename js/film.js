@@ -615,7 +615,7 @@
       const screen0 = !!w.ac.screen;
       if (w.ac.bg && w.model.canvas.bg) list.push({ w, kind: 'bg', d: screen0 ? Infinity : w.depth, screen: screen0, front: !!w.ac.front, li: -1 });
       S.orderLayers(w.model, w.pose).forEach((layer, li) => {
-        if (!layer.items.length && !layer.cast) return;
+        if (!layer.items.length && !layer.cast && !layer.picture) return;
         if (w.ac.hide && w.ac.hide.has(layer.name)) return;
         // no arquivo do filme, only= também aceita nomes de shot (títulos, letreiros); uma camada com hidden
         // que tem at camada.show=… começa escondida e o at decide quando aparece

@@ -1302,6 +1302,18 @@ $env:WEASEL_FERRET = "C:/projetos/Ferret"
 
 Sem o Ferret, grave o `.wav` com ele em outro computador e use o `.wav` no `audio`.
 
+### "não achei o Wombat"
+
+**O que você vê:** o `actor` com um `.wombat` dá o erro `não achei o Wombat, que desenha os diagramas dos arquivos .wombat`.
+
+**Por quê:** o Weasel procura o Wombat numa pasta `Wombat` ao lado da pasta do Weasel, e ele não está lá.
+
+**Como resolver:** ponha a pasta do Wombat ao lado da do Weasel, ou diga onde ela está com a variável `WEASEL_WOMBAT`. No PowerShell:
+
+```
+$env:WEASEL_WOMBAT = "C:/projetos/Wombat"
+```
+
 ## Profundidade (2.5D)
 
 ### Pus `z=` e nada mudou

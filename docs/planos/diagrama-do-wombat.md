@@ -1,6 +1,6 @@
 # Um diagrama do Wombat no filme
 
-**Situação:** proposta de 11/12/2026, vinda da sessão do Wombat (o Wombat 0.30.0 já fez a parte dele). Espera o "pode fazer".
+**Situação:** feito em 11/12/2026, na versão 1.149.0 (as duas etapas juntas). Veja "Como ficou" no fim.
 
 O Wombat é o irmão dos diagramas: um arquivo `.wombat` vira um SVG, com as caixas e as linhas arrumadas sozinhas. Um filme que explica um sistema (uma loja, um deploy, um jogo por dentro) precisa do diagrama dele. A ideia: o filme diz o nome do `.wombat`, e o Weasel mostra o desenho que o Wombat faz. Assim, o diagrama do filme é sempre o do código.
 
@@ -89,3 +89,29 @@ Nada. É só o filme.
 1. A palavra: `actor` (recomendado), `image` ou `diagram`?
 2. SVG com `--text-curves` (recomendado) ou PNG?
 3. As duas etapas (a linha de comando e o editor) ou só a primeira por agora?
+
+## Como ficou (1.149.0)
+
+As decisões seguiram as recomendações: a palavra `actor`, o SVG com `--text-curves`, e as duas etapas (a linha de comando e o editor), que saíram juntas numa versão só.
+
+### O protótipo (a etapa 0)
+
+- **O `@napi-rs/canvas` abre o SVG na hora** (`new Image()`, 2 ms para o `deploy.wombat` de 48 KB), e desenhar a imagem pronta custa quase nada (20 vezes em 3 ms). O mesmo desenho dá os mesmos bytes.
+- **Mas ele faz a imagem no tamanho do SVG:** com a câmera 4 vezes mais perto, tudo borrava. A saída: trocar o `width` e o `height` do SVG (o `viewBox` fica) e fazer a imagem maior. Em degraus de 1, 2, 4 e 8 vezes, guardados: o mesmo quadro usa sempre o mesmo degrau, então o filme continua determinístico. Medido: de perto, as linhas e as letras ficam lisas.
+
+### O que foi feito
+
+- **`cli/diagrama.js`** (o plano dizia `cli/wombat.js`; o nome segue o `cli/trilha.js`, a ponte com o Ferret): acha o Wombat (`WEASEL_WOMBAT` ou a pasta ao lado), roda `wombat x.wombat -o x.svg --text-curves --json -q`, guarda em `.weasel-cache/wombat/<md5>.svg` (o texto mais a versão do Wombat) com o `.gitignore`. O primeiro erro do diagrama vira o erro do filme (`deploy.wombat:19:1: …`, e "e mais N erros"); os avisos do Wombat viram avisos.
+- **O ator:** `js/lang.js` (`loadDiagram`) faz um desenho do tamanho do diagrama, com uma camada só, `diagrama`, que leva o SVG (`layer.picture`). `js/scene.js` (`drawPicture`) pinta a imagem, e o `plateBox` conta o retângulo dela (sem isso, um ator com `opacity` sumia). O `js/film.js` deixa a camada sem formas entrar no quadro.
+- **O vídeo com `-j`:** cada thread lê o filme e acha o SVG no cache. Conferido: um quadro feito numa thread é igual, byte a byte, ao mesmo quadro feito sozinho.
+- **O editor** (`npm run web -- --dir`): o servidor responde em `/__dir/wombat?p=…` com o SVG; o editor pede quando o código tem um `.wombat` e pede de novo quando o arquivo muda na pasta. No navegador a imagem carrega depois, e `W.onPicture` desenha de novo. Aberto direto, um aviso diz como abrir.
+- **O teste `_diagrama`**, com um Wombat de mentira (`test/wombat-falso`): o cache, o diagrama que muda, as duas imagens (de longe e com a câmera 3 vezes mais perto), os avisos e as mensagens.
+- **Conferido** com o `deploy.wombat` de verdade: o filme com o diagrama aparecendo e a câmera chegando perto (PNG, MP4 com 3 threads, a sequência de PNGs), o erro com a linha do `.wombat`, o Wombat que falta, e no navegador do Claude o diagrama no palco, o erro ao quebrar o arquivo e o desenho de volta ao consertar.
+
+### O que ficou diferente ou de fora
+
+- **Sem a caixa com o nome** quando o editor não tem o diagrama: fica só o aviso (como na trilha do Ferret).
+- **A exportação de vídeo do editor** (num Web Worker, sem `Image`) não mostra o diagrama: o vídeo com diagrama sai pela linha de comando. Está no "Cuidado" do capítulo 18.
+- **A exportação em SVG do Weasel** não leva o diagrama (um filme exporta quadros, vídeo e GIF).
+- **O fundo branco** do Wombat vem junto: o diagrama é um cartão branco no filme.
+- **"Apontar para uma caixa"** e o `image` para um desenho parado continuam para depois.

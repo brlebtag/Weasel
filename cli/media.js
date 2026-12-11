@@ -8,6 +8,9 @@ const { W } = require('./runtime');
 // a ponte com o Ferret só carrega quando um audio usa um .ferret
 let trilhaMod = null;
 const trilha = () => trilhaMod || (trilhaMod = require('./trilha'));
+// e a ponte com o Wombat, quando um actor usa um .wombat
+let diagramaMod = null;
+const diagrama = () => diagramaMod || (diagramaMod = require('./diagrama'));
 
 let probeBin;
 function probeDuration(file) {
@@ -45,7 +48,7 @@ function wavHeader(p) {
 function makeMediaResolver(dirOf, onFile, opts) {
   opts = opts || {};
   const cache = new Map();
-  return (name, from) => {
+  const media = (name, from) => {
     const p = path.resolve(dirOf(from), name);
     if (cache.has(p)) return cache.get(p);
     let info = null;
@@ -79,6 +82,22 @@ function makeMediaResolver(dirOf, onFile, opts) {
     cache.set(p, info);
     return info;
   };
+  // o diagrama do Wombat de um actor (cli/diagrama.js): o SVG gravado no cache, ao lado do arquivo que usa o ator.
+  // { svg (o texto), w, h, warnings } ou { error }; null quando o arquivo não existe
+  const diagrams = new Map();
+  media.diagram = (name, from) => {
+    const p = path.resolve(dirOf(from), name);
+    if (diagrams.has(p)) return diagrams.get(p);
+    let info = null;
+    if (fs.existsSync(p)) {
+      if (onFile) onFile(p);
+      const d = diagrama().render(p, path.join(dirOf(from), '.weasel-cache', 'wombat'));
+      info = d.error ? { error: d.error } : { svg: fs.readFileSync(d.svg, 'utf8'), w: d.w, h: d.h, warnings: d.warnings, path: d.svg };
+    }
+    diagrams.set(p, info);
+    return info;
+  };
+  return media;
 }
 
 module.exports = { makeMediaResolver, probeDuration };

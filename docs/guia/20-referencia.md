@@ -3463,7 +3463,7 @@ shot corrida dur=2s
 | Opção | O que faz | Valores | Padrão | Anima? |
 |---|---|---|---|---|
 | o nome | o nome do ator (o alvo do `at`: `heroi.x=`) | um nome; `camera` não vale | obrigatório | não |
-| o arquivo | o desenho que entra no filme | o nome de um arquivo entre aspas; sem extensão, ganha `.weasel`; não pode ser um filme (para isso, use [`scene`](#scene)) | obrigatório | não |
+| o arquivo | o desenho que entra no filme | o nome de um arquivo entre aspas; sem extensão, ganha `.weasel`; não pode ser um filme (para isso, use [`scene`](#scene)). Um `.wombat` é um diagrama do [Wombat](18-filme.md#um-diagrama-do-wombat-actor-com-um-wombat): o Weasel o desenha em `.weasel-cache/wombat/`, ao lado do filme, e um erro no diagrama é erro no filme | obrigatório | não |
 | o lugar `x,y` | onde a origem do ator (o `origin=`) fica no filme | dois números, em pixels | `0,0` | `at` (`pos=`, `x=`, `y=`) |
 | `scale=` | o tamanho; com dois números, a largura e a altura | um ou dois números | 1 | `at` |
 | `rot=` | gira o ator em volta da origem dele | qualquer número, em graus | 0 | `at` |

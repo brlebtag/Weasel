@@ -3579,6 +3579,30 @@
       return res;
     }
 
+    // Um diagrama do Wombat como ator (actor loja "loja.wombat" x,y): um desenho do tamanho do diagrama, com uma
+    // camada só ("diagrama") que pinta o SVG que o Wombat fez (layer.picture; js/scene.js, drawPicture). O SVG vem de
+    // opts.media.diagram (na linha de comando, cli/diagrama.js; no editor, o servidor com --dir). Um erro no diagrama é
+    // erro no filme, e os avisos do Wombat viram avisos.
+    function loadDiagram(st, tok, file) {
+      const key = `${file}\n\ndiagrama`;
+      if (subCache.has(key)) return subCache.get(key);
+      const md = opts.media && opts.media.diagram;
+      const d = md ? md(file, L[st.line].file) : null;
+      let res = null;
+      if (d && d.error) err(st.line, d.error, tok.from, tok.to);
+      else if (!d) err(st.line, md && md.hint ? md.hint(file) : `não achei o diagrama "${file}"`, tok.from, tok.to, 'warn');
+      else {
+        const saved = scope;
+        res = parse(`canvas ${d.w} ${d.h}\nlayer diagrama`, { file });
+        scope = saved;
+        res.layers[0].picture = { svg: d.svg, w: d.w, h: d.h, file };
+        res.diagram = { file, w: d.w, h: d.h };
+        for (const w of d.warnings || []) err(st.line, `aviso do Wombat: ${w}`, tok.from, tok.to, 'warn');
+      }
+      subCache.set(key, res);
+      return res;
+    }
+
     function readActor(st, F) {
       const A = st.attrs;
       const name = ident(st, st.pos[0], 'do ator');
@@ -3588,7 +3612,7 @@
       if (!ft || ft.text === '""' || (ft.text[0] !== '"' && /[,{]/.test(ft.text))) { err(st.line, 'use: actor nome "arquivo.weasel" x,y', ft ? ft.from : st.cmdTok.from, ft ? ft.to : st.cmdTok.to); return null; }
       let file = unq(ft.text);
       if (!/\.\w+$/.test(file)) file += '.weasel';
-      const model = loadSub(st, ft, file, null, false);
+      const model = /\.wombat$/i.test(file) ? loadDiagram(st, ft, file) : loadSub(st, ft, file, null, false);
       const ac = {
         name, file, line: st.line, model, models: new Map([['', model]]),
         x: 0, y: 0, sx: 1, sy: 1, rot: 0, flip: [1, 1], depth: 1, anim: null, speed: 1, opacity: 1, variant: '',

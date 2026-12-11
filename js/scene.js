@@ -2412,6 +2412,14 @@
     let box = null;
     for (const layer of layers) {
       if (layer.cast || layer.trail) return null;
+      if (layer.picture) {
+        // o diagrama do Wombat: o retângulo dele, na tela
+        const P = layer.picture, xs = [], ys = [];
+        for (const [x, y] of [[0, 0], [P.w, 0], [0, P.h], [P.w, P.h]]) { xs.push(m[0] * x + m[2] * y + m[4]); ys.push(m[1] * x + m[3] * y + m[5]); }
+        const x0 = Math.min(...xs), y0 = Math.min(...ys);
+        box = boxUnion(box, { x: x0 - 2, y: y0 - 2, w: Math.max(...xs) - x0 + 4, h: Math.max(...ys) - y0 + 4 });
+        continue;
+      }
       const b = paintBox(model, pose, layer.items, m);
       if (!b) return null;
       if (!b.w && !b.h) continue;
@@ -3173,6 +3181,38 @@
     if (opts.film !== undefined) FILM = opts.film || null;
     try { return drawScene0(ctx, model, pose, opts); } finally { PASS = prev; FILM = prevFilm; }
   }
+  // O diagrama do Wombat de um ator (layer.picture; js/lang.js, loadDiagram): o SVG desenhado no tamanho em que ele
+  // aparece, para as linhas e as letras ficarem nítidas com a câmera perto. O SVG vira imagem em degraus (1, 2, 4 e 8
+  // vezes o tamanho dele), guardados: o mesmo quadro dá sempre o mesmo degrau. Na linha de comando a imagem fica
+  // pronta na hora; no navegador ela carrega depois, e W.onPicture pede o desenho de novo. Num Web Worker (a
+  // exportação do editor), sem Image, o diagrama não aparece.
+  const PICTURES = new Map(); // o texto do SVG → (degrau → imagem)
+  function pictureImage(pic, k) {
+    let c = PICTURES.get(pic.svg);
+    if (!c) { if (PICTURES.size > 32) PICTURES.clear(); c = new Map(); PICTURES.set(pic.svg, c); }
+    if (c.has(k)) return c.get(k);
+    if (typeof Image === 'undefined') return null;
+    const svg = pic.svg.replace(/<svg\b[^>]*>/, (tag) => tag.replace(/\swidth="[^"]*"/, ` width="${pic.w * k}"`).replace(/\sheight="[^"]*"/, ` height="${pic.h * k}"`));
+    const img = new Image();
+    if (typeof Buffer !== 'undefined') img.src = Buffer.from(svg);
+    else {
+      img.onload = () => { if (W.onPicture) W.onPicture(); };
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+    c.set(k, img);
+    return img;
+  }
+  function drawPicture(ctx, pic, alpha) {
+    const t = ctx.getTransform(), s = Math.sqrt(Math.abs(t.a * t.d - t.b * t.c));
+    const k = s <= 1 ? 1 : Math.min(8, 2 ** Math.ceil(Math.log2(s) - 1e-9));
+    const img = pictureImage(pic, k);
+    if (!img || !img.complete || !img.width) return;
+    ctx.save();
+    ctx.globalAlpha *= alpha;
+    ctx.drawImage(img, 0, 0, pic.w, pic.h);
+    ctx.restore();
+  }
+
   function drawScene0(ctx, model, pose, opts) {
     opts = opts || {};
     const tex = !!(PASS && PASS.tex);
@@ -3192,6 +3232,7 @@
       if (lp.show === 0) continue;
       const alpha = layer.opacity * (lp.opacity !== undefined ? lp.opacity : 1);
       if (alpha <= 0.001) continue;
+      if (layer.picture) { drawPicture(ctx, layer.picture, alpha); continue; }
       let items = orderItems(opts.items ? layer.items.filter((it) => opts.items.has(it)) : opts.filter ? layer.items.filter((it) => opts.filter(it.el)) : layer.items, pose);
       if (layer.zsort && model.has3d) items = zSort(model, pose, items);
       if (layer.cast && lighting) drawCast(ctx, R, layer, items, alpha);

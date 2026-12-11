@@ -16,7 +16,6 @@ Antes de fazer qualquer item, a proposta é explicada de novo, e o trabalho só 
 |---|---|---|
 | [Bocas por texto](bocas-por-texto.md) | você digita uma frase, em português ou inglês, e o personagem fala (pedido do seu irmão, para o storyboard) | proposta de 12/11/2026, ampliada para inglês em 13/11; esperando você ler o capítulo de filme |
 | [Limpeza da linguagem](limpeza-da-linguagem.md) | tirar o `finish inner=`, trocar nomes que confundem, componentes isolados | esperando você |
-| [Um diagrama do Wombat no filme](diagrama-do-wombat.md) | o filme mostra um `.wombat` como um ator, desenhado pelo Wombat, com cache e erros, como a trilha do Ferret | esperando você |
 
 ### Ordem sugerida para o editor (editor visual e ferramentas de desenho)
 
@@ -92,6 +91,7 @@ Riscados em 16/11/2026 (2, 5, 8 e 12). No mesmo dia, com a interface decidida, o
 | ✅ [A trilha do Ferret no filme](trilha-do-ferret.md) | o `audio` aceita um `.ferret`: o Weasel chama o Ferret, guarda o WAV no cache e emenda o loop; no editor, pelo servidor. Cortar no compasso fica para depois | 1.146.0 |
 | ✅ [Os menus com ícones e os links da Ajuda](menus-com-icones.md) | a Ajuda leva ao guia e ao GitHub; cada item dos menus tem um ícone, como no Wombat | 1.147.0 |
 | ✅ [Abrir pelo guia](abrir-pelo-guia.md) | cada exemplo do guia tem um link que abre o código na página, com os arquivos de que ele precisa; 503 dos 510 | 1.148.0 |
+| ✅ [Um diagrama do Wombat no filme](diagrama-do-wombat.md) | `actor loja "loja.wombat"`: o Weasel chama o Wombat, guarda o SVG no cache e o desenha nítido com a câmera perto; no editor, pelo servidor | 1.149.0 |
 
 A fila combinada de 10/11/2026 (ajudante do Godot, contas novas, folha de conferência e transições) está toda feita.
 

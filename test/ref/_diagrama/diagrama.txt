@@ -1,0 +1,22 @@
+loja.weasel --check:
+sem erros.
+chamadas do Wombat: 1 (loja.wombat curvas)
+cache: <md5>.json, <md5>.svg; .gitignore: "*\n"
+de novo: chamadas do Wombat: 1 (o cache serviu)
+o diagrama mudou: chamadas do Wombat: 2
+o ator: 80×50, camadas diagrama, a imagem 80×50
+torto.weasel --check: saída 0
+sem erros (só avisos).
+torto.weasel:3:9: aviso: aviso do Wombat: torto.wombat:1:1: two boxes overlap
+quebrado.weasel --check: saída 1
+1 erro(s).
+quebrado.weasel:3:9: erro: quebrado.wombat:2:1: "quebrado" does not start a statement (e mais 1 erro)
+loja.weasel anim=andar --check: saída 1
+1 erro(s).
+loja.weasel:3:34: erro: o ator "d" não tem a animação "andar"
+sem o Wombat: saída 1
+1 erro(s).
+loja.weasel:3:9: erro: loja.wombat: não achei o Wombat, que desenha os diagramas dos arquivos .wombat: ponha a pasta do Wombat ao lado da do Weasel, ou diga onde ela está com a variável WEASEL_WOMBAT (ex.: WEASEL_WOMBAT=…)
+um .wombat que não existe:
+sem erros (só avisos).
+falta.weasel:3:9: aviso: não achei o diagrama "docs/falta.wombat"

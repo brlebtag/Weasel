@@ -248,6 +248,24 @@ A ficha completa está na referência: [`actor`](20-referencia.md#actor).
 - Dois atores não podem ter o mesmo nome, e `camera` não pode ser nome de ator. Um ator escrito antes dos planos não pode ser escrito de novo dentro de um plano: dê outro nome.
 - O arquivo do ator não pode ser um filme. Para juntar filmes, use `scene` ([capítulo 19](19-filme-atuacao.md#filmes-longos-scene)).
 
+### Um diagrama do Wombat: `actor` com um `.wombat`
+
+O [Wombat](https://github.com/brlebtag/Wombat) é a linguagem de diagramas por código, irmã do Weasel: um arquivo `.wombat` vira um desenho de caixas e setas, arrumadas sozinhas. Um filme que explica um sistema (uma loja, um deploy, o jogo por dentro) mostra o diagrama como um ator:
+
+```
+actor loja "docs/loja.wombat" 40,20 scale=0.8
+```
+
+- **O Weasel chama o Wombat**, que desenha o diagrama numa pasta ao lado do filme: `.weasel-cache/wombat/`. O diagrama do filme é sempre o do código: mudou o `.wombat`, o filme mostra o novo.
+- **Na segunda vez, nada é calculado.** O nome do desenho guardado vem do texto do diagrama: mudou uma caixa, é outro arquivo. A pasta tem um `.gitignore`, então ela não vai para o git.
+- **É um ator como os outros:** `x,y` é onde vai o canto de cima, à esquerda, do diagrama; `scale=`, `opacity=`, `at`, a câmera e os planos valem do mesmo jeito. Ele tem uma camada só, `diagrama`, e não tem ossos nem animações.
+- **Nítido de perto:** o diagrama é desenhado no tamanho em que aparece. Com a câmera chegando perto (`camera … zoom=3`), as linhas e as letras continuam lisas.
+- **Um erro no diagrama aparece no filme**, com a linha do `.wombat` (`loja.wombat:12:5: …`), e o filme não é feito. Os avisos do Wombat (duas caixas uma em cima da outra) viram avisos.
+- **Onde está o Wombat:** numa pasta `Wombat` ao lado da pasta do Weasel. Se ele está em outro lugar, diga com a variável `WEASEL_WOMBAT` (a pasta do Wombat).
+- **No editor**, o diagrama aparece quando ele é aberto pelo servidor, com a pasta do filme: `npm run web -- --dir pasta` ([capítulo 23](23-editor.md#uma-pasta-do-computador)). Quando o `.wombat` muda na pasta, o diagrama é desenhado de novo. Aberto direto (o `index.html` ou o GitHub Pages), o editor não tem como chamar o Wombat, e avisa.
+
+**Cuidado:** o diagrama tem o fundo branco do Wombat. A exportação de vídeo do próprio editor não mostra o diagrama: exporte pela linha de comando.
+
 ## Mudanças no tempo: `at`
 
 ```

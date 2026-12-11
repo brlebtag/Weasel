@@ -87,6 +87,7 @@ line meio c=ouro w=1 : 100,28 140,28                 # linha reta
 | texto provisório, que não sai no asset | uma camada `layer textos guide` (aparece no editor e com `--guides`) |
 | recortar por dentro ou furar | `clip=forma` (na camada) e `cut=forma` (na forma ou na camada) |
 | a sombra e o brilho de uma peça, sem vazar e sem cobrir o contorno | `clip=peca` na forma da sombra, na mesma camada da peça: ela fica só por dentro, e o contorno da peça vai por cima (nas três vistas, no mesmo osso da peça). A recortada é pintada logo depois da peça, e não na linha dela: não escreva outra forma entre as duas (o `--check` avisa) |
+| um diagrama do Wombat num filme | `actor loja "docs/loja.wombat" 40,20 scale=0.8`: o Weasel chama o Wombat e guarda o SVG em `.weasel-cache/wombat/`; é um ator sem ossos (posição, escala, `opacity`, câmera) |
 | a música de um filme, feita no Ferret | `audio trilha "musica/fase.ferret" loop`: o Weasel chama o Ferret e guarda o WAV em `.weasel-cache/ferret/`; com `loop`, a música inteira e depois o `_loop.wav` |
 | as variantes de um desenho parado, lado a lado | `--vary variant=all -o v.png` (o `--contact` só vale com animação) |
 | um movimento com o jeito certo (o golpe que demora a sair, a parada macia) | `ease=0.6,0,0.2,1` na `key`: a curva do `cubic-bezier` do CSS, entre os seis nomes (`smooth`, `in`, `out`…) |

@@ -259,7 +259,7 @@
   // navegador. O editor lê do disco, grava no disco um pouco depois de cada mudança e recarrega o que muda lá (o
   // agente, o build). O include acha o arquivo pelo caminho, a partir do arquivo que inclui, como na linha de comando.
   // disk: o texto que está no disco de cada arquivo (o último lido ou gravado); inc: o caminho de cada nome de include
-  const DIR = { on: false, name: '', disk: new Map(), inc: new Map(), tried: new Set(), writing: new Map(), ferret: new Map() };
+  const DIR = { on: false, name: '', disk: new Map(), inc: new Map(), tried: new Set(), writing: new Map(), ferret: new Map(), wombat: new Map() };
   const dirNorm = (p) => {
     const out = [];
     for (const s of p.split('/')) { if (!s || s === '.') continue; if (s === '..') out.pop(); else out.push(s); }
@@ -298,6 +298,12 @@
         let again = false;
         for (const k of [...st.media.keys(), ...DIR.ferret.keys()]) if (/\.ferret$/i.test(k) && dirNorm((dirOf(st.current) ? dirOf(st.current) + '/' : '') + k) === p) { st.media.delete(k); DIR.ferret.delete(k); again = true; }
         if (again) { stopSound(); reparse(); dirSounds(); }
+      }
+      // um diagrama do Wombat mudou: desenha de novo
+      if (/\.wombat$/i.test(p)) {
+        let again = false;
+        for (const k of [...DIR.wombat.keys()]) if (dirNorm((dirOf(st.current) ? dirOf(st.current) + '/' : '') + k) === p) { DIR.wombat.delete(k); again = true; }
+        if (again) dirDiagrams();
       }
       return;
     }
@@ -373,9 +379,42 @@
       } catch (e) { DIR.ferret.set(name, { error: `não consegui pedir a trilha ${name} ao servidor (ele parou?)` }); reparse(); }
     }
   }
+  // O diagrama do Wombat (actor loja "loja.wombat"): no modo pasta, o servidor chama o Wombat e manda o SVG (cli/web.js,
+  // /__dir/wombat). O caminho é a partir do arquivo aberto. DIR.wombat guarda, pelo nome escrito no actor, 'desenhando',
+  // o erro do diagrama ou { svg, w, h, warnings }.
+  async function dirDiagrams() {
+    if (!DIR.on) return;
+    const names = new Set([...editor.value.matchAll(/"([^"\n]+\.wombat)"/gi)].map((m) => m[1]));
+    for (const name of names) {
+      if (DIR.wombat.has(name)) continue;
+      DIR.wombat.set(name, 'desenhando');
+      hint(`Desenhando o diagrama ${name} no Wombat…`, 2500);
+      const q = '/__dir/wombat?p=' + encodeURIComponent(dirNorm((dirOf(st.current) ? dirOf(st.current) + '/' : '') + name));
+      try {
+        const r = await fetch(q, { cache: 'no-store' });
+        DIR.wombat.set(name, r.ok ? await r.json() : { error: r.status === 404 ? null : await r.text() });
+      } catch (e) { DIR.wombat.set(name, { error: `não consegui pedir o diagrama ${name} ao servidor (ele parou?)` }); }
+      reparse();
+    }
+  }
+  // o diagrama de um actor com .wombat (W.lang): o desenho, o erro, ou null (com o aviso de diagramHint)
+  const diagramInfo = (f) => {
+    const s = DIR.wombat.get(f);
+    if (s && s.svg) return s;
+    if (s && s.error) return { error: s.error };
+    return null;
+  };
+  diagramInfo.hint = (f) => {
+    const s = DIR.wombat.get(f);
+    if (s && s.error === null) return `não achei o diagrama "${f}"`;
+    if (DIR.on) return `o diagrama ${f} está sendo desenhado pelo Wombat`;
+    return `o diagrama do Wombat (${f}) aparece no editor aberto pelo servidor, com a pasta do filme: npm run web -- --dir pasta (na linha de comando, o Weasel desenha o diagrama sozinho)`;
+  };
+  // no navegador, o SVG do diagrama vira imagem depois: aí o desenho é feito de novo (js/scene.js, drawPicture)
+  W.onPicture = () => draw();
   // want: o def da prévia (com os valores do painel), só para o que aparece no editor
   const parseFor = (variant, want, params) => L.parse(editor.value, {
-    file: st.current, resolve: resolveFile, media: Object.assign(mediaInfo, { ferretHint }), image: (f) => !!imageInfo(f), imageHint: 'abra a imagem no painel "Referências" para ela ficar guardada neste navegador', variant: variant || null,
+    file: st.current, resolve: resolveFile, media: Object.assign(mediaInfo, { ferretHint, diagram: diagramInfo }), image: (f) => !!imageInfo(f), imageHint: 'abra a imagem no painel "Referências" para ela ficar guardada neste navegador', variant: variant || null,
     preview: want ? { def: want, params: params || Object.fromEntries(pv.params.get(pvKey(want)) || []) } : null,
   });
 
@@ -1710,7 +1749,7 @@
 
   function saveWorkspace() {
     // no modo pasta, o arquivo vai para o disco, e os guardados no navegador ficam como estão
-    if (DIR.on) { dirWrite(st.current); store.set('weasel.dir.' + DIR.name, st.current); dirRefs(); dirSounds(); return; }
+    if (DIR.on) { dirWrite(st.current); store.set('weasel.dir.' + DIR.name, st.current); dirRefs(); dirSounds(); dirDiagrams(); return; }
     store.set('weasel.files', JSON.stringify(Object.fromEntries(st.files)));
     store.set('weasel.current', st.current);
   }

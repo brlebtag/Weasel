@@ -811,6 +811,7 @@ Mais alguns:
 - As legendas saem com o nome do vídeo: `filme.srt`, e as de outras línguas como `filme.en.srt`. Elas contam o tempo a partir do começo do trecho exportado. O GIF não tem legendas ao lado.
 - `-o som.wav` salva só o som misturado (48 kHz, estéreo), com as legendas ao lado.
 - O som, as legendas e o lip sync estão no [capítulo 19](19-filme-atuacao.md#som-legendas-e-lip-sync).
+- **Um `actor` com `.wombat`** chama o Wombat, que desenha o diagrama em `.weasel-cache/wombat/`, ao lado do filme ([capítulo 18](18-filme.md#um-diagrama-do-wombat-actor-com-um-wombat)). O Weasel procura o Wombat numa pasta `Wombat` ao lado da sua; noutro lugar, diga com a variável `WEASEL_WOMBAT` (a pasta dele, ou o `cli/wombat.js`).
 - **Um `audio` com `.ferret`** chama o Ferret, que grava a música em `.weasel-cache/ferret/`, ao lado do filme ([capítulo 19](19-filme-atuacao.md#a-música-do-ferret-audio-musicaferret)). O Weasel procura o Ferret numa pasta `Ferret` ao lado da sua; noutro lugar, diga com a variável `WEASEL_FERRET` (a pasta dele, ou o `cli/ferret.js`).
 
 ### Para o editor de vídeo

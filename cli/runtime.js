@@ -11,7 +11,7 @@ try {
   console.error('weasel: falta a biblioteca de desenho. Rode "npm install" na pasta do projeto.');
   process.exit(3);
 }
-const { createCanvas, Path2D, loadImage } = canvasLib;
+const { createCanvas, Path2D, loadImage, Image } = canvasLib;
 
 const MODULES = ['geom', 'lang', 'views', 'simplify', 'move', 'trace', 'pathops', 'art', 'scene', 'film', 'audio', 'nle', 'normal', 'svg', 'gif', 'webp', 'mp4', 'zip', 'export', 'godot', 'rig'];
 
@@ -19,6 +19,7 @@ if (!globalThis.Weasel) {
   const probe = createCanvas(1, 1).getContext('2d');
   globalThis.window = globalThis;
   globalThis.Path2D = Path2D;
+  globalThis.Image = Image; // o diagrama do Wombat (js/scene.js, drawPicture): o SVG vira imagem na hora
   globalThis.document = { createElement: () => createCanvas(1, 1) };
   globalThis.CSS = {
     supports(prop, v) {

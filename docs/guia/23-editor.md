@@ -555,7 +555,7 @@ npm run web -- --dir vitoriano
 ```
 
 - **A lista de arquivos** passa a ser a dos `.weasel` da pasta, com as subpastas (`src/icones/cruz.weasel`). O título da aba é o nome da pasta.
-- **O `include` acha o arquivo pelo caminho**, a partir do arquivo que inclui, como na linha de comando: `include "../tema.weasel"`. As imagens guia (`ref`) também vêm da pasta, e a música do Ferret (`audio "musica.ferret"`): o servidor chama o Ferret, e a trilha toca no player. Quando o `.ferret` muda, ela é gravada de novo.
+- **O `include` acha o arquivo pelo caminho**, a partir do arquivo que inclui, como na linha de comando: `include "../tema.weasel"`. As imagens guia (`ref`) também vêm da pasta, e a música do Ferret (`audio "musica.ferret"`): o servidor chama o Ferret, e a trilha toca no player. Quando o `.ferret` muda, ela é gravada de novo. O mesmo com um diagrama do Wombat (`actor loja "loja.wombat"`): o servidor chama o Wombat, e o diagrama aparece no palco.
 - **Ele grava no disco**, um instante depois de cada mudança (o **Ctrl+S** grava na hora). Os arquivos guardados no navegador ficam como estão.
 - **Ele recarrega o que muda no disco:** quando outro programa grava um arquivo (o Claude, o seu editor de texto), o desenho muda sozinho. Se você também tinha mexido no mesmo arquivo, o editor pergunta qual versão fica.
 - **Grava só do próprio computador.** Aberto de outro aparelho da rede (o celular), o editor mostra a pasta, mas não grava.

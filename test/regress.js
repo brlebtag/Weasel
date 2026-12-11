@@ -404,6 +404,67 @@ async function audioCase() {
 // WEASEL_FERRET): o cache ao lado do filme (com o .gitignore), a segunda vez sem chamar o Ferret, as peças do loop
 // (a música uma vez, depois o _loop.wav, com a troca de 20 ms) e as mensagens: erro na música, só efeitos, loop sem
 // loop= e o Ferret que falta. Sem ffmpeg: a mistura em si foi medida à mão (docs/planos/trilha-do-ferret.md).
+// o diagrama do Wombat num filme (actor com um .wombat; cli/diagrama.js), com um Wombat de mentira (test/wombat-falso):
+// o cache e o .gitignore, a segunda vez sem chamar o Wombat, o diagrama que muda, a imagem (com a câmera perto, o SVG
+// desenhado em degraus maiores fica nítido), os avisos e as mensagens de erro
+async function diagramaCase() {
+  console.log(paint('1', '_diagrama'));
+  const dir = path.join(OUT, '_diagrama_tmp'), lines = [];
+  fs.rmSync(dir, { recursive: true, force: true });
+  fs.mkdirSync(path.join(dir, 'docs'), { recursive: true });
+  const conta = path.join(dir, 'chamadas.txt'), fake = path.join(__dirname, 'wombat-falso');
+  const env = Object.assign({}, process.env, { NO_COLOR: '1', WEASEL_WOMBAT: fake, WOMBAT_FALSO_CONTA: conta });
+  const diag = { loja: 'diagram free\n', torto: 'diagram free\ntorto\n', quebrado: 'diagram free\nquebrado\nquebrado\n' };
+  for (const [n, t] of Object.entries(diag)) fs.writeFileSync(path.join(dir, 'docs', n + '.wombat'), t);
+  const film = (n, extra) => {
+    const f = path.join(dir, n + '.weasel');
+    fs.writeFileSync(f, `film fps=4\ncanvas 120 80 bg=#20242c\nactor d "docs/${n}.wombat" 20,15${extra || ''}\nshot a dur=1s\nshot perto dur=1s\nat 0s camera.zoom=3 camera.x=60 camera.y=35\n`);
+    return f;
+  };
+  const say = (r) => (r.stdout + r.stderr).split(/\r?\n/).filter((l) => l && !/^\s/.test(l)).map((l) => l.split(dir + path.sep).join('').split(dir.split(path.sep).join('/') + '/').join(''));
+  const run = (args, e) => spawnSync(process.execPath, [CLI, ...args], { encoding: 'utf8', env: e || env });
+  const calls = () => (fs.existsSync(conta) ? fs.readFileSync(conta, 'utf8').trim().split('\n') : []);
+  const loja = film('loja');
+  lines.push('loja.weasel --check:', ...say(run([loja, '--check'])), `chamadas do Wombat: ${calls().length} (${calls()[0]})`);
+  const cache = path.join(dir, '.weasel-cache');
+  lines.push(`cache: ${fs.readdirSync(path.join(cache, 'wombat')).map((f) => f.replace(/^[0-9a-f]{32}/, '<md5>')).sort().join(', ')}; .gitignore: ${JSON.stringify(fs.readFileSync(path.join(cache, '.gitignore'), 'utf8'))}`);
+  run([loja, '--check']);
+  lines.push(`de novo: chamadas do Wombat: ${calls().length} (o cache serviu)`);
+  fs.writeFileSync(path.join(dir, 'docs', 'loja.wombat'), diag.loja + '# mudou\n');
+  run([loja, '--check']);
+  lines.push(`o diagrama mudou: chamadas do Wombat: ${calls().length}`);
+  // os quadros: o diagrama no tamanho dele, e com a câmera 3 vezes mais perto (o SVG desenhado 4 vezes maior)
+  for (const [fr, png] of [[0, 'longe.png'], [4, 'perto.png']]) {
+    const out = path.join(dir, png);
+    const r = run([loja, '-o', out, '--frame', String(fr)]);
+    if (r.status !== 0) lines.push(`${png}: ${say(r).join(' ')}`);
+    const { loadImage } = require('../cli/runtime');
+    const img = await loadImage(fs.readFileSync(out)), c = createCanvas(img.width, img.height);
+    c.getContext('2d').drawImage(img, 0, 0);
+    await check('_diagrama', png, 'png', c);
+  }
+  // o ator pela linguagem: o desenho do tamanho do diagrama, com a camada "diagrama"
+  const old = process.env.WEASEL_WOMBAT;
+  process.env.WEASEL_WOMBAT = fake;
+  try {
+    const { makeMediaResolver } = require('../cli/media');
+    const m = W.lang.parse(fs.readFileSync(loja, 'utf8'), { file: 'loja.weasel', media: makeMediaResolver(() => dir) });
+    const ac = m.film.actors[0];
+    lines.push(`o ator: ${ac.model.canvas.w}×${ac.model.canvas.h}, camadas ${ac.model.layers.map((L) => L.name).join(', ')}, a imagem ${ac.model.layers[0].picture.w}×${ac.model.layers[0].picture.h}`);
+  } finally {
+    if (old === undefined) delete process.env.WEASEL_WOMBAT; else process.env.WEASEL_WOMBAT = old;
+  }
+  for (const [n, extra] of [['torto', ''], ['quebrado', ''], ['loja', ' anim=andar']]) {
+    const r = run([film(n, extra), '--check']);
+    lines.push(`${n}.weasel${extra} --check: saída ${r.status}`, ...say(r));
+  }
+  const r = run([loja, '--check'], Object.assign({}, env, { WEASEL_WOMBAT: path.join(dir, 'nada') }));
+  lines.push(`sem o Wombat: saída ${r.status}`, ...say(r).map((l) => l.replace(/WEASEL_WOMBAT=\S+\)/, 'WEASEL_WOMBAT=…)')));
+  film('falta');
+  lines.push('um .wombat que não existe:', ...say(run([path.join(dir, 'falta.weasel'), '--check'])));
+  await check('_diagrama', 'diagrama.txt', 'text', lines.join('\n') + '\n');
+}
+
 // o link "Abrir na página" do guia (js/guia-link.js): ler o endereço, abrir o código e os arquivos que vêm junto, e o
 // nome na lista (o mesmo texto só abre; um exemplo que você mudou fica, e o do link entra como (2))
 async function guiaLinkCase() {
@@ -2415,6 +2476,7 @@ async function main() {
   if (!only.length || only.some((o) => '_audio'.includes(o))) await audioCase();
   if (!only.length || only.some((o) => '_trilha'.includes(o))) await trilhaCase();
   if (!only.length || only.some((o) => '_guialink'.includes(o))) await guiaLinkCase();
+  if (!only.length || only.some((o) => '_diagrama'.includes(o))) await diagramaCase();
   if (!only.length || only.some((o) => '_previa'.includes(o))) await previewCase();
   if (!only.length || only.some((o) => '_contas'.includes(o))) await exprCase();
   if (!only.length || only.some((o) => '_janela'.includes(o))) await jobCase();
