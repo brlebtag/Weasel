@@ -1504,6 +1504,16 @@ async function unseenCase() {
     const rv = spawnSync(process.execPath, [CLI, ...args], { encoding: 'utf8', env, cwd: ROOT });
     lines.push(`${args.join(' ').replace(/test\/out\/_naoaparece\//g, 'DIR/')}: saída ${rv.status}`, ...(rv.stderr + rv.stdout).split(/\r?\n/).filter((l) => l && !/^\s+\d* ?\|/.test(l)).map((l) => l.replace(/test\/out\/_naoaparece\//g, 'DIR/')));
   }
+  // 1.150.0 (pose-2d-sem-sobras.md, itens 1 a 3): a mão que ainda desfaz o encurtamento do 3D de um braço em 2D (e a
+  // mesma key com a mão, sem aviso); a forma da variante numa camada escondida que uma animação mostra (sem aviso) e
+  // que nenhuma mostra; os quadros sem nada (no começo, no meio; no fim de uma once, não avisa)
+  const braco = (mais) => `canvas 120 120;views tilt=30;bone tronco pivot=60,60;bone braco parent=tronco pivot=60,40;bone mao parent=braco pivot=60,70 shorten=off;layer f view=down;rect a 55,40 10,32 c=#446 bone=braco;ellipse m 60,76 6 c=#c96 bone=mao;layer l view=right;rect a2 55,40 10,32 c=#446 bone=braco;ellipse m2 60,76 6 c=#c96 bone=mao;anim mira frames=4;key 0 braco.pitch=80;key 0 view=down braco=0,0,20${mais}`;
+  const rolo = 'canvas 60 60;layer corpo;rect c 10,10 40,40 c=#446;layer rolo hidden;ellipse r 30,30 20 c=#446;rect pe_cabra 28,10 4,40 c=#ccc hidden;variant armado show=pe_cabra';
+  const some = (key, fim) => `canvas 60 60;layer a;rect c 10,10 40,40 c=#446;anim x frames=6 once;${key}${fim || ''}`;
+  for (const code of [braco(''), braco(' mao=0,0,0'), rolo, `${rolo};anim gira frames=4 once;key 0 corpo.show=0 rolo.show=1`, some('key 3 a.show=0', ';key 5 a.show=1'), some('key 0 a.show=1;key 2 a.show=0;key 3 a.show=1'), some('key 0 a.show=1;key 4 a.show=0')]) {
+    const rv = spawnSync(process.execPath, [CLI, '-e', code, '--check'], { encoding: 'utf8', env, cwd: ROOT });
+    lines.push(`-e ${code} --check: saída ${rv.status}`, ...(rv.stderr + rv.stdout).split(/\r?\n/).filter((l) => l && !/^\s+\d* ?\|/.test(l)));
+  }
   // 1.127.0 (terrenos-no-tileset.md, etapa 1): os avisos do terrain= e do match= do tile
   // 1.132.0 (curvas-sob-medida.md): o ease= com quatro números; a conta contra o CSS (o ease padrão dá 0,8024 na
   // metade; o ease-in, 0,3154); e os erros (um número que falta, o tempo fora de 0 a 1, uma palavra desconhecida)

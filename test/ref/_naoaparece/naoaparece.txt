@@ -50,6 +50,24 @@ sem erros (só avisos).
 DIR/agua_front.weasel --check: saída 0
 DIR/agua_front.weasel:8:9: aviso: a forma t tem opacity=0 na linha dela, e o at muda a opacity: as duas se multiplicam, e ela nunca aparece. Tire o opacity=0 da linha e comece invisível com at 0s t.opacity=0
 sem erros (só avisos).
+-e canvas 120 120;views tilt=30;bone tronco pivot=60,60;bone braco parent=tronco pivot=60,40;bone mao parent=braco pivot=60,70 shorten=off;layer f view=down;rect a 55,40 10,32 c=#446 bone=braco;ellipse m 60,76 6 c=#c96 bone=mao;layer l view=right;rect a2 55,40 10,32 c=#446 bone=braco;ellipse m2 60,76 6 c=#c96 bone=mao;anim mira frames=4;key 0 braco.pitch=80;key 0 view=down braco=0,0,20 --check: saída 0
+<-e>:14:1: aviso: mira, vista down: braco está em 2D (key … view=down), mas mao, que fica preso nele e não está na key, ainda desfaz o encurtamento do 3D e estica até 1,5 vez (quadro 0). Escreva também mao=0,0,0 na key 0 view=down
+sem erros (só avisos).
+-e canvas 120 120;views tilt=30;bone tronco pivot=60,60;bone braco parent=tronco pivot=60,40;bone mao parent=braco pivot=60,70 shorten=off;layer f view=down;rect a 55,40 10,32 c=#446 bone=braco;ellipse m 60,76 6 c=#c96 bone=mao;layer l view=right;rect a2 55,40 10,32 c=#446 bone=braco;ellipse m2 60,76 6 c=#c96 bone=mao;anim mira frames=4;key 0 braco.pitch=80;key 0 view=down braco=0,0,20 mao=0,0,0 --check: saída 0
+sem erros.
+-e canvas 60 60;layer corpo;rect c 10,10 40,40 c=#446;layer rolo hidden;ellipse r 30,30 20 c=#446;rect pe_cabra 28,10 4,40 c=#ccc hidden;variant armado show=pe_cabra --check: saída 0
+<-e>:7:16: aviso: variant armado: o show= mostra pe_cabra, mas ela fica na camada rolo, que está escondida (layer rolo hidden), e não aparece. Mostre a camada também (show=rolo)
+sem erros (só avisos).
+-e canvas 60 60;layer corpo;rect c 10,10 40,40 c=#446;layer rolo hidden;ellipse r 30,30 20 c=#446;rect pe_cabra 28,10 4,40 c=#ccc hidden;variant armado show=pe_cabra;anim gira frames=4 once;key 0 corpo.show=0 rolo.show=1 --check: saída 0
+sem erros.
+-e canvas 60 60;layer a;rect c 10,10 40,40 c=#446;anim x frames=6 once;key 3 a.show=0;key 5 a.show=1 --check: saída 0
+<-e>:4:6: aviso: x, quadros 0 a 4: nada aparece na imagem: a.show=0 na key 3 vale desde o começo, porque não há key antes. Ponha a.show=1 na key 0
+sem erros (só avisos).
+-e canvas 60 60;layer a;rect c 10,10 40,40 c=#446;anim x frames=6 once;key 0 a.show=1;key 2 a.show=0;key 3 a.show=1 --check: saída 0
+<-e>:4:6: aviso: x, quadro 2: nada aparece na imagem: confira os show=0, os opacity=0 e os hidden dessa animação
+sem erros (só avisos).
+-e canvas 60 60;layer a;rect c 10,10 40,40 c=#446;anim x frames=6 once;key 0 a.show=1;key 4 a.show=0 --check: saída 0
+sem erros.
 a curva do CSS: ease(0.5) = 0.8024, ease-in(0.5) = 0.3154, ease-in-out(0.5) = 0.5000, 0,0,1,1 (0.3) = 0.3000
 -e canvas 60 20;bone b pivot=10,10;anim a frames=4;key 0 b=0 ease=0.6,,0.2,1;key 3 b=10 --check: saída 1
 <-e>:4:11: erro: ease=0.6,,0.2,1: use quatro números, como no cubic-bezier do CSS (ex.: ease=0.6,0,0.2,1)

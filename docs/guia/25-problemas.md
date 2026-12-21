@@ -63,6 +63,8 @@ As mensagens trazem os nomes do seu arquivo. Aqui, eles aparecem como `…`.
 | `horizon= não muda nada`, `horizon= só vale junto com floor` | [o `horizon=`](#o-horizon-não-muda-nada) |
 | `instrução desconhecida` | [instrução desconhecida](#instrução-desconhecida) |
 | `key precisa vir depois de um anim` | [a `key` sem `anim`](#key-precisa-vir-depois-de-um-anim-e-osso--não-existe) |
+| `… ainda desfaz o encurtamento do 3D e estica` | [a mão estica com o braço em 2D](#a-mão-estica-quando-o-braço-está-em-2d) |
+| `nada aparece na imagem` | [um quadro sem nada](#um-quadro-da-animação-sai-vazio) |
 | `não achei o arquivo` | [o `include` não acha o arquivo](#include-não-acha-o-arquivo) |
 | `nome inválido` | [nome inválido](#nome-inválido) |
 | `o esqueleto do Godot não gira em 3D` | [no Godot, a cabeça não vira](#no-godot-a-cabeça-não-vira) |
@@ -939,6 +941,39 @@ key 12 bola.opacity=1
 ```
 
 Veja [Peças que começam escondidas](09-animacao.md#peças-que-começam-escondidas-hidden-e-show1). Para uma peça que aparece numa versão do personagem, em todas as animações, use `variant … show=` ([capítulo 6](06-componentes.md#trocar-peças-show-e-hide)).
+
+### Um quadro da animação sai vazio
+
+**O que você vê:**
+
+```
+aviso: esquiva, quadros 0 a 2: nada aparece na imagem: corpo.show=0 na key 3 vale desde o começo, porque não há key antes. Ponha corpo.show=1 na key 0
+```
+
+**Por quê:** numa animação `once`, antes da primeira `key` de uma peça vale essa primeira `key`. Se ela é um `show=0` no quadro 3, a peça já começa escondida.
+
+**Como resolver:** diga o começo também:
+
+```
+anim esquiva frames=8 once
+key 0 corpo.show=1 rolo.show=0
+key 3 corpo.show=0 rolo.show=1
+key 6 corpo.show=1 rolo.show=0
+```
+
+Os quadros vazios do fim de uma `once` não dão aviso: é o jeito de um efeito sumir.
+
+### A mão estica quando o braço está em 2D
+
+**O que você vê:**
+
+```
+aviso: cai, vista right: antebracoD está em 2D (key … view=right), mas maoD, que fica preso nele e não está na key, ainda desfaz o encurtamento do 3D e estica até 1,6 vez (quadro 7). Escreva também maoD=0,0,0 na key 0 view=right
+```
+
+**Por quê:** nas três vistas, um braço que aponta para a câmera encurta, e uma mão com `shorten=off` (ou com um giro 3D só dela) desfaz esse encurtamento para ficar do tamanho dela. Numa `key … view=`, o braço está em 2D e não encurta, mas a mão, que ficou fora da `key`, ainda faz a conta do 3D.
+
+**Como resolver:** ponha a mão na mesma `key`: `key 0 view=right bracoD=0,0,-10 antebracoD=0,0,-20 maoD=0,0,0`.
 
 ### A `key` de `tint` não muda a cor
 

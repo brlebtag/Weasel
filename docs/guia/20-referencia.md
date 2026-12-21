@@ -1390,7 +1390,7 @@ ellipse estrela 240,40 4 c=#ffffff hidden
 - Duas variantes ao mesmo tempo: `--variant estagio2+apagada` (e `variant=estagio2+apagada` no `actor`) aplica as duas, na ordem escrita. O `show=` e o `hide=` se juntam (o que a última diz de uma peça vale), e uma cor que as duas trocam por valores diferentes fica com a da última, com um aviso.
 - A variante troca a `palette` antes de qualquer cor ser usada: chega aos gradientes, aos padrões, ao fundo, às luzes e às formas. Mas não chega às cores do `art` (`paper=`, `c=`, `inks=`).
 - Uma cópia (`variant noite sombra=ceu`) pega o valor final de `ceu`, com todas as linhas `palette`.
-- No `show=` e no `hide=`, um nome que não existe dá aviso. Um nome que é forma e camada troca as duas. Uma forma que o `show=` mostra numa camada que fica escondida nessa variante (pelo `hide=` dela, ou por um `layer … hidden` que ela não mostra) não aparece, e dá aviso; numa soma (`a+b`), também quando uma parte mostra a forma e outra esconde a camada. Eles valem também dentro dos componentes.
+- No `show=` e no `hide=`, um nome que não existe dá aviso. Um nome que é forma e camada troca as duas. Uma forma que o `show=` mostra numa camada que fica escondida nessa variante (pelo `hide=` dela, ou por um `layer … hidden` que nem ela nem nenhuma animação mostra) não aparece, e dá aviso; numa soma (`a+b`), também quando uma parte mostra a forma e outra esconde a camada. Eles valem também dentro dos componentes.
 - Uma palavra a mais (`variant noite clara`) não dá aviso: o Weasel não liga para ela. A única palavra que ele entende é `sheet`.
 - Num filme, o `--variant` não vale: escolha a versão de cada ator com `variant=` no `actor` ou com `at ator.variant=`.
 
@@ -2531,7 +2531,7 @@ key 12 b=180,0,0,0.6 bola.c=#ff6b4a
 | `nome.propriedade=valor` | muda uma propriedade de uma forma, camada, luz, osso ou caixa | as tabelas abaixo | — | — |
 | `ease=` | a curva do trecho que sai desta `key` até a próxima; vale para todos os valores da linha | `smooth`, `linear`, `in`, `out`, `back` ou `step`, ou quatro números (`ease=0.6,0,0.2,1`, como o `cubic-bezier` do CSS) | `smooth` | não |
 | `expr=` | as linhas de uma [`expr`](#expr) entram neste quadro, como se estivessem escritas aqui (a parte de cada vista também); o resto da linha vale por cima | o nome de uma `expr` escrita antes | — | não |
-| `view=` | numa animação das vistas (sem direção no nome), a pose dos ossos desta linha vale só nessa vista, em 2D, por cima do 3D ([capítulo 17](17-jogo-tres-vistas.md#as-duas-mãos-que-se-juntam-views-lateralflat)). Só a pose dos ossos (`osso=dx,dy,rot,sx,sy`) | o nome de uma vista desenhada: `down`, `right`, `up`, `left` | todas as vistas, pelo 3D | não |
+| `view=` | numa animação das vistas (sem direção no nome), a pose dos ossos desta linha vale só nessa vista, em 2D, por cima do 3D ([capítulo 17](17-jogo-tres-vistas.md#as-duas-mãos-que-se-juntam-views-lateralflat)). Só a pose dos ossos (`osso=dx,dy,rot,sx,sy`); escreva também o osso preso no último deles (a mão), senão ele pode esticar (aviso) | o nome de uma vista desenhada: `down`, `right`, `up`, `left` | todas as vistas, pelo 3D | não |
 
 **Quantos números no osso:**
 
@@ -2558,7 +2558,7 @@ key 12 b=180,0,0,0.6 bola.c=#ff6b4a
 - Entre duas `key`, o valor vai aos poucos de uma para a outra, pela curva `ease=` da primeira. Cada osso e cada propriedade anda sozinho: só contam as `key` em que ele aparece. O que não aparece em nenhuma `key` fica como foi desenhado.
 - Com uma `key` só, o valor fica igual em todos os quadros.
 - Num loop (o padrão), depois da última `key` o valor volta sozinho para a primeira, passando pelo fim e recomeçando, com a curva da última `key`. Antes da primeira `key`, o valor está nesse caminho de volta.
-- Com `once`, antes da primeira `key` vale a primeira; depois da última, a última fica.
+- Com `once`, antes da primeira `key` vale a primeira; depois da última, a última fica. Por isso, um `key 3 corpo.show=0` sozinho esconde o corpo desde o quadro 0: ponha `corpo.show=1` na `key 0` (o `--check` avisa dos quadros sem nada).
 - Os quadros desenhados vão de 0 a `frames-1`. Num loop, o quadro `frames` é o quadro 0 de novo: uma `key` no quadro `frames` igual à do 0 não muda nada, e uma diferente dá um pulo quando o loop recomeça. Com `once`, uma `key` no quadro `frames` nunca chega a ser desenhada inteira.
 - Várias linhas `key` no mesmo quadro se juntam. A mesma coisa duas vezes no mesmo quadro: vale a de baixo.
 

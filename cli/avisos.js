@@ -1,7 +1,8 @@
 /* Weasel — os avisos do que não aparece (o --check e o --info da linha de comando, o npm run corpus e o conferidor
-   do guia): uma forma fora do canvas, escondida inteira atrás de outras, menor que o bloco da pixel art, e o texto da
-   interface (godot ui=) sem contraste. As contas são do W.scene.unseen e do W.godot.uiContrast; aqui elas viram
-   avisos no formato dos erros do parse, com o tipo (kind: fora, escondida, pequena, contraste). */
+   do guia): uma forma fora do canvas, escondida inteira atrás de outras, menor que o bloco da pixel art, um quadro de
+   animação sem nada, e o texto da interface (godot ui=) sem contraste. As contas são do W.scene (unseen, emptyFrames) e
+   do W.godot.uiContrast; aqui elas viram avisos no formato dos erros do parse, com o tipo (kind: fora, escondida,
+   pequena, vazio, contraste). */
 'use strict';
 const { W } = require('./runtime');
 
@@ -35,6 +36,23 @@ function lookWarnings(model, src, parse) {
     else if (u.kind === 'escondida') msg = `${who}${copies} fica escondida inteira atrás de "${u.by.name || u.by.type}" (${lineOf(u.by)})${anims}: não aparece. Escreva a forma depois dela (a linha de baixo pinta por cima), ou numa camada de cima`;
     else msg = `${who}${copies} é menor que o bloco da pixel art (${model.art.size}×${model.art.size}): pode sumir ou virar um ponto só. Aumente a forma, ou use um size= menor no art`;
     out.push({ line: p.line, from: p.from, to: p.to, msg: p.pre + msg, level: 'warn', kind: u.kind });
+  }
+  // os quadros de uma animação em que nada aparece. As vistas da mesma animação com os mesmos quadros: um aviso só
+  const empties = new Map();
+  for (const x of W.scene.emptyFrames(model)) {
+    const k = `${x.anim.line}|${x.frames.join(',')}|${x.late.map((l) => l.name).join(',')}`;
+    if (!empties.has(k)) empties.set(k, { names: [], x });
+    empties.get(k).names.push(x.anim.name);
+  }
+  const and = (list) => (list.length > 1 ? `${list.slice(0, -1).join(', ')} e ${list[list.length - 1]}` : list[0]);
+  for (const { names, x } of empties.values()) {
+    const p = at(x.anim), runs = [];
+    for (const f of x.frames) { const r = runs[runs.length - 1]; if (r && r[1] === f - 1) r[1] = f; else runs.push([f, f]); }
+    const where = and(runs.map(([a, b]) => (a === b ? `${a}` : b === a + 1 ? `${a} e ${b}` : `${a} a ${b}`)));
+    const why = x.late.length
+      ? `${and(x.late.map((l) => `${l.name}.show=0 na key ${l.frame}`))} ${x.late.length > 1 ? 'valem' : 'vale'} desde o começo, porque não há key antes. Ponha ${x.late.map((l) => `${l.name}.show=1`).join(' ')} na key 0`
+      : 'confira os show=0, os opacity=0 e os hidden dessa animação';
+    out.push({ line: p.line, from: p.from, to: p.to, msg: `${p.pre}${and(names)}, quadro${x.frames.length > 1 ? 's' : ''} ${where}: nada aparece na imagem: ${why}`, level: 'warn', kind: 'vazio' });
   }
   // clip= na forma: uma forma escrita entre a base e a recortada fica por cima da recortada (W.scene.clipOrder). As
   // cópias de um repeat ou de um use dão a mesma linha: um aviso por linha da forma do meio, com as recortadas que ela

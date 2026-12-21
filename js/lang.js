@@ -2772,13 +2772,15 @@
     // camada esconde as duas) ou por um layer … hidden que ela não mostra. A forma não aparece
     // (docs/planos/variante-que-se-desfaz.md). lost(shows, hides, ownL): Map(camada → [nomes das formas])
     const namesOf = (v, k) => (v.st.attrs.get(k) ? v.st.attrs.get(k).text.split(',').filter(Boolean) : []);
+    // a camada escondida que alguma animação mostra (key camada.show=1) não conta: a forma aparece naquela animação
+    const animShown = new Set(pendingProps.filter((p) => /\.show$/.test(p.a.key) && ['1', 'on', 'true', 'sim'].includes(p.a.text.toLowerCase())).map((p) => p.a.key.slice(0, -5)));
     const lostIn = (shows, hides, hiddenL) => {
       const out = new Map();
       for (const n of shows) {
         if (hides.has(n)) continue;
         for (const e of m.named.get(n) || []) {
           const L = e.layer;
-          if (!L || !hiddenL(L)) continue;
+          if (!L || !hiddenL(L) || animShown.has(L.name)) continue;
           if (!out.has(L)) out.set(L, []);
           if (!out.get(L).includes(n)) out.get(L).push(n);
         }

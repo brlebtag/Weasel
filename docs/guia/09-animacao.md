@@ -129,6 +129,7 @@ key 8 braco=0,0,0 fumaca.show=0
 - `ellipse clarao … hidden`: a forma começa escondida. `clarao.show=1` mostra no quadro 3, e `clarao.show=0` esconde no 5.
 - `layer fumaca hidden`: vale também para uma camada inteira. `fumaca.show=1` mostra as duas nuvens juntas.
 - Numa animação sem loop (`once`), a peça fica escondida até a primeira `key` dela. Com loop, ela segue a última `key`, como as outras.
+- Para **trocar** uma peça por outra no meio de uma `once`, diga as duas no começo: `key 0 corpo.show=1` e `key 3 corpo.show=0 rolo.show=1`. Sem a `key 0`, o `show=0` vale desde o primeiro quadro, e o `--check` avisa que nada aparece ali.
 - Na pose parada e nas animações sem `show=1`, as peças com `hidden` não aparecem. Assim, cada animação escreve só as peças que usa.
 - `opacity=` ou um efeito (`glow=`, `blur=`…) numa peça com `hidden` não a mostra: sem um `show=1` na mesma animação, o Weasel avisa.
 - Uma `variant … show=` mostra a peça em todas as animações daquela versão ([capítulo 6](06-componentes.md#trocar-peças-show-e-hide)).

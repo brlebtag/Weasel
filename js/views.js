@@ -868,6 +868,7 @@
         // e os outros, o 3D. A ordem das peças continua a do 3D
         const vk = an.viewKeys && an.viewKeys.get(v);
         if (vk) {
+          const before = new Map(gen.tracks);
           const pseudo = { tracks: vk.tracks, frames: N, loop: an.loop }, off = v !== main ? V.off.get(v) : null;
           for (const [bn] of vk.tracks) {
             const b = m.bones.get(bn), o = off && off.get(bn), keys = [];
@@ -881,6 +882,7 @@
             }
             gen.tracks.set(bn, keys);
           }
+          leftover(an, v, vk, before, gen.tracks);
         }
         // turns: o desenho de cada quadro (as peças da vista com show=, as cópias das outras vistas com reveal=)
         for (const t of TURN.get(v)) {
@@ -938,6 +940,40 @@
       }
       V.gens.push({ base: an.name, line: an.line, names });
       an.genOf = names;
+    }
+    // A sobra do 3D (docs/planos/pose-2d-sem-sobras.md, item 1): a key 3D de um osso desfaz o encurtamento do pai, para
+    // a peça dele não encurtar junto. Com o pai numa key … view= (2D, sem encurtar) e o filho fora dela, a conta sobra, e
+    // a peça estica. before e now: as keys da vista antes e depois da key … view=. O aviso compara o maior esticão da
+    // peça na tela com o do 3D e com o do pai em 2D (esticar o pai de propósito não conta).
+    function leftover(an, v, vk, before, now) {
+      const lin = (tracks, b, f, memo) => {
+        if (memo.has(b.name)) return memo.get(b.name);
+        const x = tracks.get(b.name)[f].v, c = Math.cos(x[2] * D2R), s = Math.sin(x[2] * D2R), h = x[5] || 0;
+        let A = [c * x[3], s * x[3], c * h - s * x[4], s * h + c * x[4], 0, 0];
+        memo.set(b.name, A);
+        const par = b.parent && m.bones.get(b.parent);
+        if (par) { A = M.mul(lin(tracks, par, f, memo), A); memo.set(b.name, A); }
+        return A;
+      };
+      // o quanto a matriz estica, na direção em que mais estica
+      const most = (A) => { const e = A[0] * A[0] + A[1] * A[1] + A[2] * A[2] + A[3] * A[3], d = M.det(A); return Math.sqrt((e + Math.sqrt(Math.max(0, e * e - 4 * d * d))) / 2); };
+      const drawnBones = new Set();
+      for (const p of pieces.get(v)) for (let b = p.bone && m.bones.get(p.bone), n = 0; b && n < 64; b = b.parent && m.bones.get(b.parent), n++) drawnBones.add(b.name);
+      const found = [];
+      for (const b of bones) {
+        const par = b.parent && m.bones.get(b.parent);
+        if (!par || !vk.tracks.has(par.name) || vk.tracks.has(b.name) || !drawnBones.has(b.name)) continue;
+        let k = 0, at = 0;
+        for (let f = 0; f < an.frames; f++) {
+          const mNow = new Map(), was = most(lin(before, b, f, new Map())), is = most(lin(now, b, f, mNow)), base = Math.max(was, most(mNow.get(par.name)), 1e-6);
+          if (is / base > k + 1e-9) { k = is / base; at = f; }
+        }
+        if (k >= 1.15) found.push({ b, par, k, at });
+      }
+      if (!found.length) return;
+      const and = (list) => (list.length > 1 ? `${list.slice(0, -1).join(', ')} e ${list[list.length - 1]}` : list[0]);
+      const many = found.length > 1, top = found.reduce((a, x) => (x.k > a.k ? x : a)), pars = [...new Set(found.map((x) => x.par.name))];
+      warn(vk.line, `${an.name}, vista ${v}: ${and(pars)} ${pars.length > 1 ? 'estão' : 'está'} em 2D (key … view=${v}), mas ${and(found.map((x) => x.b.name))}, ${many ? 'que ficam presos neles e não estão' : 'que fica preso nele e não está'} na key, ainda ${many ? 'desfazem' : 'desfaz'} o encurtamento do 3D e ${many ? 'esticam' : 'estica'} até ${fmt(top.k)} vez${top.k >= 2 ? 'es' : ''} (quadro ${top.at}). Escreva também ${found.map((x) => `${x.b.name}=0,0,0`).join(' ')} na key 0 view=${v}`);
     }
     // as keys escritas à mão numa vista que não é a principal: o giro e a escala em volta do lugar do osso nessa vista
     function handWritten(an, v) {

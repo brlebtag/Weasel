@@ -36,7 +36,7 @@ node cli/weasel.js amostra.weasel -o amostra.png --frame 0  # um filme de um qua
 node cli/weasel.js heroi.weasel --compare -a aim --joints maoD,maoE -o v.png  # as vistas de um quadro e a distância das mãos
 node cli/weasel.js heroi.weasel --compare -a aim --key "bracoD.pitch=100" --joints maoD,maoE -o t.png  # tentar uma pose sem mexer no arquivo
 node cli/weasel.js braco.weasel -a pega --frame 4 --reach "maoD=120,300" --joints maoD  # o ombro e o cotovelo giram para a mão chegar ali; diz a key pronta (só 2D)
-# uma pose em 2D só numa vista, na própria animação: key 0 view=down bracoD=0,0,-48 … (a mira de frente com as duas mãos)
+# uma pose em 2D só numa vista, na própria animação: key 0 view=down bracoD=0,0,-48 … maoD=0,0,0 (a mira de frente com as duas mãos; sem a mão na key, uma mão com shorten=off estica, e o --check avisa)
 # a mesma pose em várias animações: expr mira … e expr mira view=down …, e key 0 expr=mira em cada uma
 node cli/weasel.js heroi.weasel --move 0,40 -o heroi2.weasel     # o desenho 40 px para baixo, num arquivo novo (depois, aumente o canvas)
 ```
@@ -50,7 +50,7 @@ node cli/weasel.js heroi.weasel --move 0,40 -o heroi2.weasel     # o desenho 40 
 - **Para ver no editor do navegador:** `npm run web -- --dir pasta` e o endereço `?abrir=peca.weasel&anim=walk&frame=3&view=right` abrem o arquivo parado naquele quadro; `Weasel.app.state()`, no console da página, diz o arquivo, a animação, o quadro, a vista, a variante e a linha do cursor, sem precisar ler a tela.
 - **Viu algo errado na imagem? Não procure a linha no olho:** `--at x,y` lista as formas que pintam o ponto, da de cima para a de baixo, com o arquivo e a linha (e o `use` e a cópia do `repeat`). As coordenadas são as do arquivo: numa imagem feita com `-s 4`, divida por 4. `--at x1,y1..x2,y2` lista as formas com contorno numa caixa; `-a` e `--frame` escolhem o quadro.
 - Os erros vêm como num compilador (`arquivo:linha:coluna: erro: …`). O capítulo 25 do guia explica cada mensagem.
-- **O `--check` também avisa do que não aparece:** uma forma fora do `canvas`, escondida inteira atrás de outras, menor que o bloco da pixel art, ou o `fontc=` sem contraste num estado do `ui=`. Rode `--check` antes de olhar a imagem, e de novo com `--art "pixel size=N"` na versão em pixel art.
+- **O `--check` também avisa do que não aparece:** uma forma fora do `canvas`, escondida inteira atrás de outras, menor que o bloco da pixel art, um quadro de animação sem nada, ou o `fontc=` sem contraste num estado do `ui=`. Rode `--check` antes de olhar a imagem, e de novo com `--art "pixel size=N"` na versão em pixel art.
 - O código de saída é 1 com erros no código (e nada é salvo) e 2 com uma opção errada no comando. Os avisos não impedem a exportação, mas leia todos: quase sempre são um erro de digitação.
 
 ## A linguagem numa página

@@ -3066,6 +3066,26 @@
     }
     return out.sort((a, b) => a.el.line - b.el.line);
   }
+  // Os quadros de cada animação em que nenhuma forma aparece (docs/planos/pose-2d-sem-sobras.md, item 3). Os do fim de
+  // uma animação once ficam de fora: é o jeito de um efeito sumir. late: as camadas e as formas com um show=0 na
+  // primeira key delas, depois do quadro 0 (numa once, ele vale desde o começo). Devolve [{ anim, frames, late }].
+  function emptyFrames(model) {
+    if (model.film) return [];
+    const out = [];
+    const empty = (pose) => { let any = false; eachShown(model, pose, {}, (el, g, layer) => { if (!layer.guide && layer.opacity !== 0 && el.opacity !== 0) any = true; }); return !any; };
+    // o desenho parado já vazio (as variantes mostram as peças, ou um opacity=0 na linha, que tem o aviso dele)
+    const blank = empty(makePose(model, null, 0));
+    for (const an of model.anims) {
+      const frames = [];
+      for (let f = 0; f < an.frames; f++) if (empty(makePose(model, an.name, f))) frames.push(f);
+      if (frames.length === an.frames && blank) continue;
+      if (!an.loop && frames.length < an.frames) for (let f = an.frames - 1; frames.length && frames[frames.length - 1] === f; f--) frames.pop();
+      if (!frames.length) continue;
+      const late = an.loop ? [] : [...an.ptracks.values()].filter((tr) => tr.prop === 'show' && tr.name && tr.name[0] !== '#' && tr.keys[0].v === 0 && tr.keys[0].frame > frames[0]).map((tr) => ({ name: tr.name, frame: tr.keys[0].frame }));
+      out.push({ anim: an, frames, late });
+    }
+    return out;
+  }
   // clip= na forma: a recortada é pintada logo depois da base, e não na linha dela. Uma forma escrita entre a base e a
   // recortada, na mesma camada (e não recortada na mesma base), fica por cima dela, ao contrário da ordem do arquivo.
   // Devolve [{ el: a forma do meio, kid: a recortada, base }] quando a caixa da do meio cruza a parte da recortada que
@@ -4407,6 +4427,6 @@
     flatOf, pathOf, layerVisible, mapper, textBox, textMatrix, textFont, localBox, gradGeom, textGradGeom, clipEls, crossing, moldHoles, findNamed, limbPoints, fillBg,
     el3, info3, fullMap, textMat, proxy3, solidParts, sideColor, zSort, viewOrder, viewShift, propsOf, isoOrigin, groupUnder, inGroup,
     sceneLights, lightAt, lightWeight, litColor, layerFx, castShadows, castSources, particles, patternLines, isTexture, textureSvg, segsBox, hasPost, postFx, hasScreen, screenNote, canFilter,
-    filmFrame, plateBox, boxArea, placeCanvas, eachShown, shapesAt, shapesIn, segInRect, unseen, clipOrder,
+    filmFrame, plateBox, boxArea, placeCanvas, eachShown, shapesAt, shapesIn, segInRect, unseen, emptyFrames, clipOrder,
   };
 })(window.Weasel = window.Weasel || {});
