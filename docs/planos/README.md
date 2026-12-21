@@ -16,6 +16,8 @@ Antes de fazer qualquer item, a proposta é explicada de novo, e o trabalho só 
 |---|---|---|
 | [Bocas por texto](bocas-por-texto.md) | você digita uma frase, em português ou inglês, e o personagem fala (pedido do seu irmão, para o storyboard) | proposta de 12/11/2026, ampliada para inglês em 13/11; esperando você ler o capítulo de filme |
 | [Limpeza da linguagem](limpeza-da-linguagem.md) | tirar o `finish inner=`, trocar nomes que confundem, componentes isolados | esperando você |
+| [O desenho pesado que trava o editor](desenho-pesado-no-editor.md) | telas do tamanho do traço, a imagem pronta no zoom e no cursor, e abrir sem ficar preso | itens 1, 2, 3 e 6 feitos (1.152.0 e 1.153.0); os outros, só se ainda incomodar |
+| [Pintura realista](pintura-realista.md) | `--crop` e `--profile` na linha de comando, e a sombra de volume pronta | proposta de 21/12/2026; o item 2 já saiu na 1.152.0; esperando você |
 
 ### Ordem sugerida para o editor (editor visual e ferramentas de desenho)
 
