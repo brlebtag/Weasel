@@ -277,6 +277,13 @@
             const p = S.flatOf(g), q = pre(p, dp.line);
             if (q.length < 4) { /* nada do contorno ainda */ } else if (withInk) body += el.weight > 0 ? varStroke(q, G.inkWidths(p, ink, el.weight, model.canvas.light).slice(0, q.length / 2), inkc, el, Lp, true) : `<path d="${preD(q)}" fill="none" ${strokeA(inkc, el, ink, false, Lp, true)} stroke-linejoin="round" stroke-linecap="round"/>`;
             else if (!hasInk && part !== 'ink' && fill && dp.fill < 1) body += `<path d="${preD(q)}" fill="none" ${strokeA(fill, el, 3 * (el.ws || 1), false, Lp)} stroke-linejoin="round" stroke-linecap="round" opacity="${n2(1 - dp.fill)}"/>`;
+          } else if (withInk && el.welds && S.weldInk(model, P, el)) {
+            // weld=: o contorno da união das peças (scene.js, weldInk)
+            const wd = S.weldInk(model, P, el);
+            const line = (e, runs, k, kc, lp) => runs.map((r) => (r.w ? varStroke(r.p, r.w, kc, e, lp, true) : `<path d="${preD(r.p)}${r.whole ? 'Z' : ''}" fill="none" ${strokeA(kc, e, k, false, lp, true)} stroke-linejoin="${e.join || 'round'}" stroke-linecap="round"/>`)).join('');
+            body += line(el, wd.own, ink, inkc, Lp);
+            const inner = wd.mates.map((k) => { const b = L ? S.segsBox(S.geometry(model, P, k.el).segs) : null; return line(k.el, k.runs, k.ink, k.inkc, b ? [b.x + b.w / 2, b.y + b.h / 2] : null); }).join('');
+            if (inner) body += `<g clip-path="url(#${clipDef([el], P)})">${inner}</g>`;
           } else if (withInk) {
             if (el.weight > 0) { const p = S.flatOf(g); body += varStroke(p, G.inkWidths(p, ink, el.weight, model.canvas.light), inkc, el, Lp, true); } else body += `<path d="${d}" fill="none" ${strokeA(inkc, el, ink, false, Lp, true)} stroke-linejoin="${el.join || 'round'}" stroke-linecap="round"/>`;
           }

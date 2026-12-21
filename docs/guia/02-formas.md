@@ -749,7 +749,7 @@ As outras opções das formas aparecem nos próximos capítulos:
 |---|---|---|
 | `ink=`, `inkc=`, `weight=`, `join=`, `opacity=` | o contorno, o canto dele e a transparência | [capítulo 3](03-cores.md) |
 | `rough=`, `boil=` | a borda tremida | [acima](#borda-tremida-rough) |
-| `cut=`, `inkon=` | buracos e o contorno em outra camada | [capítulo 4](04-camadas.md) |
+| `cut=`, `inkon=`, `weld=` | buracos, o contorno em outra camada e o contorno de duas peças num só | [capítulo 4](04-camadas.md) |
 | `mirror=` | uma cópia espelhada de outra forma | [capítulo 6](06-componentes.md#espelho-de-uma-forma-mirror) |
 | `bone=`, `bones=`, `cloth=` | a forma segue ossos ou balança como pano | [capítulo 8](08-ossos.md) |
 | `emit=` | a forma brilha | [capítulo 11](10-luz.md#coisas-que-brilham-emit) |

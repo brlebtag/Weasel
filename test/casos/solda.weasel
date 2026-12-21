@@ -1,0 +1,37 @@
+# weld=: o contorno de duas peças vira um só (docs/planos/pose-2d-sem-sobras.md, item 4)
+canvas 300 170 bg=#dfe6ea light=-0.6,-0.8
+palette ink=#20222c calca=#5a7a4a line=5
+bone coxaD pivot=45,30
+bone canelaD parent=coxaD pivot=45,85
+bone coxaE pivot=105,30
+bone canelaE parent=coxaE pivot=105,85
+
+def canela
+  shape c c=calca ink=line : 33,76! 57,76! 55,140! 35,140!
+end
+def coxa
+  shape c c=calca ink=line : 31,25! 59,25! 58,92! 32,92!
+  shape s c=#46603a clip=c : 48,20! 64,20! 64,96! 50,96!
+end
+
+# as pernas: o weld= na linha do use, com o nome do osso
+use canela bone=canelaD
+use coxa bone=coxaD weld=canelaD
+use canela 60,0 bone=canelaE
+use coxa 60,0 bone=coxaE weld=canelaE
+
+# três peças em corrente, com weight=; a de baixo é a que tem o weld=
+ellipse n1 165,45 24 c=#d98f4a ink=line weight=0.5
+ellipse n2 195,60 24 c=#d98f4a ink=line weight=0.5 weld=n1,n3
+ellipse n3 225,45 24 c=#d98f4a ink=line weight=0.5
+
+# transparente, e a parceira que some na animação (o contorno volta inteiro)
+rect a 150,105 50,40 r=6 c=#6fa8c9 ink=line opacity=0.6 weld=b
+ellipse b 205,125 24 c=#6fa8c9 ink=line
+ellipse d 245,130 18 c=#c96f8a ink=3 inkc=#7a2038
+rect e 248,112 40,36 c=#c96f8a ink=3 inkc=#7a2038 join=miter weld=d
+
+anim dobra frames=6 fps=8
+key 0 coxaD=0,0,0 canelaD=0,0,0 coxaE=0,0,0 canelaE=0,0,0 d.show=1
+key 3 coxaD=0,0,-35 canelaD=0,0,75 coxaE=0,0,20 canelaE=0,0,-60 d.show=0
+key 3 n1.above=n3

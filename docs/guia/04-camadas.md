@@ -399,6 +399,50 @@ layer contorno
 - A camada do `inkon=` precisa existir no arquivo, mesmo vazia. Senão é erro: `camada "contorno" não existe`.
 - Com a camada do `inkon=` **antes** da forma, o contorno fica só por fora: o preenchimento cobre a metade de dentro. É outro jeito de fazer o contorno só por fora do [capítulo 3](03-cores.md#contorno-só-por-fora).
 
+### Duas peças, um contorno só: `weld=`
+
+```
+forma … ink=grossura weld=outra
+use componente x,y bone=osso weld=outroOsso
+```
+
+Uma perna de duas peças, cada uma com o seu contorno, fica com uma linha preta no joelho. `weld=` (soldar, em inglês) junta os dois contornos num só, o da perna inteira.
+
+<!-- gerar: img/04_weld.png -->
+```weasel
+canvas 440 220 bg=#f4efe6
+palette ink=#2b2a33 line=8 calca=#5a7a4a
+
+# à esquerda, sem weld=
+shape canela1 c=calca ink=line : 90,100! 124,100! 150,195! 112,205!
+shape coxa1 c=calca ink=line : 100,20! 150,30! 126,130! 78,120!
+
+# à direita, a coxa soldada na canela
+shape canela2 c=calca ink=line : 300,100! 334,100! 360,195! 322,205!
+shape coxa2 c=calca ink=line weld=canela2 : 310,20! 360,30! 336,130! 288,120!
+```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=bdAxbsMwDEDR3aeg4VUDScmOE0CHYSSmNao6aeS2OU7u0osVVpShqDcu_HxgkPlLMjiHwIxwfPHdyelJh-YiSZdFYZrffMdHFmshTbP6EYKkIL7rZSdOmqaDnzto_vjUaxQDWd_hW1P0TX6Vi0KQWZMQBF_2SnANwQH2aAixBWJXhx4N7fsWiNgw9u2zcb5tFwjRcF20pTQYWofdaIixrbo4XXVaxICUFORzihIFZqm8P1beumSxYq2tWDtUrOV_2I1E-cnzwAEsPeRrxZZslfP4oP8C&nome=guia-04-camadas-8)
+
+![Duas pernas verdes dobradas: a da esquerda tem uma linha preta no joelho; a da direita, com weld, é uma peça só](img/04_weld.png)
+
+- Basta escrever numa das duas: o `weld=` vale para o par, e a ordem de pintura pode mudar durante a animação.
+- As duas continuam sendo peças separadas: cada uma segue o seu osso, e a conta é refeita em cada quadro. O joelho dobra sem linha.
+- **Com componentes** (`use coxa bone=coxaD weld=canelaD`), escreva o nome do **osso** da outra peça. Vale a peça principal de cada um: a primeira forma com contorno, sem `clip=`.
+- `weld=a,b` solda em duas peças: uma canela na coxa e na bota.
+
+**Experimente:** apague o `weld=canela2`. A linha do joelho volta.
+
+| Opção | O que faz | Valores | Se não escrever |
+|---|---|---|---|
+| `weld=` | junta o contorno da forma com o de outra | o nome de uma forma ou de um osso (ou vários, com vírgula) | cada uma com o seu contorno |
+
+**Cuidado:**
+- As duas peças precisam se **cobrir** um pouco. Se elas só se encostam, a linha fica.
+- As duas ficam na mesma camada e têm `ink=`; senão, o Weasel avisa.
+- O `weld=` junta só o contorno. A sombra de cada peça continua terminando na borda dela.
+- No Godot com esqueleto (`rig=bones`), cada peça é uma imagem à parte, e o contorno de cada uma sai inteiro. Na folha de quadros, o `weld=` vale.
+
 ### Recortar numa forma, na mesma camada: `clip=` na forma
 
 O `clip=` da camada e o `inkon=` pedem três camadas: a bola, a sombra e o contorno. Quando a sombra é de uma peça só, dá para escrever tudo na mesma camada: ponha `clip=` **na forma** da sombra.
@@ -418,7 +462,7 @@ ellipse s2 370,150 90 c=sombra clip=comClip
 ellipse b2 300,80 26,16 rot=-30 c=brilho clip=comClip
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=hY7BasMwEETv-ooBXx1YrRRXPejUL5GUdSuqWMYyhfx9sBMSSiE9z5t5k8L0ExqsJTAT4qfvRiujDGoORdZVkKdv33HkYAxKnsQ7xFqC78ZxiDag1XNcgu-Ss8QJccnlq25p4nBSqoSLLHujKSklz03Q5PxR8gytqdea4AjJb8gu2yRPVEMfqddHwvtG3WyPOGo46h2Bh14PWOrqD2Zf22-oB5jqTWnM_0qGefujRCp59veZp59h6MWBX60r&nome=guia-04-camadas-8)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=hY7BasMwEETv-ooBXx1YrRRXPejUL5GUdSuqWMYyhfx9sBMSSiE9z5t5k8L0ExqsJTAT4qfvRiujDGoORdZVkKdv33HkYAxKnsQ7xFqC78ZxiDag1XNcgu-Ss8QJccnlq25p4nBSqoSLLHujKSklz03Q5PxR8gytqdea4AjJb8gu2yRPVEMfqddHwvtG3WyPOGo46h2Bh14PWOrqD2Zf22-oB5jqTWnM_0qGefujRCp59veZp59h6MWBX60r&nome=guia-04-camadas-9)
 
 ![À esquerda, a sombra vaza e cobre o contorno da bola; à direita, com clip= na forma, a sombra e o brilho ficam dentro da bola e o contorno fica inteiro por cima](img/04_clip_forma.png)
 
@@ -467,7 +511,7 @@ ellipse rosca 330,100 76 c=#e0a050 ink=6 cut=furo
 ellipse furo 330,100 28 hidden
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=PY9BboQwDADveYUlrhxMErLtIY8xwYG0UaCJ2aq_rxZWHC15PONA5UkNrEXQiDAtvpsimziqnTKLMKTy7Ts9aTJG7STCtUBOTSrBShJWoLJk9p8IC-1-sPDrHxB8F6wdjTsvRsuRnVKcc9obwxcVzgSDxn5AhNHBmuaZi8r0xxV2qjwzhEP8takqBwFJRQg09vps7QeHEPyVot5o3drPkcpKt6tuLRAYc6ke7pXGSDji-Zk7NfGo2028hhvQH--2fw&nome=guia-04-camadas-9)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=PY9BboQwDADveYUlrhxMErLtIY8xwYG0UaCJ2aq_rxZWHC15PONA5UkNrEXQiDAtvpsimziqnTKLMKTy7Ts9aTJG7STCtUBOTSrBShJWoLJk9p8IC-1-sPDrHxB8F6wdjTsvRsuRnVKcc9obwxcVzgSDxn5AhNHBmuaZi8r0xxV2qjwzhEP8takqBwFJRQg09vps7QeHEPyVot5o3drPkcpKt6tuLRAYc6ke7pXGSDji-Zk7NfGo2028hhvQH--2fw&nome=guia-04-camadas-10)
 
 ![À esquerda, um retângulo listrado com um buraco redondo sem contorno; à direita, uma rosca com o buraco contornado](img/04_cut.png)
 
@@ -503,7 +547,7 @@ text t1 120,196 "cut=f1,f2,f3" size=16 align=center
 text t2 330,196 "cut=mordida" size=16 align=center
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=dZBJTsQwFET3OUWpe-uFvx1nQPJhHA-NIR03joMQR-IaXAyFntWw_Kp6papvzfRuZtQ1hyCOYae3NvguqOpgRl-KR5xe9VYMwkiJMU5eq6raYtnjbfHxJcGmPUr-_poRlpzmKntbzprkTHFQxxkRR9YdrN6G4GTtfnPXPNil6EAsCBZk5ccxHmaPQGgV61cYz9E5P10lAVKckVAQ4kGUoLZjbQfiZ-1Yd4izTbEk7FN20aUnJAxLNjbhYObZwBkMKTtzyboQUnJGXKEVa3_XG9409_2PmVf0dEP2av1A_dBzl4ohSM7Xje0aq4w0QtwZBKRUjOr_HRKi54wkR3PjqIr_KCgEEpxR32Bz--MN5vjpNTUwY9xN2vqp-HxixHHsmTnt-Bv5AQ&nome=guia-04-camadas-10)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=dZBJTsQwFET3OUWpe-uFvx1nQPJhHA-NIR03joMQR-IaXAyFntWw_Kp6papvzfRuZtQ1hyCOYae3NvguqOpgRl-KR5xe9VYMwkiJMU5eq6raYtnjbfHxJcGmPUr-_poRlpzmKntbzprkTHFQxxkRR9YdrN6G4GTtfnPXPNil6EAsCBZk5ccxHmaPQGgV61cYz9E5P10lAVKckVAQ4kGUoLZjbQfiZ-1Yd4izTbEk7FN20aUnJAxLNjbhYObZwBkMKTtzyboQUnJGXKEVa3_XG9409_2PmVf0dEP2av1A_dBzl4ohSM7Xje0aq4w0QtwZBKRUjOr_HRKi54wkR3PjqIr_KCgEEpxR32Bz--MN5vjpNTUwY9xN2vqp-HxixHHsmTnt-Bv5AQ&nome=guia-04-camadas-11)
 
 ![Um queijo amarelo com três furos contornados e um biscoito redondo com uma mordida no canto de cima, também contornada](img/04_buracos.png)
 
@@ -537,7 +581,7 @@ text t1 115,186 "cut=furo" size=16 align=center
 text t2 330,186 "cut=olho1,olho2" size=16 align=center
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=bZBLbsMwDET3PsWg3moh-p8COows04la20r0KYpcK0fIxQobaZC02XDBmXng0OjlSwdUlUQhJfq9ys3I3VhnRz1xjAy7fKq86AtdlpjswqrOshynpKN3GJN3AcbNcJg5zA6LmznzbCJOie2HQyFFJUE7KYgkvOpgVD6OQ1kNG3tlwqSoVlbG02SPgTcwGinaGlThYIeBl2eR5ErsQN1ruapFK0H0Wm07QfTIznIMzoZbo1NiBIbx6aznd6QZffLaOITrRYBnjM7PGgPjejFpcuGO792kzUGjLKXY1WjlWnfYadk0z3XddHAk1lncw9sOJW3R4l-xzYyy_iNnkb8jIoGoFtQ1ePt95xuCPbOiBnqy-0UZXiL7m7_Ybrz7H-55HfsB&nome=guia-04-camadas-11)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=bZBLbsMwDET3PsWg3moh-p8COows04la20r0KYpcK0fIxQobaZC02XDBmXng0OjlSwdUlUQhJfq9ys3I3VhnRz1xjAy7fKq86AtdlpjswqrOshynpKN3GJN3AcbNcJg5zA6LmznzbCJOie2HQyFFJUE7KYgkvOpgVD6OQ1kNG3tlwqSoVlbG02SPgTcwGinaGlThYIeBl2eR5ErsQN1ruapFK0H0Wm07QfTIznIMzoZbo1NiBIbx6aznd6QZffLaOITrRYBnjM7PGgPjejFpcuGO792kzUGjLKXY1WjlWnfYadk0z3XddHAk1lncw9sOJW3R4l-xzYyy_iNnkb8jIoGoFtQ1ePt95xuCPbOiBnqy-0UZXiL7m7_Ybrz7H-55HfsB&nome=guia-04-camadas-12)
 
 ![Um queijo amarelo com quatro furos contornados e uma bolacha com um buraco em forma de óculos, de contorno contínuo](img/04_furos_juntos.png)
 
@@ -572,7 +616,7 @@ rect pano 230,80 200,40 c=#3a78c2
 layer contorno
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=jZHBbcMwDEXvmuIDvvogy05tFPAwtMw0QmXRkJQAHafoCB0hixWWk7bpqVeK_I-PshQulNB1GkZrTC9jdez4yE9qJc85M1x4HSszGWpbeBd4PChVgWDJz4Sjs4R0_QQvsG4hzISFUqJnhOuHgEOOhCCYzpGsKE9vHPcOxd67NTGiJEtoGl03WqM_wI4Va9IHXeAbFPacx8WJl60kYbQSssQg3yH74z3EDDi5eeZwA-7LWu_WsdBUZJthZeKYz5FgdG00mkHXvd7wc9P1Pe2iWcifCEkWBuV4fU-bZImpNxPQSpEtY2V_98TMnn7Lmkdbg7b9l655FPyZ-2t427IM7sCiuFIQmFbXQ_nguit6LfWDNep-nNstvwA&nome=guia-04-camadas-12)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=jZHBbcMwDEXvmuIDvvogy05tFPAwtMw0QmXRkJQAHafoCB0hixWWk7bpqVeK_I-PshQulNB1GkZrTC9jdez4yE9qJc85M1x4HSszGWpbeBd4PChVgWDJz4Sjs4R0_QQvsG4hzISFUqJnhOuHgEOOhCCYzpGsKE9vHPcOxd67NTGiJEtoGl03WqM_wI4Va9IHXeAbFPacx8WJl60kYbQSssQg3yH74z3EDDi5eeZwA-7LWu_WsdBUZJthZeKYz5FgdG00mkHXvd7wc9P1Pe2iWcifCEkWBuV4fU-bZImpNxPQSpEtY2V_98TMnn7Lmkdbg7b9l655FPyZ-2t427IM7sCiuFIQmFbXQ_nguit6LfWDNep-nNstvwA&nome=guia-04-camadas-13)
 
 ![À esquerda, uma rosca com calda rosa só na metade de cima e o buraco limpo; à direita, uma faixa azul que passa atrás da rosca e aparece pelo buraco](img/04_molde_buraco.png)
 
@@ -625,7 +669,7 @@ rect j2 250,120 60,50 r=4 c=none ink=4
 rect porta 175,160 50,80 r=4 c=none ink=4
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=hZFBbtswEEX3OsUPvCWMESUqdgAdZkSOaqUSqZB0geY2QVdd5wi-WEBLSRdZdEdyPv7_b2jZ_-KElgi6Iww_-kPtdN1StfIsOQsm_7M_6EFz02CevPSmqg6ojwh4uQrGyTI4x9tbgmOsHMXJExjz9RVO4MTnGMrIcuJq5t8S98cqis13XUfqTNAnUrUh2P4wjs50QwnSR3y6KtiwYLhGtiHBB4whLpyLedrOactZ2DGe2cvMaU_cHGCvuf8c3NPHKD7L9wKDOTWG7_AFukoXXgVZ5gu7UASP3AzafgnwhJbUuX2AJlKaHtB093thaI7417AsLYoNMfNS9rTX9bc_Abe_WCef2bFCur1DljVKyowv1h1nZ8Blck78hvJc40yq1lRoDCH2LWzvg9_-sN1VGtr8X7aWfqgfjao7giF1-q78AA&nome=guia-04-camadas-13)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=hZFBbtswEEX3OsUPvCWMESUqdgAdZkSOaqUSqZB0geY2QVdd5wi-WEBLSRdZdEdyPv7_b2jZ_-KElgi6Iww_-kPtdN1StfIsOQsm_7M_6EFz02CevPSmqg6ojwh4uQrGyTI4x9tbgmOsHMXJExjz9RVO4MTnGMrIcuJq5t8S98cqis13XUfqTNAnUrUh2P4wjs50QwnSR3y6KtiwYLhGtiHBB4whLpyLedrOactZ2DGe2cvMaU_cHGCvuf8c3NPHKD7L9wKDOTWG7_AFukoXXgVZ5gu7UASP3AzafgnwhJbUuX2AJlKaHtB093thaI7417AsLYoNMfNS9rTX9bc_Abe_WCef2bFCur1DljVKyowv1h1nZ8Blck78hvJc40yq1lRoDCH2LWzvg9_-sN1VGtr8X7aWfqgfjao7giF1-q78AA&nome=guia-04-camadas-14)
 
 ![Uma casa marrom à noite, com duas janelas e uma porta pelas quais se vê uma luz amarela por dentro](img/04_hidden.png)
 
@@ -659,7 +703,7 @@ line olhos w=1 c=#c44536 dash=6,4 : 40,95 260,95
 text nota 156,206 "meio: x=150" size=13 c=#c44536
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=dVBBTsMwELz7FaPm6kq2E4cQyTd4iOtsWqupXcUuLXyHAw_gCf0YclqBQOKyq93Z2Z1ZZ8OLTaiFgFICm62pxoZGatnRTpQzwYe9qdRG2brG5AMZzdhkX2nGHFOOjKbJHxPB2dlCasGlFOgEnKnGcaibYdlQmN-jcdrFZ0il-KNGx6WCMz7sf-FPkA_dHzzlOe4Jm-gszkajh5Say1rf7moN2S01Y1XRurMJA8HFkPJ8un5c32OPdP1EiKDB5zijoAes19uTHyjdjd0JzkYsfVbU40A-4mxkceaaRtctBpt2puVNUaIF75aopLoRio30P6MRxZ5qS2KZLhkh5vLClivRYlXu9bgYqcUKyb-RkfXPpi8&nome=guia-04-camadas-14)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=dVBBTsMwELz7FaPm6kq2E4cQyTd4iOtsWqupXcUuLXyHAw_gCf0YclqBQOKyq93Z2Z1ZZ8OLTaiFgFICm62pxoZGatnRTpQzwYe9qdRG2brG5AMZzdhkX2nGHFOOjKbJHxPB2dlCasGlFOgEnKnGcaibYdlQmN-jcdrFZ0il-KNGx6WCMz7sf-FPkA_dHzzlOe4Jm-gszkajh5Say1rf7moN2S01Y1XRurMJA8HFkPJ8un5c32OPdP1EiKDB5zijoAes19uTHyjdjd0JzkYsfVbU40A-4mxkceaaRtctBpt2puVNUaIF75aopLoRio30P6MRxZ5qS2KZLhkh5vLClivRYlXu9bgYqcUKyb-RkfXPpi8&nome=guia-04-camadas-15)
 
 | Exportado normalmente | Com `--guides` |
 |---|---|
@@ -770,7 +814,7 @@ layer rolha
 rect tampa 314,96 32,22 r=4 c=#c08a55 ink=line
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=dVRLkqQ2EN3XKbKDrcKhHyroCB1hDpGIVBe2SmKE6Jk-jxcOr32EvphDQNHj7jAbBPle6qXypRzGV1xAdxyU4TC82EZ4iW17mTFQKQRT_MM2cpCoFIQpkm3hjiNNGW3TYYsK4XUac7LN6L3w3hiYk8Nkm27QfuxgSOGGtnE9Gu8vM5ZCOcKMMwW4YXE3wPgSyPYcXnC20sAPKzg425Ae5aA3UeRJuv5yaSCBe_97hREhpqnQM-CMmRzBTCHBsGZ0qUZ_x0gBLxTCNC8EYUUQLWcdBylrcu-9dvKM01IyBRTQc3bloA6I9_4zRILoOROKg_x_kAIhOBPtf0GXBhCq3JGg0B3W-0NwTOBTvmP5VXvAN8oPvFuLPf5ncgX8GscEnPHaPKZ4PbHtUC8HL5NLudACt2kcKe6sPQMYzjQHcd0lZmsepHsK45qPLTCnr0hwNqa4-0Lw-nL2MMTOKhlfaVkQhBaV223MT6CZppLyFEB3TPQcRK-Z0JCt_kBuW6hTGS2PDfA-18plv9d-5Z841aZnQ5Z0HzJ-owVBqUrq4MpZV7vCt0ep3VY-4-LS8-5mcAFzYrVDc1pdqlXFpbYiFjoU7YTLcsOZHiy7vx8q6iJF61IsKccEz6CEZELIJ1C18nNxlaA6yURvQPWaSWVAXQ2TdS431QZkp7dvacwWl9dux9eMV3mYK73_9f5nguX9n3MwRoolJxjTLvJQH6bv6zTWQqd5V31UkuKI1Ut1iOEZZMuZlOYJZM-ZFGbXI6u-_VuLA1AXSvCnjVIXZw8GAaqijIQrOLvdCB9BCUprJrWB9mtQgZL1HDToM3hpYL3j0Vn4vtJWLi1u3eqlba7yFG7pDNZ20vQYqYP5UToMgeJo72so0xzePsyzd6Hq3m6koUcz9g9LHnt8SbO4TBQhzeim8mb5b92ZMJMP9DOB7A2TQkM9Mg45FSv5rxfFvsHDN-dIb-WfQ4CghGbVApJJeQxP43iHbXta8F8&nome=guia-04-camadas-15)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=dVRLkqQ2EN3XKbKDrcKhHyroCB1hDpGIVBe2SmKE6Jk-jxcOr32EvphDQNHj7jAbBPle6qXypRzGV1xAdxyU4TC82EZ4iW17mTFQKQRT_MM2cpCoFIQpkm3hjiNNGW3TYYsK4XUac7LN6L3w3hiYk8Nkm27QfuxgSOGGtnE9Gu8vM5ZCOcKMMwW4YXE3wPgSyPYcXnC20sAPKzg425Ae5aA3UeRJuv5yaSCBe_97hREhpqnQM-CMmRzBTCHBsGZ0qUZ_x0gBLxTCNC8EYUUQLWcdBylrcu-9dvKM01IyBRTQc3bloA6I9_4zRILoOROKg_x_kAIhOBPtf0GXBhCq3JGg0B3W-0NwTOBTvmP5VXvAN8oPvFuLPf5ncgX8GscEnPHaPKZ4PbHtUC8HL5NLudACt2kcKe6sPQMYzjQHcd0lZmsepHsK45qPLTCnr0hwNqa4-0Lw-nL2MMTOKhlfaVkQhBaV223MT6CZppLyFEB3TPQcRK-Z0JCt_kBuW6hTGS2PDfA-18plv9d-5Z841aZnQ5Z0HzJ-owVBqUrq4MpZV7vCt0ep3VY-4-LS8-5mcAFzYrVDc1pdqlXFpbYiFjoU7YTLcsOZHiy7vx8q6iJF61IsKccEz6CEZELIJ1C18nNxlaA6yURvQPWaSWVAXQ2TdS431QZkp7dvacwWl9dux9eMV3mYK73_9f5nguX9n3MwRoolJxjTLvJQH6bv6zTWQqd5V31UkuKI1Ut1iOEZZMuZlOYJZM-ZFGbXI6u-_VuLA1AXSvCnjVIXZw8GAaqijIQrOLvdCB9BCUprJrWB9mtQgZL1HDToM3hpYL3j0Vn4vtJWLi1u3eqlba7yFG7pDNZ20vQYqYP5UToMgeJo72so0xzePsyzd6Hq3m6koUcz9g9LHnt8SbO4TBQhzeim8mb5b92ZMJMP9DOB7A2TQkM9Mg45FSv5rxfFvsHDN-dIb-WfQ4CghGbVApJJeQxP43iHbXta8F8&nome=guia-04-camadas-16)
 
 ![Uma sala com papel de parede listrado; pela janela de madeira se vê a noite com a lua e estrelas. Na mesa, um frasco redondo de vidro com uma poção roxa e bolhas, um reflexo branco à esquerda e uma sombra à direita](img/04_pocao.png)
 
@@ -791,6 +835,7 @@ rect tampa 314,96 32,22 r=4 c=#c08a55 ink=line
 - `opacity=` e `blend=` valem para a camada inteira de uma vez.
 - `clip=` mostra a camada só dentro de outra forma; `cut=` abre um buraco nela. Numa forma, `cut=` abre buracos com contorno.
 - `inkon=` pinta o contorno de uma forma junto com outra camada, para ele ficar por cima.
+- `weld=` junta o contorno de duas peças num só: o joelho dobra sem linha.
 - `hidden` não pinta a camada (as formas dela continuam recortando), `guide` só aparece no editor e com `--guides`, e `lock` trava as formas no editor.
 
 [← Cores e contorno](03-cores.md) · [Índice](README.md) · [Próximo: Contas e repetição →](05-contas.md)

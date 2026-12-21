@@ -22,7 +22,7 @@
   const DRAWABLE = new Set(['shape', 'stroke', 'line', 'ellipse', 'rect', 'text', 'emitter']);
   const CLOSED = new Set(['shape', 'ellipse', 'rect']);
   const COMMON = ['c', 'bone', 'bones', 'cloth', 'opacity', 'mirror', 'cut', 'clip', 'emit'];
-  const OUTLINE = ['ink', 'inkc', 'weight', 'inkon'];
+  const OUTLINE = ['ink', 'inkc', 'weight', 'inkon', 'weld'];
   // 2.5D: profundidade, giro 3D e perspectiva (todas as formas); espessura e verso (formas fechadas)
   const DEPTH = ['z', 'yaw', 'pitch', 'persp'];
   const SOLID = ['thick', 'thickc', 'back'];
@@ -40,7 +40,7 @@
     cloth: ['pivot', 'tension', 'bone', 'swing', 'drag'],
     ik: ['bones', 'foot', 'target', 'bend'],
     anim: ['frames', 'fps', 'mix', 'bones', 'feet', 'from', 'to', 'every', 'pairs', 'born', 'ground', 'wind', 'blend'],
-    use: ['scale', 'rot', 'flip', 'bone', 'cloth', 'opacity', 'z'],
+    use: ['scale', 'rot', 'flip', 'bone', 'cloth', 'opacity', 'z', 'weld'],
     light: ['c', 'power', 'radius', 'glow', 'bone', 'flicker', 'aim', 'cone', 'rim'],
     ambient: ['c', 'power'],
     pattern: ['c', 'bg', 'gap', 'w', 'r', 'angle', 'scale', 'amount', 'seed'],
@@ -2009,6 +2009,11 @@
           else if (!(el.ink > 0)) bad(st, a, 'inkon= só faz sentido com ink=', 'warn');
           else el.inkon = t;
         }
+        // weld=: o contorno das duas peças vira um só (a ligação fica para o passo 3, em linkWeld)
+        if (A.has('weld')) {
+          if (!(el.ink > 0)) bad(st, A.get('weld'), 'weld= junta o contorno de duas peças, e esta não tem contorno: ponha ink=', 'warn');
+          else el.weldAt = { st, a: A.get('weld') };
+        }
       }
       if (st.cmd === 'shape') {
         el.smooth = A.has('smooth') ? number(st, A.get('smooth'), 1, 0, 2) : 1;
@@ -2319,7 +2324,14 @@
         const rec = info(st, { use: def.name, xf: parent.xf, real: true });
         if (st.pos[1]) rec.handles.push({ kind: 'pos', x: at[0], y: at[1], from: st.pos[1].from, to: st.pos[1].to, fixed: st.pos[1].text.includes('{') });
       }
+      const from = (sink || m).elements.length;
       instantiate(def, layer, ctx, depth, dry);
+      // weld= no use: vale para a peça principal da cópia (a primeira forma fechada com contorno, sem clip=)
+      if (A.has('weld') && !dry) {
+        const main = (sink || m).elements.slice(from).find((e) => e.closed && e.ink > 0 && !e.clipAt && e.type !== 'text');
+        if (!main) bad(st, A.get('weld'), `weld= junta o contorno de duas peças, e o componente "${def.name}" não tem uma forma fechada com contorno (ink=)`, 'warn');
+        else main.weldAt = { st, a: A.get('weld') };
+      }
       scope = saved;
     }
 
@@ -2588,6 +2600,7 @@
     }
     for (const el of m.elements) linkEl(el, m.named);
     for (const el of m.elements) linkClip(el, m.named);
+    for (const el of m.elements) linkWeld(el, m.named, m.elements);
     // cut=, back= e as pernas: dependem das outras formas já lidas (named: as da cena ou as da prévia de um def)
     // clip=base na forma: a base (uma forma fechada da mesma camada) pinta o preenchimento, depois as formas recortadas
     // nela (só por dentro, na ordem do arquivo) e o contorno por cima. Com várias formas com o nome da base (um repeat),
@@ -2609,6 +2622,31 @@
       el.clipBase = b;
       (b.clipKids || (b.clipKids = [])).push(el);
       b.clipKidsAt = true;
+    }
+    // weld=nome: a forma e a outra (uma forma com esse nome, ou a peça principal do osso com esse nome) ficam com um
+    // contorno só, o da união das duas (scene.js, weldInk). Vale para os dois lados, em qualquer ordem de pintura.
+    // quiet: a prévia de um def, em que o osso e as peças de fora não existem.
+    function linkWeld(el, named, all, quiet) {
+      if (!el.weldAt) return;
+      const { st, a } = el.weldAt, say = quiet ? () => {} : (msg) => bad(st, a, msg, 'warn');
+      const ok = (c) => c !== el && c.closed && c.ink > 0 && !c.clipAt && c.type !== 'text';
+      for (const n of a.text.split(',').filter(Boolean)) {
+        const list = named.get(n);
+        if (!list && !m.bones.has(n)) { say(`weld: não há forma nem osso com o nome "${n}"`); continue; }
+        let hits;
+        if (list) {
+          const mine = list.filter((c) => c !== el && c.inst === el.inst);
+          hits = (mine.length ? mine : list).filter(ok);
+          if (!hits.length) { say(`weld: "${n}" precisa ser outra forma fechada (shape, ellipse ou rect) com contorno (ink=), sem clip=`); continue; }
+          if (!hits.some((c) => c.layer === el.layer)) { say(`weld: "${n}" está em outra camada; as duas peças precisam estar na mesma`); continue; }
+          hits = hits.filter((c) => c.layer === el.layer);
+        } else {
+          const main = all.find((c) => c.bone === n && c.layer === el.layer && ok(c));
+          if (!main) { say(`weld: o osso "${n}" não tem nesta camada uma forma fechada com contorno (ink=)`); continue; }
+          hits = [main];
+        }
+        for (const c of hits) for (const [x, y] of [[el, c], [c, el]]) if (!(x.welds || (x.welds = [])).includes(y)) x.welds.push(y);
+      }
     }
     function linkEl(el, named) {
       if (el.cutNames) {
@@ -4242,6 +4280,7 @@
       instantiate(def, layer, ctx, 0, false);
       sink = null;
       for (const el of pv.elements) linkEl(el, pv.named);
+      for (const el of pv.elements) linkWeld(el, pv.named, pv.elements, true);
       // a variante escolhida também mostra e esconde as peças do def (com a+b, na ordem escrita)
       for (const v of chosenStmts) {
         for (const k of ['show', 'hide']) {

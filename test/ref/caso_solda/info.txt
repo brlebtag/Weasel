@@ -1,0 +1,8 @@
+canvas   300 × 170, fundo #dfe6ea
+componentes canela (2×), coxa (2×)
+camadas  1
+  base            13 item(ns)
+formas   13
+ossos    coxaD, canelaD←coxaD, coxaE, canelaE←coxaE
+animações 1
+  dobra          6 quadros, 8 fps, anima d.show n1.order

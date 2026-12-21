@@ -97,6 +97,8 @@
       }
     }
     if (model.lights.size && !lightsMove) notes.add('a luz da cena fica desenhada nas peças como na pose parada (no Godot, use as luzes 2D com o normal map)');
+    // weld=: cada peça é uma imagem à parte, que gira sozinha: o contorno de cada uma sai inteiro
+    if (model.elements.some((e) => e.welds)) notes.add('o weld= não vale no esqueleto: cada peça é uma imagem à parte, e o contorno de cada uma sai inteiro (para o contorno único, use a folha de quadros: --no-rig)');
     // art: cada peça é desenhada uma vez, parada, já no estilo
     if (model.art) notes.add(`com art ${model.art.style}, cada peça sai no estilo como na pose parada: a textura não ferve${model.art.style === 'pixel' ? ', e o pixel art perde a grade quando a peça gira (para pixel art que gira, use a folha de quadros: --no-rig)' : ''}`);
     const views = model.anims.some((a) => a.zorder);

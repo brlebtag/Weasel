@@ -3193,13 +3193,15 @@
   // de dentro herda. O desenho fica igual a menos de um ou dois níveis de cor; sem opts.film (as imagens do jogo),
   // nada muda. opts.lightBox (filme): a caixa, em pixels do quadro, do que as camadas com luz pintam; os mapas de luz
   // são pintados só nela (lightPiece).
-  let PASS = null, FILM = null;
+  // WELD: o weld= das formas vale (menos no esqueleto do Godot, em que cada peça é uma imagem à parte: opts.items)
+  let PASS = null, FILM = null, WELD = true;
   function drawScene(ctx, model, pose, opts) {
-    if (!opts || (opts.pass === undefined && opts.film === undefined)) return drawScene0(ctx, model, pose, opts);
-    const prev = PASS, prevFilm = FILM;
+    if (!opts || (opts.pass === undefined && opts.film === undefined && !opts.items)) return drawScene0(ctx, model, pose, opts);
+    const prev = PASS, prevFilm = FILM, prevWeld = WELD;
+    if (opts.items) WELD = false;
     if (opts.pass !== undefined) PASS = opts.pass || null;
     if (opts.film !== undefined) FILM = opts.film || null;
-    try { return drawScene0(ctx, model, pose, opts); } finally { PASS = prev; FILM = prevFilm; }
+    try { return drawScene0(ctx, model, pose, opts); } finally { PASS = prev; FILM = prevFilm; WELD = prevWeld; }
   }
   // O diagrama do Wombat de um ator (layer.picture; js/lang.js, loadDiagram): o SVG desenhado no tamanho em que ele
   // aparece, para as linhas e as letras ficarem nítidas com a câmera perto. O SVG vira imagem em degraus (1, 2, 4 e 8
@@ -3675,7 +3677,16 @@
           ctx.strokeStyle = paint(ctx, model, pose, el, fill);
           if (q.length >= 4) strokePoly(ctx, q, 3 * (el.ws || 1), 'round');
         }
-      } else if (SP) { if (part !== 'fill') { ctx.globalAlpha = alpha; SP.ink(ctx, sinfo); } } else if (withInk) drawInk(ctx, model, pose, g, el, ink, inkc);
+      } else if (SP) {
+        if (part !== 'fill') {
+          ctx.globalAlpha = alpha;
+          // weld= num estilo de arte: o estilo risca o contorno do jeito dele, só fora da outra peça
+          const mates = weldMates(pose, el);
+          if (mates.length) { ctx.save(); clipOutEach(ctx, model, pose, mates); }
+          SP.ink(ctx, sinfo);
+          if (mates.length) ctx.restore();
+        }
+      } else if (withInk && !(el.welds && drawWeld(ctx, model, pose, g, el, ink, inkc, L))) drawInk(ctx, model, pose, g, el, ink, inkc);
       if (cut) {
         ctx.restore();
         // contorno dos buracos, só por dentro da forma; buracos que se cruzam: cada um por fora dos outros
@@ -3847,6 +3858,109 @@
     ctx.fillStyle = pat;
     ctx.fillRect(x0 - 2, y0 - 2, x1 - x0 + 4, y1 - y0 + 4);
     ctx.restore();
+  }
+
+  // ---------- weld=: o contorno de duas peças que se juntam (docs/planos/pose-2d-sem-sobras.md, item 4) ----------
+  // As peças soldadas ficam com o contorno da união delas: cada uma risca só o pedaço do contorno que está fora das
+  // outras. Quem é pintada por cima cobre, com o preenchimento, a metade de dentro do contorno da de baixo; por isso
+  // cada uma também risca de novo, por dentro dela, o pedaço que sobrou do contorno das outras. A conta é a mesma para
+  // as duas, então a ordem de pintura pode trocar à vontade.
+  // as peças soldadas nesta que aparecem na pose
+  function weldMates(pose, el) {
+    if (!el.welds || !WELD) return [];
+    return el.welds.filter((c) => { const pr = propsOf(pose, c); return !((c.hidden && !pr.reveal) || pr.show === 0 || pr.opacity === 0); });
+  }
+  // o contorno da forma em pedaços, sem o que está dentro das outras: [{ p: [x, y, …], w: as grossuras ou null }];
+  // null = nada foi tirado (o contorno inteiro, fechado). ws: a grossura em cada ponto (weight=)
+  function outsideRuns(P, ws, others) {
+    const n = P.length / 2;
+    const inside = (Q, x, y) => {
+      let c = false, near = Infinity;
+      for (let i = 0; i + 3 < Q.length; i += 2) {
+        const ax = Q[i], ay = Q[i + 1], bx = Q[i + 2], by = Q[i + 3], dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy;
+        if ((ay > y) !== (by > y) && x < ax + ((y - ay) / dy) * dx) c = !c;
+        const t = L2 > 0 ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / L2)) : 0;
+        near = Math.min(near, Math.hypot(ax + dx * t - x, ay + dy * t - y));
+      }
+      // em cima da borda da outra conta como fora: duas bordas iguais continuam riscadas
+      return c && near > 0.02;
+    };
+    const runs = [];
+    let cur = null, cut = false;
+    for (let i = 0; i < n - 1; i++) {
+      const ax = P[i * 2], ay = P[i * 2 + 1], bx = P[i * 2 + 2], by = P[i * 2 + 3], dx = bx - ax, dy = by - ay;
+      if (dx === 0 && dy === 0) continue;
+      const ts = [0, 1];
+      for (const Q of others) for (let k = 0; k + 3 < Q.length; k += 2) {
+        const ex = Q[k + 2] - Q[k], ey = Q[k + 3] - Q[k + 1], den = dx * ey - dy * ex;
+        if (Math.abs(den) < 1e-12) continue;
+        const qx = Q[k] - ax, qy = Q[k + 1] - ay, t = (qx * ey - qy * ex) / den, u = (qx * dy - qy * dx) / den;
+        if (t > 0 && t < 1 && u >= 0 && u <= 1) ts.push(t);
+      }
+      ts.sort((a, b) => a - b);
+      for (let k = 1; k < ts.length; k++) {
+        const t0 = ts[k - 1], t1 = ts[k];
+        if (t1 - t0 < 1e-9) continue;
+        const tm = (t0 + t1) / 2;
+        if (others.some((Q) => inside(Q, ax + dx * tm, ay + dy * tm))) { cut = true; cur = null; continue; }
+        const w = (t) => (ws ? ws[i] + (ws[i + 1] - ws[i]) * t : 0);
+        if (!cur) { cur = { p: [ax + dx * t0, ay + dy * t0], w: ws ? [w(t0)] : null }; runs.push(cur); }
+        cur.p.push(ax + dx * t1, ay + dy * t1);
+        if (ws) cur.w.push(w(t1));
+      }
+    }
+    if (!cut) return null;
+    // o começo da forma no meio de um pedaço: o último continua no primeiro
+    const a = runs[0], b = runs[runs.length - 1], z = b && b.p.length;
+    if (runs.length > 1 && Math.hypot(a.p[0] - b.p[z - 2], a.p[1] - b.p[z - 1]) < 1e-6) {
+      b.p.push(...a.p.slice(2));
+      if (ws) b.w.push(...a.w.slice(1));
+      runs.shift();
+    }
+    return runs;
+  }
+  // o que uma peça soldada risca: { own: os pedaços do contorno dela, mates: [{ el, ink, inkc, runs }] (os das outras,
+  // riscados só por dentro dela) }; null = o contorno de sempre
+  function weldInk(model, pose, el) {
+    const mates = weldMates(pose, el);
+    if (!mates.length) return null;
+    const poly = (e) => { const p = flatOf(geometry(model, pose, e)), n = p.length; return n >= 4 && Math.hypot(p[0] - p[n - 2], p[1] - p[n - 1]) > 1e-6 ? [...p, p[0], p[1]] : p; };
+    const runsOf = (e, ink) => {
+      const p = poly(e), ws = e.weight > 0 ? G.inkWidths(p, ink, e.weight, model.canvas.light) : null;
+      return outsideRuns(p, ws, weldMates(pose, e).map(poly)) || [{ p, w: ws, whole: true }];
+    };
+    const inkOf = (e) => { const pr = propsOf(pose, e); return { ink: pr.ink !== undefined ? pr.ink : e.ink, inkc: pr.inkc !== undefined ? pr.inkc : e.inkc, dr: pr.draw }; };
+    const own = runsOf(el, inkOf(el).ink);
+    return { own, mates: mates.map((e) => { const k = inkOf(e); return k.ink > 0 && k.inkc && !(k.dr < 1) ? { el: e, ink: k.ink, inkc: k.inkc, runs: runsOf(e, k.ink) } : null; }).filter(Boolean) };
+  }
+  function drawWeld(ctx, model, pose, g, el, ink, inkc, L) {
+    const W0 = weldInk(model, pose, el);
+    if (!W0) return false;
+    const draw = (e, runs, ink, inkc) => {
+      ctx.fillStyle = ctx.strokeStyle = paint(ctx, model, pose, e, inkc);
+      for (const r of runs) {
+        if (r.w) { G.drawVar(ctx, r.p, r.w, !!FILM); continue; }
+        ctx.lineWidth = ink;
+        ctx.lineJoin = e.join || 'round';
+        ctx.miterLimit = 10;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(r.p[0], r.p[1]);
+        for (let i = 2; i < r.p.length; i += 2) ctx.lineTo(r.p[i], r.p[i + 1]);
+        if (r.whole) ctx.closePath();
+        ctx.stroke();
+      }
+    };
+    draw(el, W0.own, ink, inkc);
+    if (!W0.mates.length) return true;
+    ctx.save();
+    ctx.clip(pathOf(g));
+    for (const k of W0.mates) {
+      const b = L ? segsBox(geometry(model, pose, k.el).segs) : null;
+      draw(k.el, k.runs, k.ink, L ? litColor(k.inkc, L.lighting, b.x + b.w / 2, b.y + b.h / 2, true) : k.inkc);
+    }
+    ctx.restore();
+    return true;
   }
 
   function drawInk(ctx, model, pose, g, el, ink, inkc) {
@@ -4427,6 +4541,6 @@
     flatOf, pathOf, layerVisible, mapper, textBox, textMatrix, textFont, localBox, gradGeom, textGradGeom, clipEls, crossing, moldHoles, findNamed, limbPoints, fillBg,
     el3, info3, fullMap, textMat, proxy3, solidParts, sideColor, zSort, viewOrder, viewShift, propsOf, isoOrigin, groupUnder, inGroup,
     sceneLights, lightAt, lightWeight, litColor, layerFx, castShadows, castSources, particles, patternLines, isTexture, textureSvg, segsBox, hasPost, postFx, hasScreen, screenNote, canFilter,
-    filmFrame, plateBox, boxArea, placeCanvas, eachShown, shapesAt, shapesIn, segInRect, unseen, emptyFrames, clipOrder,
+    filmFrame, plateBox, boxArea, placeCanvas, eachShown, shapesAt, shapesIn, segInRect, unseen, emptyFrames, weldInk, clipOrder,
   };
 })(window.Weasel = window.Weasel || {});

@@ -1,0 +1,14 @@
+shape c @0.000 +0.596
+shape c @0.596 +0.623
+shape s @1.220 +0.613
+shape c @1.833 +0.596
+shape c @2.429 +0.623
+shape s @3.052 +0.613
+ellipse n1 @3.666 +0.558
+ellipse n2 @4.224 +0.558
+ellipse n3 @4.782 +0.558
+rect a @5.340 +0.592
+ellipse b @5.932 +0.558
+ellipse d @6.490 +0.483
+rect e @6.973 +0.560
+total 7.534

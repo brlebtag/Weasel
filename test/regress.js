@@ -1514,6 +1514,12 @@ async function unseenCase() {
     const rv = spawnSync(process.execPath, [CLI, '-e', code, '--check'], { encoding: 'utf8', env, cwd: ROOT });
     lines.push(`-e ${code} --check: saída ${rv.status}`, ...(rv.stderr + rv.stdout).split(/\r?\n/).filter((l) => l && !/^\s+\d* ?\|/.test(l)));
   }
+  // 1.151.0 (pose-2d-sem-sobras.md, item 4): os avisos do weld=; pelo osso e pela forma, e no use
+  const solda = (r) => `canvas 80 80;bone p pivot=40,40;bone vazio pivot=40,40;layer f;${r}`, duas = 'ellipse a 30,40 14 c=#446 ink=3 bone=p;';
+  for (const code of [solda(`${duas}ellipse b 48,40 14 c=#446 ink=3 weld=p`), solda(`${duas}ellipse b 48,40 14 c=#446 weld=a`), solda(`${duas}ellipse b 48,40 14 c=#446 ink=3 weld=nada`), solda(`${duas}ellipse b 48,40 14 c=#446 ink=3 weld=vazio`), solda(`ellipse a 30,40 14 c=#446;ellipse b 48,40 14 c=#446 ink=3 weld=a`), solda(`${duas}layer g;ellipse b 48,40 14 c=#446 ink=3 weld=a`), `def olho;ellipse o 0,0 5 c=#fff;end;${solda(`${duas}use olho 48,40 weld=a`)}`]) {
+    const rv = spawnSync(process.execPath, [CLI, '-e', code, '--check'], { encoding: 'utf8', env, cwd: ROOT });
+    lines.push(`-e ${code} --check: saída ${rv.status}`, ...(rv.stderr + rv.stdout).split(/\r?\n/).filter((l) => l && !/^\s+\d* ?\|/.test(l)));
+  }
   // 1.127.0 (terrenos-no-tileset.md, etapa 1): os avisos do terrain= e do match= do tile
   // 1.132.0 (curvas-sob-medida.md): o ease= com quatro números; a conta contra o CSS (o ease padrão dá 0,8024 na
   // metade; o ease-in, 0,3154); e os erros (um número que falta, o tempo fora de 0 a 1, uma palavra desconhecida)

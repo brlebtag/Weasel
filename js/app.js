@@ -198,7 +198,7 @@
   // nome) muda só nesta linha. Devolve { n: quantas palavras trocou, only } ou { why }.
   const REFS = Object.assign({}, NAME_REFS, {
     clip: [...DRAWN, 'layer'], cut: [...DRAWN, 'layer'], above: [...DRAWN, 'layer'], below: [...DRAWN, 'layer'],
-    inkon: ['layer'], hide: [...DRAWN, 'layer'], show: [...DRAWN, 'layer'], from: ['layer'], shape: DRAWN,
+    weld: [...DRAWN, 'bone'], inkon: ['layer'], hide: [...DRAWN, 'layer'], show: [...DRAWN, 'layer'], from: ['layer'], shape: DRAWN,
   });
   // a palavra do nome que a linha cria (a primeira solta depois da instrução; nas formas, pulando hidden, bold…)
   function nameWord(sp) {
@@ -1971,6 +1971,7 @@
         case 'mix': return names(m.anims.map((x) => x.name), 'base,ação');
         case 'cloth': return names([...m.cloths.keys()], 'tecido');
         case 'inkon': return names([...m.layerMap.keys()], 'camada');
+        case 'weld': return [...names([...m.bones.keys()], 'a peça principal do osso'), ...names(els, 'forma')];
         case 'clip': case 'cut': return [...names(els, 'forma'), ...names([...m.layerMap.keys()], 'camada')];
         case 'only': return [...names(m.anims.map((a) => a.name), 'animação'), { label: 'pose', detail: 'pose parada' }];
         case 'body': return names(L.GODOT_BODIES, 'nó raiz do Godot');

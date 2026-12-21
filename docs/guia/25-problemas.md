@@ -1106,7 +1106,7 @@ Os números do `repeat` (o `0..n`) não podem usar os parâmetros do `def`. Use 
 **O que você vê:**
 
 ```
-aviso: parâmetro desconhecido "rr": o componente "bola" tem cor, r (e o use aceita scale, rot, flip, bone, cloth, opacity, z)
+aviso: parâmetro desconhecido "rr": o componente "bola" tem cor, r (e o use aceita scale, rot, flip, bone, cloth, opacity, z, weld)
 ```
 
 **Por quê:** o nome não é parâmetro do componente (os da linha `def`), nem uma opção do `use`. Quase sempre é erro de digitação: `rr=30` em vez de `r=30`. O Weasel ignora esse parâmetro.

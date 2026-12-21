@@ -68,6 +68,26 @@ sem erros (só avisos).
 sem erros (só avisos).
 -e canvas 60 60;layer a;rect c 10,10 40,40 c=#446;anim x frames=6 once;key 0 a.show=1;key 4 a.show=0 --check: saída 0
 sem erros.
+-e canvas 80 80;bone p pivot=40,40;bone vazio pivot=40,40;layer f;ellipse a 30,40 14 c=#446 ink=3 bone=p;ellipse b 48,40 14 c=#446 ink=3 weld=p --check: saída 0
+sem erros.
+-e canvas 80 80;bone p pivot=40,40;bone vazio pivot=40,40;layer f;ellipse a 30,40 14 c=#446 ink=3 bone=p;ellipse b 48,40 14 c=#446 weld=a --check: saída 0
+<-e>:6:27: aviso: weld= junta o contorno de duas peças, e esta não tem contorno: ponha ink=
+sem erros (só avisos).
+-e canvas 80 80;bone p pivot=40,40;bone vazio pivot=40,40;layer f;ellipse a 30,40 14 c=#446 ink=3 bone=p;ellipse b 48,40 14 c=#446 ink=3 weld=nada --check: saída 0
+<-e>:6:33: aviso: weld: não há forma nem osso com o nome "nada"
+sem erros (só avisos).
+-e canvas 80 80;bone p pivot=40,40;bone vazio pivot=40,40;layer f;ellipse a 30,40 14 c=#446 ink=3 bone=p;ellipse b 48,40 14 c=#446 ink=3 weld=vazio --check: saída 0
+<-e>:6:33: aviso: weld: o osso "vazio" não tem nesta camada uma forma fechada com contorno (ink=)
+sem erros (só avisos).
+-e canvas 80 80;bone p pivot=40,40;bone vazio pivot=40,40;layer f;ellipse a 30,40 14 c=#446;ellipse b 48,40 14 c=#446 ink=3 weld=a --check: saída 0
+<-e>:6:33: aviso: weld: "a" precisa ser outra forma fechada (shape, ellipse ou rect) com contorno (ink=), sem clip=
+sem erros (só avisos).
+-e canvas 80 80;bone p pivot=40,40;bone vazio pivot=40,40;layer f;ellipse a 30,40 14 c=#446 ink=3 bone=p;layer g;ellipse b 48,40 14 c=#446 ink=3 weld=a --check: saída 0
+<-e>:7:33: aviso: weld: "a" está em outra camada; as duas peças precisam estar na mesma
+sem erros (só avisos).
+-e def olho;ellipse o 0,0 5 c=#fff;end;canvas 80 80;bone p pivot=40,40;bone vazio pivot=40,40;layer f;ellipse a 30,40 14 c=#446 ink=3 bone=p;use olho 48,40 weld=a --check: saída 0
+<-e>:9:16: aviso: weld= junta o contorno de duas peças, e o componente "olho" não tem uma forma fechada com contorno (ink=)
+sem erros (só avisos).
 a curva do CSS: ease(0.5) = 0.8024, ease-in(0.5) = 0.3154, ease-in-out(0.5) = 0.5000, 0,0,1,1 (0.3) = 0.3000
 -e canvas 60 20;bone b pivot=10,10;anim a frames=4;key 0 b=0 ease=0.6,,0.2,1;key 3 b=10 --check: saída 1
 <-e>:4:11: erro: ease=0.6,,0.2,1: use quatro números, como no cubic-bezier do CSS (ex.: ease=0.6,0,0.2,1)

@@ -1710,7 +1710,7 @@ As formas são o que aparece no desenho: formas fechadas (`shape`, `ellipse`, `r
 Estas opções valem em várias formas. Cada linha diz em quais.
 
 - `shape`, `ellipse` e `rect` aceitam todas.
-- `stroke` e `line` aceitam todas, menos as do contorno (`ink=`, `inkc=`, `weight=`, `inkon=`) e as do bloco (`thick=`, `thickc=`, `back=`).
+- `stroke` e `line` aceitam todas, menos as do contorno (`ink=`, `inkc=`, `weight=`, `inkon=`, `weld=`) e as do bloco (`thick=`, `thickc=`, `back=`).
 - `text` aceita as mesmas do `stroke`, mais `ink=` e `inkc=`.
 - `emitter` aceita só `opacity=`, `bone=`, `emit=`, `z=`, `hidden` e `lock`. O `c=` dele é diferente: está na ficha do [`emitter`](#emitter).
 
@@ -1736,6 +1736,7 @@ ellipse vidro 250,60 24 c=#ffffff opacity=0.4
 | `inkc=` | a cor do contorno. Vale em: `shape`, `ellipse`, `rect`, `text`. | uma cor (um `pattern` avisa e vira a cor das linhas dele) | a cor `ink` da `palette` | `key` |
 | `weight=` | engrossa o contorno do lado oposto à luz e afina do lado dela; a luz vem do `light=` do [`canvas`](#canvas). Vale em: `shape`, `ellipse`, `rect`. | de 0 a 3 | 0 (contorno igual em volta) | não |
 | `inkon=` | pinta o contorno em outra camada: numa camada pintada antes, só a metade de fora aparece; numa pintada depois, o contorno fica por cima. Vale em: `shape`, `ellipse`, `rect`. | o nome de uma camada (pode vir antes ou depois no arquivo); só com `ink=` maior que 0 | a camada da forma | não |
+| `weld=nome[,nome…]` | junta o contorno da forma com o de outra que a cobre em parte: as duas ficam com um contorno só, em qualquer ordem de pintura ([capítulo 4](04-camadas.md#duas-peças-um-contorno-só-weld)). As duas na mesma camada, com `ink=`. Não vale no esqueleto do Godot (`rig=bones`). Vale em: `shape`, `ellipse`, `rect`. | o nome de uma forma, ou de um osso (vale a primeira forma com contorno dele, sem `clip=`) | cada forma com o seu contorno | não |
 | `bone=` | a forma inteira segue o osso. Vale em: todas. | o nome de um [`bone`](#bone) | nenhum | não |
 | `bones=a,b,…` | a forma dobra: cada ponto segue os ossos mais perto dele. Vale em: `shape`, `stroke`, `line`, `ellipse`, `rect` (no `text`, avisa e não vale). | dois ou mais nomes de ossos, separados por vírgula | nenhum | não |
 | `rough=força[,tamanho[,sorteio]]` | a borda tremida, como feita à mão: cada ponto da borda sai do lugar até `força` pixels, em ondas de `tamanho` pixels; o terceiro número dá outro sorteio. A forma inteira muda (preenchimento, contorno, `clip=`, `cut=`, SVG); os pontos e as alças do editor continuam os do código. Vale em: `shape`, `stroke`, `line`, `ellipse`, `rect` (e na [`layer`](#layer), para as formas dela). | força de 0 a 100; tamanho de 1 a 2000; sorteio, um número inteiro | sem tremido (tamanho 12, sorteio 0) | não |
@@ -1797,7 +1798,7 @@ shape estrela c=#ffd34d : 230,20! 242,52! 276,52! 248,72! 258,104! 230,84! 202,1
 | os pontos (depois do `:`) | o contorno da forma | 3 ou mais pontos: `x,y` (liso), `x,y!` (canto), `x,y~dx,dy` (com alça), `x,y~ax,ay~bx,by` (alça quebrada), `x,y@osso` ou `x,y@osso:peso` (preso a um osso; peso de 0 a 1), `x,y^z` (a profundidade do ponto, no giro 3D), em pixels | obrigatório | não |
 | `smooth=` | quanto os pontos lisos arredondam a curva | de 0 a 2 (0: retas entre os pontos; 2: bem redondo) | 1 | não |
 
-Também aceita as [opções de todas as formas](#opções-de-todas-as-formas): `c=` `opacity=` `ink=` `inkc=` `weight=` `inkon=` `bone=` `bones=` `cloth=` `cut=` `clip=` `mirror=` `emit=` `z=` `yaw=` `pitch=` `persp=` `thick=` `thickc=` `back=` `hidden` `lock` `billboard` `rough=` `boil=` `join=`
+Também aceita as [opções de todas as formas](#opções-de-todas-as-formas): `c=` `opacity=` `ink=` `inkc=` `weight=` `inkon=` `weld=` `bone=` `bones=` `cloth=` `cut=` `clip=` `mirror=` `emit=` `z=` `yaw=` `pitch=` `persp=` `thick=` `thickc=` `back=` `hidden` `lock` `billboard` `rough=` `boil=` `join=`
 
 **Cuidado:**
 - Sem `c=` e sem `ink=`, a forma sai pintada na cor `ink` da `palette`. Com `ink=` e sem `c=`, ela fica vazia: só o contorno aparece.
@@ -1916,7 +1917,7 @@ ellipse ovo 200,60 70,35 c=#4a90d9 ink=3 rot=20
 | o raio | a distância do centro à borda; com dois números, o da largura e o da altura | um ou dois números, em pixels (negativo desenha como positivo; 0 não aparece) | obrigatório | não |
 | `rot=` | gira em volta do centro | qualquer número, em graus (positivo: sentido do relógio) | 0 | não |
 
-Também aceita as [opções de todas as formas](#opções-de-todas-as-formas): `c=` `opacity=` `ink=` `inkc=` `weight=` `inkon=` `bone=` `bones=` `cloth=` `cut=` `clip=` `mirror=` `emit=` `z=` `yaw=` `pitch=` `persp=` `thick=` `thickc=` `back=` `hidden` `lock` `billboard` `rough=` `boil=`
+Também aceita as [opções de todas as formas](#opções-de-todas-as-formas): `c=` `opacity=` `ink=` `inkc=` `weight=` `inkon=` `weld=` `bone=` `bones=` `cloth=` `cut=` `clip=` `mirror=` `emit=` `z=` `yaw=` `pitch=` `persp=` `thick=` `thickc=` `back=` `hidden` `lock` `billboard` `rough=` `boil=`
 
 **Cuidado:**
 - Sem `c=` e sem `ink=`, a elipse sai pintada na cor `ink` da `palette`. Com `ink=` e sem `c=`, ela fica vazia: só o contorno aparece.
@@ -1951,7 +1952,7 @@ rect cartao 170,30 100,60 r=16 rot=15 c=#ffb000
 | `corner=` | o jeito dos cantos do `r=`: `round` redondo (para fora), `notch` mordido (um quarto de círculo para dentro, o canto das molduras), `chamfer` cortado reto | `round`, `notch` ou `chamfer` | `round` | não |
 | `rot=` | gira em volta do meio do retângulo | qualquer número, em graus (positivo: sentido do relógio) | 0 | não |
 
-Também aceita as [opções de todas as formas](#opções-de-todas-as-formas): `c=` `opacity=` `ink=` `inkc=` `weight=` `inkon=` `bone=` `bones=` `cloth=` `cut=` `clip=` `mirror=` `emit=` `z=` `yaw=` `pitch=` `persp=` `thick=` `thickc=` `back=` `hidden` `lock` `billboard` `rough=` `boil=` `join=`
+Também aceita as [opções de todas as formas](#opções-de-todas-as-formas): `c=` `opacity=` `ink=` `inkc=` `weight=` `inkon=` `weld=` `bone=` `bones=` `cloth=` `cut=` `clip=` `mirror=` `emit=` `z=` `yaw=` `pitch=` `persp=` `thick=` `thickc=` `back=` `hidden` `lock` `billboard` `rough=` `boil=` `join=`
 
 **Cuidado:**
 - Sem `c=` e sem `ink=`, o retângulo sai pintado na cor `ink` da `palette`. Com `ink=` e sem `c=`, ele fica vazio: só o contorno aparece.
@@ -2146,6 +2147,7 @@ use seta 350,60 flip=x opacity=0.5
 | `bone=` | a cópia inteira segue o osso. Uma forma de dentro com `bone=` própria segue o osso dela | o nome de um osso | nenhum | não |
 | `cloth=` | a cópia inteira balança com o tecido | o nome de um `cloth` | nenhum | não |
 | `z=` | a profundidade 2.5D: soma ao `z=` de cada forma de dentro | qualquer número, em pixels (positivo: mais perto) | 0 | não |
+| `weld=` | junta o contorno da peça principal da cópia (a primeira forma com contorno, sem `clip=`) com o de outra peça ([capítulo 4](04-camadas.md#duas-peças-um-contorno-só-weld)) | o nome de um osso ou de uma forma | cada peça com o seu contorno | não |
 | um parâmetro `nome=valor` | troca, só nesta cópia, um valor (veja abaixo) | como no `def`; aceita conta `{…}` | o valor do `def` | não |
 | `lock` | trava a cópia no editor: o desenho não deixa escolher nem arrastar | — | — | não |
 | `billboard` | num chão `floor` ou numa camada girada em 3D, a cópia inteira fica de pé e de frente para você, presa no ponto `x,y` (só diminui com a distância) | — | — | não |

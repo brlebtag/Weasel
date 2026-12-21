@@ -120,7 +120,7 @@ text t4 375,130 "cor=ceu borda=0" size=14 align=center
 Um nome que o componente não tem não muda nada, e o Weasel avisa, com a lista dos nomes que valem. Com `use arvore 60,186 alot=90` (em vez de `alto`):
 
 ```
-desenho.weasel:10:19: aviso: parâmetro desconhecido "alot": o componente "arvore" tem copa, alto (e o use aceita scale, rot, flip, bone, cloth, opacity, z)
+desenho.weasel:10:19: aviso: parâmetro desconhecido "alot": o componente "arvore" tem copa, alto (e o use aceita scale, rot, flip, bone, cloth, opacity, z, weld)
 ```
 
 O `use` também troca, só naquela cópia, uma cor ou um número da `palette` e uma variável do `let`: `use arvore 60,186 line=8` engrossa o contorno de uma árvore só. Um valor do tipo errado (um número para uma cor da `palette`, uma cor para uma variável) dá aviso: quase sempre era um parâmetro que o componente não tem.

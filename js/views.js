@@ -497,6 +497,7 @@
                 cl.id = m.elements.length;
                 cl.xf = it.el.xf ? M.mul(T, it.el.xf) : T;
                 cl.layer = Lv;
+                cl.welds = null;
                 cl.hidden = true;
                 cl.vclone = { of: it.el, view: c.name };
                 m.elements.push(cl);

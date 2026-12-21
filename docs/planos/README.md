@@ -92,6 +92,7 @@ Riscados em 16/11/2026 (2, 5, 8 e 12). No mesmo dia, com a interface decidida, o
 | ✅ [Os menus com ícones e os links da Ajuda](menus-com-icones.md) | a Ajuda leva ao guia e ao GitHub; cada item dos menus tem um ícone, como no Wombat | 1.147.0 |
 | ✅ [Abrir pelo guia](abrir-pelo-guia.md) | cada exemplo do guia tem um link que abre o código na página, com os arquivos de que ele precisa; 503 dos 510 | 1.148.0 |
 | ✅ [Um diagrama do Wombat no filme](diagrama-do-wombat.md) | `actor loja "loja.wombat"`: o Weasel chama o Wombat, guarda o SVG no cache e o desenha nítido com a câmera perto; no editor, pelo servidor | 1.149.0 |
+| ✅ [A pose em 2D sem sobras do 3D](pose-2d-sem-sobras.md) | o `--check` avisa da mão que estica com o braço em 2D e do quadro sem nada, e para de avisar da camada que a animação mostra; `weld=` junta o contorno de duas peças (o joelho sem linha) | 1.150.0 e 1.151.0 |
 
 A fila combinada de 10/11/2026 (ajudante do Godot, contas novas, folha de conferência e transições) está toda feita.
 
