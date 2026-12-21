@@ -2332,6 +2332,36 @@
     ctx.fillRect(bb.x - w, bb.y - w, bb.w + 2 * w, bb.h + 2 * w);
     ctx.restore();
   }
+  // inshadow=, inlight=: o volume dentro da forma. A região é a forma menos ela mesma andada para o lado contrário,
+  // desfocada: a sombra fica junto da borda para onde dx,dy apontam. O lado é o do desenho: não gira com o osso.
+  function volRing(g, v) {
+    const bb = segsBox(g.segs), m = Math.max(Math.abs(v.dx), Math.abs(v.dy)) + 2 * v.b + 2;
+    return { x: bb.x - m, y: bb.y - m, w: bb.w + 2 * m, h: bb.h + 2 * m, segs: g.segs.map((s) => s.map((n, i) => n - (i % 2 ? v.dy : v.dx))) };
+  }
+  // clip: false quando quem chama já corta no formato da forma
+  function volShape(ctx, el, g, path, alpha, clip) {
+    const m = matOf(ctx), k = scaleOf(m);
+    for (const v of el.vol) {
+      const r = volRing(g, v), ring = new Path2D(), far = 2 * r.w + 1e4;
+      ring.rect(r.x - far, r.y, r.w, r.h);
+      ring.addPath(G.toPath(r.segs.map((s) => s.map((n, i) => (i % 2 ? n : n - far))), true));
+      ctx.save();
+      if (clip) ctx.clip(path);
+      ctx.beginPath();
+      ctx.rect(r.x, r.y, r.w, r.h);
+      ctx.clip();
+      ctx.globalAlpha = alpha;
+      ctx.globalCompositeOperation = v.op;
+      // o anel fica longe, fora da tela, e só a sombra dele cai na forma: desfoca sem precisar de filtro
+      ctx.shadowColor = v.c;
+      ctx.shadowBlur = v.b * k;
+      ctx.shadowOffsetX = far * m[0];
+      ctx.shadowOffsetY = far * m[1];
+      ctx.fillStyle = '#000000';
+      ctx.fill(ring, 'evenodd');
+      ctx.restore();
+    }
+  }
   // halo visível das lâmpadas (glow=)
   function drawLightGlows(ctx, lighting, k = 1) {
     for (const L of lighting.lights) {
@@ -3548,7 +3578,7 @@
     const withInk = part !== 'fill' && ink > 0 && !!inkc && model.finish.style !== 'flat' && !(PASS && PASS.noInk);
     if (el.type === 'text') return !!fill && withInk;
     if (!el.closed) return false;
-    return (!!fill && (withInk || fill.kind === 'pat' || (!!R && !el.emit) || !!(PASS && PASS.toon))) || (withInk && !!el.cuts);
+    return (!!fill && (withInk || fill.kind === 'pat' || !!el.vol || (!!R && !el.emit) || !!(PASS && PASS.toon))) || (withInk && !!el.cuts);
   }
   function drawItem1(ctx, model, pose, el, part, layer, base, R, flat, d3) {
     if (!d3) { drawItem0(ctx, model, pose, el, part, layer, base, R, flat); return; }
@@ -3638,7 +3668,8 @@
       if (part !== 'ink' && fill && (!dp || dp.fill > 0)) {
         const fa = dp ? alpha * dp.fill : alpha;
         // o que vai por cima do preenchimento: o escuro do cartão de lado, a luz e a faixa do toon
-        const over = (c) => {
+        const over = (c, whole) => {
+          if (el.vol && !tex && !layer.guide) volShape(c, el, g, path, fa, !whole);
           // cartão virando de lado (3D): mais escuro
           const d3 = tex ? null : el3(model, pose, el);
           if (d3 && d3.dark > 0.004) {
@@ -3657,7 +3688,7 @@
           }
           if (PASS && PASS.toon && !layer.unlit && !layer.guide) toonBand(c, model, g, path, fa, PASS.toon);
         };
-        if (ISO && L && !tex && !SP && fill.kind !== 'pat' && fa >= 0.999) {
+        if (((ISO && L) || (el.vol && !layer.guide)) && !tex && !SP && fill.kind !== 'pat' && fa >= 0.999) {
           // Numa tela à parte transparente (ISO: a forma, a cópia ou a camada inteira), a luz (multiply, overlay)
           // vazaria para os pixels meio transparentes da borda e faria um fio em volta da forma. Aí o preenchimento
           // vai para uma tela só dele, um pouco mais largo (a borda toda da cor dele), recebe a luz e é cortado no
@@ -3669,7 +3700,7 @@
             c.lineWidth = 2 / scaleOf(matOf(c));
             c.lineJoin = 'round';
             c.stroke(path);
-            over(c);
+            over(c, true);
             const K = scratch('litmask', c.canvas.width, c.canvas.height);
             setMat(K.ctx, matOf(c));
             K.ctx.fill(path);
@@ -4636,7 +4667,7 @@
   }
 
   W.scene = {
-    makePose, spinPose, testPose, poseVals, alongOf, turnOf, timePose, blendPose, boneMatrices, boneLocal, matsFrom, ikVals, ik2, pinWeights, pointMap, drawRefs, refOn, refMatrix, exprPose, skinWeights, pathAt, animIn, boxState, pointState, pointPath, gait, gaitText, slipFrames, turnPlan, turnDraws, partName, morphPlan, drawMorph, feetPhase, phaseFrame, trajectories, drawTrajectory, orderItems, orderLayers, drawParts, geometry, drawScene, renderImage, paintView, buildPlan, buildState, buildFilter, drawTrace, drawPen, handlePos, ELEMENT_HANDLES,
+    makePose, spinPose, testPose, poseVals, alongOf, turnOf, timePose, blendPose, boneMatrices, boneLocal, matsFrom, ikVals, ik2, pinWeights, pointMap, drawRefs, refOn, refMatrix, exprPose, skinWeights, pathAt, animIn, boxState, pointState, pointPath, gait, gaitText, slipFrames, turnPlan, turnDraws, partName, morphPlan, drawMorph, feetPhase, phaseFrame, trajectories, drawTrajectory, orderItems, orderLayers, drawParts, geometry, drawScene, renderImage, paintView, volRing, buildPlan, buildState, buildFilter, drawTrace, drawPen, handlePos, ELEMENT_HANDLES,
     flatOf, pathOf, layerVisible, mapper, textBox, textMatrix, textFont, localBox, gradGeom, textGradGeom, clipEls, crossing, moldHoles, findNamed, limbPoints, fillBg,
     el3, info3, fullMap, textMat, proxy3, solidParts, sideColor, zSort, viewOrder, viewShift, propsOf, isoOrigin, groupUnder, inGroup,
     sceneLights, lightAt, lightWeight, litColor, layerFx, castShadows, castSources, particles, patternLines, isTexture, textureSvg, segsBox, hasPost, postFx, hasScreen, screenNote, canFilter,

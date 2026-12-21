@@ -28,6 +28,8 @@
   const SOLID = ['thick', 'thickc', 'back'];
   // a borda tremida (rough=) e o sorteio de novo a cada N quadros (boil=): nas formas e na camada
   const ROUGH = ['rough', 'boil'];
+  // o volume dentro da forma: a sombra e a luz junto da borda
+  const VOL = ['inshadow', 'inlight'];
   const ATTRS = {
     canvas: ['bg', 'light'],
     finish: ['inner', 'pixel', 'bloom', 'vignette', 'grain', 'posterize', 'oldfilm', 'vhs', 'crt', 'glitch'],
@@ -44,9 +46,9 @@
     light: ['c', 'power', 'radius', 'glow', 'bone', 'flicker', 'aim', 'cone', 'rim'],
     ambient: ['c', 'power'],
     pattern: ['c', 'bg', 'gap', 'w', 'r', 'angle', 'scale', 'amount', 'seed'],
-    shape: [...COMMON, ...OUTLINE, 'smooth', ...ROUGH, 'join', ...DEPTH, ...SOLID],
-    ellipse: [...COMMON, ...OUTLINE, 'rot', ...ROUGH, ...DEPTH, ...SOLID],
-    rect: [...COMMON, ...OUTLINE, 'r', 'rot', 'corner', ...ROUGH, 'join', ...DEPTH, ...SOLID],
+    shape: [...COMMON, ...VOL, ...OUTLINE, 'smooth', ...ROUGH, 'join', ...DEPTH, ...SOLID],
+    ellipse: [...COMMON, ...VOL, ...OUTLINE, 'rot', ...ROUGH, ...DEPTH, ...SOLID],
+    rect: [...COMMON, ...VOL, ...OUTLINE, 'r', 'rot', 'corner', ...ROUGH, 'join', ...DEPTH, ...SOLID],
     stroke: [...COMMON, 'w', 'taper', 'cap', 'smooth', 'limb', 'hip', 'on', 'foot', 'target', 'bend', ...ROUGH, ...DEPTH],
     line: [...COMMON, 'w', 'dash', ...ROUGH, 'join', ...DEPTH],
     text: [...COMMON, 'ink', 'inkc', 'size', 'font', 'align', 'rot', ...DEPTH],
@@ -2008,6 +2010,17 @@
           if (!t) bad(st, a, `camada "${a.text}" não existe`);
           else if (!(el.ink > 0)) bad(st, a, 'inkon= só faz sentido com ink=', 'warn');
           else el.inkon = t;
+        }
+        // inshadow=, inlight=: a sombra e a luz dentro da forma, junto da borda (scene.js, volShape)
+        for (const k of ['inshadow', 'inlight']) if (A.has(k)) {
+          const a = A.get(k), p = splitTop(a.text, ',');
+          const nAt = (i, def) => (p[i] === undefined || p[i] === '' ? def : num(p[i]));
+          const s = k === 'inshadow' ? 1 : -1, v = [nAt(1, 6 * s), nAt(2, 8 * s), nAt(3, 12)];
+          if (!p[0] || p.length > 4 || v.some(isNaN) || v[2] < 0) { bad(st, a, `use ${k}=cor,dx,dy,desfoque (ex.: ${k === 'inshadow' ? 'inshadow=#00000080,6,8,12' : 'inlight=#ffffff60,-6,-8,12'})`); continue; }
+          const c = plainColor(st, a, p[0], ctx);
+          if (!c) continue;
+          if (!el.fill) { bad(st, a, `${k}= pinta por cima do preenchimento, e esta forma só tem contorno: ponha c=`, 'warn'); continue; }
+          (el.vol = el.vol || []).push({ c, dx: v[0] * ws, dy: v[1] * ws, b: v[2] * ws, op: k === 'inshadow' ? 'multiply' : 'screen' });
         }
         // weld=: o contorno das duas peças vira um só (a ligação fica para o passo 3, em linkWeld)
         if (A.has('weld')) {

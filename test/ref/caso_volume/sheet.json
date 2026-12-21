@@ -1,0 +1,93 @@
+{
+  "frames": {
+    "gira_00": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 119,
+        "h": 67
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 119,
+        "h": 67
+      },
+      "sourceSize": {
+        "w": 119,
+        "h": 67
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 250
+    },
+    "gira_01": {
+      "frame": {
+        "x": 123,
+        "y": 2,
+        "w": 119,
+        "h": 67
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 119,
+        "h": 67
+      },
+      "sourceSize": {
+        "w": 119,
+        "h": 67
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 250
+    }
+  },
+  "animations": {
+    "gira": [
+      "gira_00",
+      "gira_01"
+    ]
+  },
+  "meta": {
+    "app": "Weasel",
+    "version": "1.1",
+    "image": "caso_volume.png",
+    "format": "RGBA8888",
+    "size": {
+      "w": 244,
+      "h": 71
+    },
+    "scale": "0.3",
+    "frameSize": {
+      "w": 119,
+      "h": 67
+    },
+    "padding": 2,
+    "frameTags": [
+      {
+        "name": "gira",
+        "from": 0,
+        "to": 1,
+        "direction": "forward",
+        "fps": 4,
+        "loop": true
+      }
+    ],
+    "events": [],
+    "sourceRect": {
+      "x": 14,
+      "y": 14,
+      "w": 398,
+      "h": 222
+    }
+  }
+}

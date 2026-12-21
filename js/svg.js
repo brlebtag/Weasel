@@ -248,6 +248,12 @@
           const dp = dr < 1 ? S.drawParts(dr) : null;
           if (part !== 'ink' && fill && (!dp || dp.fill > 0)) {
             body += fill.kind === 'pat' ? patternSvg(el, g, fill, P, Lp) : `<path d="${d}" ${fillA(fill, el, false, Lp)}/>`;
+            // inshadow=, inlight=: o anel desfocado, cortado na forma
+            for (const v of (layer.guide ? null : el.vol) || []) {
+              const r = S.volRing(g, v), ca = colorAttr(v.c), fid = v.b > 0 ? id('f') : '';
+              if (fid) defs.push(`<filter id="${fid}" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="${n2(v.b / 2)}"/></filter>`);
+              body += `<g clip-path="url(#${clipDef([el], P)})" style="mix-blend-mode:${v.op}"><path d="M${n2(r.x)} ${n2(r.y)}H${n2(r.x + r.w)}V${n2(r.y + r.h)}H${n2(r.x)}Z${pathD(r.segs, true)}" fill-rule="evenodd" fill="${ca.c}"${ca.o < 1 ? ` fill-opacity="${n2(ca.o)}"` : ''}${fid ? ` filter="url(#${fid})"` : ''}/></g>`;
+            }
             // cartão virando de lado (3D): mais escuro
             const d3 = S.el3(model, P, el);
             if (d3 && d3.dark > 0.004) body += `<path d="${d}" fill="#000000" opacity="${n2(d3.dark)}"/>`;

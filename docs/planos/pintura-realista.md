@@ -24,7 +24,23 @@ Proposta de 21/12/2026, vinda do uso: um retrato realista do soldado do ZombieEs
 
 Nada muda no Godot.
 
+## Como ficou
+
+**Item 1, `--crop` e `--layers` (1.154.0):**
+
+- `--crop x,y,largura,altura`, nas unidades do desenho, no PNG e no JPG (e no `--frames`). No GIF, nas folhas, no SVG e no filme, não.
+- O rosto do soldado (330×330) em `-s 2`: 1,6 s, contra 7,6 s da imagem inteira. Em `-s 4`: 4,0 s.
+- O pedaço bate com a imagem inteira. Só a borda das formas pode mudar um pouquinho no tom.
+- `--layers rosto,olhos` mostra só essas camadas.
+
+**Item 2, o tempo (1.152.0 e 1.154.0):** o `--profile` diz o tempo de cada camada, e cada camada com efeito é pintada só na caixa dela. O soldado inteiro em `-s 1`: 2,6 s de pintura.
+
+**Item 3, o volume (1.156.0):**
+
+- `inshadow=cor,dx,dy,desfoque` e `inlight=`, na forma (`shape`, `ellipse`, `rect`), e não na camada.
+- `dx,dy` apontam para onde a sombra ou a luz fica, como no `shadow=` da camada. É o lado do desenho: não gira com o osso.
+- A sombra mistura com `multiply`, e a luz, com `screen`. Sai igual no SVG.
+
 ## Falta decidir
 
-- No item 1: os nomes das opções, e se elas valem também no GIF e nas folhas.
-- No item 3: se a opção é da forma, da camada ou das duas.
+Nada.

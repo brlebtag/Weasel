@@ -16,8 +16,6 @@ Antes de fazer qualquer item, a proposta é explicada de novo, e o trabalho só 
 |---|---|---|
 | [Bocas por texto](bocas-por-texto.md) | você digita uma frase, em português ou inglês, e o personagem fala (pedido do seu irmão, para o storyboard) | proposta de 12/11/2026, ampliada para inglês em 13/11; esperando você ler o capítulo de filme |
 | [Limpeza da linguagem](limpeza-da-linguagem.md) | tirar o `finish inner=`, trocar nomes que confundem, componentes isolados | esperando você |
-| [O desenho pesado que trava o editor](desenho-pesado-no-editor.md) | telas do tamanho do traço, a imagem pronta no zoom e no cursor, e abrir sem ficar preso | itens 1, 2, 3 e 6 feitos (1.152.0 e 1.153.0); os outros, só se ainda incomodar |
-| [Pintura realista](pintura-realista.md) | `--crop` e `--profile` na linha de comando, e a sombra de volume pronta | proposta de 21/12/2026; o item 2 já saiu na 1.152.0; esperando você |
 
 ### Ordem sugerida para o editor (editor visual e ferramentas de desenho)
 
@@ -95,6 +93,8 @@ Riscados em 16/11/2026 (2, 5, 8 e 12). No mesmo dia, com a interface decidida, o
 | ✅ [Abrir pelo guia](abrir-pelo-guia.md) | cada exemplo do guia tem um link que abre o código na página, com os arquivos de que ele precisa; 503 dos 510 | 1.148.0 |
 | ✅ [Um diagrama do Wombat no filme](diagrama-do-wombat.md) | `actor loja "loja.wombat"`: o Weasel chama o Wombat, guarda o SVG no cache e o desenha nítido com a câmera perto; no editor, pelo servidor | 1.149.0 |
 | ✅ [A pose em 2D sem sobras do 3D](pose-2d-sem-sobras.md) | o `--check` avisa da mão que estica com o braço em 2D e do quadro sem nada, e para de avisar da camada que a animação mostra; `weld=` junta o contorno de duas peças (o joelho sem linha) | 1.150.0 e 1.151.0 |
+| ✅ [O desenho pesado que trava o editor](desenho-pesado-no-editor.md) | telas do tamanho do traço, a imagem pronta no zoom e no cursor, abrir sem ficar preso, só o que aparece e a pintura por trás | 1.152.0 a 1.155.0 (o item 8 foi medido e ficou de fora) |
+| ✅ [Pintura realista](pintura-realista.md) | `--crop`, `--layers` e `--profile` na linha de comando, e o volume pronto na forma (`inshadow=`, `inlight=`) | 1.152.0, 1.154.0 e 1.156.0 |
 
 A fila combinada de 10/11/2026 (ajudante do Godot, contas novas, folha de conferência e transições) está toda feita.
 

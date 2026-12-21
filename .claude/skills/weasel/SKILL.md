@@ -87,6 +87,7 @@ line meio c=ouro w=1 : 100,28 140,28                 # linha reta
 | uma peça que só uma animação mostra (o clarão, a arma sacada) | `hidden` na forma ou na camada, e `key 2 clarao.show=1` nessa animação: a pose parada e as outras animações ficam sem ela |
 | texto provisório, que não sai no asset | uma camada `layer textos guide` (aparece no editor e com `--guides`) |
 | recortar por dentro ou furar | `clip=forma` (na camada) e `cut=forma` (na forma ou na camada) |
+| volume numa peça (a sombra de um lado, a luz do outro) sem repetir os pontos dela numa camada recortada | `inshadow=#5a1f2c90,8,10,14 inlight=#fff3d080,-8,-10,12` na forma: cor, dx, dy (o lado) e desfoque; o lado não gira com o osso (1.156.0) |
 | um joelho ou um pulso sem a linha preta entre as duas peças | `weld=canela` na forma da coxa, ou `use coxa bone=coxaD weld=canelaD` (o nome do osso): o contorno das duas vira um só, em qualquer pose e ordem (1.151.0; menos no `rig=bones`) |
 | a sombra e o brilho de uma peça, sem vazar e sem cobrir o contorno | `clip=peca` na forma da sombra, na mesma camada da peça: ela fica só por dentro, e o contorno da peça vai por cima (nas três vistas, no mesmo osso da peça). A recortada é pintada logo depois da peça, e não na linha dela: não escreva outra forma entre as duas (o `--check` avisa) |
 | um diagrama do Wombat num filme | `actor loja "docs/loja.wombat" 40,20 scale=0.8`: o Weasel chama o Wombat e guarda o SVG em `.weasel-cache/wombat/`; é um ator sem ossos (posição, escala, `opacity`, câmera) |

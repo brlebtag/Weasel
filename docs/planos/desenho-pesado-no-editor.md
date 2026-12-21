@@ -105,7 +105,7 @@ Nada muda no Godot. As folhas exportadas podem mudar em alguns pontos de borda, 
 
 ## O que foi decidido
 
-- Os itens 1, 2, 3 e 6 foram feitos. Os itens 4, 5, 7 e 8 esperam: só valem se ainda incomodar.
+- Todos os itens foram feitos, menos o 8 (o traço afinado como uma forma só), que foi medido e ficou de fora.
 - **Itens 1 e 2:** para tudo, e não só no editor, para as duas imagens continuarem iguais.
 - **Item 6:** a pergunta só aparece depois de uma abertura que travou.
 
@@ -126,6 +126,22 @@ Nada muda no Godot. As folhas exportadas podem mudar em alguns pontos de borda, 
 - A marca da pintura que não terminou fica no navegador com o nome do arquivo. Fechar ou recarregar do jeito normal tira a marca.
 - **Não entrou:** o filme, que continua pintando a cada gesto. Cada tecla ainda refaz os painéis e a leitura do código (uns 0,4 s no soldado).
 
+**1.154.0, onde o tempo vai (item 7):**
+
+- O aviso do `--check` virou o `--profile`, que serve para qualquer desenho: o tempo de pintura de cada camada.
+- Ele mostrou o gargalo que sobrava na linha de comando: o desfoque e a sombra de uma camada eram aplicados na tela inteira, uns 18 ms cada. Agora valem só na caixa da camada. O soldado na escala 1 passa de 6,4 s para 2,6 s.
+
+**1.155.0, o editor (itens 4 e 5):**
+
+- **Só o que aparece:** com acabamento e zoom, 0,5 s em vez de 2,2 s no soldado (zoom de 88%, área de 384×977 pontos). Um desenho com estilo (`art`), `pixel`, efeito de tela, `cast` ou `trail` continua pintado inteiro.
+- **Por trás:** acima de 300 ms, ou com mais de 4000 formas ao abrir, quem pinta é o `js/worker.js`. Um pedido só por vez, e dos que chegam no meio vale o último. O desenho não some: fica a imagem de antes. A barra de baixo mostra o tempo.
+- O worker pinta na memória, e não na placa de vídeo: no soldado, 0,6 a 1,1 s contra 1,1 a 2,6 s.
+- Sem o worker (o `index.html` aberto do disco), ou com um grupo aberto, imagens guia, papel vegetal ou a vista espelhada, a página pinta como antes. O filme também.
+- Não há chave em Exibir para desligar.
+- **O que ainda pesa:** cada tecla refaz a leitura do código e os painéis na página, uns 0,5 s no soldado.
+
+**Item 8, medido e não feito:** na linha de comando, o ganho é de 7% (5,36 → 5,00 s), e muda 0,7% dos pontos, até 42 níveis de 255. No navegador, com a placa de vídeo, cai pela metade (de uns 2,2 para 1,0 s), mas a pintura por trás já passa disso sem mudar desenho nenhum.
+
 ## Falta decidir
 
-- O item 5 (o modo pesado), se os itens feitos não bastarem: o limite, e se ele se desliga em Exibir.
+Nada.

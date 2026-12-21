@@ -2,7 +2,7 @@
 
 [← Formas](02-formas.md) · [Índice](README.md) · [Próximo: Camadas →](04-camadas.md)
 
-Neste capítulo você aprende a escrever as cores de vários jeitos, a dar um contorno às formas, a deixar uma forma transparente, a dar nomes às cores com a `palette` e a pintar com gradientes e texturas. Você já precisa saber o que os capítulos [1](01-primeiros-passos.md) e [2](02-formas.md) ensinam: o `canvas`, as formas e o `c=`.
+Neste capítulo você aprende a escrever as cores de vários jeitos, a dar um contorno às formas, a deixar uma forma transparente, a dar nomes às cores com a `palette`, a pintar com gradientes e texturas e a dar volume a uma forma. Você já precisa saber o que os capítulos [1](01-primeiros-passos.md) e [2](02-formas.md) ensinam: o `canvas`, as formas e o `c=`.
 
 ## Escrevendo uma cor
 
@@ -983,6 +983,51 @@ A ficha completa está na [referência do `pattern`](20-referencia.md#pattern).
 - No SVG, a textura sorteada vai como uma imagem (PNG) dentro do arquivo. Os navegadores mostram; um programa que lê SVG sem imagens mostra só o fundo.
 - Na pixel art, uma textura fraca (`amount=` baixo) vira degraus; com `dither=full`, ela vira um pontilhado ([capítulo 13](13-estilos.md#as-paletas-palette)).
 
+## Volume: `inshadow=` e `inlight=`
+
+```
+forma … inshadow=cor,dx,dy,desfoque
+forma … inlight=cor,dx,dy,desfoque
+```
+
+Uma bola pintada de uma cor só parece um disco. Com uma sombra de um lado e uma luz do outro, ela fica redonda. O `inshadow=` põe a sombra **dentro** da forma, junto da borda, e o `inlight=` põe a luz:
+
+<!-- gerar: img/03_volume.png -->
+```weasel
+canvas 480 170 bg=#e9e2d3
+palette sombra=#5a1f2c90 luz=#fff3d080
+layer formas
+ellipse a 80,75 48 c=#c05050
+ellipse b 240,75 48 c=#c05050 inshadow=sombra,10,14,16
+ellipse c 400,75 48 c=#c05050 inshadow=sombra,10,14,16 inlight=luz,-10,-14,14
+text t1 80,152 "sem volume" size=13 align=center
+text t2 240,152 "inshadow=" size=13 align=center
+text t3 400,152 "com inlight=" size=13 align=center
+```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=jc5BbsMgEIXhvU8xirdEGjA0zoLDjPHgIAGODE5an76KW3nTqup2Rp_e7yg_qIDuEeQFYZhsy1dWY9fcKXKtDGVOw0K2NSS9cleEuG629d53I_bYRPrgBfy8JCoNxxjuhYGgR3ExoHtwtnVo0ODxHEDpH18IudxonJ_2a09IFFIL-XYwBxr_zyDkGKZbtXHdxFmiOL_Ouqn8XqHKV580Ck6FEzzmuCY-QQkbW9kBxTBl6zhXXr6B2pt3cSz-Cbq9dgduTkfN7-YT&nome=guia-03-cores-28)
+
+![Três bolas vermelhas: a primeira é um disco liso; a segunda escurece embaixo, à direita; a terceira também clareia em cima, à esquerda](img/03_volume.png)
+
+- `dx,dy` dizem **o lado e o tamanho**: `10,14` põe a sombra à direita e embaixo; `-10,-14` põe a luz à esquerda e em cima.
+- `desfoque` deixa a passagem macia. Com `0`, ela é um corte seco, como num desenho animado.
+- `0,0` com desfoque escurece em volta toda, por igual.
+- A sombra só escurece e a luz só clareia. O quanto vem da transparência da cor: `#5a1f2c90` é mais fraca que `#5a1f2c`.
+- O lado é o do desenho: quando o braço gira com o osso, a luz continua vindo do mesmo lugar.
+
+| Opção | O que faz | Valores | Se não escrever |
+|---|---|---|---|
+| `inshadow=` | uma sombra dentro da forma, junto da borda | `cor,dx,dy,desfoque`, em pixels (só com a cor: `6,8,12`) | sem sombra |
+| `inlight=` | uma luz dentro da forma, junto da borda | `cor,dx,dy,desfoque`, em pixels (só com a cor: `-6,-8,12`) | sem luz |
+
+**Cuidado:**
+- Valem em `shape`, `ellipse` e `rect` com cor (`c=`). Numa forma só de contorno, o Weasel avisa.
+- A cor é simples: sem gradiente nem textura.
+- No Godot com esqueleto (`rig=bones`), cada peça é uma imagem pronta, e a sombra gira junto com ela. Na folha de quadros, não.
+- A `shadow=` da camada é outra coisa: a sombra **fora** da forma ([capítulo 11](11-efeitos.md#efeitos-de-camada)).
+
+**Experimente:** troque o `16` do `inshadow=` por `0`. A sombra vira uma lua recortada.
+
 ## Juntando tudo
 
 Uma natureza-morta: uma maçã e duas cerejas num pano de bolinhas, em cima de uma mesa de madeira. Todas as cores têm nome, os volumes são gradientes, a sombra e os veios da madeira são texturas, e o contorno engrossa do lado oposto à luz.
@@ -1031,7 +1076,7 @@ ellipse cereja1 372,296 20 c=fruta ink=4 weight=0.8
 ellipse cereja2 412,300 20 c=fruta ink=4 weight=0.8
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=fVRbjusoEP3PKiryL9eCAhMSCenupFUmuOO5jrGMu9OznvmYhdyNjQDb6W5p7k9iHudQ59QBR-M7RVCGg9Qc2lc70eyvHob-9bbYH7w-sfRzOFRAEVyYfQSfPl_nEOPbTPEw0eCXxUM__rKVbFEKDUM_etvsS4X0hYaFbNV1nby6ba6l_iNNolPmCne6-n4mWzk8kWq28YuPzlaG1BX1TnonRy9uoDlzOiSTp2zluVTYlvUC9EIJBY7aYKuGJCHuLF0YbmQr07muacqogLA7ERK8-57sPp18CEk8XXs_Lj5egFYlDAIsdJ8CXAnuPhJLNnXz20LZssJ92KCwGz16moEzDpyh5nD57NYXl57Ycs4OTTDOZAavjn127onL1UAa0QC8bhivG-C1Bl5LZLxGA234yCybt_nzJ69zM9w3vnc_f5UgmFgZslr4YhxFWPzHkkJzSS6--z7E7FaplQFBDPd2JvAQYKIxHCZaFj-P694bLe4GNL4O3nJ4pcme4WFF3YCzlW4lCbcjVqYCcSmtK_CHLNAmQROwZHYHtmHoxxtFuIYlfjlMaJitLKd1Xac9pRtTubNqZVGYG3-B8EwIeAZTmMH1d2JP1XffB1hmGmPqcErSYfZuyfi1o8pwJjgHZ3O71_W1rYXl-8YyGyZy_fK35bXMec1OlltbTEmmb9E8xBtNvmxxdteeLrOEC5w5Q4NHUJwzPPEjqIYzKc0R0r8yx4Mfhn6KfqV-SSEB1Mgk5yC4YpgKW5vxrOz0Hef87P-iCPKMTAoEpZj4H2Qxmn7_-_uftfp8qLMl3qn0FEl4-PyI8drABVBxJhQCmoYJRJCSMyENyEYxYRRIpRkqDlJohkYBnnSWkHB4RkCuiiSt8rqQKu8XqDNeNIVPnDP_Lq-d--EWQBjFxEmDkAwVzGGxuMWo67rz-RCXOfzy-Y2Chz2Bs_lzK1wDSp0LR6XZ2azCyy1LjU8XsTRtl91ktGJCqCOg1izJFJwZfgQ0hglutmPTKwcPiyVDlIGGCYEguWYGt_d_bdJbpDuEFNb756hfn215qonwsPIpR54w-ymNZig1qBwR_QeEEqkDukRQ8R2xOVyKEiuzhhy4ZxTUpxx8wyAoUYL6B8x_&nome=guia-03-cores-28)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=fVRbjusoEP3PKiryL9eCAhMSCenupFUmuOO5jrGMu9OznvmYhdyNjQDb6W5p7k9iHudQ59QBR-M7RVCGg9Qc2lc70eyvHob-9bbYH7w-sfRzOFRAEVyYfQSfPl_nEOPbTPEw0eCXxUM__rKVbFEKDUM_etvsS4X0hYaFbNV1nby6ba6l_iNNolPmCne6-n4mWzk8kWq28YuPzlaG1BX1TnonRy9uoDlzOiSTp2zluVTYlvUC9EIJBY7aYKuGJCHuLF0YbmQr07muacqogLA7ERK8-57sPp18CEk8XXs_Lj5egFYlDAIsdJ8CXAnuPhJLNnXz20LZssJ92KCwGz16moEzDpyh5nD57NYXl57Ycs4OTTDOZAavjn127onL1UAa0QC8bhivG-C1Bl5LZLxGA234yCybt_nzJ69zM9w3vnc_f5UgmFgZslr4YhxFWPzHkkJzSS6--z7E7FaplQFBDPd2JvAQYKIxHCZaFj-P694bLe4GNL4O3nJ4pcme4WFF3YCzlW4lCbcjVqYCcSmtK_CHLNAmQROwZHYHtmHoxxtFuIYlfjlMaJitLKd1Xac9pRtTubNqZVGYG3-B8EwIeAZTmMH1d2JP1XffB1hmGmPqcErSYfZuyfi1o8pwJjgHZ3O71_W1rYXl-8YyGyZy_fK35bXMec1OlltbTEmmb9E8xBtNvmxxdteeLrOEC5w5Q4NHUJwzPPEjqIYzKc0R0r8yx4Mfhn6KfqV-SSEB1Mgk5yC4YpgKW5vxrOz0Hef87P-iCPKMTAoEpZj4H2Qxmn7_-_uftfp8qLMl3qn0FEl4-PyI8drABVBxJhQCmoYJRJCSMyENyEYxYRRIpRkqDlJohkYBnnSWkHB4RkCuiiSt8rqQKu8XqDNeNIVPnDP_Lq-d--EWQBjFxEmDkAwVzGGxuMWo67rz-RCXOfzy-Y2Chz2Bs_lzK1wDSp0LR6XZ2azCyy1LjU8XsTRtl91ktGJCqCOg1izJFJwZfgQ0hglutmPTKwcPiyVDlIGGCYEguWYGt_d_bdJbpDuEFNb756hfn215qonwsPIpR54w-ymNZig1qBwR_QeEEqkDukRQ8R2xOVyKEiuzhhy4ZxTUpxx8wyAoUYL6B8x_&nome=guia-03-cores-29)
 
 ![Uma maçã vermelha brilhante com cabo e folha verde, ao lado de duas cerejas, num pano vermelho de bolinhas brancas, sobre uma mesa de madeira com veios, diante de uma parede creme](img/03_natureza_morta.png)
 
@@ -1052,5 +1097,6 @@ ellipse cereja2 412,300 20 c=fruta ink=4 weight=0.8
 - A `palette` dá nome às cores e às grossuras. Na `palette`, `ink` é a cor da tinta; numa forma, `ink=` é a grossura do contorno.
 - `gradient` faz cores que mudam aos poucos, ao longo de uma linha (`linear`) ou do centro para fora (`radial`); com `box`, ele se ajusta a cada forma.
 - `pattern` faz texturas de linhas (`hatch`) ou de pontos (`dots`) para preencher as formas fechadas.
+- `inshadow=` e `inlight=` põem uma sombra e uma luz dentro da forma, junto da borda: o volume.
 
 [← Formas](02-formas.md) · [Índice](README.md) · [Próximo: Camadas →](04-camadas.md)

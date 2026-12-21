@@ -1,0 +1,10 @@
+canvas   420 × 260, fundo #d9d2c3
+padrões  pano (hatch)
+componentes bola (3×)
+camadas  2
+  a                4 item(ns)
+  b                6 item(ns)
+formas   10 (1 ocultas)
+ossos    braco
+animações 1
+  gira           2 quadros, 4 fps

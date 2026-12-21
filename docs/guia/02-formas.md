@@ -748,6 +748,7 @@ As outras opções das formas aparecem nos próximos capítulos:
 | Opções | O que fazem | Onde |
 |---|---|---|
 | `ink=`, `inkc=`, `weight=`, `join=`, `opacity=` | o contorno, o canto dele e a transparência | [capítulo 3](03-cores.md) |
+| `inshadow=`, `inlight=` | a sombra e a luz dentro da forma | [capítulo 3](03-cores.md#volume-inshadow-e-inlight) |
 | `rough=`, `boil=` | a borda tremida | [acima](#borda-tremida-rough) |
 | `cut=`, `inkon=`, `weld=` | buracos, o contorno em outra camada e o contorno de duas peças num só | [capítulo 4](04-camadas.md) |
 | `mirror=` | uma cópia espelhada de outra forma | [capítulo 6](06-componentes.md#espelho-de-uma-forma-mirror) |

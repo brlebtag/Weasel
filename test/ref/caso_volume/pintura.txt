@@ -1,0 +1,10 @@
+ellipse cabeca @0.000 +0.782
+shape folha @0.782 +0.795
+rect braco @1.577 +0.702
+rect tecido @2.279 +0.841
+ellipse meia @3.121 +0.721
+ellipse anel @3.841 +0.721
+ellipse b @4.562 +0.624
+ellipse b @5.186 +0.483
+ellipse b @5.669 +0.655
+total 6.324
