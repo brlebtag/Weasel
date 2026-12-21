@@ -524,10 +524,12 @@ variant noite ceu=#1b2140 parede=#8a7d70 telhado=#5a2a20
 
 ### O desenho demora para aparecer
 
-Cada traço com `taper=` e `opacity=` é pintado à parte, e cada camada com `blur=`, `shadow=` ou `blend=` também. Milhares deles somam. Desde a versão 1.152.0, isso ficou bem mais rápido: atualize o Weasel antes de mexer no desenho.
+Cada traço com `taper=` e `opacity=` é pintado à parte, e cada camada com `blur=`, `shadow=` ou `blend=` também. Milhares deles somam. Desde a versão 1.154.0, isso ficou bem mais rápido: atualize o Weasel antes de mexer no desenho.
 
 Se ainda demorar:
 
+- veja qual camada pesa com o [`--profile`](22-linha-de-comando.md#o-que-demora---profile);
+- para conferir um detalhe, pinte só o pedaço dele com o [`--crop`](22-linha-de-comando.md#só-um-pedaço---crop-e---layers);
 - ponha a transparência na `layer`, e não em cada traço (muda um pouco onde os traços se cruzam);
 - confira com uma imagem menor (`-s 0.4`), e exporte a grande só no fim;
 - se a página não abre mais o desenho, veja [um desenho pesado](23-editor.md#um-desenho-pesado).

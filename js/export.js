@@ -58,7 +58,7 @@
   const posed = (model, animName, frame, o) => { const p = S.makePose(model, animName, frame); return o && o.expr ? S.exprPose(model, p, { from: o.expr, to: o.expr, u: 1 }) : p; };
   function imageCanvas(model, animName, frame, o) {
     const rect = o.rect || (o.trim ? contentRect(model, [animName || null], o.margin) : fullRect(model));
-    return S.renderImage(model, posed(model, animName, frame, o), { scale: o.scale, rect, transparent: o.format !== 'jpg' && o.transparent, guides: o.guides, joints: o.joints, refs: o.refs });
+    return S.renderImage(model, posed(model, animName, frame, o), { scale: o.scale, rect, transparent: o.format !== 'jpg' && o.transparent, guides: o.guides, joints: o.joints, refs: o.refs, part: o.part, filter: o.filter, profile: o.profile });
   }
 
   // A diferença entre duas imagens do mesmo tamanho (os pontos RGBA de a e de b, w × h): os pontos que mudaram mais que

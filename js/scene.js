@@ -1976,18 +1976,20 @@
   // tamanho da tela de origem (uns 2 ms para 1920×1080), mesmo quando o desenho nela é pequeno.
   // A tela de rascunho só da caixa b (em pixels da tela parent; null = a tela inteira), presa à grade dela: devolve
   // { canvas, ctx, x, y, w, h }, com o ponto (x, y) da tela no canto do rascunho; null quando a caixa fica fora da tela.
-  function scratchBox(name, b, parent) {
-    const a = boxArea(b, parent.width, parent.height);
+  // lim: até onde o rascunho pode ir (num pedaço da imagem, um pouco além da tela: ver WIN)
+  function scratchBox(name, b, parent, lim) {
+    const a = boxArea(b, parent.width, parent.height, lim);
     if (!a) return null;
     const T = Object.assign(scratch(name, a.w, a.h), a);
     placeCanvas(T.canvas, parent, a.x, a.y);
     return T;
   }
   // a caixa b (null = a tela inteira) em pixels inteiros, cortada na tela W×H; null quando fica fora dela
-  function boxArea(b, W, H) {
-    if (!b) return { x: 0, y: 0, w: W, h: H };
-    const x = Math.max(0, Math.floor(b.x)), y = Math.max(0, Math.floor(b.y));
-    const w = Math.min(W, Math.ceil(b.x + b.w)) - x, h = Math.min(H, Math.ceil(b.y + b.h)) - y;
+  function boxArea(b, W, H, lim) {
+    const l = lim || { x0: 0, y0: 0, x1: W, y1: H };
+    if (!b) return { x: l.x0, y: l.y0, w: l.x1 - l.x0, h: l.y1 - l.y0 };
+    const x = Math.max(l.x0, Math.floor(b.x)), y = Math.max(l.y0, Math.floor(b.y));
+    const w = Math.min(l.x1, Math.ceil(b.x + b.w)) - x, h = Math.min(l.y1, Math.ceil(b.y + b.h)) - y;
     return w > 0 && h > 0 ? { x, y, w, h } : null;
   }
   // Onde cada tela de rascunho fica no quadro (o canto dela em x, y; o quadro tem W×H). Os mapas de luz são
@@ -3252,6 +3254,11 @@
       if (lighting && opts.glows !== false) drawLightGlows(ctx, lighting);
       return;
     }
+    // opts.profile (--profile): o tempo de cada camada, em ms; ler um ponto da tela espera a pintura acabar
+    const prof = opts.profile;
+    let last = 0;
+    const tick = (layer) => { ctx.getImageData(0, 0, 1, 1); const t = performance.now(); if (layer) prof.set(layer, (prof.get(layer) || 0) + t - last); last = t; };
+    if (prof) tick(null);
     for (const layer of orderLayers(model, pose)) {
       // com opts.layers, quem chama já decidiu o que aparece (no filme, only= também aceita shots)
       if (opts.layers ? !opts.layers.has(layer) : !layerVisible(layer, pose, opts)) continue;
@@ -3269,6 +3276,7 @@
       const trail = !tex && !!layer.trail && !!pose.anim;
       if (fx || trail || layer.terrainCut || (!tex && whole(layer, alpha))) drawFxLayer(ctx, R, layer, items, alpha, lit, fx || {}, null, !fx && !trail);
       else drawLayer(ctx, R, layer, items, alpha, lit, pose, false);
+      if (prof) tick(layer);
     }
     if (lighting && opts.glows !== false) drawLightGlows(ctx, lighting);
   }
@@ -3362,13 +3370,21 @@
   const whole = (layer, alpha) => alpha < 1 || layer.blend !== 'source-over';
   // Camada com efeitos: desenhada à parte e aplicada de uma vez (sombra, brilho, cor, desfoque, rastro).
   // iso: só pela transparência ou pela mistura (whole): a luz das formas não vaza na borda (ISO, ver drawItem0)
+  // até onde os efeitos da camada espalham o desenho dela, nas unidades do desenho: o desfoque (blur(r): desvio r) e as
+  // sombras do canvas (shadowBlur b: desvio b/2) vão até uns 3 desvios
+  const fxSpread = (fx) => Math.max(fx.blur > 0 ? 3 * fx.blur : 0, fx.glow > 0 ? 1.5 * fx.glow : 0, fx.shadow ? Math.max(Math.abs(fx.shadow.dx), Math.abs(fx.shadow.dy)) + 1.5 * fx.shadow.b : 0);
+  // a tela é só um pedaço da imagem (renderImage com part): { canvas, x, y, W, H }, como o win dele
+  let WIN = null;
   function drawFxLayer(ctx, R, layer, items, alpha, lit, fx, body, iso) {
     const { model, pose } = R;
     const W = ctx.canvas.width, H = ctx.canvas.height, m = matOf(ctx), s = scaleOf(m);
     // a camada numa tela do tamanho do desenho dela (scratchBox); o rastro desenha outras poses, e o body
     // (a virada, a metamorfose) outras partes: aí a tela inteira
     const trail = !!(layer.trail && pose.anim && !body);
-    const T = scratchBox('fx', !trail && !body ? paintBox(model, pose, items, m) : null, ctx.canvas);
+    // num pedaço da imagem (WIN), o que está fora da tela, mas perto, ainda borra e faz sombra dentro dela
+    const spread = Math.ceil(fxSpread(fx) * s) + 2, P = WIN && WIN.canvas === ctx.canvas ? WIN : null;
+    const lim = P && { x0: Math.max(-P.x, -spread), y0: Math.max(-P.y, -spread), x1: Math.min(P.W - P.x, W + spread), y1: Math.min(P.H - P.y, H + spread) };
+    const T = scratchBox('fx', !trail && !body ? paintBox(model, pose, items, m) : null, ctx.canvas, lim);
     if (!T) return;
     if (trail) {
       for (let k = layer.trail.n; k >= 1; k--) {
@@ -3410,7 +3426,14 @@
     ctx.save();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.globalCompositeOperation = layer.blend;
-    const big = W + H + 100;
+    // o canvas aplica o desfoque e a sombra na tela inteira, mesmo com um desenho pequeno (uns 18 ms por camada em
+    // 1200×2140): o recorte na caixa do que aparece faz a conta só ali
+    if (fx.shadow || fx.glow > 0 || filt) {
+      const x0 = Math.max(0, T.x - spread), y0 = Math.max(0, T.y - spread), x1 = Math.min(W, T.x + T.w + spread), y1 = Math.min(H, T.y + T.h + spread);
+      if (x1 <= x0 || y1 <= y0) { ctx.restore(); return; }
+      if ((x1 - x0) * (y1 - y0) < W * H) { ctx.beginPath(); ctx.rect(x0, y0, x1 - x0, y1 - y0); ctx.clip(); }
+    }
+    const big = W + H + 100 + 2 * spread;
     // só a sombra/brilho: a imagem vai para fora da tela e o deslocamento traz a sombra de volta
     if (fx.shadow) {
       ctx.shadowColor = fx.shadow.c;
@@ -4090,16 +4113,19 @@
   function postFx(cv, model, seed, o) {
     o = o || {};
     const f = model.finish;
-    if (o.base !== false && hasBase(f)) baseFx(cv, model, seed, !!o.film);
+    if (o.base !== false && hasBase(f)) baseFx(cv, model, seed, !!o.film, o.win);
     if (o.screen !== false && hasScreen(model)) screenFx(cv, f, seed || 0);
   }
-  function baseFx(cv, model, seed, film) {
-    const f = model.finish, W = cv.width, H = cv.height, x = cv.getContext('2d');
+  // o raio do bloom numa imagem de W×H
+  const bloomR = (W, H) => Math.max(2, Math.round(Math.max(W, H) * 0.025));
+  // win: cv é só um pedaço da imagem, com o canto em (x, y) dela, que tem W×H (renderImage com part)
+  function baseFx(cv, model, seed, film, win) {
+    const f = model.finish, W = cv.width, H = cv.height, x = cv.getContext('2d'), I = win || { x: 0, y: 0, W, H };
     x.save();
     x.setTransform(1, 0, 0, 1, 0, 0);
     x.globalAlpha = 1;
     if (f.bloom > 0 && canFilter()) {
-      const r = Math.max(2, Math.round(Math.max(W, H) * 0.025));
+      const r = bloomR(I.W, I.H);
       // q: quanto a cópia é menor (o desfoque largo apaga os detalhes que ela perde)
       const q = film ? (r >= 24 ? 4 : r >= 12 ? 2 : 1) : 1;
       const w = Math.ceil(W / q), h = Math.ceil(H / q);
@@ -4115,7 +4141,7 @@
       }
     }
     if (f.vignette > 0) {
-      const g = x.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.3, W / 2, H / 2, Math.hypot(W, H) / 2);
+      const cx = I.W / 2 - I.x, cy = I.H / 2 - I.y, g = x.createRadialGradient(cx, cy, Math.min(I.W, I.H) * 0.3, cx, cy, Math.hypot(I.W, I.H) / 2);
       g.addColorStop(0, 'rgba(0,0,0,0)');
       g.addColorStop(1, `rgba(0,0,0,${Math.min(1, f.vignette)})`);
       x.globalAlpha = 1;
@@ -4126,7 +4152,9 @@
     if (f.grain > 0) {
       const N = scratch('grain', W, H);
       N.ctx.fillStyle = N.ctx.createPattern(noiseTile(seed || 0), 'repeat');
-      N.ctx.fillRect(0, 0, W, H);
+      N.ctx.setTransform(1, 0, 0, 1, -I.x, -I.y);
+      N.ctx.fillRect(I.x, I.y, W, H);
+      N.ctx.setTransform(1, 0, 0, 1, 0, 0);
       N.ctx.globalCompositeOperation = 'destination-in';
       N.ctx.drawImage(cv, 0, 0);
       x.globalCompositeOperation = 'overlay';
@@ -4368,28 +4396,69 @@
     ctx.restore();
   }
 
+  // Um pedaço da imagem (opts.part = { x, y, w, h }, nas unidades do desenho): os mesmos pontos da imagem inteira, mas
+  // pintando só ali perto (o --crop, o editor com zoom). A folga em volta é a dos desfoques, das sombras e do brilho.
+  // A imagem devolvida traz .part = { x, y, W, H }: o canto dela na imagem inteira, que tem W×H pontos.
+  // partPad: a folga em pontos, ou null quando o desenho depende da imagem inteira (os estilos de arte, o pixel=, os
+  // efeitos de tela, a posterização, a sombra projetada, a virada): aí ela é pintada inteira e recortada depois.
+  function partPad(model, pose, scale, IW, IH) {
+    const f = model.finish;
+    if ((model.art && W.art) || f.pixel > 1 || f.posterize || hasScreen(model) || pose.turn || !canFilter()) return null;
+    const lit = !!sceneLights(model, pose);
+    let pad = 4;
+    for (const layer of model.layers) {
+      if (layer.cast || layer.trail) return null;
+      let p = 0;
+      for (const it of layer.items) if (it.el.emit) p = Math.max(p, 24 * (it.el.emit.s || 1));
+      // sem luzes, o drawFxLayer cuida da folga de cada camada; o mapa de luz só vai até a borda da tela
+      const fx = lit && layerFx(layer, pose.lprops.get(layer.name) || NOPROPS);
+      if (fx) p += fxSpread(fx);
+      pad = Math.max(pad, p * scale + 4);
+    }
+    return Math.ceil(pad + (f.bloom > 0 ? 3 * bloomR(IW, IH) : 0));
+  }
+  function renderPart(model, pose, opts) {
+    const scale = opts.scale || 1, R = opts.rect || { x: 0, y: 0, w: model.canvas.w, h: model.canvas.h }, q = opts.part;
+    const FW = Math.max(1, Math.round(R.w * scale)), FH = Math.max(1, Math.round(R.h * scale));
+    const cut = (v, a, b) => Math.min(b, Math.max(a, v));
+    // o pedaço, em pontos inteiros da imagem
+    const x0 = cut(Math.floor((q.x - R.x) * scale + 1e-6), 0, FW - 1), y0 = cut(Math.floor((q.y - R.y) * scale + 1e-6), 0, FH - 1);
+    const x1 = cut(Math.ceil((q.x + q.w - R.x) * scale - 1e-6), x0 + 1, FW), y1 = cut(Math.ceil((q.y + q.h - R.y) * scale - 1e-6), y0 + 1, FH);
+    const pad = opts.art === false && model.art ? partPad(Object.assign({}, model, { art: null }), pose, scale, FW, FH) : partPad(model, pose, scale, FW, FH);
+    const win = pad === null ? null : { x: Math.max(0, x0 - pad), y: Math.max(0, y0 - pad), W: FW, H: FH };
+    if (win) { win.w = Math.min(FW, x1 + pad) - win.x; win.h = Math.min(FH, y1 + pad) - win.y; }
+    const img = renderImage(model, pose, Object.assign({}, opts, { part: null, win }));
+    const out = document.createElement('canvas');
+    out.width = x1 - x0;
+    out.height = y1 - y0;
+    out.getContext('2d').drawImage(img, (win ? win.x : 0) - x0, (win ? win.y : 0) - y0);
+    out.part = { x: x0, y: y0, W: FW, H: FH };
+    return out;
+  }
   function renderImage(model, pose, opts) {
     opts = opts || {};
+    if (opts.part) return renderPart(model, pose, opts);
+    const win = opts.win || null;
     const joints = opts.joints && model.bones.size;
     const scale = opts.scale || 1;
     const rect = opts.rect || { x: 0, y: 0, w: model.canvas.w, h: model.canvas.h };
-    const W2 = Math.max(1, Math.round(rect.w * scale)), H2 = Math.max(1, Math.round(rect.h * scale));
+    const W2 = win ? win.w : Math.max(1, Math.round(rect.w * scale)), H2 = win ? win.h : Math.max(1, Math.round(rect.h * scale));
     const out = document.createElement('canvas');
     out.width = W2;
     out.height = H2;
     const octx = out.getContext('2d');
     const px = model.finish.pixel || 1;
     const draw = (ctx, s) => {
-      ctx.setTransform(s, 0, 0, s, -rect.x * s, -rect.y * s);
+      ctx.setTransform(s, 0, 0, s, -rect.x * s - (win ? win.x : 0), -rect.y * s - (win ? win.y : 0));
       if (opts.transparent) {
         if (opts.refs) drawRefs(ctx, model, pose, opts.refs, false);
-        drawScene(ctx, model, pose, { background: false, guides: opts.guides, filter: opts.filter });
+        drawScene(ctx, model, pose, { background: false, guides: opts.guides, filter: opts.filter, profile: opts.profile });
       } else {
         ctx.fillStyle = '#ffffff';
         if (!model.canvas.bg && !opts.matte) ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
         fillBg(ctx, model, pose, rect, opts.matte);
         if (opts.refs) drawRefs(ctx, model, pose, opts.refs, false);
-        drawScene(ctx, model, pose, { background: false, guides: opts.guides, filter: opts.filter });
+        drawScene(ctx, model, pose, { background: false, guides: opts.guides, filter: opts.filter, profile: opts.profile });
       }
       if (opts.refs) drawRefs(ctx, model, pose, opts.refs, true);
       if (joints) drawJoints(ctx, model, pose, s);
@@ -4405,7 +4474,7 @@
           x.setTransform(m[0], m[1], m[2], m[3], m[4], m[5]);
           const refs = pass && pass.tex ? null : opts.refs;
           if (refs) drawRefs(x, model, pose, refs, false);
-          drawScene(x, model, pose, { background: false, guides: opts.guides, filter: opts.filter, pass });
+          drawScene(x, model, pose, { background: false, guides: opts.guides, filter: opts.filter, pass, profile: opts.profile });
           if (refs) drawRefs(x, model, pose, refs, true);
         },
         bg: opts.transparent ? null : (x, m) => {
@@ -4437,8 +4506,9 @@
       octx.drawImage(small, 0, 0, W2, H2);
       if (!opts.noPost) postFx(out, model, pose.frame, { base: false, screen: opts.screen });
     } else {
-      draw(octx, scale);
-      if (!opts.noPost) postFx(out, model, pose.frame, { screen: opts.screen });
+      WIN = win && Object.assign({ canvas: out }, win);
+      try { draw(octx, scale); } finally { WIN = null; }
+      if (!opts.noPost) postFx(out, model, pose.frame, { screen: opts.screen, win });
     }
     return out;
   }

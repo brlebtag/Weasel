@@ -326,6 +326,48 @@ Repare:
 |---|---|---|---|
 | `--grid` | a régua do arquivo por cima da imagem, com os números em cima e à esquerda | `--grid=passo`: uma linha a cada tantas unidades do arquivo | 10; na pixel art, o bloco |
 
+### Só um pedaço: `--crop` e `--layers`
+
+Para olhar um rosto de perto, não é preciso pintar o corpo inteiro. `--crop x,y,largura,altura` pinta só aquela caixa, nas unidades do desenho (as mesmas do `--grid`):
+
+```
+node cli/weasel.js retrato.weasel --crop 420,150,330,330 -s 4 -o rosto.png
+```
+
+`--layers` mostra só as formas de algumas camadas:
+
+```
+node cli/weasel.js retrato.weasel --layers rosto,olhos -t -o rosto.png
+```
+
+- O `-s` vale como sempre: com `-s 4`, uma caixa de 330 sai com 1320 pontos.
+- O pedaço sai igual ao da imagem inteira, com o desfoque, a sombra e o brilho do que está em volta. Só a borda das formas pode mudar um pouquinho no tom.
+- Um desenho com estilo (`art`), `finish pixel=`, efeito de tela (`vhs=`, `crt=`…), sombra projetada (`cast`) ou rastro (`trail`) é pintado inteiro e recortado depois: sai certo, mas não mais rápido.
+- Com `-t`, o `--layers` sai sem o fundo.
+
+| Opção | O que faz | Valores | Padrão |
+|---|---|---|---|
+| `--crop` | só um pedaço do desenho | `x,y,largura,altura`, nas unidades do desenho | o desenho inteiro |
+| `--layers` | só as formas dessas camadas | nomes de camadas, com vírgula | todas |
+
+### O que demora: `--profile`
+
+`--profile` pinta um quadro e diz o tempo de cada camada, da mais demorada para a mais leve:
+
+```
+node cli/weasel.js retrato.weasel --profile
+```
+
+```
+pintura: 2,6 s, em 582 camadas (escala 1)
+   136 ms   5%  parede     1 forma (blur=)
+    64 ms   2%  cab_fios5  1900 formas (shadow=, 1900 com taper=)
+```
+
+- Entre parênteses está o que costuma pesar: `blur=`, `shadow=`, `blend=`, `clip=` e os traços com `taper=`.
+- A imagem só é gravada com `-o`. Os tempos mudam de um computador para outro, e um pouco de uma vez para outra.
+- Vale também com `-s`, `--crop`, `--layers` e `-a … --frame`.
+
 ### O que mudou: `--diff`
 
 Você mexeu num detalhe e quer saber se só ele mudou. Guarde uma cópia do arquivo antes de mexer (ou a imagem dele) e compare depois:
@@ -1165,6 +1207,7 @@ Algumas opções só fazem sentido com um formato ou com um tipo de arquivo. For
 | `--joints` | PNG, JPG, WebP, GIF e vídeo de um desenho, e o `--contact` | erro: `--joints sai em png, jpg, webp, gif ou vídeo`; num filme: `--joints vale para desenhos (num filme, confira o ator no arquivo dele)` |
 | `--contact` | PNG e JPG de um desenho com animações, ou de um filme | erro: `--contact sai em png ou jpg`; num desenho sem animação, erro, e com variantes ele sugere o `--vary variant=all` (as variantes paradas lado a lado); junto com `--trajectory`: `use --contact ou --trajectory, não os dois`; com `--frames`: `use --contact ou --frames, não os dois` |
 | `--compare` | PNG e JPG de um desenho com camadas `view=`, sem `-a` | erro: `--compare sai em png ou jpg`; junto com `--contact` ou `--trajectory`: `use --compare sozinho (sem --contact nem --trajectory)`; com `-a`: `--compare compara as vistas paradas, sem -a` |
+| `--crop`, `--layers`, `--profile` | PNG e JPG de um desenho (também com `--frames`, menos o `--profile`, que mede um quadro) | erro: `--crop sai em png ou jpg`; num filme, com `--contact`, `--compare`, `--trajectory`, `--diff`, `--sizes` ou `--vary`, erro; `--crop` com `--trim`: `use --crop ou --trim, um dos dois` |
 | `--grid` | PNG e JPG de um desenho (também com `--frames`) | erro: `--grid sai em png ou jpg`; com `--contact`, `--compare` ou `--trajectory`: `use --grid na imagem de um quadro (sem --contact, --compare nem --trajectory)`; com `--vary`, erro; num filme: `--grid vale para desenhos (num filme, confira o ator no arquivo dele)` |
 | `--diff` | desenhos; a imagem da diferença sai em PNG ou JPG; com `--frames`, contra um `.weasel` ou um `.gif` | noutro formato, erro: `--diff grava a diferença em png ou jpg`; com `--contact`, `--compare`, `--trajectory` ou `--vary`, erro; com `--variant all` ou `--expr all`: `--diff compara uma imagem de cada vez: --variant nome e --expr nome`; um `.gif` sem `--frames`, `--frame` com `--frames` e uma imagem com `--frames`, erro; num filme, erro. Duas folhas: com `--variant`, `--expr`, `-a`, `--frame` ou `--frames`, erro; tamanhos diferentes com um JSON só, erro |
 | `--at` | desenhos (com `-a`, `--frame`, `--variant` e `--expr`) | num filme, erro: `--at vale para desenhos; num filme, confira o ator no arquivo dele`; com `--variant all` ou `--expr all`, erro |
@@ -1204,6 +1247,7 @@ Algumas opções só fazem sentido com um formato ou com um tipo de arquivo. For
 - `-a` escolhe a animação, `-s` a escala, `-t` o fundo transparente e `--trim` o recorte.
 - Vídeo precisa do ffmpeg; num filme, `--shot`, `--from` e `--to` escolhem o pedaço.
 - `--check` e `--info` conferem sem salvar, e `--watch` salva de novo a cada mudança.
+- `--crop x,y,l,a` pinta só um pedaço, `--layers` só algumas camadas, e `--profile` diz qual camada demora.
 - `--at x,y` diz quais formas pintam um ponto, com o arquivo e a linha de cada uma, `--grid` põe a régua do arquivo na imagem, e `--diff antes.weasel` mostra o que mudou e onde (com `--frames`, em cada quadro da animação).
 - `--bg` troca o fundo, `--art` o estilo e `--expr` a expressão, sem mexer no arquivo; `--set` troca um `let`, e `--vary` faz uma folha de opções.
 - `weasel build pasta` exporta um pacote de peças (`src/` → `assets/`), com as linhas `export`, o relatório e a folha.

@@ -99,6 +99,12 @@ Saída:
                           terrenos pintados; grava cena_foto.png (ou blocos_foto.png) ao lado
       --godot <caminho>   onde está o Godot 4 (o executável ou a pasta dele; ou a variável
                           WEASEL_GODOT); sem ele, o --godot-check diz como rodar o script no projeto
+      --crop <x,y,l,a>    png/jpg: só um pedaço do desenho (o canto, a largura e a altura, nas
+                          unidades do desenho). Pinta só ali, então um desenho pesado ampliado sai
+                          rápido: --crop 400,120,300,260 -s 4
+      --layers <a,b,…>    png/jpg: só as formas dessas camadas (com -t, sem o fundo)
+      --profile           o tempo de pintura de cada camada, da mais demorada para a mais leve; a
+                          imagem só é gravada com -o
       --grid[=passo]      png/jpg: a régua por cima do desenho, uma linha a cada 10 unidades do arquivo
                           (na pixel art, a cada bloco), mais forte a cada 5, com os números em cima e
                           à esquerda, fora do desenho (as coordenadas do --at)
@@ -288,7 +294,7 @@ function parseArgs(argv) {
     layout: 'grid', cols: 0, padding: 2, speed: 1, dither: false, guides: false, joints: false, watch: false, check: false, info: false, force: false, quiet: false,
     simplify: null, move: null, overlay: false, godotCheck: false, foto: false, godot: null, key: null, colors: null, tol: null, blur: null, noBg: null, outScale: null, prefix: null, bone: null, bones: null, time: null, shot: null, shots: false, from: null, to: null, jobs: null, crf: null, small: false, ffmpeg: null, minLength: null, sticker: false,
     normal: null, mirror: true, audio: true, subs: 'srt', burnSubs: false, lang: null, edl: false, fcpxml: false, ext: 'mp4',
-    bg: null, art: null, expr: null, sheet: true, sets: null, sizes: null, vary: [], at: null, grid: null, diff: null,
+    bg: null, art: null, expr: null, sheet: true, sets: null, sizes: null, vary: [], at: null, grid: null, diff: null, crop: null, layers: null, profile: false,
   };
   const num = (name, v, min, max) => {
     const n = Number(v);
@@ -448,6 +454,14 @@ function parseArgs(argv) {
         break;
       }
       case '--diff': o.diff = val(); break;
+      case '--crop': {
+        const v = val().split(',').map(Number);
+        if (v.length !== 4 || v.some((n) => !Number.isFinite(n)) || !(v[2] > 0 && v[3] > 0)) usage('use --crop x,y,largura,altura, nas unidades do desenho (ex.: --crop 400,120,300,260)');
+        o.crop = { x: v[0], y: v[1], w: v[2], h: v[3] };
+        break;
+      }
+      case '--layers': o.layers = val().split(',').map((s) => s.trim()).filter(Boolean); if (!o.layers.length) usage('use --layers camada1,camada2'); break;
+      case '--profile': o.profile = true; break;
       case '--grid': o.grid = inline !== undefined ? num('--grid', inline, 0.01, 100000) : true; break;
       case '--check': o.check = true; break;
       case '--info': o.info = true; break;
@@ -931,13 +945,22 @@ async function exportModel(model, o, format, base, sfx) {
     // 10, ou o bloco da pixel art
     const gridStep = o.grid === null ? null : o.grid !== true ? o.grid : model.art && model.art.style === 'pixel' ? model.art.size : 10;
     let gridSaid = false;
+    // --crop: só um pedaço; --layers: só as formas dessas camadas
+    opts.part = o.crop || undefined;
+    if (o.layers) { const on = new Set(o.layers.map((n) => model.layerMap.get(n))); opts.filter = (el) => on.has(el.layer); }
+    if (o.profile) {
+      if (a && o.frame >= a.frames) usage(`--frame ${o.frame} não existe em "${anim}" (quadros 0 a ${a.frames - 1})`);
+      profileReport(model, anim, o, opts);
+      if (!o.out) return;
+    }
     const one = (f) => {
       if (format === 'svg') { const s = X.svgText(model, anim, f, opts); return { buf: Buffer.from(s), what: 'SVG' }; }
       if (format === 'txt') { const t = X.imageCanvas(model, anim, f, opts).artText; const ls = t.split('\n').length - 1; return { buf: Buffer.from(t), what: `${ls} linhas de letras` }; }
       if (gridStep && !opts.rect) opts.rect = o.trim ? X.contentRect(model, [anim || null], o.margin) : { x: 0, y: 0, w: model.canvas.w, h: model.canvas.h };
       let cv = X.imageCanvas(model, anim, f, opts);
       if (gridStep) {
-        const g = X.gridCanvas(cv, opts.rect, gridStep);
+        const q = cv.part, s = o.scale, R = opts.rect;
+        const g = X.gridCanvas(cv, q ? { x: R.x + q.x / s, y: R.y + q.y / s, w: cv.width / s, h: cv.height / s } : R, gridStep);
         cv = g.canvas;
         if (g.step !== gridStep && !gridSaid && !o.quiet) console.error(paint('33', 'aviso') + `: --grid: com uma linha a cada ${gridStep}, as linhas ficariam a menos de 4 pixels uma da outra (escala ${o.scale}); a régua tem uma a cada ${g.step}`);
         gridSaid = true;
@@ -1202,6 +1225,7 @@ async function run(o) {
   }
   if (o.variant && o.variant !== 'all' && missingVariant(model, o.variant) !== null) usage(`variante "${missingVariant(model, o.variant)}" não existe${model.variants.length ? ` (tem: ${model.variants.join(', ')})` : ''}`);
   if (o.sizes && o.vary.length) usage('use --sizes ou --vary, um de cada vez');
+  if ((o.sizes || o.vary.length) && (o.crop || o.layers || o.profile)) usage(`use ${o.crop ? '--crop' : o.layers ? '--layers' : '--profile'} sem ${o.sizes ? '--sizes' : '--vary'}`);
   if (o.sizes) { sizesSheet(o, model, source); return { code: 0, watched }; }
   if (o.vary.length) { await varySheet(o, model, parse, source); return { code: 0, watched }; }
 
@@ -1215,6 +1239,16 @@ async function run(o) {
     if (model.film) usage('--grid vale para desenhos (num filme, confira o ator no arquivo dele)');
     if (format !== 'png' && format !== 'jpg') usage('--grid sai em png ou jpg');
     if (o.contact || o.compare || o.trajectory) usage('use --grid na imagem de um quadro (sem --contact, --compare nem --trajectory)');
+  }
+  if (o.crop || o.layers || o.profile) {
+    const flag = o.crop ? '--crop' : o.layers ? '--layers' : '--profile';
+    if (model.film) usage(`${flag} vale para desenhos (num filme, confira o ator no arquivo dele)`);
+    if (format !== 'png' && format !== 'jpg') usage(`${flag} sai em png ou jpg`);
+    if (o.contact || o.compare || o.trajectory || o.overlay || o.diff !== null) usage(`use ${flag} na imagem de um quadro (sem --contact, --compare, --trajectory, --overlay nem --diff)`);
+    if (o.crop && o.trim) usage('use --crop ou --trim, um dos dois');
+    const { crop: q } = o, c = model.canvas;
+    if (q && (q.x >= c.w || q.y >= c.h || q.x + q.w <= 0 || q.y + q.h <= 0)) usage(`o --crop fica fora do desenho, que vai de 0,0 a ${c.w},${c.h}`);
+    for (const n of o.layers || []) if (!model.layerMap.has(n)) usage(`--layers: não há camada com o nome "${n}" (tem: ${[...model.layerMap.keys()].slice(0, 20).join(', ')}${model.layerMap.size > 20 ? '…' : ''})`);
   }
   if (o.diff !== null) {
     await diffReport(model, o, format, source);
@@ -1256,6 +1290,32 @@ async function run(o) {
   return { code: 0, watched };
 }
 
+
+// --profile: o tempo de cada camada na pintura de um quadro, da mais demorada para a mais leve
+function profileReport(model, anim, o, opts) {
+  const times = new Map(), t0 = performance.now();
+  X.imageCanvas(model, anim, o.frame, Object.assign({}, opts, { profile: times })).getContext('2d').getImageData(0, 0, 1, 1);
+  const total = performance.now() - t0, sum = [...times.values()].reduce((a, b) => a + b, 0);
+  const secs = (ms) => (ms >= 1000 ? `${(ms / 1000).toFixed(1)} s`.replace('.', ',') : `${Math.round(ms)} ms`);
+  const list = [...times].sort((a, b) => b[1] - a[1]), top = list.slice(0, 15), rest = list.slice(15);
+  const forms = (l) => { const n = new Set(l.items.map((it) => it.el)).size; return `${n} forma${n === 1 ? '' : 's'}`; };
+  const why = (l) => {
+    const f = l.fx || {}, w = [];
+    if (l.clip) w.push('clip=');
+    if (l.cut) w.push('cut=');
+    for (const k of ['blur', 'glow', 'shadow', 'tint']) if (f[k]) w.push(`${k}=`);
+    if (l.blend !== 'source-over') w.push('blend=');
+    if (l.opacity < 1) w.push('opacity=');
+    const v = l.items.filter((it) => it.el.taper && (it.el.taper[0] > 0 || it.el.taper[1] > 0)).length;
+    if (v) w.push(`${v} com taper=`);
+    return w.length ? ` (${w.join(', ')})` : '';
+  };
+  console.log(`pintura: ${secs(total)}, em ${times.size} camada${times.size === 1 ? '' : 's'} (escala ${o.scale}${o.crop ? ', só o pedaço do --crop' : ''})`);
+  const wide = Math.max(4, ...top.map(([l]) => l.name.length));
+  for (const [l, ms] of top) console.log(`  ${secs(ms).padStart(7)} ${String(Math.round((ms / total) * 100)).padStart(3)}%  ${l.name.padEnd(wide)}  ${forms(l)}${why(l)}`);
+  if (rest.length) { const ms = rest.reduce((a, r) => a + r[1], 0); console.log(`  ${secs(ms).padStart(7)} ${String(Math.round((ms / total) * 100)).padStart(3)}%  as outras ${rest.length}`); }
+  console.log(`  ${secs(Math.max(0, total - sum)).padStart(7)} ${String(Math.round((Math.max(0, total - sum) / total) * 100)).padStart(3)}%  o fundo e o acabamento`);
+}
 
 // --diff: o desenho (com as opções do comando) contra outra versão: outro .weasel, desenhado com as mesmas opções, ou
 // uma imagem que já existe. Diz quantos pontos mudaram e a caixa onde estão, nas coordenadas do arquivo; com -o, grava a

@@ -1383,6 +1383,42 @@ async function atCase() {
 
 // --grid (1.88.0): a régua por cima da imagem (o passo padrão, o do bloco da pixel art, o --trim e o passo que cresce)
 // e as mensagens de erro.
+// Só um pedaço, só algumas camadas e o tempo de cada uma (1.154.0; docs/planos/pintura-realista.md): o --crop dá os
+// mesmos pontos da imagem inteira, com o desfoque, a sombra, o brilho, a vinheta e o grão do que está em volta.
+async function cropCase() {
+  console.log(paint('1', '_pedaco'));
+  fs.mkdirSync(OUT, { recursive: true });
+  const env = Object.assign({}, process.env, { NO_COLOR: '1' }), file = path.join(OUT, '_pedaco.weasel'), lines = [];
+  fs.writeFileSync(file, 'canvas 400 300 bg=#446688\nfinish bloom=0.4 vignette=0.6 grain=0.3\nlayer fundo blur=6 shadow=#000000,10,12,14\nrect r 120,90 90,70 c=#ffcc66\nlayer longe blur=30 blend=multiply\nellipse e 20,20 60 c=#aa3333\nlayer frente\nrect s 60,180 260,40 c=#ffffff\nstroke t w=8 c=#222222 taper=1,1 opacity=0.5 : 90,70 160,120 230,90\n');
+  const m = W.lang.parse(fs.readFileSync(file, 'utf8'), {}), pose = W.scene.makePose(m, null, 0);
+  const full = W.scene.renderImage(m, pose, { scale: 2 });
+  for (const part of [{ x: 100, y: 70, w: 80, h: 60 }, { x: -20, y: -20, w: 100, h: 100 }, { x: 300.3, y: 200.7, w: 500, h: 500 }]) {
+    const c = W.scene.renderImage(m, pose, { scale: 2, part }), p = c.part;
+    const a = full.getContext('2d').getImageData(p.x, p.y, c.width, c.height).data, b = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+    let worst = 0;
+    for (let i = 0; i < a.length; i++) worst = Math.max(worst, Math.abs(a[i] - b[i]));
+    lines.push(`pedaço ${part.x},${part.y},${part.w},${part.h}: ${c.width}×${c.height} em ${p.x},${p.y}; ${worst <= 2 ? 'igual ao da imagem inteira' : `diferente (até ${worst})`}`);
+  }
+  const say = (r) => (r.stdout + r.stderr).split(/\r?\n/).filter((l) => l && !/^Use "weasel/.test(l)).map((l) => l.replace(/^salvo \S+\s+/, 'salvo ').replace(/ · \d+(\.\d+)? (KB|MB)$/, ''));
+  for (const [name, args] of [['pedaco.png', ['--crop', '100,70,80,60', '-s', '2', '--grid']], ['camadas.png', ['--layers', 'frente,longe', '-t']]]) {
+    const out = path.join(OUT, `_pedaco_${name}`), r = spawnSync(process.execPath, [CLI, file, ...args, '-o', out], { encoding: 'utf8', env });
+    lines.push(`${args.join(' ')}: saída ${r.status}`, ...say(r));
+    if (r.status) { record(false, `_pedaco/${name}`, r.stderr.trim()); continue; }
+    const img = await loadImage(fs.readFileSync(out)), c = createCanvas(img.width, img.height);
+    c.getContext('2d').drawImage(img, 0, 0);
+    await check('_pedaco', name, 'png', c);
+  }
+  // os tempos mudam a cada vez: ficam só os nomes, em ordem alfabética
+  const prof = spawnSync(process.execPath, [CLI, file, '--profile'], { encoding: 'utf8', env });
+  lines.push(`--profile: saída ${prof.status}`, ...say(prof).map((l) => l.replace(/\d+(,\d)? m?s\b/, '…').replace(/ +\d+%/, '').replace(/ +/g, ' ')).sort());
+  const x = path.join(OUT, '_x.png');
+  for (const args of [['--crop', '1,2,3'], ['--crop', '900,0,10,10', '-o', x], ['--crop', '0,0,9,9', '--trim', '-o', x], ['--layers', 'nada', '-o', x], ['--crop', '0,0,9,9', '-o', path.join(OUT, '_x.svg')], ['--profile', '--sizes', '32'], ['--layers', 'frente', '--contact', '-o', x]]) {
+    const r = spawnSync(process.execPath, [CLI, file, ...args], { encoding: 'utf8', env });
+    lines.push(`${args.map((a) => path.basename(a)).join(' ')}: saída ${r.status}`, ...say(r));
+  }
+  await check('_pedaco', 'pedaco.txt', 'text', lines.join('\n') + '\n');
+}
+
 async function gridCase() {
   console.log(paint('1', '_regua'));
   fs.mkdirSync(OUT, { recursive: true });
@@ -2532,6 +2568,7 @@ async function main() {
   if (!only.length || only.some((o) => '_caminhos'.includes(o))) await pathsCase();
   if (!only.length || only.some((o) => '_avisos'.includes(o))) await warnCase();
   if (!only.length || only.some((o) => '_ponto'.includes(o))) await atCase();
+  if (!only.length || only.some((o) => '_pedaco'.includes(o))) await cropCase();
   if (!only.length || only.some((o) => '_regua'.includes(o))) await gridCase();
   if (!only.length || only.some((o) => '_diferenca'.includes(o))) await diffCase();
   if (!only.length || only.some((o) => '_naoaparece'.includes(o))) await unseenCase();

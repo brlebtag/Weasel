@@ -1,0 +1,27 @@
+pedaço 100,70,80,60: 160×120 em 200,140; igual ao da imagem inteira
+pedaço -20,-20,100,100: 160×160 em 0,0; igual ao da imagem inteira
+pedaço 300.3,200.7,500,500: 200×199 em 600,401; igual ao da imagem inteira
+--crop 100,70,80,60 -s 2 --grid: saída 0
+salvo 189×138
+--layers frente,longe -t: saída 0
+salvo 400×300
+--profile: saída 0
+ … frente 2 formas (1 com taper=)
+ … fundo 1 forma (blur=, shadow=)
+ … longe 1 forma (blur=, blend=)
+ … o fundo e o acabamento
+pintura: …, em 3 camadas (escala 1)
+--crop 1,2,3: saída 2
+weasel: use --crop x,y,largura,altura, nas unidades do desenho (ex.: --crop 400,120,300,260)
+--crop 900,0,10,10 -o _x.png: saída 2
+weasel: o --crop fica fora do desenho, que vai de 0,0 a 400,300
+--crop 0,0,9,9 --trim -o _x.png: saída 2
+weasel: use --crop ou --trim, um dos dois
+--layers nada -o _x.png: saída 2
+weasel: --layers: não há camada com o nome "nada" (tem: fundo, longe, frente)
+--crop 0,0,9,9 -o _x.svg: saída 2
+weasel: --crop sai em png ou jpg
+--profile --sizes 32: saída 2
+weasel: use --profile sem --sizes
+--layers frente --contact -o _x.png: saída 2
+weasel: use --layers na imagem de um quadro (sem --contact, --compare, --trajectory, --overlay nem --diff)
