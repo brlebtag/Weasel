@@ -1,0 +1,2 @@
+erros: 0; traços: 3000
+pintado em menos de 6 s: sim

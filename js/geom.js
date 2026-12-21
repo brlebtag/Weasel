@@ -292,25 +292,10 @@
   }
 
   // Com transparência, os trechos sobrepostos escureceriam: desenha opaco à parte e aplica o alpha uma vez.
-  let scratch = null;
-  // tight (filme): a tela de rascunho só do tamanho do traço, com folga (no canvas da linha de comando, pôr uma tela em
-  // outra custa o tamanho da tela de origem, mesmo quando o desenho nela é pequeno)
-  function drawVar(ctx, p, widths, tight) {
-    if (ctx.globalAlpha >= 0.999) { strokeVar(ctx, p, widths); return; }
-    if (tight) { drawVarTight(ctx, p, widths); return; }
-    const c = ctx.canvas;
-    if (!scratch) scratch = document.createElement('canvas');
-    if (scratch.width !== c.width || scratch.height !== c.height) { scratch.width = c.width; scratch.height = c.height; }
-    const o = scratch.getContext('2d');
-    o.setTransform(1, 0, 0, 1, 0, 0);
-    o.clearRect(0, 0, scratch.width, scratch.height);
-    o.setTransform(ctx.getTransform());
-    o.strokeStyle = ctx.strokeStyle;
-    strokeVar(o, p, widths);
-    ctx.save();
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.drawImage(scratch, 0, 0);
-    ctx.restore();
+  // A tela de rascunho é só do tamanho do traço, com folga: uma tela inteira por traço custava o tamanho da imagem, e um
+  // desenho com milhares de fios de cabelo travava o editor (docs/planos/desenho-pesado-no-editor.md, item 1).
+  function drawVar(ctx, p, widths) {
+    if (ctx.globalAlpha >= 0.999) strokeVar(ctx, p, widths); else drawVarTight(ctx, p, widths);
   }
   let tightScratch = null;
   function drawVarTight(ctx, p, widths) {

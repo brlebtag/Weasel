@@ -1971,7 +1971,7 @@
     x.clearRect(0, 0, w, h);
     return x;
   }
-  // No filme, as telas de rascunho do efeito de uma camada, da sombra projetada e do traço com espessura variável têm o
+  // As telas de rascunho do efeito de uma camada, da sombra projetada e do traço com espessura variável têm o
   // tamanho do que é pintado nelas, e não o do quadro: no canvas da linha de comando, pôr uma tela em outra custa o
   // tamanho da tela de origem (uns 2 ms para 1920×1080), mesmo quando o desenho nela é pequeno.
   // A tela de rascunho só da caixa b (em pixels da tela parent; null = a tela inteira), presa à grade dela: devolve
@@ -1980,7 +1980,7 @@
     const a = boxArea(b, parent.width, parent.height);
     if (!a) return null;
     const T = Object.assign(scratch(name, a.w, a.h), a);
-    if (FILM) placeCanvas(T.canvas, parent, a.x, a.y); else PLACE.delete(T.canvas);
+    placeCanvas(T.canvas, parent, a.x, a.y);
     return T;
   }
   // a caixa b (null = a tela inteira) em pixels inteiros, cortada na tela W×H; null quando fica fora dela
@@ -1990,7 +1990,7 @@
     const w = Math.min(W, Math.ceil(b.x + b.w)) - x, h = Math.min(H, Math.ceil(b.y + b.h)) - y;
     return w > 0 && h > 0 ? { x, y, w, h } : null;
   }
-  // Filme: onde cada tela de rascunho fica no quadro (o canto dela em x, y; o quadro tem W×H). Os mapas de luz são
+  // Onde cada tela de rascunho fica no quadro (o canto dela em x, y; o quadro tem W×H). Os mapas de luz são
   // do quadro inteiro, e uma tela menor lê só o pedaço dela (lightMaps, lightRaster).
   const PLACE = new WeakMap();
   const placeOf = (c) => PLACE.get(c) || { x: 0, y: 0, W: c.width, H: c.height };
@@ -2136,34 +2136,39 @@
     }
   }
   // Mapa de luz (ambiente + luzes) e mapa só das luzes, no tamanho e na transformação da tela de destino.
-  // ox, oy: onde a tela fica no mapa (no filme, uma tela de rascunho menor que o quadro lê o pedaço dela).
+  // ox, oy: onde a tela fica no mapa, que é do quadro inteiro (uma tela de rascunho menor lê o pedaço dela).
   // No filme, aqui só se escolhe o mapa (e); quem vai ler pinta o pedaço que precisa (lightPiece).
   function lightMaps(R, ctx) {
-    const W = ctx.canvas.width, H = ctx.canvas.height, m = matOf(ctx);
-    const P = FILM ? placeOf(ctx.canvas) : null;
-    const key = `${W}x${H}:${m.join(',')}` + (P ? `@${P.x},${P.y}` : '');
-    if (R.maps && R.maps.key === key && (!R.maps.e || R.maps.e.slot.owner === R.maps.e)) return R.maps;
-    if (P) {
-      // filme: os mapas do quadro inteiro ficam guardados pela luz em pixels do quadro, e os atores e as camadas com a
-      // mesma luz (cada um tem a matriz dele e a tela dele) usam o mesmo mapa, com a luz e a matriz de quem o criou
-      const mf = shiftMat(m, -P.x, -P.y);
-      const lk = lightKey(R.lighting, P.W, P.H, mf);
-      let e = FILM.lights.get(lk);
-      if (!e || e.slot.owner !== e) {
-        // passando de LIGHT_SLOTS mapas num quadro, o mais antigo dá lugar (e as telas dele voltam para pieceFree)
-        const i = FILM.n++ % LIGHT_SLOTS;
-        const slot = lightPool[i] || (lightPool[i] = { owner: null });
-        if (slot.owner) dropPieces(slot.owner);
-        e = { slot, lighting: R.lighting, mf, W: P.W, H: P.H, pieces: [] };
-        slot.owner = e;
-        FILM.lights.set(lk, e);
+    const W = ctx.canvas.width, H = ctx.canvas.height, m = matOf(ctx), P = placeOf(ctx.canvas);
+    if (!FILM) {
+      // os mapas do quadro inteiro, uma vez só: a tela do desenho e as de rascunho leem os mesmos
+      const mf = shiftMat(m, -P.x, -P.y), key = `${P.W}x${P.H}:${mf.map((v) => Math.round(v * 1e6) / 1e6).join(',')}`;
+      if (!R.maps || R.maps.key !== key) {
+        const a = scratch('lm', P.W, P.H), b = scratch('lmadd', P.W, P.H);
+        paintMaps(R.lighting, a.ctx, b.ctx, P.W, P.H, mf);
+        R.maps = { key, lm: a.canvas, add: b.canvas };
       }
-      R.maps = { key, ox: P.x, oy: P.y, e, piece: null };
+      R.maps.ox = P.x;
+      R.maps.oy = P.y;
       return R.maps;
     }
-    const a = scratch('lm', W, H), b = scratch('lmadd', W, H);
-    paintMaps(R.lighting, a.ctx, b.ctx, W, H, m);
-    R.maps = { key, lm: a.canvas, add: b.canvas, ox: 0, oy: 0 };
+    const key = `${W}x${H}:${m.join(',')}@${P.x},${P.y}`;
+    if (R.maps && R.maps.key === key && R.maps.e.slot.owner === R.maps.e) return R.maps;
+    // filme: os mapas do quadro inteiro ficam guardados pela luz em pixels do quadro, e os atores e as camadas com a
+    // mesma luz (cada um tem a matriz dele e a tela dele) usam o mesmo mapa, com a luz e a matriz de quem o criou
+    const mf = shiftMat(m, -P.x, -P.y);
+    const lk = lightKey(R.lighting, P.W, P.H, mf);
+    let e = FILM.lights.get(lk);
+    if (!e || e.slot.owner !== e) {
+      // passando de LIGHT_SLOTS mapas num quadro, o mais antigo dá lugar (e as telas dele voltam para pieceFree)
+      const i = FILM.n++ % LIGHT_SLOTS;
+      const slot = lightPool[i] || (lightPool[i] = { owner: null });
+      if (slot.owner) dropPieces(slot.owner);
+      e = { slot, lighting: R.lighting, mf, W: P.W, H: P.H, pieces: [] };
+      slot.owner = e;
+      FILM.lights.set(lk, e);
+    }
+    R.maps = { key, ox: P.x, oy: P.y, e, piece: null };
     return R.maps;
   }
   // Filme: o pedaço do mapa e que cobre [x0, x1)×[y0, y1) (pixels do quadro), pintado uma vez, antes de ser lido.
@@ -2364,7 +2369,7 @@
     }
     return x0 === Infinity ? null : { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
   }
-  // Filme (scratchBox): a caixa, em pixels da tela (m = a matriz até ela), que cobre tudo o que os itens pintam: a
+  // A caixa (de scratchBox), em pixels da tela (m = a matriz até ela), que cobre tudo o que os itens pintam: a
   // curva (pelos pontos de controle, que a cercam), o contorno com o weight, o traço, o membro e o brilho do emit=,
   // com folga. null quando não dá para saber (texto, partículas, 3D, passe de estilo de arte com traço próprio, que
   // pode pintar além da forma): aí vale a tela inteira. Os outros passes dos estilos (sem luz, sem contorno, textura,
@@ -2476,8 +2481,8 @@
     if (!casts.length) return;
     const m = matOf(ctx), s = scaleOf(m);
     const srcs = castSources(layer, items).filter((x) => layerVisible(x.layer, R.pose, R.opts));
-    // no filme, a silhueta numa tela do tamanho dela (scratchBox)
-    const T = scratchBox('cast', FILM ? paintBox(R.model, R.pose, srcs.flatMap((x) => x.items), m) : null, ctx.canvas);
+    // a silhueta numa tela do tamanho dela (scratchBox)
+    const T = scratchBox('cast', paintBox(R.model, R.pose, srcs.flatMap((x) => x.items), m), ctx.canvas);
     if (!T) return;
     setMat(T.ctx, shiftMat(m, T.x, T.y));
     for (const x of srcs) drawLayer(T.ctx, R, x.layer, x.items, 1, false, R.pose, true, true);
@@ -3277,7 +3282,7 @@
     drawRun(ctx, items, alpha, null, 0, {
       el: (it) => it.el,
       draw: (c, it, a) => { if (!drawClipped(c, R.model, pose, it, layer, a, L, flat)) drawItem(c, R.model, pose, it.el, it.part, layer, a, L, flat); },
-      box: (run, m) => (FILM ? paintBox(R.model, pose, run, m) : null),
+      box: (run, m) => paintBox(R.model, pose, run, m),
     });
     ctx.restore();
   }
@@ -3360,10 +3365,10 @@
   function drawFxLayer(ctx, R, layer, items, alpha, lit, fx, body, iso) {
     const { model, pose } = R;
     const W = ctx.canvas.width, H = ctx.canvas.height, m = matOf(ctx), s = scaleOf(m);
-    // no filme, a camada numa tela do tamanho do desenho dela (scratchBox); o rastro desenha outras poses, e o body
+    // a camada numa tela do tamanho do desenho dela (scratchBox); o rastro desenha outras poses, e o body
     // (a virada, a metamorfose) outras partes: aí a tela inteira
     const trail = !!(layer.trail && pose.anim && !body);
-    const T = scratchBox('fx', FILM && !trail && !body ? paintBox(model, pose, items, m) : null, ctx.canvas);
+    const T = scratchBox('fx', !trail && !body ? paintBox(model, pose, items, m) : null, ctx.canvas);
     if (!T) return;
     if (trail) {
       for (let k = layer.trail.n; k >= 1; k--) {
@@ -3480,7 +3485,7 @@
   // o começo (t de 0 a 1) de um traço com espessura variável: as espessuras são as do traço inteiro
   function drawVarPart(ctx, p, widths, t) {
     const q = G.polyPrefix(p, t);
-    if (q.length >= 4) G.drawVar(ctx, q, widths.slice(0, q.length / 2), !!FILM);
+    if (q.length >= 4) G.drawVar(ctx, q, widths.slice(0, q.length / 2));
   }
 
   // R: iluminação da camada (null = sem luz). flat: só a silhueta (sombra projetada), sem brilho próprio.
@@ -3507,7 +3512,7 @@
     const alpha = base * ownOp(el) * (pr.opacity !== undefined ? pr.opacity : 1);
     if (alpha >= 0.999 || alpha <= 0.001 || !(more || layered(model, pose, el, pr, part, layer, R, flat))) return false;
     OPAQUE = true;
-    try { paintApart(ctx, 'one', (m) => (FILM ? paintBox(model, pose, [{ el, part }], m) : null), alpha, draw); } finally { OPAQUE = false; }
+    try { paintApart(ctx, 'one', (m) => paintBox(model, pose, [{ el, part }], m), alpha, draw); } finally { OPAQUE = false; }
     return true;
   }
   // a forma pinta mais de uma vez no mesmo lugar? As partículas ficam de fora: cada uma é uma peça (a fumaça fica
@@ -3635,7 +3640,7 @@
           // vai para uma tela só dele, um pouco mais largo (a borda toda da cor dele), recebe a luz e é cortado no
           // formato da forma (por uma máscara: no canvas da linha de comando, um destination-in com fill(path) na
           // escala 0.5 apaga a tela inteira).
-          paintApart(ctx, 'lit', (m) => (FILM ? paintBox(model, pose, [{ el, part: 'fill' }], m) : null), 1, (c) => {
+          paintApart(ctx, 'lit', (m) => paintBox(model, pose, [{ el, part: 'fill' }], m), 1, (c) => {
             c.fillStyle = c.strokeStyle = paint(c, model, pose, el, fill);
             c.fill(path);
             c.lineWidth = 2 / scaleOf(matOf(c));
@@ -3751,7 +3756,7 @@
       const p = el.limb || el.taper[0] > 0 || el.taper[1] > 0 ? flatOf(g) : null;
       const ws = !p ? null : el.limb ? G.taperWidths(p, el.limb[0] * (w / (el.w || 1)), el.limb[1] * (w / (el.w || 1)), [0, 0]) : G.taperWidths(p, w, w, el.taper);
       const body = (x) => {
-        if (ws) { G.drawVar(x, p, ws, !!FILM); return; }
+        if (ws) { G.drawVar(x, p, ws); return; }
         x.lineWidth = w;
         x.lineCap = el.cap;
         x.lineJoin = 'round';
@@ -3766,11 +3771,11 @@
       const p = flatOf(g);
       const s = w / (el.w || 1);
       const ws = G.taperWidths(p, el.limb[0] * s, el.limb[1] * s, [0, 0]);
-      if (pre) drawVarPart(ctx, p, ws, dr); else G.drawVar(ctx, p, ws, !!FILM);
+      if (pre) drawVarPart(ctx, p, ws, dr); else G.drawVar(ctx, p, ws);
     } else if (el.taper[0] > 0 || el.taper[1] > 0) {
       const p = flatOf(g);
       const ws = G.taperWidths(p, w, w, el.taper);
-      if (pre) drawVarPart(ctx, p, ws, dr); else G.drawVar(ctx, p, ws, !!FILM);
+      if (pre) drawVarPart(ctx, p, ws, dr); else G.drawVar(ctx, p, ws);
     } else if (pre) strokePoly(ctx, pre, w, el.cap);
     else {
       ctx.lineWidth = w;
@@ -3939,7 +3944,7 @@
     const draw = (e, runs, ink, inkc) => {
       ctx.fillStyle = ctx.strokeStyle = paint(ctx, model, pose, e, inkc);
       for (const r of runs) {
-        if (r.w) { G.drawVar(ctx, r.p, r.w, !!FILM); continue; }
+        if (r.w) { G.drawVar(ctx, r.p, r.w); continue; }
         ctx.lineWidth = ink;
         ctx.lineJoin = e.join || 'round';
         ctx.miterLimit = 10;
@@ -3975,7 +3980,7 @@
       return;
     }
     const p = flatOf(g);
-    G.drawVar(ctx, p, G.inkWidths(p, ink, el.weight, model.canvas.light), !!FILM);
+    G.drawVar(ctx, p, G.inkWidths(p, ink, el.weight, model.canvas.light));
   }
 
   // dr < 1: as letras aparecem uma a uma, no lugar que ocupam no texto inteiro

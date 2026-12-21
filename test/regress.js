@@ -1690,6 +1690,18 @@ async function corpusCase() {
   await check('_corpus', 'corpus.txt', 'text', lines.join('\n') + '\n');
 }
 
+// O desenho pesado (1.152.0; docs/planos/desenho-pesado-no-editor.md): 3000 traços afinados e transparentes. Com uma
+// tela do tamanho da imagem para cada um, levava 15 s; com a do tamanho do traço, menos de 1 s. O limite é folgado.
+async function heavyCase() {
+  console.log(paint('1', '_pesado'));
+  const p = 'rand(i+k*1000)*1500', q = 'rand(i+k*1000+9000)*1500';
+  const code = `canvas 1600 1600 bg=#fff;repeat k 0..2;repeat i 0..999;stroke w=6 c=#3a2a20 opacity=0.5 taper=1,0 : {${p}},{${q}} {${p}+30},{${q}+40} {${p}+20},{${q}+80};end;end`;
+  const m = W.lang.parse(code.replace(/;/g, '\n'), {}), t = Date.now();
+  W.scene.renderImage(m, W.scene.makePose(m, null, 0), { scale: 1 });
+  const s = (Date.now() - t) / 1000;
+  await check('_pesado', 'pesado.txt', 'text', `erros: ${m.errors.length}; traços: ${m.elements.length}\npintado em menos de 6 s: ${s < 6 ? 'sim' : `não (${s.toFixed(1)} s)`}\n`);
+}
+
 // A marca <!-- aviso: … --> do guia (docs/guia/blocos.js, 1.92.3): o aviso esperado passa, o que sobra é problema, a
 // marca sem aviso também, um erro nunca é esperado, e uma marca vazia avisa.
 async function guideWarnCase() {
@@ -2526,6 +2538,7 @@ async function main() {
   if (!only.length || only.some((o) => '_godot_conferir'.includes(o))) await godotCheckCase();
   if (!only.length || only.some((o) => '_versao'.includes(o))) await versionCase();
   if (!only.length || only.some((o) => '_corpus'.includes(o))) await corpusCase();
+  if (!only.length || only.some((o) => '_pesado'.includes(o))) await heavyCase();
   if (!only.length || only.some((o) => '_guia_avisos'.includes(o))) await guideWarnCase();
   if (!only.length || only.some((o) => '_tracado'.includes(o))) await traceCase();
   const secs = ((Date.now() - t0) / 1000).toFixed(1);
