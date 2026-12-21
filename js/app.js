@@ -5,6 +5,7 @@
   const S = W.scene, M = W.geom.M, L = W.lang;
   const store = {
     get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    del(k) { try { localStorage.removeItem(k); } catch (e) { /* sem armazenamento */ } },
     set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* sem armazenamento: segue sem salvar */ } },
   };
 
@@ -345,7 +346,7 @@
         if (res.ok && (await addImage(r.file, await res.arrayBuffer(), false))) got = true;
       } catch (e) { /* a imagem não está na pasta */ }
     }
-    if (got) { fillRefPanel(); draw(); }
+    if (got) { fillRefPanel(); repaint(); }
   }
   // A trilha do Ferret (audio "musica.ferret"): no modo pasta, o servidor chama o Ferret e manda o WAV e o _loop.wav
   // (cli/web.js, /__dir/ferret). O caminho é a partir do arquivo aberto. DIR.ferret guarda, pelo nome escrito no
@@ -411,7 +412,7 @@
     return `o diagrama do Wombat (${f}) aparece no editor aberto pelo servidor, com a pasta do filme: npm run web -- --dir pasta (na linha de comando, o Weasel desenha o diagrama sozinho)`;
   };
   // no navegador, o SVG do diagrama vira imagem depois: aí o desenho é feito de novo (js/scene.js, drawPicture)
-  W.onPicture = () => draw();
+  W.onPicture = () => repaint();
   // want: o def da prévia (com os valores do painel), só para o que aparece no editor
   const parseFor = (variant, want, params) => L.parse(editor.value, {
     file: st.current, resolve: resolveFile, media: Object.assign(mediaInfo, { ferretHint, diagram: diagramInfo }), image: (f) => !!imageInfo(f), imageHint: 'abra a imagem no painel "Referências" para ela ficar guardada neste navegador', variant: variant || null,
@@ -2574,6 +2575,49 @@
   };
   if (W.theme) W.theme.on(() => draw());
 
+  // ---------- o desenho pesado ----------
+  // (docs/planos/desenho-pesado-no-editor.md, itens 3 e 6)
+  // A última imagem pronta: o papel com o desenho, sem as alças e os ossos, que vão por cima. Só existe quando a
+  // pintura passou de HEAVY ms; num desenho leve, tudo é pintado de novo, como sempre. Enquanto a chave for a mesma,
+  // mover o cursor ou escolher uma forma só copia a imagem; o zoom e a mão esticam e movem a imagem na hora, e a nítida
+  // vem 160 ms depois do último gesto.
+  const HEAVY = 40, SLOW = 300;
+  const snap = { cv: null, key: '', ms: 0, x: 0, y: 0, z: 1, sharp: false, wait: 0, timer: 0, n: 0 };
+  const modelIds = new WeakMap();
+  // o que muda o desenho pronto, fora o zoom e o lugar; '' = agora não dá para guardar (o passo a passo, o osso na mão)
+  function snapKey(m, dpr, iso) {
+    if (st.build || st.pose || testOn()) return '';
+    if (!modelIds.has(m)) modelIds.set(m, ++snap.n);
+    const s = st.show, art = !!(m.art && s.art && !(st.drag && W.art.heavy(m.art)));
+    return [modelIds.get(m), dpr, st.anim, st.frame, flipX(), s.refs, s.onion, s.guides, art, iso ? `${iso.line}-${iso.end}` : '', paperShadow()].join('|');
+  }
+  // algo de fora do código mudou o desenho (uma imagem que chegou): a guardada não vale mais
+  function repaint() { snap.key = ''; draw(); }
+  function drawSharp() {
+    clearTimeout(snap.timer);
+    snap.timer = 0;
+    snap.sharp = true;
+    try { draw(); } finally { snap.sharp = false; }
+  }
+  // Uma pintura que não termina (a aba travou e foi fechada) deixa a marca no navegador, com o nome do arquivo: na
+  // abertura seguinte, ele abre só com o código, e quem pinta é o botão. A marca sai quando a página volta a responder.
+  const MARK = 'weasel.pintando';
+  const held = { file: '', first: '' };
+  function markPaint(m) {
+    if (held.first === st.current && snap.ms < SLOW) return;
+    held.first = st.current;
+    store.set(MARK, st.current);
+    clearTimeout(markPaint.t);
+    markPaint.t = setTimeout(() => store.del(MARK), 400);
+  }
+  // recarregar ou fechar a página do jeito normal também tira a marca (a aba que travou não chega aqui)
+  window.addEventListener('pagehide', () => { if (markPaint.t) store.del(MARK); });
+  function hold(file) {
+    held.file = file;
+    $('heldBox').hidden = !file;
+  }
+  $('heldGo').addEventListener('click', () => { hold(''); draw(); });
+
   function draw() {
     if (!st.model) return;
     // o teste que recomeça (outro quadro, outra animação) zera antes de o painel Testar ossos se atualizar
@@ -2581,7 +2625,7 @@
     // quem acompanha o desenho (o painel Propriedades, a vista 3D) fica sabendo
     emit('draw');
     // com a vista Camadas em 3D (ou a Comparar vistas) aberta, ela pinta (o desenho de baixo fica parado, escondido)
-    if (st.view3d || st.compare) return;
+    if (st.view3d || st.compare || held.file) return;
     const cv = $('view'), ctx = cv.getContext('2d');
     const dpr = window.devicePixelRatio || 1;
     const cw = Math.max(1, Math.round(cv.clientWidth * dpr)), ch = Math.max(1, Math.round(cv.clientHeight * dpr));
@@ -2590,12 +2634,25 @@
     showZoom();
     // na prévia de um def, o desenho é o do def sozinho, num papel do tamanho dele (R)
     const P = isFilm() ? null : pvModel(), m = P || st.model, c = m.canvas, z = st.view.z, R = viewRect();
+    const iso = P || st.build || isFilm() ? null : isoGroup();
+    // a imagem pronta serve: igual (same) ou esticada (moved), com a nítida marcada para depois do gesto
+    const key = isFilm() ? '' : snapKey(m, dpr, iso), ready = !!key && snap.key === key;
+    const same = ready && snap.x === st.view.x && snap.y === st.view.y && snap.z === z && snap.cv.width === cw && snap.cv.height === ch;
+    const moved = ready && !same && !snap.sharp;
+    // vários pedidos de pintura seguidos (teclas, por exemplo) num desenho pesado viram um só, no próximo quadro da tela
+    if (key && !ready && !snap.sharp && !st.playing && snap.ms > HEAVY) {
+      if (!snap.wait) snap.wait = requestAnimationFrame(() => { snap.wait = 0; drawSharp(); });
+      return;
+    }
+    if (moved) { clearTimeout(snap.timer); snap.timer = setTimeout(drawSharp, 160); }
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, cw, ch);
     const T = () => ctx.setTransform(dpr * z, 0, 0, dpr * z, dpr * st.view.x, dpr * st.view.y);
     T();
     if (isFilm()) { drawFilm(ctx, dpr, T); if (st.timeline) tlView.draw(); return; }
     const pose = currentPose();
+    const t0 = performance.now();
+    if (!ready || snap.sharp) markPaint(m);
 
     // papel
     ctx.save();
@@ -2605,7 +2662,13 @@
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(R.x, R.y, R.w, R.h);
     ctx.restore();
-    if (c.bg) S.fillBg(ctx, m, pose, R);
+    if (same || moved) {
+      const k = z / snap.z;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      if (same) ctx.clearRect(0, 0, cw, ch);
+      ctx.drawImage(snap.cv, dpr * (st.view.x - snap.x * k), dpr * (st.view.y - snap.y * k), snap.cv.width * k, snap.cv.height * k);
+      T();
+    } else if (c.bg) S.fillBg(ctx, m, pose, R);
     else {
       ctx.save();
       ctx.setTransform(dpr, 0, 0, dpr, dpr * st.view.x, dpr * st.view.y);
@@ -2624,13 +2687,13 @@
     ctx.clip();
     // três vistas: a esquerda espelhada da direita (como o Godot faz), virada em volta da raiz. Só para ver: sem os
     // ossos, as alças e as caixas por cima (elas ficariam do lado errado)
-    const fx = P ? null : flipX();
+    const fx = P ? null : flipX(), anim = pose.anim;
+    if (!same && !moved) {
     if (fx !== null) { ctx.translate(2 * fx, 0); ctx.scale(-1, 1); }
     // estilo (art): com a chave Estilo ligada; os estilos pesados mostram o desenho normal enquanto você arrasta
     const artOn = !!m.art && st.show.art && !(st.drag && W.art.heavy(m.art));
     const post = m.finish.pixel > 1 || S.hasPost(m) || artOn;
     if (refs && !post) S.drawRefs(ctx, m, pose, refs, false);
-    const anim = pose.anim;
     if (st.show.onion && anim && anim.frames > 1 && !st.build && !P) {
       const s = Math.min(2, z * dpr);
       for (const d of [-1, 1]) {
@@ -2651,12 +2714,23 @@
       S.drawScene(ctx, m, pose, { background: false, guides: st.show.guides, filter: bf && bf.filter });
       if (refs) S.drawRefs(ctx, m, pose, refs, true);
     }
-    const iso = P || st.build ? null : isoGroup();
     if (iso) dimOutside(ctx, m, pose, iso, R);
+    }
     // Testar ossos: o que segue o osso (o arrastado, o do mouse ou o da mão) fica aceso, e o resto, apagado
     const glow = !iso && !P ? glowBone() : null;
     if (glow) dimFollow(ctx, m, pose, glow, R);
     ctx.restore();
+    if (!same && !moved) {
+      snap.ms = performance.now() - t0;
+      snap.key = '';
+      if (key && snap.ms > HEAVY) {
+        if (!snap.cv) snap.cv = document.createElement('canvas');
+        snap.cv.width = cw;
+        snap.cv.height = ch;
+        snap.cv.getContext('2d').drawImage(cv, 0, 0);
+        Object.assign(snap, { key, x: st.view.x, y: st.view.y, z });
+      }
+    }
 
     T();
     // nas ferramentas Prender e Testar ossos, os ossos aparecem mesmo com a chave Ossos desligada
@@ -6392,6 +6466,8 @@
   }
   function openFile(name, src) {
     if (src !== undefined) st.files.set(name, src);
+    // outro arquivo: a pergunta do desenho que travou não vale para ele
+    if (held.file && held.file !== name) hold('');
     st.current = name;
     loadGuides(name);
     st.meas = null;
@@ -6898,6 +6974,9 @@
       if (xhr.status === 200) dirInfo = JSON.parse(xhr.responseText);
     } catch (e) { dirInfo = null; }
   }
+  const stuck = store.get(MARK);
+  store.del(MARK);
+  if (stuck) hold(stuck);
   if (dirInfo && dirInfo.files) startDir(dirInfo);
   else startLocal();
   openGuideLink();

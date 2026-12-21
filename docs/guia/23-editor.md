@@ -16,6 +16,17 @@ O editor escreve o código por você: cada ferramenta, painel e ponto de arrasta
 - **Os exemplos do guia** têm um link **✎ Abrir na página** embaixo do código. Ele abre o exemplo como um desenho novo, com o nome do guia (`guia-02-formas-3.weasel`), ao lado dos seus; os arquivos de que ele precisa (o personagem de um filme, os sons) vêm junto. Se você mudou o exemplo e abre o link de novo, o seu fica, e o do link entra como `guia-02-formas-3 (2)`. No modo pasta, o link só avisa: abra o guia na página do GitHub.
 - O menu **Ajuda** tem a referência da linguagem (F1), os atalhos (Shift+F1), **O guia** (este guia, no GitHub) e o **Weasel no GitHub**, com a versão aberta no nome. Os dois links abrem numa aba nova.
 
+### Um desenho pesado
+
+Um desenho com milhares de traços demora para pintar. O editor tenta não atrapalhar:
+
+- Mover o cursor e escolher uma forma não pintam o desenho de novo.
+- No zoom e na Mão, a imagem pronta estica e anda na hora, um pouco borrada. A nítida aparece quando você para.
+- Teclas seguidas viram uma pintura só.
+- Se a aba travar durante a pintura e você a fechar, na próxima vez o arquivo abre **só com o código**. O botão **Pintar assim mesmo** mostra o desenho.
+
+Num desenho leve, nada disso acontece: ele é pintado de novo a cada gesto.
+
 ## Vistas
 
 Os três botões no alto, à direita (ou o menu **Exibir**), escolhem o que aparece na tela:

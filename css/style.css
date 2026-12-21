@@ -922,6 +922,9 @@ body[data-layout=code] .statusbar .zoom, body[data-layout=code] #coords { displa
 .v3-cam .v3-act { fill: none; stroke: var(--cam); stroke-width: 2; }
 .v3-cam circle { fill: var(--cam); }
 .v3-cam text { fill: var(--cam); font: 11px var(--mono); }
+.held { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(340px, calc(100% - 32px)); padding: 14px 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--text); font-size: 13px; text-align: center; z-index: 2; }
+.held[hidden] { display: none; }
+.held p { margin: 0 0 12px; }
 .hint {
   position: absolute;
   left: 50%;
