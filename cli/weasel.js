@@ -959,7 +959,7 @@ async function exportModel(model, o, format, base, sfx) {
       if (gridStep && !opts.rect) opts.rect = o.trim ? X.contentRect(model, [anim || null], o.margin) : { x: 0, y: 0, w: model.canvas.w, h: model.canvas.h };
       let cv = X.imageCanvas(model, anim, f, opts);
       if (gridStep) {
-        const q = cv.part, s = o.scale, R = opts.rect;
+        const q = cv.piece, s = o.scale, R = opts.rect;
         const g = X.gridCanvas(cv, q ? { x: R.x + q.x / s, y: R.y + q.y / s, w: cv.width / s, h: cv.height / s } : R, gridStep);
         cv = g.canvas;
         if (g.step !== gridStep && !gridSaid && !o.quiet) console.error(paint('33', 'aviso') + `: --grid: com uma linha a cada ${gridStep}, as linhas ficariam a menos de 4 pixels uma da outra (escala ${o.scale}); a régua tem uma a cada ${g.step}`);

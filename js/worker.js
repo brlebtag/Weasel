@@ -9,6 +9,7 @@ self.window = self;
 self.document = { createElement: () => new OffscreenCanvas(1, 1) };
 // os desenhos leem os pixels o tempo todo (o recorte, os estilos, o normal map): o canvas fica na memória, e não na
 // placa de vídeo, onde cada leitura custa caro (sem isso, o Godot do Cavaleiro levava 5 vezes mais)
+// (a vista de um desenho pesado também sai mais rápida assim: 0,7 s contra 1,1 a 2,5 s no soldado realista)
 const getContext = OffscreenCanvas.prototype.getContext;
 OffscreenCanvas.prototype.getContext = function (type, opts) {
   return getContext.call(this, type, type === '2d' ? Object.assign({ willReadFrequently: true }, opts) : opts);
@@ -55,8 +56,37 @@ async function thumbs(job) {
   self.postMessage({ type: 'thumbs-done', id: job.id });
 }
 
+// a vista de um desenho pesado (js/app.js): pinta o que aparece na tela e devolve um ImageBitmap. O código só vem
+// quando mudou (rev); o papel, a sombra dele e as alças ficam com a página.
+let viewModel = null, viewRev = 0;
+function paintView(job) {
+  const S = self.Weasel.scene, t0 = performance.now();
+  try {
+    if (job.text !== undefined) {
+      const files = new Map(job.files);
+      const resolve = (name) => { for (const k of [name, name + '.weasel']) if (files.has(k)) return files.get(k); return null; };
+      viewModel = self.Weasel.lang.parse(job.text, { file: job.file, resolve, variant: job.variant || null });
+      viewRev = job.rev;
+    }
+    if (!viewModel || viewRev !== job.rev) throw new Error('sem o código');
+    const v = job.view, m = viewModel, cv = new OffscreenCanvas(v.cw, v.ch), ctx = cv.getContext('2d'), k = v.dpr * v.z;
+    const pose = S.makePose(m, job.anim || null, job.frame || 0);
+    ctx.setTransform(k, 0, 0, k, v.dpr * v.x, v.dpr * v.y);
+    if (m.canvas.bg) S.fillBg(ctx, m, pose, v.R);
+    ctx.beginPath();
+    ctx.rect(v.R.x, v.R.y, v.R.w, v.R.h);
+    ctx.clip();
+    S.paintView(ctx, m, pose, v);
+    const bmp = cv.transferToImageBitmap();
+    self.postMessage({ type: 'view', id: job.id, bmp, ms: performance.now() - t0 }, [bmp]);
+  } catch (err) {
+    self.postMessage({ type: 'view-error', id: job.id, message: err && err.message ? err.message : String(err) });
+  }
+}
+
 self.onmessage = async (e) => {
   const job = e.data;
+  if (job.type === 'view') { paintView(job); return; }
   if (job.type === 'thumbs') { thumbs(job); return; }
   const files = new Map(job.files);
   const resolve = (name) => {

@@ -4398,7 +4398,7 @@
 
   // Um pedaço da imagem (opts.part = { x, y, w, h }, nas unidades do desenho): os mesmos pontos da imagem inteira, mas
   // pintando só ali perto (o --crop, o editor com zoom). A folga em volta é a dos desfoques, das sombras e do brilho.
-  // A imagem devolvida traz .part = { x, y, W, H }: o canto dela na imagem inteira, que tem W×H pontos.
+  // A imagem devolvida traz .piece = { x, y, W, H }: o canto dela na imagem inteira, que tem W×H pontos.
   // partPad: a folga em pontos, ou null quando o desenho depende da imagem inteira (os estilos de arte, o pixel=, os
   // efeitos de tela, a posterização, a sombra projetada, a virada): aí ela é pintada inteira e recortada depois.
   function partPad(model, pose, scale, IW, IH) {
@@ -4417,6 +4417,29 @@
     }
     return Math.ceil(pad + (f.bloom > 0 ? 3 * bloomR(IW, IH) : 0));
   }
+  // O desenho na tela do editor, com o acabamento e o estilo de arte: a página (js/app.js) e o worker (js/worker.js)
+  // pintam por aqui. v: { R: o papel, z, dpr, x, y: o zoom e o lugar da vista, cw, ch: a tela em pontos, guides, art,
+  // filter, refs, whole: a imagem inteira, e não só o que aparece; refsUnder: as
+  // imagens guia de baixo já estão pintadas }. ctx já está na escala da vista, recortado no papel.
+  function paintView(ctx, m, pose, v) {
+    const { R, guides, filter, refs, art } = v;
+    if (!(m.finish.pixel > 1 || hasPost(m) || art)) {
+      if (refs && !v.refsUnder) drawRefs(ctx, m, pose, refs, false);
+      drawScene(ctx, m, pose, { background: false, guides, filter });
+      if (refs) drawRefs(ctx, m, pose, refs, true);
+      return;
+    }
+    // o acabamento (pixel, bloom, vinheta, granulado) e o estilo precisam da imagem pronta; com zoom, só o que aparece
+    const k = v.z * v.dpr, scale = Math.min(m.finish.posterize ? 2 : 4, k);
+    const x0 = Math.max(R.x, -v.x / v.z), y0 = Math.max(R.y, -v.y / v.z), x1 = Math.min(R.x + R.w, v.cw / k - v.x / v.z), y1 = Math.min(R.y + R.h, v.ch / k - v.y / v.z);
+    if (!v.whole && (x1 <= x0 || y1 <= y0)) return;
+    const few = !v.whole && (x1 - x0) * (y1 - y0) < 0.8 * R.w * R.h && partPad(art ? m : Object.assign({}, m, { art: null }), pose, scale, 1, 1) !== null;
+    const img = renderImage(m, pose, { scale, transparent: !m.canvas.bg, guides, filter, refs, rect: R, art, part: few ? { x: x0, y: y0, w: x1 - x0, h: y1 - y0 } : null });
+    const p = img.piece || { x: 0, y: 0, W: img.width, H: img.height }, ux = R.w / p.W, uy = R.h / p.H;
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(img, R.x + p.x * ux, R.y + p.y * uy, img.width * ux, img.height * uy);
+    ctx.imageSmoothingEnabled = true;
+  }
   function renderPart(model, pose, opts) {
     const scale = opts.scale || 1, R = opts.rect || { x: 0, y: 0, w: model.canvas.w, h: model.canvas.h }, q = opts.part;
     const FW = Math.max(1, Math.round(R.w * scale)), FH = Math.max(1, Math.round(R.h * scale));
@@ -4432,7 +4455,8 @@
     out.width = x1 - x0;
     out.height = y1 - y0;
     out.getContext('2d').drawImage(img, (win ? win.x : 0) - x0, (win ? win.y : 0) - y0);
-    out.part = { x: x0, y: y0, W: FW, H: FH };
+    // (não .part: na página, esse nome já é do navegador, em todo elemento)
+    out.piece = { x: x0, y: y0, W: FW, H: FH };
     return out;
   }
   function renderImage(model, pose, opts) {
@@ -4612,7 +4636,7 @@
   }
 
   W.scene = {
-    makePose, spinPose, testPose, poseVals, alongOf, turnOf, timePose, blendPose, boneMatrices, boneLocal, matsFrom, ikVals, ik2, pinWeights, pointMap, drawRefs, refOn, refMatrix, exprPose, skinWeights, pathAt, animIn, boxState, pointState, pointPath, gait, gaitText, slipFrames, turnPlan, turnDraws, partName, morphPlan, drawMorph, feetPhase, phaseFrame, trajectories, drawTrajectory, orderItems, orderLayers, drawParts, geometry, drawScene, renderImage, buildPlan, buildState, buildFilter, drawTrace, drawPen, handlePos, ELEMENT_HANDLES,
+    makePose, spinPose, testPose, poseVals, alongOf, turnOf, timePose, blendPose, boneMatrices, boneLocal, matsFrom, ikVals, ik2, pinWeights, pointMap, drawRefs, refOn, refMatrix, exprPose, skinWeights, pathAt, animIn, boxState, pointState, pointPath, gait, gaitText, slipFrames, turnPlan, turnDraws, partName, morphPlan, drawMorph, feetPhase, phaseFrame, trajectories, drawTrajectory, orderItems, orderLayers, drawParts, geometry, drawScene, renderImage, paintView, buildPlan, buildState, buildFilter, drawTrace, drawPen, handlePos, ELEMENT_HANDLES,
     flatOf, pathOf, layerVisible, mapper, textBox, textMatrix, textFont, localBox, gradGeom, textGradGeom, clipEls, crossing, moldHoles, findNamed, limbPoints, fillBg,
     el3, info3, fullMap, textMat, proxy3, solidParts, sideColor, zSort, viewOrder, viewShift, propsOf, isoOrigin, groupUnder, inGroup,
     sceneLights, lightAt, lightWeight, litColor, layerFx, castShadows, castSources, particles, patternLines, isTexture, textureSvg, segsBox, hasPost, postFx, hasScreen, screenNote, canFilter,

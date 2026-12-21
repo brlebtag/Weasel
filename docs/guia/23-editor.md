@@ -23,9 +23,13 @@ Um desenho com milhares de traços demora para pintar. O editor tenta não atrap
 - Mover o cursor e escolher uma forma não pintam o desenho de novo.
 - No zoom e na Mão, a imagem pronta estica e anda na hora, um pouco borrada. A nítida aparece quando você para.
 - Teclas seguidas viram uma pintura só.
+- Com zoom, só o que aparece na tela é pintado.
+- Quando uma pintura passa de uns 300 ms, ela é feita por trás: a página continua respondendo, com a imagem de antes, e troca pela nova quando ela fica pronta. A barra de baixo mostra `pintando…` e depois o tempo: `desenho pesado: 0,8 s por pintura`.
 - Se a aba travar durante a pintura e você a fechar, na próxima vez o arquivo abre **só com o código**. O botão **Pintar assim mesmo** mostra o desenho.
 
-Num desenho leve, nada disso acontece: ele é pintado de novo a cada gesto.
+Num desenho leve, nada disso acontece: ele é pintado de novo a cada gesto. Com o `index.html` aberto direto do disco, a pintura por trás pode não funcionar, e o editor pinta na própria página.
+
+Para saber que camada pesa, use o [`--profile`](22-linha-de-comando.md#o-que-demora---profile) na linha de comando.
 
 ## Vistas
 

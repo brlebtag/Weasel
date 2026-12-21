@@ -2582,7 +2582,75 @@
   // mover o cursor ou escolher uma forma só copia a imagem; o zoom e a mão esticam e movem a imagem na hora, e a nítida
   // vem 160 ms depois do último gesto.
   const HEAVY = 40, SLOW = 300;
-  const snap = { cv: null, key: '', ms: 0, x: 0, y: 0, z: 1, sharp: false, wait: 0, timer: 0, n: 0 };
+  const snap = { cv: null, key: '', ms: 0, x: 0, y: 0, z: 1, sharp: false, wait: 0, timer: 0, n: 0, slow: null };
+  // Acima de SLOW ms (ou com muitas formas, na primeira vez), quem pinta é o worker (js/worker.js): a página fica
+  // livre, mostrando a imagem de antes, e troca pela nova quando ela chega. Um pedido só por vez; dos que chegam
+  // enquanto ele pinta, só o último vale.
+  const back = { on: typeof Worker !== 'undefined' && typeof OffscreenCanvas !== 'undefined', w: null, id: 0, rev: 0, busy: null, want: null };
+  function snapReset() {
+    clearTimeout(snap.timer);
+    Object.assign(snap, { cv: null, key: '', ms: 0, timer: 0, slow: null });
+    back.want = null;
+  }
+  const backStop = () => { if (back.w) back.w.terminate(); store.del(MARK); Object.assign(back, { on: false, w: null, busy: null, want: null }); heavyInfo(); draw(); };
+  function backWorker() {
+    if (back.w) return back.w;
+    const v = /\?.*/.exec((document.querySelector('script[src*="scene.js"]') || {}).src || '');
+    try { back.w = new Worker(`js/worker.js${v ? v[0] : ''}`); } catch (e) { back.on = false; return null; }
+    back.rev = 0;
+    back.w.onmessage = (e) => {
+      const d = e.data, job = back.busy;
+      if (d.type === 'view-error') { backStop(); return; }
+      if (d.type !== 'view' || !job || d.id !== job.id) return;
+      back.busy = null;
+      store.del(MARK);
+      if (job.file === st.current) {
+        snap.ms = d.ms;
+        snap.slow = d.ms > SLOW / 3;
+        snapFrom(job, d.bmp);
+      }
+      d.bmp.close();
+      if (back.want) { const w = back.want; back.want = null; if (w.sig !== job.sig) backSend(w); }
+      heavyInfo();
+      draw();
+    };
+    // o worker não abriu (o index.html aberto direto do disco, por exemplo): pinta na página, como sempre
+    back.w.onerror = (e) => { e.preventDefault(); backStop(); };
+    return back.w;
+  }
+  function backSend(job) {
+    const w = backWorker();
+    if (!w) return false;
+    if (back.busy) { back.want = job.sig === back.busy.sig ? null : job; return true; }
+    job.id = ++back.id;
+    back.busy = job;
+    store.set(MARK, st.current);
+    markPaint.t = markPaint.t || -1;
+    const msg = { type: 'view', id: job.id, rev: job.rev, anim: job.anim, frame: job.frame, view: job.view };
+    if (back.rev !== job.rev) { back.rev = job.rev; Object.assign(msg, { text: job.text, file: job.file, variant: job.variant, files: [...st.files] }); }
+    w.postMessage(msg);
+    heavyInfo();
+    return true;
+  }
+  // a imagem que o worker pintou, com o papel e o xadrez por baixo, vira a guardada
+  function snapFrom(job, bmp) {
+    const v = job.view, cv = snap.cv || (snap.cv = document.createElement('canvas'));
+    cv.width = v.cw;
+    cv.height = v.ch;
+    const x = cv.getContext('2d');
+    x.setTransform(v.dpr * v.z, 0, 0, v.dpr * v.z, v.dpr * v.x, v.dpr * v.y);
+    drawPaper(x, v.R, v.dpr);
+    if (!job.bg) drawChecker(x, v.R, v.dpr, v.z, v.x, v.y);
+    x.setTransform(1, 0, 0, 1, 0, 0);
+    x.drawImage(bmp, 0, 0);
+    Object.assign(snap, { key: job.key, x: v.x, y: v.y, z: v.z });
+  }
+  // na barra de baixo: que o desenho é pesado, e quando ele está sendo pintado
+  function heavyInfo() {
+    const el = $('heavyInfo'), s = (ms) => `${(ms / 1000).toFixed(1).replace('.', ',')} s`;
+    el.hidden = !(snap.slow && back.on);
+    if (!el.hidden) el.textContent = back.busy ? 'pintando…' : `desenho pesado: ${s(snap.ms)} por pintura`;
+  }
   const modelIds = new WeakMap();
   // o que muda o desenho pronto, fora o zoom e o lugar; '' = agora não dá para guardar (o passo a passo, o osso na mão)
   function snapKey(m, dpr, iso) {
@@ -2618,6 +2686,24 @@
   }
   $('heldGo').addEventListener('click', () => { hold(''); draw(); });
 
+  // o papel, com a sombra em volta, e o xadrez de um desenho sem fundo
+  function drawPaper(ctx, R, dpr) {
+    ctx.save();
+    ctx.shadowColor = paperShadow();
+    ctx.shadowBlur = 26 * dpr;
+    ctx.shadowOffsetY = 6 * dpr;
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(R.x, R.y, R.w, R.h);
+    ctx.restore();
+  }
+  function drawChecker(ctx, R, dpr, z, x, y) {
+    ctx.save();
+    ctx.setTransform(dpr, 0, 0, dpr, dpr * x, dpr * y);
+    ctx.fillStyle = checkerPattern(ctx);
+    ctx.fillRect(R.x * z, R.y * z, R.w * z, R.h * z);
+    ctx.restore();
+  }
+
   function draw() {
     if (!st.model) return;
     // o teste que recomeça (outro quadro, outra animação) zera antes de o painel Testar ossos se atualizar
@@ -2638,13 +2724,25 @@
     // a imagem pronta serve: igual (same) ou esticada (moved), com a nítida marcada para depois do gesto
     const key = isFilm() ? '' : snapKey(m, dpr, iso), ready = !!key && snap.key === key;
     const same = ready && snap.x === st.view.x && snap.y === st.view.y && snap.z === z && snap.cv.width === cw && snap.cv.height === ch;
-    const moved = ready && !same && !snap.sharp;
+    const artNow = !!m.art && st.show.art && !(st.drag && W.art.heavy(m.art));
+    if (key && snap.slow === null) snap.slow = m.elements.length > 4000;
+    // o worker pinta o desenho pesado; o que só a página sabe pintar (a prévia do def, o grupo aberto, as imagens
+    // guia, o papel vegetal, a vista espelhada) continua nela
+    const away = !!key && snap.slow && back.on && !P && !iso && flipX() === null && !(st.show.refs && m.refs.length) && !(st.show.onion && currentAnim());
+    let stale = false;
+    if (away && !same) {
+      const view = { R, z, dpr, x: st.view.x, y: st.view.y, cw, ch, guides: st.show.guides, art: artNow };
+      const job = { key, sig: [key, view.x, view.y, z, cw, ch].join('|'), rev: modelIds.get(m), file: st.current, text: editor.value, variant: st.variant, anim: st.anim, frame: st.frame, view, bg: !!c.bg };
+      // no zoom e na Mão, espera o gesto parar; o resto pede já
+      stale = ready && !snap.sharp ? true : backSend(job);
+    }
+    const moved = stale || (ready && !same && !snap.sharp);
     // vários pedidos de pintura seguidos (teclas, por exemplo) num desenho pesado viram um só, no próximo quadro da tela
-    if (key && !ready && !snap.sharp && !st.playing && snap.ms > HEAVY) {
+    if (key && !stale && !ready && !snap.sharp && !st.playing && snap.ms > HEAVY) {
       if (!snap.wait) snap.wait = requestAnimationFrame(() => { snap.wait = 0; drawSharp(); });
       return;
     }
-    if (moved) { clearTimeout(snap.timer); snap.timer = setTimeout(drawSharp, 160); }
+    if (moved && ready && !snap.sharp) { clearTimeout(snap.timer); snap.timer = setTimeout(drawSharp, 160); }
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, cw, ch);
     const T = () => ctx.setTransform(dpr * z, 0, 0, dpr * z, dpr * st.view.x, dpr * st.view.y);
@@ -2652,30 +2750,18 @@
     if (isFilm()) { drawFilm(ctx, dpr, T); if (st.timeline) tlView.draw(); return; }
     const pose = currentPose();
     const t0 = performance.now();
-    if (!ready || snap.sharp) markPaint(m);
+    if (!same && !moved) markPaint(m);
 
     // papel
-    ctx.save();
-    ctx.shadowColor = paperShadow();
-    ctx.shadowBlur = 26 * dpr;
-    ctx.shadowOffsetY = 6 * dpr;
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(R.x, R.y, R.w, R.h);
-    ctx.restore();
-    if (same || moved) {
+    drawPaper(ctx, R, dpr);
+    if ((same || moved) && !snap.cv) { /* a primeira pintura ainda não chegou: só o papel */ } else if (same || moved) {
       const k = z / snap.z;
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       if (same) ctx.clearRect(0, 0, cw, ch);
       ctx.drawImage(snap.cv, dpr * (st.view.x - snap.x * k), dpr * (st.view.y - snap.y * k), snap.cv.width * k, snap.cv.height * k);
       T();
     } else if (c.bg) S.fillBg(ctx, m, pose, R);
-    else {
-      ctx.save();
-      ctx.setTransform(dpr, 0, 0, dpr, dpr * st.view.x, dpr * st.view.y);
-      ctx.fillStyle = checkerPattern(ctx);
-      ctx.fillRect(R.x * z, R.y * z, R.w * z, R.h * z);
-      ctx.restore();
-    }
+    else drawChecker(ctx, R, dpr, z, st.view.x, st.view.y);
 
     let bf = null;
     if (st.build) bf = S.buildFilter(st.build.plan, (performance.now() - st.build.t0) / 1000);
@@ -2691,8 +2777,7 @@
     if (!same && !moved) {
     if (fx !== null) { ctx.translate(2 * fx, 0); ctx.scale(-1, 1); }
     // estilo (art): com a chave Estilo ligada; os estilos pesados mostram o desenho normal enquanto você arrasta
-    const artOn = !!m.art && st.show.art && !(st.drag && W.art.heavy(m.art));
-    const post = m.finish.pixel > 1 || S.hasPost(m) || artOn;
+    const artOn = artNow, post = m.finish.pixel > 1 || S.hasPost(m) || artOn;
     if (refs && !post) S.drawRefs(ctx, m, pose, refs, false);
     if (st.show.onion && anim && anim.frames > 1 && !st.build && !P) {
       const s = Math.min(2, z * dpr);
@@ -2703,17 +2788,7 @@
       }
       ctx.globalAlpha = 1;
     }
-    if (post) {
-      // acabamentos de imagem (pixel, bloom, vinheta, granulado) precisam da imagem pronta
-      const cap = m.finish.posterize ? 2 : 4;
-      const img = S.renderImage(m, pose, { scale: Math.min(cap, z * dpr), transparent: !c.bg, guides: st.show.guides, filter: bf && bf.filter, refs, rect: R, art: artOn });
-      ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(img, R.x, R.y, R.w, R.h);
-      ctx.imageSmoothingEnabled = true;
-    } else {
-      S.drawScene(ctx, m, pose, { background: false, guides: st.show.guides, filter: bf && bf.filter });
-      if (refs) S.drawRefs(ctx, m, pose, refs, true);
-    }
+    S.paintView(ctx, m, pose, { R, z, dpr, x: st.view.x, y: st.view.y, cw, ch, guides: st.show.guides, art: artOn, filter: bf && bf.filter, refs, refsUnder: true, whole: fx !== null });
     if (iso) dimOutside(ctx, m, pose, iso, R);
     }
     // Testar ossos: o que segue o osso (o arrastado, o do mouse ou o da mão) fica aceso, e o resto, apagado
@@ -2723,6 +2798,7 @@
     if (!same && !moved) {
       snap.ms = performance.now() - t0;
       snap.key = '';
+      if (key) { const was = snap.slow; snap.slow = snap.ms > SLOW; if (was !== snap.slow) heavyInfo(); }
       if (key && snap.ms > HEAVY) {
         if (!snap.cv) snap.cv = document.createElement('canvas');
         snap.cv.width = cw;
@@ -6468,6 +6544,8 @@
     if (src !== undefined) st.files.set(name, src);
     // outro arquivo: a pergunta do desenho que travou não vale para ele
     if (held.file && held.file !== name) hold('');
+    snapReset();
+    heavyInfo();
     st.current = name;
     loadGuides(name);
     st.meas = null;

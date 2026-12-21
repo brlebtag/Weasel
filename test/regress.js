@@ -1393,7 +1393,7 @@ async function cropCase() {
   const m = W.lang.parse(fs.readFileSync(file, 'utf8'), {}), pose = W.scene.makePose(m, null, 0);
   const full = W.scene.renderImage(m, pose, { scale: 2 });
   for (const part of [{ x: 100, y: 70, w: 80, h: 60 }, { x: -20, y: -20, w: 100, h: 100 }, { x: 300.3, y: 200.7, w: 500, h: 500 }]) {
-    const c = W.scene.renderImage(m, pose, { scale: 2, part }), p = c.part;
+    const c = W.scene.renderImage(m, pose, { scale: 2, part }), p = c.piece;
     const a = full.getContext('2d').getImageData(p.x, p.y, c.width, c.height).data, b = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
     let worst = 0;
     for (let i = 0; i < a.length; i++) worst = Math.max(worst, Math.abs(a[i] - b[i]));
