@@ -1,6 +1,6 @@
 # Efeitos de desenho: contorno, dissolver, carimbo, distorção e pontilhismo
 
-**Situação:** proposta de 22/12/2026, com os protótipos prontos, esperando você. Veio da pergunta "tem funcionalidades novas para a parte de desenho? Novos efeitos visuais? Novos estilos visuais?".
+**Situação:** aprovado em 22/12/2026, em andamento. Veio da pergunta "tem funcionalidades novas para a parte de desenho? Novos efeitos visuais? Novos estilos visuais?".
 
 Nada mudou no Weasel. As imagens saíram de scripts à parte, usando os desenhos de `exemplos/`. Os nomes das palavras novas são sugestões, e nenhum exemplo de código daqui funciona ainda.
 
@@ -150,3 +150,15 @@ Cada etapa é uma versão, com um caso de teste, o guia, a referência e a ajuda
 2. Os nomes: `outline`, `stamp`, `dissolve`, `wave`, `reflect` e `stipple`. O `outline` já é uma palavra do `art pixel`, com um sentido parecido (o contorno de um bloco).
 3. Se o carimbo precisa acompanhar um traço que se mexe já na primeira versão. Sugiro que não.
 4. Como dizer o lado preso da bandeira. Sugestão: `wave=flag,11,120,left`.
+
+## Como ficou
+
+O "pode fazer" veio em 22/12/2026, para todas as etapas, com os nomes propostos e na ordem sugerida.
+
+### 1.174.0: o contorno por fora (etapa 1)
+
+- `outline=espessura,cor,folga` na `layer` e no `finish`, animado com `key heroi.outline=` e `key finish.outline=`.
+- **No filme,** o `finish outline=` do arquivo do ator também vale: a linha vai em volta do ator.
+- **A borda:** a distância conta o quanto cada ponto da beira está coberto, e olha também os vizinhos. Sem isso, a linha saía com degraus e pontinhos.
+- **Sombra macia não ganha linha:** só conta o que tem mais de um terço de opacidade.
+- **O tempo:** no Cavaleiro (800×640), a pose foi de 6 para 35 ms. Sem a palavra nova, nada muda.

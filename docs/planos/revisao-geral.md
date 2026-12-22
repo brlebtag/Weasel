@@ -1,6 +1,6 @@
 # Revisão geral: mais rápido, mais seguro e mais fácil de conferir
 
-**Situação:** aprovado em 22/12/2026, em andamento. Veio do pedido "analise o Weasel procurando por melhoras": performance, qualidade do trabalho, interface, funcionalidades novas e harness (as ferramentas que ajudam o Claude a trabalhar). Medido na 1.156.0.
+**Situação:** ✅ feito, da 1.160.0 à 1.174.0 (aprovado em 22/12/2026). Veio do pedido "analise o Weasel procurando por melhoras": performance, qualidade do trabalho, interface, funcionalidades novas e harness (as ferramentas que ajudam o Claude a trabalhar). Medido na 1.156.0.
 
 ## Em resumo
 
@@ -213,3 +213,8 @@ O "pode fazer" veio em 22/12/2026, para todas as etapas, também as que tinham f
 
 - **Arquivo › Copiar o link deste desenho:** o mesmo formato dos links do guia, com os arquivos de `include` junto. O limite é de 16 mil letras (uns 50 mil de código); acima disso, muitos programas de mensagem cortam o endereço, e o editor avisa.
 - **Exibir › Simetria:** o eixo na tela, com um punho para mudá-lo de lugar, e a prévia do outro lado durante o arraste. No código, cada forma ganha a linha do `mirror=`. Texto e símbolos ficam de fora.
+
+### 1.174.0: os testes no GitHub (5.5)
+
+- **A cada envio, o GitHub roda o `npm test`** num Windows (`.github/workflows/testes.yml`), em uns 2 minutos. No primeiro teste, as imagens saíram iguais às deste computador, com as letras também. Se algo falhar, as diferenças ficam para baixar na página do teste.
+- O `npm run editor` ficou de fora: ele depende do navegador instalado, e continua rodando aqui.

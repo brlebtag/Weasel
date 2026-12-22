@@ -515,7 +515,7 @@
   const fogAmount = (cam, d) => (cam.fog && d > 1 && d !== Infinity ? 1 - Math.pow(0.5, (d - 1) / (Math.max(1.05, cam.haze || 6) - 1)) : 0);
 
   // efeitos e visibilidade das camadas e luzes do filme que mudam com at
-  const LAYER_BASE = { opacity: 1, show: 1, blur: 0, glow: 0, tint: 0, brightness: 1, saturate: 1, contrast: 1, hue: 0, yaw: 0, pitch: 0 };
+  const LAYER_BASE = { opacity: 1, show: 1, blur: 0, glow: 0, tint: 0, brightness: 1, saturate: 1, contrast: 1, hue: 0, outline: 0, dissolve: 0, wave: 0, yaw: 0, pitch: 0 };
   const SHAPE_3D = new Set(['yaw', 'pitch', 'z']);
   function stagePose(entry, t) {
     const owner = entry.owner, pose = S.timePose(owner, t);
@@ -820,7 +820,7 @@
       if (g.bg && !tex) S.fillBg(x, w.model, w.pose, { x: 0, y: 0, w: w.model.canvas.w, h: w.model.canvas.h });
       // os mapas de luz pintados só na caixa do que as camadas com luz pintam (S.plateBox; null = o quadro inteiro)
       const lightBox = lighting && opts.film && !opts.artPass && !g.morph ? S.plateBox(w.model, w.pose, [...g.layers].filter((L) => !L.unlit && !L.guide), m, null) : null;
-      if (!g.morph && (g.layers.size || g.glows)) S.drawScene(x, w.model, w.pose, { background: false, layers: g.layers, lighting, glows: g.glows, guides: !!(w.stage && opts.guides), pass: opts.artPass, film: opts.film, lightBox });
+      if (!g.morph && (g.layers.size || g.glows)) S.drawScene(x, w.model, w.pose, { background: false, layers: g.layers, lighting, glows: g.glows, whole: !w.stage, guides: !!(w.stage && opts.guides), pass: opts.artPass, film: opts.film, lightBox });
       if (faded) {
         if (fog > 0.002) {
           // a névoa pinta por cima só onde já tem desenho

@@ -1,0 +1,26 @@
+# Roda o npm test a cada envio, num Windows igual ao de quem faz o Weasel: as letras dos textos dependem das fontes do
+# sistema, e as imagens de test/ref/ foram feitas nele.
+name: testes
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  npm-test:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: diferencas
+          path: test/out/

@@ -1,0 +1,197 @@
+{
+  "frames": {
+    "cresce_00": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 87,
+        "h": 33
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 87,
+        "h": 33
+      },
+      "sourceSize": {
+        "w": 87,
+        "h": 33
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 167
+    },
+    "cresce_01": {
+      "frame": {
+        "x": 91,
+        "y": 2,
+        "w": 87,
+        "h": 33
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 87,
+        "h": 33
+      },
+      "sourceSize": {
+        "w": 87,
+        "h": 33
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 167
+    },
+    "cresce_02": {
+      "frame": {
+        "x": 180,
+        "y": 2,
+        "w": 87,
+        "h": 33
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 87,
+        "h": 33
+      },
+      "sourceSize": {
+        "w": 87,
+        "h": 33
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 167
+    },
+    "cresce_03": {
+      "frame": {
+        "x": 269,
+        "y": 2,
+        "w": 87,
+        "h": 33
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 87,
+        "h": 33
+      },
+      "sourceSize": {
+        "w": 87,
+        "h": 33
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 167
+    },
+    "cresce_04": {
+      "frame": {
+        "x": 358,
+        "y": 2,
+        "w": 87,
+        "h": 33
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 87,
+        "h": 33
+      },
+      "sourceSize": {
+        "w": 87,
+        "h": 33
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 167
+    },
+    "cresce_05": {
+      "frame": {
+        "x": 447,
+        "y": 2,
+        "w": 87,
+        "h": 33
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 87,
+        "h": 33
+      },
+      "sourceSize": {
+        "w": 87,
+        "h": 33
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 167
+    }
+  },
+  "animations": {
+    "cresce": [
+      "cresce_00",
+      "cresce_01",
+      "cresce_02",
+      "cresce_03",
+      "cresce_04",
+      "cresce_05"
+    ]
+  },
+  "meta": {
+    "app": "Weasel",
+    "version": "1.1",
+    "image": "caso_contorno_camada.png",
+    "format": "RGBA8888",
+    "size": {
+      "w": 536,
+      "h": 37
+    },
+    "scale": "0.3",
+    "frameSize": {
+      "w": 87,
+      "h": 33
+    },
+    "padding": 2,
+    "frameTags": [
+      {
+        "name": "cresce",
+        "from": 0,
+        "to": 5,
+        "direction": "forward",
+        "fps": 6,
+        "loop": false
+      }
+    ],
+    "events": [],
+    "sourceRect": {
+      "x": 9,
+      "y": 20,
+      "w": 291,
+      "h": 109
+    }
+  }
+}

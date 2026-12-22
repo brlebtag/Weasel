@@ -2047,6 +2047,7 @@
       if (cmd === 'emitter' && key === 'shape') return names(L.PARTICLE_SHAPES, 'forma da partícula');
       if (cmd === 'emitter' && key === 'c') return names(colors, 'cor (pode ser cor1,cor2)');
       if (['glow', 'shadow', 'tint', 'rim', 'emit', 'inshadow', 'inlight'].includes(key)) return names(colors, 'cor,…');
+      if (key === 'outline') return names(['4,#ffffff', '2,#ffd23f,3'], 'espessura,cor,folga');
       if (cmd === 'light' || cmd === 'ambient' || cmd === 'pattern') { if (key === 'c' || key === 'bg') return names(colors, 'cor'); }
       if (key === 'cast') return names(els.filter((n) => m.named.get(n)[0].type === 'line'), 'linha do chão');
       if (key === 'posterize') return names(['palette', '4', '8'], 'cores');
@@ -2116,6 +2117,7 @@
         ...els.flatMap((n) => Object.keys(L.PROPS).map((p) => ({ label: `${n}.${p}=`, detail: 'forma' }))),
         ...[...m.lights.keys()].flatMap((n) => Object.keys(L.LIGHT_PROPS).map((p) => ({ label: `${n}.${p}=`, detail: 'luz' }))),
         ...[...m.layerMap.keys()].flatMap((n) => Object.keys(L.LAYER_PROPS).map((p) => ({ label: `${n}.${p}=`, detail: 'camada' }))),
+        ...(m.finish.fx ? Object.keys(L.FINISH_PROPS).map((p) => ({ label: `finish.${p}=`, detail: 'o desenho inteiro' })) : []),
         ...[...m.boxes.keys()].map((n) => ({ label: `${n}.show=`, detail: 'caixa: 1 liga, 0 desliga' })),
         { label: 'ease=' },
       ];

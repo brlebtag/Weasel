@@ -1,0 +1,9 @@
+canvas   300 × 150, fundo #5a6f8c
+acabamento outline=2
+camadas  3
+  sem              2 item(ns)
+  cheio            2 item(ns)  efeitos: outline
+  folga            3 item(ns)  efeitos: shadow,outline
+formas   7
+animações 1
+  cresce         6 quadros, 6 fps, once, anima cheio.outline finish.outline

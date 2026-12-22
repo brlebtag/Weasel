@@ -9,6 +9,7 @@ Este capítulo mostra o que se põe **por cima** do desenho: os efeitos de camad
 ```
 layer nome [blur=…] [glow=cor,raio,força] [shadow=cor,dx,dy,desfoque] [tint=cor,quanto]
            [brightness=…] [saturate=…] [contrast=…] [hue=…] [trail=quadros,queda,cor]
+           [outline=espessura,cor,folga]
 ```
 
 Estas opções da `layer` tratam a camada inteira como uma imagem e aplicam um efeito nela. Cinco estrelas iguais, cada uma na sua camada:
@@ -166,6 +167,68 @@ Repare:
 
 **Cuidado:** um `tint=` com o quanto fora de 0 a 1 é cortado, com um aviso.
 
+## Contorno por fora: `outline=`
+
+```
+layer nome outline=espessura[,cor[,folga]]
+finish outline=espessura[,cor[,folga]]
+```
+
+O `ink=` contorna **cada forma**. O `outline=` faz uma linha só, por fora de **tudo o que a camada pinta**, como um adesivo:
+
+<!-- gerar: img/11_outline.png -->
+```weasel
+canvas 480 170 bg=#5a6f8c
+palette ink=#22222c line=3
+
+def bicho
+ellipse corpo 0,20 34,26 c=#e8743b ink=line
+ellipse cabeca 0,-18 24 c=#f2a65a ink=line
+ellipse olho1 -9,-20 3.5 c=ink
+ellipse olho2 9,-20 3.5 c=ink
+end
+
+layer sem
+use bicho 80,72
+layer adesivo outline=6,#ffffff
+use bicho 240,72
+layer escolhido outline=3,#ffd23f,4
+use bicho 400,72
+
+layer rotulos
+text t1 80,154 "sem" size=14 align=center c=#ffffff
+text t2 240,154 "6,#ffffff" size=14 align=center c=#ffffff
+text t3 400,154 "3,#ffd23f,4" size=14 align=center c=#ffffff
+```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=jZBBbsMgEEX3nGIUb3EFGDvugsNgPI5RCFgGR21PX4GjxlUW7Wz_f6M3Y7S_6wiyZ8DPDIaLqlrdTb0hi3aYEoL1V1WJPAac9agaQkacYLBmDgSds0tEMGFdAjAqGDSSig6MqrA_y2YoCzL47OoBjQZGa96DkLk6Cd21-rUa3Bw41O-0zovfWjDK-uuvWMBL6kdCnP7EFSLeyBZxl4We0bN4JHrEaO8BwpbKVR2tpjKHvpAHAKMJbrbjE2kyMopmovIASVagB7WGtLkQScKPBIlnBd5KOEW8nSDaL1Rcgnb24pVBn3At39hFdkYUjQL9OP4TbYpMQQ-uf8Hf&nome=guia-11-efeitos-4)
+
+![Um bicho laranja três vezes: sem contorno por fora, com uma linha branca grossa encostada e com uma linha amarela afastada](img/11_outline.png)
+
+Os três números:
+
+- **A espessura**, em pixels do desenho, de 0 a 200.
+- **A cor.** Sem ela, a linha sai branca.
+- **A folga** entre o desenho e a linha. Sem ela, a linha encosta no desenho.
+
+A linha pinta só para fora e por baixo: nada do desenho some.
+
+**O personagem inteiro.** Um personagem tem várias camadas, e o `outline=` numa delas passaria por cima das de baixo. Para uma linha só em volta de tudo, ponha a mesma opção no `finish`:
+
+```
+finish outline=4,#ffffff
+```
+
+O fundo do `canvas` não entra na conta. A folha de sprites já corta cada quadro com a linha dentro.
+
+**Animar:** a `key` muda a espessura: `key 6 heroi.outline=8` na camada, e `key 6 finish.outline=8` no desenho inteiro. A cor e a folga vêm da linha `layer` ou `finish`. Uma camada chamada `finish` fica com esse nome para ela.
+
+**Cuidado:**
+- Tudo o que a camada pinta ganha a linha, também uma estrela solta ou uma faísca. O que não deve ganhar vai em outra camada.
+- O contorno segue o que está bem visível. Uma sombra macia e um brilho fraco ficam de fora.
+- Num filme, use na `layer` ou no `finish` do arquivo do ator: o `finish` do próprio filme não aceita (dá aviso).
+- No SVG, o `outline=` fica de fora, com um aviso.
+
 ## Animar os efeitos com `key`
 
 Para desfocar o fundo, clarear a tela num relâmpago ou deixar um personagem vermelho quando leva dano, anime a **camada**: a `key` usa o nome da camada, como usa o nome de uma forma ([capítulo 9](09-animacao.md#animar-formas-formapropriedadevalor)). Cada estrela abaixo está numa camada própria, e cada camada anima um efeito:
@@ -217,7 +280,7 @@ key 6 l1.opacity=0.15 l3.blur=6 l4.glow=24 l5.tint=0.8 l6.brightness=2 l7.satura
 key 12 l1.opacity=1 l3.blur=0 l4.glow=0 l5.tint=0 l6.brightness=1 l7.saturate=1 l8.contrast=1 l9.hue=0
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=rVPLjqMwELzzFT3JFSy_ADOSP8ZAk6DxQITNzma_fmUTEpJcFmlvblWXq7rabszwyziQioIoKdQnfeQ172SeXIxF7xH64UsfmWSSNWD7AbVMkhY7QOcntCZxZ3NBcNDoY9e1QraRETrhE2iaCfUBjKUZ4yBUmjH6AaxMFfA8FcUH0JRTyG5FFpFs7csWXoJDmyTWXHECy5LZ4SoOiqZ5vkL8CeJyi4knTNItJuFkx59gv6ilSemrAivvrTn4fvD6KE1F2-qlNShueos3yQ1Yvorw6o6pt1s3YPV2awBv6DT62Y4u8fjbg2fRPONwGC-m6f31AK7_g5rlUI-2BWP706AbHDxOYX2tahvsbmS-jBPY7jz-7KGKZdhAre087aHKGIXgcAgr2cPMl6ACNaxoD7VYYgzUeupPZz-gc3suKINrkYeojJ8n43EPW0Xnkd6Mg5-M2-W-iu4j_Tz_o3Bihv4bsMPejw66yXyj04xDd3G6SL7wChQsI7dnoxlYTsIrCCdBwlI1BStJ_DcUbE7it6BgC_KIMHSXZI0kVIqsE4aqIucZNY168i6x1OohGeti64cSlt-NFHcjXD6cEPXihT95oU9eKBGrG6YWfcZfAvjvY_8F&nome=guia-11-efeitos-4)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=rVPLjqMwELzzFT3JFSy_ADOSP8ZAk6DxQITNzma_fmUTEpJcFmlvblWXq7rabszwyziQioIoKdQnfeQ172SeXIxF7xH64UsfmWSSNWD7AbVMkhY7QOcntCZxZ3NBcNDoY9e1QraRETrhE2iaCfUBjKUZ4yBUmjH6AaxMFfA8FcUH0JRTyG5FFpFs7csWXoJDmyTWXHECy5LZ4SoOiqZ5vkL8CeJyi4knTNItJuFkx59gv6ilSemrAivvrTn4fvD6KE1F2-qlNShueos3yQ1Yvorw6o6pt1s3YPV2awBv6DT62Y4u8fjbg2fRPONwGC-m6f31AK7_g5rlUI-2BWP706AbHDxOYX2tahvsbmS-jBPY7jz-7KGKZdhAre087aHKGIXgcAgr2cPMl6ACNaxoD7VYYgzUeupPZz-gc3suKINrkYeojJ8n43EPW0Xnkd6Mg5-M2-W-iu4j_Tz_o3Bihv4bsMPejw66yXyj04xDd3G6SL7wChQsI7dnoxlYTsIrCCdBwlI1BStJ_DcUbE7it6BgC_KIMHSXZI0kVIqsE4aqIucZNY168i6x1OohGeti64cSlt-NFHcjXD6cEPXihT95oU9eKBGrG6YWfcZfAvjvY_8F&nome=guia-11-efeitos-5)
 
 ![Nove estrelas amarelas, cada uma com um efeito que vai e volta: uma fica transparente, uma some e reaparece, uma desfoca, uma ganha brilho vermelho, uma fica azulada, uma fica clara, uma fica cinza, uma fica sem contraste e uma vira azul-clara](img/07_camadas.gif)
 
@@ -272,7 +335,7 @@ key 6 heroi.tint=0.8
 key 8 corpo=0,0,0 heroi.tint=0
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=dY_LasMwEEX3-oop3iphRn5gBbRrP0RWx7WwIgnbBPL3RXYKDW1Wd3HPnOE6G292BYUI1CIMX6ZSgxqbVmQbeNsYfJxNRQ015CD4yKYWYkiRwaUlJ8j-ljZDiJJqFCLYOy8w8ZI8bD5uphpHhQolinWy-efKmUoPXPdu1xctFKc52gsUX4dAdSN1ib7Y36BTj-ykRsEh-LwypDClD9AotYJatuCMj_Mv3xP4DkSvSWGjv8KnjQnGxV55NaRgzHuk6FjMfAc8RhiUKPHYet634l6rR32iApz6J-Lc70zz96z7j-tfvvoG&nome=guia-11-efeitos-5)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=dY_LasMwEEX3-oop3iphRn5gBbRrP0RWx7WwIgnbBPL3RXYKDW1Wd3HPnOE6G292BYUI1CIMX6ZSgxqbVmQbeNsYfJxNRQ015CD4yKYWYkiRwaUlJ8j-ljZDiJJqFCLYOy8w8ZI8bD5uphpHhQolinWy-efKmUoPXPdu1xctFKc52gsUX4dAdSN1ib7Y36BTj-ykRsEh-LwypDClD9AotYJatuCMj_Mv3xP4DkSvSWGjv8KnjQnGxV55NaRgzHuk6FjMfAc8RhiUKPHYet634l6rR32iApz6J-Lc70zz96z7j-tfvvoG&nome=guia-11-efeitos-6)
 
 ![Um bichinho verde é empurrado para trás e pisca de vermelho duas vezes](img/08_dano.gif)
 
@@ -301,7 +364,7 @@ key 0 braco=0,0,0 ease=linear
 key 24 braco=0,0,360
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=TY7RasQgFETf_YqBvEq5Givtgx9z416D1GgwsrB_X5Lusn0aZoYDJ3K984GZCNYSljVMxpkvy0otrQqWzrFhz_c2gvkkbQwpKSXvhyBKHb3hOcMjhmlmR56UKvyQjtg2GYzROZfgNX34Nww7-4sz7gS_041Sgmx5vIo2OB3C5aAU17xhzZ2ROm9yBOuQ9jPUjzxAf66BNGmC8CGh5Crcr9e6f_fs6Rc&nome=guia-11-efeitos-6)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=TY7RasQgFETf_YqBvEq5Givtgx9z416D1GgwsrB_X5Lusn0aZoYDJ3K984GZCNYSljVMxpkvy0otrQqWzrFhz_c2gvkkbQwpKSXvhyBKHb3hOcMjhmlmR56UKvyQjtg2GYzROZfgNX34Nww7-4sz7gS_041Sgmx5vIo2OB3C5aAU17xhzZ2ROm9yBOuQ9jPUjzxAf66BNGmC8CGh5Crcr9e6f_fs6Rc&nome=guia-11-efeitos-7)
 
 ![Um cometa azul que gira em círculo deixando um rastro que vai sumindo](img/08_rastro.gif)
 
@@ -331,7 +394,7 @@ key 12 vaiA=240 vaiB=240
 key 24 vaiA=0 vaiB=0
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=hZDLasMwEEX3-ooh3powM3aMs9Ai_pOxLQVRxTaSapp-ffGjeUChK8HRnDuX6WSYJUJRIVCF0F51RiXVLEq142BgFneByc1j0hXmJ3zQ5kmJUSkvdxOgHb1cIAVxXhc5Hk_KeO-maEBg9YEYOp2dbY_WwhKmlxUverPrhDke6zyztpL-mdPCtvHvoOa3SBjTpx-jSuYrQSKgGnNGOLxUO0B030ZTAeLdddCdGZIJS2hf952xu8ure364773-DVEyuNtyMLBBbiZqLsFOUROrD3MHXC-s16fRuDLiDXK5Yy63Dy7fp38A&nome=guia-11-efeitos-7)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=hZDLasMwEEX3-ooh3powM3aMs9Ai_pOxLQVRxTaSapp-ffGjeUChK8HRnDuX6WSYJUJRIVCF0F51RiXVLEq142BgFneByc1j0hXmJ3zQ5kmJUSkvdxOgHb1cIAVxXhc5Hk_KeO-maEBg9YEYOp2dbY_WwhKmlxUverPrhDke6zyztpL-mdPCtvHvoOa3SBjTpx-jSuYrQSKgGnNGOLxUO0B030ZTAeLdddCdGZIJS2hf952xu8ure364773-DVEyuNtyMLBBbiZqLsFOUROrD3MHXC-s16fRuDLiDXK5Yy63Dy7fp38A&nome=guia-11-efeitos-8)
 
 ![Duas bolas azuis vão para a direita e voltam: a de cima deixa três cópias curtas que somem rápido; a de baixo deixa um rastro longo cor-de-rosa](img/08_rastro_cor.gif)
 
@@ -377,7 +440,7 @@ light fogueira point 160,186 c=#ff9a4a power=1.5 radius=220 glow=80 flicker=0.15
 anim queima frames=24 fps=12
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=dZLRjuMgDEXf-QpL85pWhpA0feBj3MQkaAjJAmk1-_Urmkyn0u6-IfD1PVy7p3CnBLVCUC3CbTQfUstOkbAuuDTBSDPDzS_LbPDcwN2NgXNmg-dWrOTLGVz4fMq07MG7wEYL4emLI_QTLYK9d2tiyBwjgWyxUrUCqbCSLfTmQ1M9NOpb4jlMJCL3GfISSYJEXSlsQUpVyQ6iuUJcsjlJXcQX0qT6J0Kx_hGq_wl3XUu1Ve2P7nC3y7jAFrzLgmeXc7naZup3btkgRMpsGvDOslFnDWllHkytgcLo2ZyuCGmNTINRGh4uDC_Dduiwxeo4IUJyv9nIttIdpIlWNmmxGVLp17zs-4nmIzXsdneNuz2eu8P-gn_b1whjpLvLX-bUIlBkMlpXTxhrB3Wh6sNajfhCUeX1jaQglNoraarKwF-R0Lj56ZvqyEQeVPIVisR_YF3esBTCEGksy7RTsaKuUHVvVLqSeyZKCJpvjkMuxTVpdUFYlwfHsprCu3HKZYAbu0iwLi7kfWrd0b384xDIcwORBrcloxTC6JeH6RCsd_3ns59shKDgZvi1sZsJbKSZU5mpXZOR6g8&nome=guia-11-efeitos-8)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=dZLRjuMgDEXf-QpL85pWhpA0feBj3MQkaAjJAmk1-_Urmkyn0u6-IfD1PVy7p3CnBLVCUC3CbTQfUstOkbAuuDTBSDPDzS_LbPDcwN2NgXNmg-dWrOTLGVz4fMq07MG7wEYL4emLI_QTLYK9d2tiyBwjgWyxUrUCqbCSLfTmQ1M9NOpb4jlMJCL3GfISSYJEXSlsQUpVyQ6iuUJcsjlJXcQX0qT6J0Kx_hGq_wl3XUu1Ve2P7nC3y7jAFrzLgmeXc7naZup3btkgRMpsGvDOslFnDWllHkytgcLo2ZyuCGmNTINRGh4uDC_Dduiwxeo4IUJyv9nIttIdpIlWNmmxGVLp17zs-4nmIzXsdneNuz2eu8P-gn_b1whjpLvLX-bUIlBkMlpXTxhrB3Wh6sNajfhCUeX1jaQglNoraarKwF-R0Lj56ZvqyEQeVPIVisR_YF3esBTCEGksy7RTsaKuUHVvVLqSeyZKCJpvjkMuxTVpdUFYlwfHsprCu3HKZYAbu0iwLi7kfWrd0b384xDIcwORBrcloxTC6JeH6RCsd_3ns59shKDgZvi1sZsJbKSZU5mpXZOR6g8&nome=guia-11-efeitos-9)
 
 ![Uma fogueira à noite: chamas subindo, fagulhas voando, fumaça indo para o lado e a lenha iluminada de laranja](img/08_fogueira.gif)
 
@@ -412,7 +475,7 @@ text t4 364,168 "streak" size=13 align=center c=#d8dcef
 text t5 468,168 "star" size=13 align=center c=#d8dcef
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=rZG9bsMwDAZ3PwURrx70Yyla9DCsRKVGXTuVmCLp0xd2VLhT68EblzsQ9wWcPrGAUQKkE_By8a3spVPYNCM-KEPCoQQsDb0PzJSBJBjVSSUgI5NXAsqVKPrzcmTC6I2AMnyRl7azEHybUlRn7NqULOooBJRXvJKPM29SBdLYI6xlTr-0GpQVh2g_bphpE_egbb9L7Dr9l5cz4dvmNdBbd8jDjPlnwjzzbZxLw3Rn4Od-1sEpznyqMg04DpfJB5qWP4Jvo4uBUmXqPAu0BN5J1fortfbbydW4K7f22cnVeE8O83_UNw&nome=guia-11-efeitos-9)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=rZG9bsMwDAZ3PwURrx70Yyla9DCsRKVGXTuVmCLp0xd2VLhT68EblzsQ9wWcPrGAUQKkE_By8a3spVPYNCM-KEPCoQQsDb0PzJSBJBjVSSUgI5NXAsqVKPrzcmTC6I2AMnyRl7azEHybUlRn7NqULOooBJRXvJKPM29SBdLYI6xlTr-0GpQVh2g_bphpE_egbb9L7Dr9l5cz4dvmNdBbd8jDjPlnwjzzbZxLw3Rn4Od-1sEpznyqMg04DpfJB5qWP4Jvo4uBUmXqPAu0BN5J1fortfbbydW4K7f22cnVeE8O83_UNw&nome=guia-11-efeitos-10)
 
 ![Cinco jatos de partículas amarelas subindo: bolinhas; bolinhas esfumaçadas; quadradinhos girados; riscos compridos; estrelinhas de quatro pontas](img/08_part_formas.png)
 
@@ -444,7 +507,7 @@ text t4 364,168 "angle=0" size=13 align=center c=#d8dcef
 text t5 468,168 "angle=135" size=13 align=center c=#d8dcef
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=jdBNTsMwEIbhfU4xajYgsfC_XCQfZrDHUaSQVLZBtNfhKFwMNQ7QhVWy88LPfNLrcX7HDFow4JbBy-B6rrgV2HUTnilBxDF7zB29jqVQAuKgxdORQcJCzjDIJ6JQH4kwOAbe9ccYWIx_SADXpqkanyUIw-5NyLZTII1qOpyHidyvF02uQRl7h3Opmwe2UGkpb9OSu0IfBcpaiRsLh58sB8jj5XoFcBqH2Xmar7Pe9cEGT3GDtdQqH04Y0tfn8gyKPe7ktd3tsDR7p2u_1W7BdsJa7gZyqf-j3w&nome=guia-11-efeitos-10)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=jdBNTsMwEIbhfU4xajYgsfC_XCQfZrDHUaSQVLZBtNfhKFwMNQ7QhVWy88LPfNLrcX7HDFow4JbBy-B6rrgV2HUTnilBxDF7zB29jqVQAuKgxdORQcJCzjDIJ6JQH4kwOAbe9ccYWIx_SADXpqkanyUIw-5NyLZTII1qOpyHidyvF02uQRl7h3Opmwe2UGkpb9OSu0IfBcpaiRsLh58sB8jj5XoFcBqH2Xmar7Pe9cEGT3GDtdQqH04Y0tfn8gyKPe7ktd3tsDR7p2u_1W7BdsJa7gZyqf-j3w&nome=guia-11-efeitos-11)
 
 ![Cinco emissores azuis: um solta tudo numa linha reta para cima; outro num leque estreito para cima; outro para todos os lados; outro para a direita; outro para baixo e para a esquerda](img/08_part_direcao.png)
 
@@ -475,7 +538,7 @@ text t4 364,188 "wind=150" size=13 align=center c=#d8dcef
 text t5 468,188 "drag=3" size=13 align=center c=#d8dcef
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=nZHBboMwDEDvfIVVrusUJ0C5-GO8xKBILJ2StFv39VMEHUyaNtRbLu_ZebYcrpyg1Qq0UvAyUo0N9pqrauKbRBjYJ8upklefs0QQhFY_oVEQOQt1CtKbiCPE8orCjlDB5AchfNZgqR4Gp0-8CjSg6XYaVh7GyFefb1TW5DBOQseTWq0GdKd-sTZ_r_WtPWK7sTVguuaBX8K7D45-qFpouv4RlYs8krnfIZ7zZTqnKstHhjwfoe_hENjxAZL_FEIDPPkxkJVQRluqXe-sDAukAdtupjYxd8JL3y1cku2kl56FvhfaSS75CjkH-Y_7Ag&nome=guia-11-efeitos-11)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=nZHBboMwDEDvfIVVrusUJ0C5-GO8xKBILJ2StFv39VMEHUyaNtRbLu_ZebYcrpyg1Qq0UvAyUo0N9pqrauKbRBjYJ8upklefs0QQhFY_oVEQOQt1CtKbiCPE8orCjlDB5AchfNZgqR4Gp0-8CjSg6XYaVh7GyFefb1TW5DBOQseTWq0GdKd-sTZ_r_WtPWK7sTVguuaBX8K7D45-qFpouv4RlYs8krnfIZ7zZTqnKstHhjwfoe_hENjxAZL_FEIDPPkxkJVQRluqXe-sDAukAdtupjYxd8JL3y1cku2kl56FvhfaSS75CjkH-Y_7Ag&nome=guia-11-efeitos-12)
 
 ![Cinco jatos amarelos: um sobe reto; um sobe inclinado e cai de volta, como um chafariz; um começa devagar e acelera para cima; um sobe e entorta para a direita; um sobe só um pouquinho e para](img/08_part_forcas.png)
 
@@ -508,7 +571,7 @@ text t4 364,188 "size=16,2" size=13 align=center c=#d8dcef
 text t5 468,188 "c=#ffffff,#ff400000" size=12 align=center c=#d8dcef
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=jdDBTsQgEIDhe59islybZphSggceBumwIaldU9CoT29Q2vWAm879m5n83q3vLsFECIQIz1crpJKGXNct7pM3CC4m71LHLzFn3oAlTNTLCWFzma1CSK_MszUISwxscVDgrXgKM4ZwVwRy0g-YHHSLjUAa74z-sBS_2FIvm07BqNUDJ3VPLTeB0qb9prci_EwvQlBYZm-03fLbcktd5o8M-TeQMXDZg1zq0RHcEq-r9byWa96K2cyeQ4W10SHloE_KmqnII8tJWksdtJQ5SWusQhtx9iX0z5Jv&nome=guia-11-efeitos-12)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=jdDBTsQgEIDhe59islybZphSggceBumwIaldU9CoT29Q2vWAm879m5n83q3vLsFECIQIz1crpJKGXNct7pM3CC4m71LHLzFn3oAlTNTLCWFzma1CSK_MszUISwxscVDgrXgKM4ZwVwRy0g-YHHSLjUAa74z-sBS_2FIvm07BqNUDJ3VPLTeB0qb9prci_EwvQlBYZm-03fLbcktd5o8M-TeQMXDZg1zq0RHcEq-r9byWa96K2cyeQ4W10SHloE_KmqnII8tJWksdtJQ5SWusQhtx9iX0z5Jv&nome=guia-11-efeitos-13)
 
 ![Cinco jatos: um curtinho; um bem alto; um em que as bolinhas crescem enquanto sobem; um em que elas encolhem; e um em que nascem brancas e vão ficando vermelhas e transparentes](img/08_part_vida.png)
 
@@ -537,7 +600,7 @@ text t2 240,214 "três cores" size=13 c=#e8e4f4 align=center
 text t3 390,214 "fadein=0.35" size=13 c=#e8e4f4 align=center
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=vZBBaoRAEEX3nqIYt81Q3ZZGF32YilabBqPSXQ5JjjTXmIsFzRCyG0Ig-_94n9fzfOEM1CI4h_A8-tKSbR0XE79LgrCMC2zzFLWQ16gqCYaNM3RobIeQWMVXCFMM4u3ZQV5FBm8RIa9JePCugRw_9pGxDfS-DGFoiU1JSEi8D194FZ-XoMBJ2Ds09C3TJBkc_cEm7olNGULDtjdljTXWD61544tA1f2PFgIPEmeP56q-Z59EE-dC5U1B7V7bWYLTkb5fkuTTl9BWu01aoUDAUxxn38usku6oO9odrKbb9XdwdRQ44B8PH8Gf&nome=guia-11-efeitos-13)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=vZBBaoRAEEX3nqIYt81Q3ZZGF32YilabBqPSXQ5JjjTXmIsFzRCyG0Ig-_94n9fzfOEM1CI4h_A8-tKSbR0XE79LgrCMC2zzFLWQ16gqCYaNM3RobIeQWMVXCFMM4u3ZQV5FBm8RIa9JePCugRw_9pGxDfS-DGFoiU1JSEi8D194FZ-XoMBJ2Ds09C3TJBkc_cEm7olNGULDtjdljTXWD61544tA1f2PFgIPEmeP56q-Z59EE-dC5U1B7V7bWYLTkb5fkuTTl9BWu01aoUDAUxxn38usku6oO9odrKbb9XdwdRQ44B8PH8Gf&nome=guia-11-efeitos-14)
 
 ![Três labaredas: a de duas cores, amarela que some; a de três, amarela, laranja e fumaça; e a com fadein, que começa mais fraca embaixo](img/11_part_cores.png)
 
@@ -562,7 +625,7 @@ text t4 364,188 "seed=1 (padrão)" size=13 align=center c=#d8dcef
 text t5 468,188 "seed=2" size=13 align=center c=#d8dcef
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=lZBBbsMgEEX3PsUo3rSSF4CBspnDTGEcWXLsCGjV5jo5Si9WuabBu7o7JPTefD1P8zslMEqAEgJez9hKLZ2ippnokyMMNCZPqeHLmDNHYAlGddIIiJQZtYB0ZQ5o10dkCigFeGyHIagXqpgCaexhDigyoROdqIYelBWd7P9psDuFht7qOkLuFBVM443RVsiAtu4YBGn9UL_t4pLfpiU1mT8y5C2cc3BKfPmZd9ow2QNN43lGz_N60WMbXPA8FLCkW8lHloNoabZH7VG2xNoGc0AJT1cK8eu-PB80lHIPg_qL-wY&nome=guia-11-efeitos-14)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=lZBBbsMgEEX3PsUo3rSSF4CBspnDTGEcWXLsCGjV5jo5Si9WuabBu7o7JPTefD1P8zslMEqAEgJez9hKLZ2ippnokyMMNCZPqeHLmDNHYAlGddIIiJQZtYB0ZQ5o10dkCigFeGyHIagXqpgCaexhDigyoROdqIYelBWd7P9psDuFht7qOkLuFBVM443RVsiAtu4YBGn9UL_t4pLfpiU1mT8y5C2cc3BKfPmZd9ow2QNN43lGz_N60WMbXPA8FLCkW8lHloNoabZH7VG2xNoGc0AJT1cK8eu-PB80lHIPg_qL-wY&nome=guia-11-efeitos-15)
 
 ![Cinco emissores amarelos: um solta tudo de um ponto; um de uma faixa larga; um de um retângulo; e os dois últimos, iguais no código, com as bolinhas em lugares diferentes](img/08_part_area.png)
 
@@ -592,7 +655,7 @@ text t2 240,166 "rate=0 burst=20" size=13 align=center c=#d8dcef
 anim solta frames=18 fps=12
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=hY4xbsMwDEV3nYKIVw-UHKjKwMMwEhWokO1Akos0pw_cCnWndvrk8B6e5-WDK0wGQTuE640GfdbOsFKZP6VA5FQ9VyVzam3_8_ZYweF4QSjchAxCvYsEsvtRhANNFsHTcIkBYxz7IkJNTyE7mh9Z4XcODOZ86BCuW6ntD22Mwbzx2Pe3tieXtW15rarJo0HTe6y2Fk499_QN6Ak4p9tCXpa9xdMQXPASO2e-sg7wCPtXoHhJM9Q1N4ZYeJZK2kG8V9LmBQ&nome=guia-11-efeitos-15)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=hY4xbsMwDEV3nYKIVw-UHKjKwMMwEhWokO1Akos0pw_cCnWndvrk8B6e5-WDK0wGQTuE640GfdbOsFKZP6VA5FQ9VyVzam3_8_ZYweF4QSjchAxCvYsEsvtRhANNFsHTcIkBYxz7IkJNTyE7mh9Z4XcODOZ86BCuW6ntD22Mwbzx2Pe3tieXtW15rarJo0HTe6y2Fk499_QN6Ak4p9tCXpa9xdMQXPASO2e-sg7wCPtXoHhJM9Q1N4ZYeJZK2kG8V9LmBQ&nome=guia-11-efeitos-16)
 
 ![À esquerda, bolinhas azuis saem sem parar para todos os lados; à direita, vinte bolinhas amarelas estouram juntas num anel que cresce e some, e o estouro se repete](img/08_rajada.gif)
 
@@ -626,7 +689,7 @@ key 0 voo=0,0,0 ease=linear
 key 24 voo=0,0,-360
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=PVBBbsMwDLv7FRp69QbJdtNggB6jukpmNIkD2w3QvX5I0PUmkaBIKsqySQWPCM4hXEc-UaDeiVll0tYU0nI_sEARprQoe2OueVHYcoY1bbkxndESoTGTPLXA8JglitE5taYFitRWMtClsy5AkabsEKY0KNOXg7qq3riHuhaVG_sOoaZf5c5SD5FPsY9RUdC-JkSoP7Iq1zw02JPwlvO_9yKbmoOHIY8Pbbrf0P6MQY4qe4W3Cr6BXLAufAD53lI4UtK-XjrrX7APxsiSZhhTERiKzFrZBRjWyuTMXZ-A-zcYLVoElaqHjZSDc-FNfvoO_wA&nome=guia-11-efeitos-16)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=PVBBbsMwDLv7FRp69QbJdtNggB6jukpmNIkD2w3QvX5I0PUmkaBIKsqySQWPCM4hXEc-UaDeiVll0tYU0nI_sEARprQoe2OueVHYcoY1bbkxndESoTGTPLXA8JglitE5taYFitRWMtClsy5AkabsEKY0KNOXg7qq3riHuhaVG_sOoaZf5c5SD5FPsY9RUdC-JkSoP7Iq1zw02JPwlvO_9yKbmoOHIY8Pbbrf0P6MQY4qe4W3Cr6BXLAufAD53lI4UtK-XjrrX7APxsiSZhhTERiKzFrZBRjWyuTMXZ-A-zcYLVoElaqHjZSDc-FNfvoO_wA&nome=guia-11-efeitos-17)
 
 ![Um foguetinho vermelho dá voltas num círculo e deixa uma trilha de fumaça cinza, que vai engrossando e sumindo](img/08_foguete.gif)
 
@@ -723,7 +786,7 @@ key 24 pocao.glow=22
 key 48 pocao.hue=360 orbita=0,0,360
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=hVRLjus2ENzrFI3nLccgKYqiF1xm_R6QE7Slpk0MLSoU7cnkAjlBTvQuFpCS5UmAINroV6qu7qrWgNMDF2g1h5ZzOF_sQSghpWpmDJQzgZ_e6zMlBgh-IqvAUUrRHlpsURm44Ug-oT0Y7LAdmibgJyVw92mMsFxxJMubREOGGRONBG-CszfBoTWcSS1hsAeFqtUbarhirBjZyYrRvEAkStXqJ_sccEC4T8HnWiN-2AOvB3LWsY61K1nG8x1BSiY1CK5YayBZXfh67GSranulrSbT7xmmeCPoFeskfPvx_eefP__65ddvsPg_yAoD5xhGwOAvkx1oypQKj1OkB7N3HS9xldXQzeeKueINQZi1oYSZrOIQvCPLjxqWmWi0msMyJ8LRthwuCR8-f9o3zQEToTWcqVrLjbJHdnBO1V5XZbK8Xa44k12iy1AKF-wJFTJ-3Gc2YKhOxc0NEiCkYbKMRjFZJlOqVHdfc9mwEqT4XyyF4OeFYMaJwtYz59Ab1vH_YD7HAeGkmegMCG2YKNSnLRPY4Qv-dD4OGOESiuP96JxGZpjcSwf_292PsdYWmkMvmSlsnRvbDndTzjFccQdVU8zqiTjKzROpnp7IL560mydC1LEXAzomakRPo3MG2XYu9hSa9qn8gXNMcA73ZNtdiLvfSpKrEqVXJXpVIo_qqUR_UfLhp9EKuXu_rsdghoG45my7KtVfkahCuqeQG148_iul5-TDdRub4P_QIfaUildKn9EUHWf9FkTD5JpSp5Gz7fwSkjHt2ayIGv_C2zfNOU4EMZ19Rpj9I2ZbpXR800xLTiVT68rnhD5Yw_ixZ4fhhNy5PQG45LQ20mswqyCSPe61yw0TUCratWLT4O3saco1Kdhxw2GOH5QsP3ZdE_zlmstq38v6wBz9lLeF5it_WbXtizKthKO_L1ZKDi744b0SyabByd_K3_NB4BLeaLHKgJsXK2TzTp_A13Qfr3eyz-uadLONxnLGGQfChepSYKrfSfUVLFcyZb6wFb--ULSa_w0&nome=guia-11-efeitos-17)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=hVRLjus2ENzrFI3nLccgKYqiF1xm_R6QE7Slpk0MLSoU7cnkAjlBTvQuFpCS5UmAINroV6qu7qrWgNMDF2g1h5ZzOF_sQSghpWpmDJQzgZ_e6zMlBgh-IqvAUUrRHlpsURm44Ug-oT0Y7LAdmibgJyVw92mMsFxxJMubREOGGRONBG-CszfBoTWcSS1hsAeFqtUbarhirBjZyYrRvEAkStXqJ_sccEC4T8HnWiN-2AOvB3LWsY61K1nG8x1BSiY1CK5YayBZXfh67GSranulrSbT7xmmeCPoFeskfPvx_eefP__65ddvsPg_yAoD5xhGwOAvkx1oypQKj1OkB7N3HS9xldXQzeeKueINQZi1oYSZrOIQvCPLjxqWmWi0msMyJ8LRthwuCR8-f9o3zQEToTWcqVrLjbJHdnBO1V5XZbK8Xa44k12iy1AKF-wJFTJ-3Gc2YKhOxc0NEiCkYbKMRjFZJlOqVHdfc9mwEqT4XyyF4OeFYMaJwtYz59Ab1vH_YD7HAeGkmegMCG2YKNSnLRPY4Qv-dD4OGOESiuP96JxGZpjcSwf_292PsdYWmkMvmSlsnRvbDndTzjFccQdVU8zqiTjKzROpnp7IL560mydC1LEXAzomakRPo3MG2XYu9hSa9qn8gXNMcA73ZNtdiLvfSpKrEqVXJXpVIo_qqUR_UfLhp9EKuXu_rsdghoG45my7KtVfkahCuqeQG148_iul5-TDdRub4P_QIfaUildKn9EUHWf9FkTD5JpSp5Gz7fwSkjHt2ayIGv_C2zfNOU4EMZ19Rpj9I2ZbpXR800xLTiVT68rnhD5Yw_ixZ4fhhNy5PQG45LQ20mswqyCSPe61yw0TUCratWLT4O3saco1Kdhxw2GOH5QsP3ZdE_zlmstq38v6wBz9lLeF5it_WbXtizKthKO_L1ZKDi744b0SyabByd_K3_NB4BLeaLHKgJsXK2TzTp_A13Qfr3eyz-uadLONxnLGGQfChepSYKrfSfUVLFcyZb6wFb--ULSa_w0&nome=guia-11-efeitos-18)
 
 ![Um caldeirão de ferro sobre o fogo, num quarto escuro com uma placa escrita POÇÕES; a poção dentro dele muda de verde para azul, roxo, rosa e volta, com um brilho verde que cresce e diminui; bolhas e vapor sobem, estrelinhas piscam, e um astro amarelo dá voltas em volta do caldeirão deixando um rastro lilás](img/11_caldeirao.gif)
 
@@ -739,6 +802,7 @@ key 48 pocao.hue=360 orbita=0,0,360
 ## Resumo
 
 - As opções de efeito da `layer` tratam a camada como uma imagem: `blur=` desfoca, `glow=` brilha em volta, `shadow=` faz uma sombra deslocada, e `tint=`, `brightness=`, `saturate=`, `contrast=` e `hue=` mudam as cores.
+- O `outline=` faz uma linha por fora de tudo o que a camada pinta; no `finish`, em volta do desenho inteiro.
 - A `key` anima os efeitos pelo nome da camada (`key 6 fundo.blur=4`); a cor do `glow` e do `tint` vem da linha `layer`.
 - `trail=` deixa as poses anteriores pintadas atrás da camada, cada uma mais fraca.
 - `emitter` solta partículas: `rate=` e `burst=` dizem quantas, `life=`, `speed=`, `angle=` e `spread=` dizem como saem, `gravity=`, `wind=` e `drag=` mudam o caminho, e `size=`, `c=` e `shape=` mudam a aparência.

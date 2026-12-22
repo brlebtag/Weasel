@@ -507,7 +507,7 @@
       if (k === 'shape') return el ? mixShape(el, sa, sb, u) : u < 0.5 ? sa : sb;
       return el ? ELEMENT_OWN(el, k) : undefined;
     });
-    const lprops = mixMaps(A.lprops, B.lprops, u, (n, k) => { const L = model.layerMap.get(n); return L ? LAYER_OWN(L, k) : undefined; });
+    const lprops = mixMaps(A.lprops, B.lprops, u, (n, k) => { const L = model.layerMap.get(n); return L ? LAYER_OWN(L, k) : n === 'finish' && model.finish.fx ? model.finish.fx[k] : undefined; });
     const liprops = mixMaps(A.liprops, B.liprops, u, (n, k) => { const L = model.lights.get(n); return L ? L[k] : undefined; });
     const b3 = mixMaps(A.b3 || NONE, B.b3 || NONE, u, (n, k) => { const b = model.bones.get(n); return b ? b[k] || 0 : undefined; });
     const D = u < 0.5 ? A : B;
@@ -2477,12 +2477,16 @@
       let pad = 2;
       if (fx) {
         // o desfoque (blur(r): desvio r) e as sombras do canvas (shadowBlur b: desvio b/2) vão até uns 3 desvios
+        pad += PX.grow(fx) * k;
         if (fx.blur > 0) pad += 3 * fx.blur * k;
         if (fx.glow > 0) pad += 1.5 * fx.glow * k;
         if (fx.shadow) pad += (Math.abs(fx.shadow.dx) + Math.abs(fx.shadow.dy) + 1.5 * fx.shadow.b) * k;
       }
       box = boxUnion(box, { x: b.x - pad, y: b.y - pad, w: b.w + 2 * pad, h: b.h + 2 * pad });
     }
+    // finish outline=: o contorno do ator inteiro
+    const all = box && wholeFx(model, pose);
+    if (all) { const g = PX.grow(all) * k + 2; box = { x: box.x - g, y: box.y - g, w: box.w + 2 * g, h: box.h + 2 * g }; }
     if (lighting) {
       for (const L of lighting.lights) {
         if (L.type === 'dir' || !(L.glow > 0)) continue;
@@ -2885,7 +2889,8 @@
     return true;
   }
 
-  const FX_KEYS = ['blur', 'glow', 'tint', 'brightness', 'saturate', 'contrast', 'hue'];
+  const FX_KEYS = ['blur', 'glow', 'tint', 'brightness', 'saturate', 'contrast', 'hue', 'outline', 'dissolve', 'wave'];
+  const PX = W.pixfx;
   // efeitos da camada nesta pose (os animados por key substituem os do código)
   // layer … terrain=nome[,borda[,onda]] (docs/planos/terrenos-no-tileset.md, etapa 4): nos blocos do terreno, a camada
   // fica só onde o terreno continua. Do lado em que ele acaba, a beira entra `inset` do bloco, com uma onda que repete
@@ -2932,7 +2937,23 @@
     for (const k of FX_KEYS) if (lp[k] !== undefined) { if (fx === layer.fx) fx = Object.assign({}, layer.fx); fx[k] = lp[k]; }
     if (!fx) return null;
     const on = (k) => fx[k] !== undefined && fx[k] !== 1;
-    return fx.blur > 0 || fx.glow > 0 || fx.tint > 0 || fx.shadow || on('brightness') || on('saturate') || on('contrast') || fx.hue ? fx : null;
+    return fx.blur > 0 || fx.glow > 0 || fx.tint > 0 || fx.shadow || on('brightness') || on('saturate') || on('contrast') || fx.hue || PX.on(fx) || fx.reflect !== undefined ? fx : null;
+  }
+  // os efeitos do desenho inteiro (finish outline= e dissolve=), com os números que a key anima (finish.outline=)
+  function wholeFx(model, pose) {
+    const f = model.finish.fx, lp = pose.lprops && pose.lprops.get('finish');
+    if (!f || model.layerMap.has('finish')) return f && PX.on(f) ? f : null;
+    const fx = lp ? Object.assign({}, f, lp) : f;
+    return PX.on(fx) ? fx : null;
+  }
+  // quantas voltas a onda da camada já deu neste quadro. Numa animação em loop, um número inteiro de voltas por ciclo:
+  // o último quadro emenda no primeiro
+  const WAVE_SPEED = { water: 0.6, flag: 1, heat: 1.2 };
+  function waveTurn(pose, fx) {
+    const sp = fx.wavev !== undefined ? fx.wavev : WAVE_SPEED[fx.wavek] || 1, a = srcAnim(pose);
+    if (!a) return pose.time !== undefined ? pose.time * sp : 0;
+    const all = (sp * a.frames) / a.fps;
+    return ((a.loop && sp ? Math.sign(sp) * Math.max(1, Math.round(Math.abs(all))) : all) * srcFrame(pose)) / a.frames;
   }
   function filterString(fx, s) {
     const f = [];
@@ -3308,6 +3329,9 @@
     if (opts.background !== false && !tex) fillBg(ctx, model, pose, { x: 0, y: 0, w: model.canvas.w, h: model.canvas.h });
     const lighting = PASS && (PASS.unlit || tex) ? null : opts.lighting !== undefined ? opts.lighting : sceneLights(model, pose);
     const R = { model, pose, opts, lighting, maps: null, lightBox: (FILM && opts.lightBox) || null };
+    // finish outline= e dissolve=: o desenho todo numa tela à parte, sem o fundo, e o efeito nele
+    const all = !tex && !opts.inWhole && !opts.items && (!opts.layers || opts.whole) && !opts.filter ? wholeFx(model, pose) : null;
+    if (all) { drawScenePix(ctx, model, pose, opts, all, lighting); return; }
     // peça de virada (anim … turn): as partes de uma vista viram as da outra
     if (pose.turn && !opts.items && !opts.filter) {
       drawTurn(ctx, model, pose, opts, R);
@@ -3339,6 +3363,27 @@
       if (prof) tick(layer);
     }
     if (lighting && opts.glows !== false) drawLightGlows(ctx, lighting);
+  }
+
+  function drawScenePix(ctx, model, pose, opts, fx, lighting) {
+    const m = matOf(ctx), s = scaleOf(m), grow = Math.ceil(PX.grow(fx) * s) + 1, W = ctx.canvas.width, H = ctx.canvas.height;
+    const shown = opts.layers || new Set(model.layers.filter((L) => !L.guide && layerVisible(L, pose, {}))), box = plateBox(model, pose, shown, m, opts.glows !== false ? lighting : null);
+    const T = scratchBox('whole', box && box.w ? { x: box.x - grow, y: box.y - grow, w: box.w + 2 * grow, h: box.h + 2 * grow } : null, ctx.canvas, { x0: -grow, y0: -grow, x1: W + grow, y1: H + grow });
+    if (T) {
+      const was = ISO, win = WIN;
+      setMat(T.ctx, shiftMat(m, T.x, T.y));
+      ISO = true;
+      WIN = null;
+      try { drawScene0(T.ctx, model, pose, Object.assign({}, opts, { background: false, guides: false, inWhole: true, lighting, lightBox: null })); } finally { ISO = was; WIN = win; }
+      T.ctx.setTransform(1, 0, 0, 1, 0, 0);
+      PX.apply(T, fx, m, { box: box && box.w ? box : null, canvas: model.canvas });
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.drawImage(T.canvas, T.x, T.y);
+      ctx.restore();
+    }
+    // as camadas de guia do editor não entram no contorno
+    if (opts.guides) drawScene0(ctx, model, pose, Object.assign({}, opts, { background: false, inWhole: true, glows: false, lighting: null, layers: new Set(model.layers.filter((L) => L.guide && !L.hidden)) }));
   }
 
   function drawLayer(ctx, R, layer, items, alpha, lit, pose, solo, flat) {
@@ -3438,7 +3483,7 @@
   // iso: só pela transparência ou pela mistura (whole): a luz das formas não vaza na borda (ISO, ver drawItem0)
   // até onde os efeitos da camada espalham o desenho dela, nas unidades do desenho: o desfoque (blur(r): desvio r) e as
   // sombras do canvas (shadowBlur b: desvio b/2) vão até uns 3 desvios
-  const fxSpread = (fx) => Math.max(fx.blur > 0 ? 3 * fx.blur : 0, fx.glow > 0 ? 1.5 * fx.glow : 0, fx.shadow ? Math.max(Math.abs(fx.shadow.dx), Math.abs(fx.shadow.dy)) + 1.5 * fx.shadow.b : 0);
+  const fxSpread = (fx) => PX.grow(fx) + Math.max(fx.blur > 0 ? 3 * fx.blur : 0, fx.glow > 0 ? 1.5 * fx.glow : 0, fx.shadow ? Math.max(Math.abs(fx.shadow.dx), Math.abs(fx.shadow.dy)) + 1.5 * fx.shadow.b : 0);
   // a tela é só um pedaço da imagem (renderImage com part): { canvas, x, y, W, H }, como o win dele
   let WIN = null;
   function drawFxLayer(ctx, R, layer, items, alpha, lit, fx, body, iso) {
@@ -3449,20 +3494,22 @@
     const trail = !!(layer.trail && pose.anim && !body);
     // num pedaço da imagem (WIN), o que está fora da tela, mas perto, ainda borra e faz sombra dentro dela
     const spread = Math.ceil(fxSpread(fx) * s) + 2, P = WIN && WIN.canvas === ctx.canvas ? WIN : null;
-    const lim = P && { x0: Math.max(-P.x, -spread), y0: Math.max(-P.y, -spread), x1: Math.min(P.W - P.x, W + spread), y1: Math.min(P.H - P.y, H + spread) };
-    const T = scratchBox('fx', !trail && !body ? paintBox(model, pose, items, m) : null, ctx.canvas, lim);
+    const px = PX.on(fx), grow = px ? Math.ceil(PX.grow(fx) * s) + 1 : 0, box0 = !trail && !body ? paintBox(model, pose, items, m) : null;
+    // o contorno e a onda pintam em volta da camada, e contam com o que está logo fora da tela
+    const lim = px ? { x0: -spread, y0: -spread, x1: W + spread, y1: H + spread } : P && { x0: Math.max(-P.x, -spread), y0: Math.max(-P.y, -spread), x1: Math.min(P.W - P.x, W + spread), y1: Math.min(P.H - P.y, H + spread) };
+    const T = scratchBox('fx', box0 && grow && box0.w ? { x: box0.x - grow, y: box0.y - grow, w: box0.w + 2 * grow, h: box0.h + 2 * grow } : box0, ctx.canvas, lim);
     if (!T) return;
     if (trail) {
       for (let k = layer.trail.n; k >= 1; k--) {
         const U = scratchBox('trail', null, T.canvas);
-        setMat(U.ctx, m);
+        setMat(U.ctx, shiftMat(m, T.x, T.y));
         drawLayer(U.ctx, R, layer, items, 1, lit, makePose(model, pose.anim.name, pose.frame - k), true);
         if (layer.trail.c) {
           U.ctx.setTransform(1, 0, 0, 1, 0, 0);
           U.ctx.globalCompositeOperation = 'source-atop';
           U.ctx.globalAlpha = 0.65;
           U.ctx.fillStyle = layer.trail.c;
-          U.ctx.fillRect(0, 0, W, H);
+          U.ctx.fillRect(0, 0, U.w, U.h);
         }
         T.ctx.globalAlpha = Math.pow(layer.trail.decay, k);
         T.ctx.drawImage(U.canvas, 0, 0);
@@ -3486,6 +3533,7 @@
       T.ctx.globalCompositeOperation = 'source-over';
       T.ctx.globalAlpha = 1;
     }
+    if (px) PX.apply(T, fx, m, { turn: fx.wave ? waveTurn(pose, fx) : 0, box: box0 && box0.w ? box0 : null, canvas: model.canvas });
     let img = T.canvas;
     const filt = filterString(fx, s);
     if (!canFilter() && fx.blur > 0) img = softBlur(img, fx.blur * s);
@@ -4274,6 +4322,13 @@
   const SCREEN_FX = ['oldfilm', 'vhs', 'glitch', 'crt'], TAU = Math.PI * 2;
   const hasScreen = (model) => SCREEN_FX.some((k) => model.finish[k] > 0);
   // o aviso das exportações de jogo (null: sem efeitos de tela)
+  // o que o SVG não tem: os efeitos ponto a ponto (js/pixfx.js)
+  const pixNote = (model) => {
+    const used = new Set(), look = (fx) => { if (fx) for (const k of ['outline', 'dissolve', 'wave', 'reflect']) if (fx[k] !== undefined) used.add(k + '='); };
+    look(model.finish.fx);
+    for (const L of model.layers) look(L.fx);
+    return used.size ? `o SVG sai sem ${[...used].join(', ')}: eles trabalham ponto a ponto, na imagem pronta (para vê-los, use PNG)` : '';
+  };
   const screenNote = (model) => {
     const on = SCREEN_FX.filter((k) => model.finish[k] > 0);
     return on.length ? `os efeitos de tela do finish (${on.map((k) => k + '=').join(', ')}) ficam de fora: eles são para o filme, o vídeo, o GIF e o PNG` : null;
@@ -4505,8 +4560,9 @@
   function partPad(model, pose, scale, IW, IH) {
     const f = model.finish;
     if ((model.art && W.art) || f.pixel > 1 || f.posterize || hasScreen(model) || pose.turn || !canFilter()) return null;
-    const lit = !!sceneLights(model, pose);
+    const lit = !!sceneLights(model, pose), all = wholeFx(model, pose);
     let pad = 4;
+    if (all && lit) pad += PX.grow(all) * scale;
     for (const layer of model.layers) {
       if (layer.cast || layer.trail) return null;
       let p = 0;
@@ -4746,7 +4802,7 @@
     makePose, spinPose, testPose, poseVals, alongOf, turnOf, timePose, blendPose, boneMatrices, boneLocal, matsFrom, ikVals, ik2, pinWeights, pointMap, drawRefs, refOn, refMatrix, exprPose, skinWeights, pathAt, animIn, boxState, pointState, pointPath, gait, gaitText, slipFrames, turnPlan, turnDraws, partName, morphPlan, drawMorph, feetPhase, phaseFrame, trajectories, drawTrajectory, orderItems, orderLayers, drawParts, geometry, drawScene, renderImage, paintView, volRing, buildPlan, buildState, buildFilter, drawTrace, drawPen, handlePos, ELEMENT_HANDLES,
     flatOf, pathOf, layerVisible, mapper, textBox, textMatrix, textFont, localBox, gradGeom, textGradGeom, clipEls, crossing, moldHoles, findNamed, limbPoints, fillBg,
     el3, info3, fullMap, textMat, proxy3, solidParts, sideColor, zSort, viewOrder, viewShift, propsOf, isoOrigin, groupUnder, inGroup,
-    sceneLights, lightAt, lightWeight, litColor, layerFx, castShadows, castSources, particles, patternLines, isTexture, textureSvg, segsBox, hasPost, postFx, hasScreen, screenNote, canFilter,
+    sceneLights, lightAt, lightWeight, litColor, layerFx, castShadows, castSources, particles, patternLines, isTexture, textureSvg, segsBox, hasPost, postFx, hasScreen, screenNote, pixNote, canFilter,
     GLOW, SOFT, EDGE, paintFlat, flatBox, solidImage, filmFrame, plateBox, boxArea, placeCanvas, eachShown, shapesAt, shapesIn, segInRect, unseen, emptyFrames, weldInk, clipOrder,
   };
 })(window.Weasel = window.Weasel || {});

@@ -13,7 +13,7 @@ try {
 }
 const { createCanvas, Path2D, loadImage, Image } = canvasLib;
 
-const MODULES = ['geom', 'lang', 'views', 'simplify', 'move', 'trace', 'pathops', 'art', 'scene', 'solid', 'film', 'audio', 'nle', 'normal', 'svg', 'gif', 'webp', 'mp4', 'zip', 'export', 'godot', 'rig', 'avisos'];
+const MODULES = ['geom', 'lang', 'views', 'simplify', 'move', 'trace', 'pathops', 'art', 'pixfx', 'scene', 'solid', 'film', 'audio', 'nle', 'normal', 'svg', 'gif', 'webp', 'mp4', 'zip', 'export', 'godot', 'rig', 'avisos'];
 
 if (!globalThis.Weasel) {
   const probe = createCanvas(1, 1).getContext('2d');

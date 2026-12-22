@@ -39,10 +39,10 @@
   const BODY = ['merge', 'paint', 'shine', 'shade'];
   const ATTRS = {
     canvas: ['bg', 'light'],
-    finish: ['inner', 'pixel', 'bloom', 'vignette', 'grain', 'posterize', 'oldfilm', 'vhs', 'crt', 'glitch'],
+    finish: ['inner', 'pixel', 'bloom', 'vignette', 'grain', 'posterize', 'oldfilm', 'vhs', 'crt', 'glitch', 'outline'],
     art: ['size', 'palette', 'dither', 'chars', 'steps', 'shadow', 'gap', 'angle', 'tones', 'c', 'w', 'inks', 'shift', 'lead', 'grout', 'levels', 'paper', 'boil', 'seed', 'actor'],
     unity: ['unit', 'root', 'collider'],
-    layer: ['ground', 'dirs', 'terrain', 'clip', 'cut', 'rough', 'boil', 'only', 'view', 'angle', 'opacity', 'blend', 'blur', 'glow', 'shadow', 'tint', 'brightness', 'saturate', 'contrast', 'hue', 'trail', 'cast', 'from', 'rim', 'shade', 'depth', 'yaw', 'pitch', 'persp', 'pivot', 'horizon', 'iso', 'mirror', 'hide', 'copy'],
+    layer: ['ground', 'dirs', 'terrain', 'clip', 'cut', 'rough', 'boil', 'only', 'view', 'angle', 'opacity', 'blend', 'blur', 'glow', 'shadow', 'tint', 'brightness', 'saturate', 'contrast', 'hue', 'outline', 'trail', 'cast', 'from', 'rim', 'shade', 'depth', 'yaw', 'pitch', 'persp', 'pivot', 'horizon', 'iso', 'mirror', 'hide', 'copy'],
     bone: ['parent', 'pivot', 'sway', 'bob', 'jitter', 'spring', 'path', 'turn', 'yaw', 'pitch', 'persp', 'round', 'side', 'lat', 'tip', 'shorten', 'back', 'follow'],
     // três vistas (docs/planos/tres-vistas.md): tilt= é o ângulo da câmera do jogo, em graus
     views: ['tilt', 'lateral'],
@@ -101,7 +101,11 @@
   const PARTICLE_SHAPES = ['dot', 'soft', 'square', 'streak', 'star'];
   // order = above=/below= (pinta logo depois/antes de outra forma ou camada); draw = quanto já foi desenhado (0 a 1)
   const PROPS = { opacity: 'num', show: 'step', c: 'color', inkc: 'color', w: 'width', ink: 'width', shape: 'shape', draw: 'num', above: 'order', below: 'order', yaw: 'free', pitch: 'free', z: 'free' };
-  const LAYER_PROPS = { opacity: 'num', show: 'step', blur: 'free', glow: 'free', tint: 'free', brightness: 'free', saturate: 'free', contrast: 'free', hue: 'free', above: 'order', below: 'order', yaw: 'free', pitch: 'free' };
+  // os efeitos ponto a ponto (js/pixfx.js) que a key anima: a palavra e um exemplo da linha
+  const PIX_KEYS = new Map([['outline', 'outline=4,#ffffff']]);
+  const LAYER_PROPS = { opacity: 'num', show: 'step', blur: 'free', glow: 'free', tint: 'free', brightness: 'free', saturate: 'free', contrast: 'free', hue: 'free', outline: 'free', above: 'order', below: 'order', yaw: 'free', pitch: 'free' };
+  // o que a key anima no desenho inteiro (key 6 finish.outline=4)
+  const FINISH_PROPS = { outline: 'free' };
   const LIGHT_PROPS = { power: 'free', radius: 'free', c: 'color', glow: 'free', aim: 'free', cone: 'free' };
   // o que o "at" muda num filme (xy = par x,y; step = troca de uma vez, sem transição)
   const ACTOR_PROPS = { pos: 'xy', x: 'free', y: 'free', scale: 'scale', rot: 'free', opacity: 'num', depth: 'pos', speed: 'stepnum', anim: 'anim', flip: 'flip', show: 'step', variant: 'variant', along: 'free', expr: 'expr', morph: 'morph' };
@@ -115,7 +119,7 @@
   // o que só muda a aparência: numa forma ou camada com hidden, não faz nada sem show=1
   // atributos soltos do at (sem alvo.): a curva, a mistura de anim= e os da metamorfose (morph=)
   const AT_PLAIN = new Set(['ease', 'blend', 'dur', 'pairs', 'born', 'in']);
-  const HIDE_VISUAL = new Set(['opacity', 'draw', 'blur', 'glow', 'tint', 'brightness', 'saturate', 'contrast', 'hue']);
+  const HIDE_VISUAL = new Set(['opacity', 'draw', 'blur', 'glow', 'tint', 'brightness', 'saturate', 'contrast', 'hue', 'outline']);
   // transições na entrada de um plano: shot nome dur=4s in=fade,0.5s
   const TRANSITIONS = ['fade', 'wipe', 'slide', 'zoom', 'iris'];
   const FILM_W = 1920, FILM_H = 1080;
@@ -124,7 +128,7 @@
   // as faixas que a linha light e a linha layer usam (numa key, o número passa como está; o --check avisa)
   const KEY_RANGE = {
     light: { power: [0, 20], radius: [1, 100000], glow: [0, 100000], cone: [1, 180] },
-    layer: { blur: [0, 500], tint: [0, 1], brightness: [0, 10], saturate: [0, 10], contrast: [0, 10] },
+    layer: { blur: [0, 500], tint: [0, 1], brightness: [0, 10], saturate: [0, 10], contrast: [0, 10], outline: [0, 200] },
   };
   // o que numa key não muda nada no emitter (as partículas usam o c= e o size= da linha)
   const EMIT_STILL = new Set(['c', 'inkc', 'w', 'ink', 'shape']);
@@ -1214,7 +1218,7 @@
     }
 
     // ---- passo 1: configuração, palette, camadas, ossos, tecidos ----
-    const variantStmts = [], gradientStmts = [], lateStmts = [], layerFx = [];
+    const variantStmts = [], gradientStmts = [], lateStmts = [], layerFx = [], finishFx = [];
     let bgTok = null, artSt = null, finishLine = null;
     const isFilm = top.some((s) => s.cmd === 'film');
     // há formas soltas antes do primeiro layer (elas vão para a camada "base" que o Weasel cria)?
@@ -1269,6 +1273,7 @@
           }
           // os efeitos de tela (filme antigo, fita VHS, tela de tubo, falha digital), de 0 a 1: só no filme, no vídeo,
           // no GIF e no PNG (a folha de sprites e o Godot saem sem eles)
+          finishFx.push(st);
           for (const k of ['oldfilm', 'vhs', 'crt', 'glitch']) if (A.has(k)) m.finish[k] = number(st, A.get(k), 0, 0, 1);
           info(st);
           break;
@@ -1747,6 +1752,22 @@
     }
 
     // efeitos das camadas
+    // outline=espessura,cor[,folga]: na layer e no finish
+    function readPix(st, A, fx) {
+      if (A.has('outline')) {
+        const a = A.get('outline'), p = splitTop(a.text, ','), w = num(p[0]), c = p[1] === undefined || p[1] === '' ? '#ffffff' : plainColor(st, a, p[1]), g = p[2] === undefined ? 0 : num(p[2]);
+        if (isNaN(w) || isNaN(g) || p.length > 3) bad(st, a, 'use outline=espessura,cor[,folga] (ex.: outline=6,#ffffff ou outline=2.5,#ffd23f,3)');
+        else {
+          if (w < 0 || w > 200 || g < 0 || g > 200) bad(st, a, 'a espessura e a folga do outline= vão de 0 a 200', 'warn');
+          if (c) Object.assign(fx, { outline: Math.min(200, Math.max(0, w)), outlinec: c, outlineg: Math.min(200, Math.max(0, g)) });
+        }
+      }
+    }
+    for (const st of finishFx) {
+      const fx = m.finish.fx || {};
+      if (isFilm) { for (const k of PIX_KEYS.keys()) if (st.attrs.has(k)) bad(st, st.attrs.get(k), `num filme, o ${k}= do finish não vale: escreva na linha layer, ou no finish do arquivo do ator`, 'warn'); continue; }
+      readPix(st, st.attrs, fx); if (Object.keys(fx).length) m.finish.fx = fx;
+    }
     for (const { st, Ly } of layerFx) {
       const A = st.attrs, fx = {};
       const parts = (a) => splitTop(a.text, ',');
@@ -1774,6 +1795,7 @@
       }
       for (const k of ['brightness', 'saturate', 'contrast']) if (A.has(k)) fx[k] = number(st, A.get(k), 1, 0, 10);
       if (A.has('hue')) fx.hue = number(st, A.get('hue'), 0);
+      readPix(st, A, fx);
       if (Object.keys(fx).length) Ly.fx = fx;
       // layer … terrain=nome[,borda[,onda]]: nos blocos desse terreno, a camada só aparece onde o terreno continua, com
       // uma borda ondulada (docs/planos/terrenos-no-tileset.md, etapa 4). A borda e a onda são partes do bloco
@@ -3395,6 +3417,8 @@
         m.named.has(name) && { kind: 'el', table: PROPS, targets: m.named.get(name) },
         m.lights.has(name) && { kind: 'light', table: LIGHT_PROPS, targets: null },
         m.layerMap.has(name) && { kind: 'layer', table: LAYER_PROPS, targets: null },
+        // o nome finish é o desenho inteiro (se não houver uma camada com esse nome)
+        name === 'finish' && !m.layerMap.has(name) && { kind: 'layer', table: FINISH_PROPS, targets: null },
       ].filter(Boolean);
       if (!cands.length) { bad(st, a, `"${name}" não é forma, caixa, luz, camada nem osso`); continue; }
       const tgt = cands.find((c) => c.table[prop]);
@@ -3431,6 +3455,7 @@
         bad(st, a, `a expr não usa ${type === 'order' ? 'a ordem (above= e below=)' : prop === 'along' ? 'o along do osso' : { layer: 'camadas', light: 'luzes', box: 'caixas' }[tgt.kind]}: ela muda só a pose dos ossos e as formas`, 'warn');
       }
       if (els && EMIT_STILL.has(prop) && els.every((e) => e.type === 'emitter')) bad(st, a, `o emitter não anima ${prop}=: as partículas ficam com o da linha (ele anima opacity, show, above e below)`, 'warn');
+      if (tgt.kind === 'layer' && PIX_KEYS.has(prop)) pixKey(st, a, name, prop);
       if (tgt.kind === 'layer' && prop === 'tint') tintKey(st, a, m.layerMap.get(name));
       if (tgt.kind === 'el' && type === 'color' && (prop === 'inkc' || els.some((e) => !e.closed))) patOnLine(st, a, v, prop === 'inkc' ? 'o contorno' : 'o traço');
       // uma forma ou camada com hidden começa escondida, e key … show=1 a mostra nesta animação (como o at do filme). O
@@ -3670,6 +3695,13 @@
       bad(st, a, `${what}, e ${word === 'key' ? 'a key' : 'o at'} muda a opacity: as duas se multiplicam, e ela nunca aparece. Tire o opacity=0 da linha e comece invisível com ${start}`, 'warn');
     }
     // key/at camada.tint=: muda só o quanto; a cor vem do tint=cor,quanto da própria camada
+    // key camada.outline=: a cor e a folga vêm da linha
+    function pixKey(st, a, name, prop) {
+      const Ly = m.layerMap.get(name), fx = Ly ? Ly.fx : m.finish.fx;
+      if (!(fx && fx[prop] !== undefined)) bad(st, a, `${Ly ? `a camada "${name}"` : 'o finish'} não tem ${prop}=: escreva ${prop}= na linha ${Ly ? 'layer' : 'finish'} (${PIX_KEYS.get(prop)}), e a key muda só o número`, 'warn');
+      if (!Ly && fx && fx[prop] === undefined) return;
+      if (!Ly && !fx) m.finish.fx = {};
+    }
     function tintKey(st, a, Ly) {
       if (!(Ly.fx && Ly.fx.tintc)) bad(st, a, `a camada "${Ly.name}" não tem tint=cor,quanto: sem a cor, ${a.key}= não pinta nada`, 'warn');
     }
@@ -4316,6 +4348,7 @@
         // forma ou camada com hidden: só aparece com show=1 (conferido no fim do shot, quando todos os at foram lidos)
         if (type && prop !== 'show' && HIDE_VISUAL.has(prop) && (kind === 'layer' ? m.layerMap.get(name).hidden : kind === 'shape' && m.named.get(name).every((e) => e.hidden))) (shot.hiddenUse || (shot.hiddenUse = [])).push({ st, a, id: `${kind}:${name}.show`, name });
         if (prop === 'opacity' && (kind === 'layer' || kind === 'shape')) zeroOpacity(st, a, name, kind === 'layer' ? 'layer' : 'el', 'at');
+        if (kind === 'layer' && PIX_KEYS.has(prop)) pixKey(st, a, name, prop);
         if (kind === 'layer' && prop === 'tint') tintKey(st, a, m.layerMap.get(name));
         if ((kind === 'shape' || kind === 'layer') && (prop === 'yaw' || prop === 'pitch' || prop === 'z')) m.has3d = true;
         if (!type) { bad(st, a, `"${prop}" não muda com at em ${{ camera: 'camera', actor: 'ator', light: 'luz', layer: 'camada', shape: 'forma' }[kind]} (use ${Object.keys(table).filter((k) => table[k] !== 'order').join(', ')})`); continue; }
@@ -4530,5 +4563,5 @@
     return el.xf ? pts.map((p) => M.apply(el.xf, p[0], p[1])) : pts;
   }
 
-  W.lang = { parse, splitLine, parsePoint, words, evalExpr, topIndex, KEYWORDS, ATTRS, FLAGS, ART_STYLES, ART_OPTS, ART_BOIL, artBoil, RISO_INKS, ART_PALETTES, DRAW_FLAGS, PROPS, BONE_PROPS, LAYER_PROPS, LIGHT_PROPS, ACTOR_PROPS, CAMERA_PROPS, SHAPE_AT_PROPS, TRANSITIONS, BOX_PROPS, GODOT_BODIES, GODOT_UI, GODOT_STRETCH, FILM_CMDS, VISEMES, PARTICLE_SHAPES, DRAWABLE, IDENT, HEX, NUM };
+  W.lang = { parse, splitLine, parsePoint, words, evalExpr, topIndex, KEYWORDS, ATTRS, FLAGS, ART_STYLES, ART_OPTS, ART_BOIL, artBoil, RISO_INKS, ART_PALETTES, DRAW_FLAGS, PROPS, BONE_PROPS, LAYER_PROPS, FINISH_PROPS, LIGHT_PROPS, ACTOR_PROPS, CAMERA_PROPS, SHAPE_AT_PROPS, TRANSITIONS, BOX_PROPS, GODOT_BODIES, GODOT_UI, GODOT_STRETCH, FILM_CMDS, VISEMES, PARTICLE_SHAPES, DRAWABLE, IDENT, HEX, NUM };
 })(window.Weasel = window.Weasel || {});

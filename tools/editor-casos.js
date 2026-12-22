@@ -93,6 +93,10 @@ module.exports = [
     ok(/mirror=rect1@50/.test(await run('Weasel.app.editor.value')), 'simetria', 'arrastar o punho não mudou o eixo');
     await run('Weasel.sym.toggle()');
   }],
+  ['contorno por fora no painel', async ({ run, ok }) => {
+    await run('(async () => { const A = Weasel.app; A.st.files.set("contorno.weasel", "canvas 100 100\\nlayer a\\nrect r 20,20 40,40 c=#f00\\n"); A.openFile("contorno.weasel"); A.setSel([2], 2); await WTeste.wait(6); const c = document.querySelector("[data-fxon=outline]"); c.checked = true; c.dispatchEvent(new Event("change", { bubbles: true })); await WTeste.wait(6); })()');
+    ok(/layer a outline=4,#ffffff/.test(await run('Weasel.app.editor.value')), 'contorno por fora', 'ligar no painel não escreveu a linha');
+  }],
   ['copiar o link', async ({ run, ok }) => {
     await open(run, 'link.weasel');
     ok(await run('(async () => { const G = Weasel.guiaLink, code = Weasel.app.editor.value, l = await G.makeLink("meu desenho.weasel", code, { "b.weasel": "def x\\nend\\n" }), got = await G.decodeLink(G.parseLink(new URL(l).hash)); return got.code === code && got.files.get("b.weasel") === "def x\\nend\\n" && G.parseLink(new URL(l).hash).name === "meu desenho"; })()'), 'link', 'o link não abre o mesmo código');

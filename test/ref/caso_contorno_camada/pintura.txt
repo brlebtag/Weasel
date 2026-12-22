@@ -1,0 +1,8 @@
+ellipse a @0.000 +0.558
+rect a2 @0.558 +0.498
+ellipse b @1.056 +0.558
+rect b2 @1.614 +0.498
+ellipse c @2.112 +0.558
+rect c2 @2.670 +0.498
+stroke fio @3.168 +0.391
+total 3.559

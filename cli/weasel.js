@@ -547,11 +547,11 @@ function info(m, scale) {
   if (m.defs.size) out.push(`componentes ${[...m.defs.values()].map((d) => `${d.name} (${d.uses}×)`).join(', ')}`);
   if (m.ambient) out.push(`ambiente ${m.ambient.c} × ${m.ambient.power}`);
   if (m.lights.size) out.push(`luzes    ${[...m.lights.values()].map((l) => `${l.name} (${l.type}, ${l.c} × ${l.power}${l.bone ? `, osso ${l.bone}` : ''}${l.flicker ? ', tremula' : ''})`).join(', ')}`);
-  const fin = Object.entries({ bloom: m.finish.bloom, vignette: m.finish.vignette, grain: m.finish.grain, posterize: m.finish.posterize, oldfilm: m.finish.oldfilm, vhs: m.finish.vhs, crt: m.finish.crt, glitch: m.finish.glitch }).filter(([, v]) => v).map(([k, v]) => `${k}=${v}`);
+  const fin = Object.entries({ bloom: m.finish.bloom, vignette: m.finish.vignette, grain: m.finish.grain, posterize: m.finish.posterize, oldfilm: m.finish.oldfilm, vhs: m.finish.vhs, crt: m.finish.crt, glitch: m.finish.glitch, outline: m.finish.fx && m.finish.fx.outline }).filter(([, v]) => v).map(([k, v]) => `${k}=${v}`);
   if (fin.length) out.push(`acabamento ${fin.join(' ')}`);
   out.push(`camadas  ${m.layers.length}`);
   for (const L of m.layers) {
-    const fx = L.fx ? Object.keys(L.fx).filter((k) => !['glowc', 'glows', 'tintc'].includes(k)) : [];
+    const fx = L.fx ? Object.keys(L.fx).filter((k) => !['glowc', 'glows', 'tintc', 'outlinec', 'outlineg'].includes(k)) : [];
     const flags = [L.guide && 'guide', L.hidden && 'hidden', L.unlit && 'unlit', L.clip && `clip=${L.clip}`, L.cut && `cut=${L.cut}`, L.view ? `view=${L.view}${L.angle ? ` angle=${L.angle}` : ''}` : L.only && `only=${L.only.join(',')}`,
       fx.length && `efeitos: ${fx.join(',')}`, L.trail && 'trail', L.cast && 'cast', L.rim && 'rim'].filter(Boolean).join(' ');
     out.push(`  ${L.name.padEnd(14)} ${String(L.items.filter((it) => !it.el.vclone).length).padStart(3)} item(ns)${flags ? '  ' + flags : ''}`);
@@ -1145,6 +1145,7 @@ async function exportModel(model, o, format, base, sfx, source0, variant0) {
     if (format === 'txt' && !(model.art && model.art.style === 'ascii')) usage('o .txt sai do estilo ascii (ponha "art ascii" no arquivo)');
     // o SVG é feito de formas: o estilo (art) é pintado na imagem pronta, então não vai junto
     if (format === 'svg' && model.art && !o.quiet) console.error(paint('33', 'aviso') + `: o SVG sai sem o estilo (art ${model.art.style}), só com as formas; para o estilo, use png`);
+    if (format === 'svg' && !o.quiet) { const px = W.scene.pixNote(model); if (px) console.error(paint('33', 'aviso') + `: ${px}`); }
     if (format === 'svg' && W.scene.screenNote(model) && !o.quiet) console.error(paint('33', 'aviso') + `: ${W.scene.screenNote(model)}`);
     const anim = pickAnim(model, o.anim, o.frames);
     const a = anim ? model.animMap.get(anim) : null;

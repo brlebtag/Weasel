@@ -1,0 +1,22 @@
+# outline=: o contorno por fora de tudo o que a camada pinta; no finish, em volta do desenho inteiro
+canvas 300 150 bg=#5a6f8c
+palette ink=#22222c line=3
+
+finish outline=2,#ffd23f,2
+
+layer sem
+ellipse a 45,75 24 c=#e8743b ink=line
+rect a2 50,40 30,30 c=#7fb8e8 ink=line
+
+layer cheio outline=6,#ffffff
+ellipse b 130,75 24 c=#e8743b ink=line
+rect b2 135,40 30,30 c=#7fb8e8 ink=line
+
+layer folga outline=2.5,#9ff0c8,3 shadow=#00000080,4,6,4
+ellipse c 215,75 24 c=#e8743b ink=line
+rect c2 220,40 30,30 c=#7fb8e8 ink=line opacity=0.5
+stroke fio w=1 c=#fff : 250,110 270,80 285,110
+
+anim cresce frames=6 fps=6 once
+key 0 cheio.outline=0 finish.outline=0
+key 5 cheio.outline=8 finish.outline=4
