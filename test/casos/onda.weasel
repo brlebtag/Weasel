@@ -1,0 +1,37 @@
+# wave= (água, bandeira e calor) e reflect= (o que está atrás, virado na linha da água)
+canvas 480 220
+gradient ceu linear 0,0 0,130 : #27355f@0 #e08a6a@0.8 #ffd9a0@1
+gradient lagoa linear 0,130 0,220 : #3a5580@0 #14204a@1
+
+layer ceu
+rect tudo 0,0 280,130 c=ceu
+ellipse sol 200,100 18 c=#fff0c0
+
+layer margem
+shape serra c=#5b4a7a : 0,130! 0,90! 50,60 100,90 150,50 210,95 280,70! 280,130!
+rect casa 96,100 30,30 c=#3a2f45
+shape telha c=#6e3344 : 90,102! 111,84! 132,102!
+rect janela 106,110 9,9 c=#ffd76a
+
+layer lago reflect=130,0.65 wave=water,4,14
+rect agua 0,130 280,90 c=lagoa
+
+layer mastro
+rect pau 300,14 6,190 r=3 c=#6b4a3a ink=2
+
+layer pano wave=flag,8,90,left
+rect a 306,26 160,26 c=#c8433c
+rect b 306,52 160,26 c=#f3ead6
+rect c 306,78 160,26 c=#2f5fa8
+ellipse d 380,65 15 c=#f2b632
+
+layer quente wave=heat,2,24
+rect forno 330,140 40,60 r=6 c=#b5533c ink=3
+rect boca 340,166 20,20 c=#ffd76a
+
+layer lado wave=flag,4,50,bottom wavespeed=2
+shape alga c=#4f9a5a ink=2 : 420,204! 412,150 424,120! 436,150 430,204!
+
+anim venta frames=12 fps=12 loop
+key 0 quente.wave=2
+key 6 quente.wave=6

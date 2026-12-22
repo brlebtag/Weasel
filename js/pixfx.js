@@ -34,17 +34,18 @@
   function nearest(f, w, h) {
     const n = Math.max(w, h), v = new Int32Array(n), z = new Float64Array(n + 1), q = new Float64Array(n), near = new Int32Array(w * h).fill(-1), row = new Int32Array(n);
     const one = (o, st, len, first) => {
-      let any = false;
-      for (let i = 0; i < len; i++) { const p = o + i * st; q[i] = f[p]; row[i] = first ? p : near[p]; if (q[i] < 1e11) any = true; }
-      if (!any) return;
-      let k = 0;
-      v[0] = 0; z[0] = -1e20; z[1] = 1e20;
-      for (let i = 1; i < len; i++) {
+      let k = -1;
+      for (let i = 0; i < len; i++) {
+        const p = o + i * st;
+        q[i] = f[p]; row[i] = first ? p : near[p];
+        if (q[i] > 1e11) continue;
+        if (k < 0) { k = 0; v[0] = i; z[0] = -1e20; z[1] = 1e20; continue; }
         let s;
         do { const r = v[k]; s = (q[i] - q[r] + i * i - r * r) / (2 * (i - r)); } while (s <= z[k] && --k > -1);
         k++;
         v[k] = i; z[k] = s; z[k + 1] = 1e20;
       }
+      if (k < 0) return;
       for (let i = 0, j = 0; i < len; i++) { while (z[j + 1] < i) j++; const r = v[j], p = o + i * st; f[p] = q[r] + (i - r) * (i - r); near[p] = row[r]; }
     };
     for (let x = 0; x < w; x++) one(x, w, h, true);
@@ -64,13 +65,15 @@
     const by = (x, y) => x >= 0 && y >= 0 && x < w && y < h && cover[y * w + x] >= full;
     for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) {
       const a = cover[i];
+      // o miolo não conta: o mais perto de quem está fora é sempre um ponto da beira
+      if (a === 255 && x > 0 && y > 0 && x < w - 1 && y < h - 1 && cover[i - 1] === 255 && cover[i + 1] === 255 && cover[i - w] === 255 && cover[i + w] === 255) { f[i] = 1e12; continue; }
       f[i] = a >= full || (a > 4 && (by(x - 1, y) || by(x + 1, y) || by(x, y - 1) || by(x, y + 1))) ? 0 : 1e12;
     }
     const near = nearest(f, w, h);
     const [r, g, b, op] = rgb(fx.outlinec || '#ffffff'), gap = (fx.outlineg || 0) * s, wide = fx.outline * s, thin = Math.min(1, wide), end = gap + Math.max(1, wide);
     for (let i = 0; i < w * h; i++) {
       const o = i * 4;
-      if (f[i] > (end + 2) * (end + 2) || cover[i] === 255) continue;
+      if (cover[i] === 255 || f[i] > (end + 2) * (end + 2)) continue;
       const x = i % w, y = (i - x) / w, a = cover[i] / 255;
       let t = Math.sqrt(f[i]) - cover[near[i]] / 255;
       // o ponto cheio mais perto nem sempre é o da borda mais perto: os dos vizinhos também contam (sem isso, a linha

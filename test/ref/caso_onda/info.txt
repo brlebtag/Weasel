@@ -1,0 +1,13 @@
+canvas   480 × 220, fundo #ffffff
+gradientes ceu (linear), lagoa (linear)
+camadas  7
+  ceu              2 item(ns)
+  margem           4 item(ns)
+  lago             1 item(ns)  efeitos: wave,reflect
+  mastro           1 item(ns)
+  pano             4 item(ns)  efeitos: wave
+  quente           2 item(ns)  efeitos: wave
+  lado             1 item(ns)  efeitos: wave
+formas   15
+animações 1
+  venta          12 quadros, 12 fps, anima quente.wave

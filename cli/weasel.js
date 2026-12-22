@@ -551,7 +551,7 @@ function info(m, scale) {
   if (fin.length) out.push(`acabamento ${fin.join(' ')}`);
   out.push(`camadas  ${m.layers.length}`);
   for (const L of m.layers) {
-    const fx = L.fx ? Object.keys(L.fx).filter((k) => !['glowc', 'glows', 'tintc', 'outlinec', 'outlineg', 'dissolvec', 'dissolvec2', 'dissolves', 'dissolvedir'].includes(k)) : [];
+    const fx = L.fx ? Object.keys(L.fx).filter((k) => !['glowc', 'glows', 'tintc', 'outlinec', 'outlineg', 'dissolvec', 'dissolvec2', 'dissolves', 'dissolvedir', 'wavek', 'wavel', 'waves', 'wavev', 'reflects'].includes(k)) : [];
     const flags = [L.guide && 'guide', L.hidden && 'hidden', L.unlit && 'unlit', L.clip && `clip=${L.clip}`, L.cut && `cut=${L.cut}`, L.view ? `view=${L.view}${L.angle ? ` angle=${L.angle}` : ''}` : L.only && `only=${L.only.join(',')}`,
       fx.length && `efeitos: ${fx.join(',')}`, L.trail && 'trail', L.cast && 'cast', L.rim && 'rim'].filter(Boolean).join(' ');
     out.push(`  ${L.name.padEnd(14)} ${String(L.items.filter((it) => !it.el.vclone).length).padStart(3)} item(ns)${flags ? '  ' + flags : ''}`);

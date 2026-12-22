@@ -2047,6 +2047,7 @@
       if (cmd === 'emitter' && key === 'shape') return names(L.PARTICLE_SHAPES, 'forma da partícula');
       if (cmd === 'emitter' && key === 'c') return names(colors, 'cor (pode ser cor1,cor2)');
       if (['glow', 'shadow', 'tint', 'rim', 'emit', 'inshadow', 'inlight'].includes(key)) return names(colors, 'cor,…');
+      if (key === 'wave') return names(['water,5,17', 'flag,11,120,left', 'heat,2,40'], 'tipo,força,comprimento');
       if (key === 'dissolve') return names(['0,#ffb347', '0.5,#ffb347', '0,#ffe08a,#d8432b'], 'quanto (0 a 1),cor da borda');
       if (key === 'dissolvedir') return names(['down', 'up', 'left', 'right'], 'para onde o sumiço anda');
       if (key === 'outline') return names(['4,#ffffff', '2,#ffd23f,3'], 'espessura,cor,folga');

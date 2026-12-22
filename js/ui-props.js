@@ -33,6 +33,8 @@
     { k: 'shadow', label: 'Sombra', on: '#000000,4,6,8', parts: [{ t: 'color' }, { t: 'num', l: 'dx' }, { t: 'num', l: 'dy' }, { t: 'num', l: 'desf.' }] },
     { k: 'outline', label: 'Contorno', on: '4,#ffffff', parts: [{ t: 'num', l: 'px' }, { t: 'color' }, { t: 'num', l: 'folga' }] },
     { k: 'dissolve', label: 'Dissolver', on: '0.4,#ffb347', parts: [{ t: 'num', l: '0 a 1' }, { t: 'color' }] },
+    { k: 'wave', label: 'Onda', on: 'water,5,17', parts: [{ t: 'opt', l: 'Tipo: água, bandeira ou calor', list: { water: 'água', flag: 'bandeira', heat: 'calor' } }, { t: 'num', l: 'força' }, { t: 'num', l: 'compr.' }] },
+    { k: 'reflect', label: 'Reflexo', on: () => String(Math.round(cur.m.canvas.h * 0.6)), parts: [{ t: 'num', l: 'altura' }, { t: 'num', l: '0 a 1' }] },
     { k: 'tint', label: 'Tingir', on: '#ff8a1f,0.5', parts: [{ t: 'color' }, { t: 'num', l: 'quanto' }] },
     { k: 'brightness', label: 'Claridade', on: '1.2', parts: [{ t: 'num', l: '×' }] },
     { k: 'saturate', label: 'Saturação', on: '1.5', parts: [{ t: 'num', l: '×' }] },
@@ -215,7 +217,7 @@
     if (!info.layer) return '';
     const Ly = info.layer.L;
     if (Ly.implicit || info.layer.line < 0) return grp(`Camada <code>${esc(Ly.name)}</code>`, `<div class="pp-note">Camada automática: para dar opacidade, mistura e efeitos, escreva uma linha <code>layer nome</code> antes das formas.</div>`);
-    const fx = FX.map((x) => `<div class="pp-fx" data-fx="${x.k}"><label class="pp-chk"><input type="checkbox" data-fxon="${x.k}"> ${x.label}</label><span class="pp-fxv">${x.parts.map((p, i) => (p.t === 'color' ? `<input type="color" class="pp-col" data-fxp="${x.k}:${i}" title="Cor">` : `<input type="text" class="pp-num pp-small" data-fxp="${x.k}:${i}" spellcheck="false" autocomplete="off" title="${p.l}" placeholder="${p.l}">`)).join('')}</span></div>`).join('');
+    const fx = FX.map((x) => `<div class="pp-fx" data-fx="${x.k}"><label class="pp-chk"><input type="checkbox" data-fxon="${x.k}"> ${x.label}</label><span class="pp-fxv">${x.parts.map((p, i) => (p.t === 'color' ? `<input type="color" class="pp-col" data-fxp="${x.k}:${i}" title="Cor">` : p.t === 'opt' ? `<select data-fxp="${x.k}:${i}" title="${p.l}">${Object.keys(p.list).map((o) => `<option value="${o}">${p.list[o]}</option>`).join('')}</select>` : `<input type="text" class="pp-num pp-small" data-fxp="${x.k}:${i}" spellcheck="false" autocomplete="off" title="${p.l}" placeholder="${p.l}">`)).join('')}</span></div>`).join('');
     return grp(`Camada <button type="button" class="pp-go" data-go="${info.layer.line}" title="Ir para a linha da camada no código">${esc(Ly.name)}</button>`,
       row('Opacidade', `${numIn('Lopacity', '1')}<input type="range" class="pp-range" data-range="Lopacity" min="0" max="1" step="0.05">`, 'Lopacity')
       + row('Mistura', selIn('Lblend', BLENDS), 'Lblend')
@@ -371,7 +373,7 @@
     if (el.matches('[data-flag]')) { F.get(el.dataset.flag).set(el.checked, keyNow(el.dataset.flag)); return; }
     if (el.matches('[data-fxon]')) {
       const fx = FX.find((x) => x.k === el.dataset.fxon);
-      F.get('fx' + fx.k).set(el.checked ? fx.on : null, keyNow('fx'));
+      F.get('fx' + fx.k).set(el.checked ? (typeof fx.on === 'function' ? fx.on() : fx.on) : null, keyNow('fx'));
       return;
     }
     if (el.matches('[data-fxp]') && el.type !== 'color') writeFx(el, keyNow('fx'));
@@ -396,6 +398,9 @@
     const parts = fx.parts.map((p, i) => { const inp = r.querySelector(`[data-fxp="${k}:${i}"]`); return p.t === 'color' ? colorText(inp.value, cur.m) : (inp.value.trim() || ''); });
     while (parts.length > 1 && parts[parts.length - 1] === '') parts.pop();
     if (parts.some((p, i) => fx.parts[i].t === 'num' && p !== '' && !Number.isFinite(num(p)))) { A.hint('Escreva um número.', 1600); return; }
+    // o que o painel não mostra (a segunda cor do dissolver, o lado preso da bandeira) continua no código
+    const rest = String(F.get('fx' + k).get() || '').split(',').slice(fx.parts.length);
+    if (rest.length && parts.length === fx.parts.length && (k !== 'wave' || parts[0] === 'flag')) parts.push(...rest);
     F.get('fx' + k).set(parts.join(','), key);
   }
   bodyP.addEventListener('click', (e) => {

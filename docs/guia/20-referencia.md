@@ -453,7 +453,7 @@ ellipse lua 150,75 40 c=#fff6c0 ink=4
 - O `posterize=palette` usa as cores opacas da `palette`, em `#hex` ou com nome do CSS (`pele=wheat`). Os números e as cores com transparência (`brilho=#ffffff66`) ficam de fora: uma cor transparente só aparece misturada com o que está embaixo, e é a mistura que vira a cor mais parecida. O que é transparente na imagem continua transparente.
 - Até a versão 1.67.11, o `posterize=palette` deixava de fora os nomes do CSS e usava as cores com transparência como se fossem opacas.
 - Os efeitos de tela (`oldfilm=`, `vhs=`, `crt=`, `glitch=`) mudam a cada quadro. Eles saem no PNG, no JPG, no GIF, no WebP, no vídeo e no filme. Na folha de sprites, no Godot, no SVG e nas folhas de conferência (`--contact`, `--trajectory`), ficam de fora.
-- No SVG, o `pixel=`, o `posterize=`, o `outline=` e o `dissolve=` também ficam de fora.
+- No SVG, o `pixel=`, o `posterize=`, o `outline=` e o `dissolve=` também ficam de fora, como o `wave=` e o `reflect=` da [`layer`](#layer).
 
 **Para aprender:** [Acabamento](12-acabamento.md#acabamento-finish).
 
@@ -1671,6 +1671,9 @@ rect tabua 190,15 90,40 r=4 c=#a0522d
 | `dissolve=quanto,cor,cor2` | a camada some em manchas, com a borda acesa | quanto: de 0 (inteira) a 1 (sumiu; fora disso, corta, com um aviso); cor e cor2: a borda, uma cor `#hex` | cor `#ffb347`; a cor2 é igual à cor | `key` e `at` (o quanto) |
 | `dissolvesize=` | o tamanho das manchas do `dissolve=` | de 1 a 10000, em pixels | o lado maior do `canvas`, dividido por 24 | não |
 | `dissolvedir=` | para onde o sumiço anda | `down`, `up`, `left` ou `right` | por igual, sem lado | não |
+| `wave=tipo,força,comprimento,lado` | entorta a camada em ondas, que andam numa animação ([capítulo 11](11-efeitos.md#ondas-wave)) | tipo: `water`, `flag` ou `heat`; força: de 0 a 500; comprimento: de 2 a 10000, em pixels (fora disso, corta, com um aviso); lado preso, só na `flag`: `left`, `right`, `top` ou `bottom` | `water,4,20`, `flag,8,100,left`, `heat,2,40` | `key` e `at` (a força) |
+| `wavespeed=` | quantas voltas a onda dá por segundo. Numa `anim` em `loop`, arredonda para um número inteiro de voltas. Precisa de `wave=` | de −20 a 20 | 0.6 na `water`, 1 na `flag`, 1.2 na `heat` | não |
+| `reflect=altura,força` | mostra, onde a camada pinta, o que as camadas de trás têm, de cabeça para baixo ([capítulo 11](11-efeitos.md#reflexo-na-água-reflect)) | altura: o y da linha da água; força: de 0 a 1 | força 0.6 | não |
 | `trail=quadros,queda,cor` | rastro: as poses anteriores da animação ficam pintadas atrás, cada uma mais fraca | quadros: de 1 a 30 (arredonda; fora disso, erro); queda: de 0.05 a 0.95; quanto maior, mais fortes as cópias (fora disso, corta, com um aviso); cor: uma cor `#hex`, opcional, que tinge as cópias | queda 0.5, sem cor | não |
 
 **Cuidado:**
@@ -2715,6 +2718,7 @@ Escreva o nome da camada: `key 6 fundo.blur=4`.
 | `hue=` | gira as cores | qualquer número, em graus | o `hue=` da linha, ou 0 | aos poucos |
 | `outline=` | a espessura do contorno por fora. A cor e a folga vêm do `outline=` da linha `layer` (sem ele, avisa). `finish.outline=` muda o do [`finish`](#finish) | de 0 a 200 | a da linha | aos poucos |
 | `dissolve=` | o quanto a camada já sumiu. As cores vêm do `dissolve=` da linha `layer` (sem ele, avisa). `finish.dissolve=` muda o do [`finish`](#finish) | de 0 a 1 | o da linha | aos poucos |
+| `wave=` | a força da onda. O tipo e o comprimento vêm do `wave=` da linha `layer` (sem ele, avisa) | de 0 a 500 | a da linha | aos poucos |
 | `above=` | pinta a camada logo na frente de outra | o nome de outra camada, ou `none` (volta à ordem do arquivo) | a ordem do arquivo | troca de uma vez |
 | `below=` | pinta a camada logo atrás de outra | o nome de outra camada, ou `none` | a ordem do arquivo | troca de uma vez |
 | `yaw=` | o giro 3D de lado da camada inteira | qualquer número, em graus | o `yaw=` da linha | aos poucos |
@@ -3787,6 +3791,7 @@ Só as camadas ([`layer`](#layer)) do arquivo do filme.
 | `hue=` | gira as cores no círculo das cores | qualquer número, em graus | o da linha (sem ele, 0) | aos poucos |
 | `outline=` | a espessura do contorno por fora; precisa de `outline=` na linha da camada | de 0 a 200 | a da linha | aos poucos |
 | `dissolve=` | o quanto a camada já sumiu; precisa de `dissolve=` na linha da camada | de 0 a 1 | o da linha | aos poucos |
+| `wave=` | a força da onda; precisa de `wave=` na linha da camada | de 0 a 500 | a da linha | aos poucos |
 | `above=` | não vale no `at`: a ordem das camadas só muda numa `key` (dá erro) | — | — | — |
 | `below=` | não vale no `at`, como o `above=` (dá erro) | — | — | — |
 | `yaw=` | o giro 3D em volta do eixo de pé | qualquer número, em graus | o `yaw=` da linha | aos poucos |

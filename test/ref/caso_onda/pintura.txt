@@ -1,0 +1,16 @@
+rect tudo @0.000 +1.302
+ellipse sol @1.302 +0.483
+shape serra @1.785 +1.219
+rect casa @3.004 +0.498
+shape telha @3.502 +0.448
+rect janela @3.951 +0.273
+rect agua @4.223 +1.236
+rect pau @5.460 +0.894
+rect a @6.354 +0.877
+rect b @7.230 +0.877
+rect c @8.107 +0.877
+ellipse d @8.984 +0.441
+rect forno @9.425 +0.626
+rect boca @10.051 +0.407
+shape alga @10.457 +0.617
+total 11.074

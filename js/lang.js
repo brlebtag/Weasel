@@ -44,7 +44,7 @@
     finish: ['inner', 'pixel', 'bloom', 'vignette', 'grain', 'posterize', 'oldfilm', 'vhs', 'crt', 'glitch', 'outline', 'dissolve', 'dissolvesize', 'dissolvedir'],
     art: ['size', 'palette', 'dither', 'chars', 'steps', 'shadow', 'gap', 'angle', 'tones', 'c', 'w', 'inks', 'shift', 'lead', 'grout', 'levels', 'paper', 'boil', 'seed', 'actor'],
     unity: ['unit', 'root', 'collider'],
-    layer: ['ground', 'dirs', 'terrain', 'clip', 'cut', 'rough', 'boil', 'only', 'view', 'angle', 'opacity', 'blend', 'blur', 'glow', 'shadow', 'tint', 'brightness', 'saturate', 'contrast', 'hue', 'outline', 'dissolve', 'dissolvesize', 'dissolvedir', 'trail', 'cast', 'from', 'rim', 'shade', 'depth', 'yaw', 'pitch', 'persp', 'pivot', 'horizon', 'iso', 'mirror', 'hide', 'copy'],
+    layer: ['ground', 'dirs', 'terrain', 'clip', 'cut', 'rough', 'boil', 'only', 'view', 'angle', 'opacity', 'blend', 'blur', 'glow', 'shadow', 'tint', 'brightness', 'saturate', 'contrast', 'hue', 'outline', 'dissolve', 'dissolvesize', 'dissolvedir', 'wave', 'wavespeed', 'reflect', 'trail', 'cast', 'from', 'rim', 'shade', 'depth', 'yaw', 'pitch', 'persp', 'pivot', 'horizon', 'iso', 'mirror', 'hide', 'copy'],
     bone: ['parent', 'pivot', 'sway', 'bob', 'jitter', 'spring', 'path', 'turn', 'yaw', 'pitch', 'persp', 'round', 'side', 'lat', 'tip', 'shorten', 'back', 'follow'],
     // três vistas (docs/planos/tres-vistas.md): tilt= é o ângulo da câmera do jogo, em graus
     views: ['tilt', 'lateral'],
@@ -106,8 +106,8 @@
   // order = above=/below= (pinta logo depois/antes de outra forma ou camada); draw = quanto já foi desenhado (0 a 1)
   const PROPS = { opacity: 'num', show: 'step', c: 'color', inkc: 'color', w: 'width', ink: 'width', shape: 'shape', draw: 'num', above: 'order', below: 'order', yaw: 'free', pitch: 'free', z: 'free' };
   // os efeitos ponto a ponto (js/pixfx.js) que a key anima: a palavra e um exemplo da linha
-  const PIX_KEYS = new Map([['outline', 'outline=4,#ffffff'], ['dissolve', 'dissolve=0,#ffb347']]);
-  const LAYER_PROPS = { opacity: 'num', show: 'step', blur: 'free', glow: 'free', tint: 'free', brightness: 'free', saturate: 'free', contrast: 'free', hue: 'free', outline: 'free', dissolve: 'free', above: 'order', below: 'order', yaw: 'free', pitch: 'free' };
+  const PIX_KEYS = new Map([['outline', 'outline=4,#ffffff'], ['dissolve', 'dissolve=0,#ffb347'], ['wave', 'wave=water,5,17']]);
+  const LAYER_PROPS = { opacity: 'num', show: 'step', blur: 'free', glow: 'free', tint: 'free', brightness: 'free', saturate: 'free', contrast: 'free', hue: 'free', outline: 'free', dissolve: 'free', wave: 'free', above: 'order', below: 'order', yaw: 'free', pitch: 'free' };
   // o que a key anima no desenho inteiro (key 6 finish.outline=4)
   const FINISH_PROPS = { outline: 'free', dissolve: 'free' };
   const LIGHT_PROPS = { power: 'free', radius: 'free', c: 'color', glow: 'free', aim: 'free', cone: 'free' };
@@ -123,7 +123,7 @@
   // o que só muda a aparência: numa forma ou camada com hidden, não faz nada sem show=1
   // atributos soltos do at (sem alvo.): a curva, a mistura de anim= e os da metamorfose (morph=)
   const AT_PLAIN = new Set(['ease', 'blend', 'dur', 'pairs', 'born', 'in']);
-  const HIDE_VISUAL = new Set(['opacity', 'draw', 'blur', 'glow', 'tint', 'brightness', 'saturate', 'contrast', 'hue', 'outline', 'dissolve']);
+  const HIDE_VISUAL = new Set(['opacity', 'draw', 'blur', 'glow', 'tint', 'brightness', 'saturate', 'contrast', 'hue', 'outline', 'dissolve', 'wave']);
   // transições na entrada de um plano: shot nome dur=4s in=fade,0.5s
   const TRANSITIONS = ['fade', 'wipe', 'slide', 'zoom', 'iris'];
   const FILM_W = 1920, FILM_H = 1080;
@@ -132,7 +132,7 @@
   // as faixas que a linha light e a linha layer usam (numa key, o número passa como está; o --check avisa)
   const KEY_RANGE = {
     light: { power: [0, 20], radius: [1, 100000], glow: [0, 100000], cone: [1, 180] },
-    layer: { blur: [0, 500], tint: [0, 1], brightness: [0, 10], saturate: [0, 10], contrast: [0, 10], outline: [0, 200], dissolve: [0, 1] },
+    layer: { blur: [0, 500], tint: [0, 1], brightness: [0, 10], saturate: [0, 10], contrast: [0, 10], outline: [0, 200], dissolve: [0, 1], wave: [0, 500] },
   };
   // o que numa key não muda nada no emitter (as partículas usam o c= e o size= da linha)
   const EMIT_STILL = new Set(['c', 'inkc', 'w', 'ink', 'shape']);
@@ -1772,6 +1772,29 @@
         }
       }
     }
+    // wave=tipo,força,comprimento[,lado preso] wavespeed=, e reflect=y[,força]: só na layer
+    const WAVES = { water: [4, 20], flag: [8, 100], heat: [2, 40] }, WAVE_SIDES = ['left', 'right', 'top', 'bottom'];
+    function readWave(st, A, fx) {
+      if (A.has('wave')) {
+        const a = A.get('wave'), p = splitTop(a.text, ','), k = p[0], d = WAVES[k], amp = p[1] === undefined ? d && d[0] : num(p[1]), len = p[2] === undefined ? d && d[1] : num(p[2]);
+        if (!d) bad(st, a, `wave= aceita water (água), flag (bandeira) e heat (calor), com a força e o comprimento da onda (ex.: wave=water,5,17)`);
+        else if (isNaN(amp) || isNaN(len) || p.length > (k === 'flag' ? 4 : 3)) bad(st, a, k === 'flag' ? 'use wave=flag,força,comprimento,lado preso (ex.: wave=flag,11,120,left)' : `use wave=${k},força,comprimento (ex.: wave=${k},${d.join(',')})`);
+        else if (p[3] !== undefined && !WAVE_SIDES.includes(p[3])) bad(st, a, `o lado preso da bandeira é ${WAVE_SIDES.join(', ')} (ex.: wave=flag,11,120,left)`);
+        else {
+          if (amp < 0 || amp > 500 || len < 2 || len > 10000) bad(st, a, 'no wave=, a força vai de 0 a 500 e o comprimento, de 2 a 10000', 'warn');
+          Object.assign(fx, { wavek: k, wave: Math.min(500, Math.max(0, amp)), wavel: Math.min(10000, Math.max(2, len)), waves: p[3] || 'left' });
+        }
+      }
+      if (A.has('wavespeed')) { fx.wavev = number(st, A.get('wavespeed'), 1, -20, 20); if (fx.wave === undefined) bad(st, A.get('wavespeed'), 'wavespeed= só vale com wave= (ex.: wave=water,5,17 wavespeed=0.3)', 'warn'); }
+      if (A.has('reflect')) {
+        const a = A.get('reflect'), p = splitTop(a.text, ','), y = num(p[0]), k = p[1] === undefined ? 0.6 : num(p[1]);
+        if (isNaN(y) || isNaN(k) || p.length > 2) bad(st, a, 'use reflect=y[,força]: a altura da linha da água e o quanto o reflexo aparece, de 0 a 1 (ex.: reflect=170,0.6)');
+        else {
+          if (k < 0 || k > 1) bad(st, a, 'a força do reflect= vai de 0 a 1', 'warn');
+          Object.assign(fx, { reflect: y, reflects: Math.min(1, Math.max(0, k)) });
+        }
+      }
+    }
     const DISSOLVE_DIRS = ['up', 'down', 'left', 'right'];
     function readDissolve(st, A, fx) {
       if (A.has('dissolve')) {
@@ -1824,6 +1847,7 @@
       if (A.has('hue')) fx.hue = number(st, A.get('hue'), 0);
       readPix(st, A, fx);
       readDissolve(st, A, fx);
+      readWave(st, A, fx);
       if (Object.keys(fx).length) Ly.fx = fx;
       // layer … terrain=nome[,borda[,onda]]: nos blocos desse terreno, a camada só aparece onde o terreno continua, com
       // uma borda ondulada (docs/planos/terrenos-no-tileset.md, etapa 4). A borda e a onda são partes do bloco
@@ -3495,7 +3519,7 @@
       ].filter(Boolean);
       if (!cands.length) { bad(st, a, `"${name}" não é forma, caixa, luz, camada nem osso`); continue; }
       const tgt = cands.find((c) => c.table[prop]);
-      if (!tgt) { bad(st, a, `"${prop}" não anima aqui (${cands.map((c) => `${{ el: 'forma', light: 'luz', layer: 'camada', box: 'caixa', bone: 'osso' }[c.kind]}: ${Object.keys(c.table).join(', ')}`).join(' · ')})`); continue; }
+      if (!tgt) { bad(st, a, `"${prop}" não anima aqui (${cands.map((c) => `${{ el: 'forma', light: 'luz', layer: name === 'finish' && !m.layerMap.has(name) ? 'finish' : 'camada', box: 'caixa', bone: 'osso' }[c.kind]}: ${Object.keys(c.table).join(', ')}`).join(' · ')})`); continue; }
       if (tgt.kind === 'bone' && prop === 'along' && !m.bones.get(name).pathAt) { bad(st, a, `o osso "${name}" não tem caminho: use bone ${name} … path=nome_de_uma_linha`); continue; }
       if (tgt.kind === 'bone' && prop === 'z' && !viewsOn) { bad(st, a, `${a.key}= só vale num arquivo com vistas (layer … view=down): é o quanto o osso anda para a frente`, 'warn'); continue; }
       // num arquivo com vistas, z, pitch e yaw do osso são do esqueleto em 3D (não giram as peças em 2.5D)

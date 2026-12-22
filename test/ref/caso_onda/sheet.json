@@ -1,0 +1,353 @@
+{
+  "frames": {
+    "venta_00": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 142,
+        "h": 66
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 142,
+        "h": 66
+      },
+      "sourceSize": {
+        "w": 142,
+        "h": 66
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 83
+    },
+    "venta_01": {
+      "frame": {
+        "x": 146,
+        "y": 2,
+        "w": 142,
+        "h": 66
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 142,
+        "h": 66
+      },
+      "sourceSize": {
+        "w": 142,
+        "h": 66
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 83
+    },
+    "venta_02": {
+      "frame": {
+        "x": 290,
+        "y": 2,
+        "w": 142,
+        "h": 66
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 142,
+        "h": 66
+      },
+      "sourceSize": {
+        "w": 142,
+        "h": 66
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 83
+    },
+    "venta_03": {
+      "frame": {
+        "x": 434,
+        "y": 2,
+        "w": 142,
+        "h": 66
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 142,
+        "h": 66
+      },
+      "sourceSize": {
+        "w": 142,
+        "h": 66
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 83
+    },
+    "venta_04": {
+      "frame": {
+        "x": 578,
+        "y": 2,
+        "w": 142,
+        "h": 66
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 142,
+        "h": 66
+      },
+      "sourceSize": {
+        "w": 142,
+        "h": 66
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 83
+    },
+    "venta_05": {
+      "frame": {
+        "x": 722,
+        "y": 2,
+        "w": 142,
+        "h": 66
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 142,
+        "h": 66
+      },
+      "sourceSize": {
+        "w": 142,
+        "h": 66
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 83
+    },
+    "venta_06": {
+      "frame": {
+        "x": 866,
+        "y": 2,
+        "w": 142,
+        "h": 66
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 142,
+        "h": 66
+      },
+      "sourceSize": {
+        "w": 142,
+        "h": 66
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 83
+    },
+    "venta_07": {
+      "frame": {
+        "x": 1010,
+        "y": 2,
+        "w": 142,
+        "h": 66
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 142,
+        "h": 66
+      },
+      "sourceSize": {
+        "w": 142,
+        "h": 66
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 83
+    },
+    "venta_08": {
+      "frame": {
+        "x": 1154,
+        "y": 2,
+        "w": 142,
+        "h": 66
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 142,
+        "h": 66
+      },
+      "sourceSize": {
+        "w": 142,
+        "h": 66
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 83
+    },
+    "venta_09": {
+      "frame": {
+        "x": 1298,
+        "y": 2,
+        "w": 142,
+        "h": 66
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 142,
+        "h": 66
+      },
+      "sourceSize": {
+        "w": 142,
+        "h": 66
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 83
+    },
+    "venta_10": {
+      "frame": {
+        "x": 1442,
+        "y": 2,
+        "w": 142,
+        "h": 66
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 142,
+        "h": 66
+      },
+      "sourceSize": {
+        "w": 142,
+        "h": 66
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 83
+    },
+    "venta_11": {
+      "frame": {
+        "x": 1586,
+        "y": 2,
+        "w": 142,
+        "h": 66
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 142,
+        "h": 66
+      },
+      "sourceSize": {
+        "w": 142,
+        "h": 66
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 83
+    }
+  },
+  "animations": {
+    "venta": [
+      "venta_00",
+      "venta_01",
+      "venta_02",
+      "venta_03",
+      "venta_04",
+      "venta_05",
+      "venta_06",
+      "venta_07",
+      "venta_08",
+      "venta_09",
+      "venta_10",
+      "venta_11"
+    ]
+  },
+  "meta": {
+    "app": "Weasel",
+    "version": "1.1",
+    "image": "caso_onda.png",
+    "format": "RGBA8888",
+    "size": {
+      "w": 1730,
+      "h": 70
+    },
+    "scale": "0.3",
+    "frameSize": {
+      "w": 142,
+      "h": 66
+    },
+    "padding": 2,
+    "frameTags": [
+      {
+        "name": "venta",
+        "from": 0,
+        "to": 11,
+        "direction": "forward",
+        "fps": 12,
+        "loop": true
+      }
+    ],
+    "events": [],
+    "sourceRect": {
+      "x": 0,
+      "y": 0,
+      "w": 473,
+      "h": 220
+    }
+  }
+}

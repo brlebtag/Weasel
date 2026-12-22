@@ -1,8 +1,8 @@
 # Efeitos de desenho: contorno, dissolver, carimbo, distorção e pontilhismo
 
-**Situação:** aprovado em 22/12/2026, em andamento. Veio da pergunta "tem funcionalidades novas para a parte de desenho? Novos efeitos visuais? Novos estilos visuais?".
+**Situação:** ✅ feito, nas versões 1.174.0 a 1.178.0. O que foi feito está em [Como ficou](#como-ficou). Veio da pergunta "tem funcionalidades novas para a parte de desenho? Novos efeitos visuais? Novos estilos visuais?".
 
-Nada mudou no Weasel. As imagens saíram de scripts à parte, usando os desenhos de `exemplos/`. Os nomes das palavras novas são sugestões, e nenhum exemplo de código daqui funciona ainda.
+O texto até "Falta decidir" é o da proposta. As imagens dele saíram de scripts à parte, usando os desenhos de `exemplos/`.
 
 ## Em resumo
 
@@ -182,3 +182,11 @@ O "pode fazer" veio em 22/12/2026, para todas as etapas, com os nomes propostos 
 - **O ladrilho dos pontos** ficou quatro vezes maior que o do protótipo: numa área grande e escura, o pequeno se repetia e aparecia uma grade.
 - **O quase preto sai liso.** Só com pontos, o preto ficava cinza, com pontinhos claros.
 - **O tempo:** no Cavaleiro, 45 ms, como a gravura e a retícula. A primeira imagem leva uns 0,2 s a mais, para montar o ladrilho.
+
+### 1.178.0: a onda e o reflexo (etapa 5)
+
+- `wave=water|flag|heat,força,comprimento[,lado]` e `wavespeed=` na `layer`. A `key` e o `at` mudam a força. Numa animação em `loop`, a onda dá um número inteiro de voltas, e o fim emenda no começo.
+- `reflect=altura[,força]`: a camada mostra o que as de trás pintam, de cabeça para baixo. No protótipo, o lago era montado à mão.
+- **Limites:** num filme, o reflexo mostra as camadas do cenário, e não os atores. Um reflexo não aparece dentro do outro. No SVG, os dois ficam de fora. No esqueleto do Godot, a camada sai quadro a quadro.
+- **O painel de propriedades** ganhou a Onda e o Reflexo. Ele também deixou de apagar o que não mostra: a força do brilho, a segunda cor do dissolver e o lado preso da bandeira sumiam ao mudar outro campo.
+- **O tempo:** numa camada de 800×640, a onda leva uns 50 ms, e o reflexo, uns 3 ms.

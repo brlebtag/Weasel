@@ -16,7 +16,6 @@ Antes de fazer qualquer item, a proposta é explicada de novo, e o trabalho só 
 |---|---|---|
 | [Bocas por texto](bocas-por-texto.md) | você digita uma frase, em português ou inglês, e o personagem fala (pedido do seu irmão, para o storyboard) | proposta de 12/11/2026, ampliada para inglês em 13/11; esperando você ler o capítulo de filme |
 | [Limpeza da linguagem](limpeza-da-linguagem.md) | tirar o `finish inner=`, trocar nomes que confundem, componentes isolados | esperando você |
-| [Efeitos de desenho](efeitos-de-desenho.md) | o contorno da camada inteira, dissolver, o pincel de carimbo, a distorção (água, bandeira, calor) e o estilo pontilhismo; com protótipos | aprovado em 22/12/2026; em andamento |
 
 ### Ordem sugerida para o editor (editor visual e ferramentas de desenho)
 
@@ -100,6 +99,7 @@ Riscados em 16/11/2026 (2, 5, 8 e 12). No mesmo dia, com a interface decidida, o
 | ✅ [Folha com só algumas animações](folha-com-algumas-animacoes.md) | `-a "parado andar"` na folha de sprites e no Godot; o nome sem a direção vale por todas | 1.159.0 |
 | ✅ [Revisão dos efeitos e dos estilos](revisao-dos-efeitos.md) | o brilho que virava disco chapado, as cores erradas com luz, as quedas de luz suaves, o `bloom=` mais rápido e as partículas com mais cores | 1.161.0 a 1.164.0 |
 | ✅ [Revisão geral](revisao-geral.md) | o pacote do Godot mais rápido, o editor que avisa quando não salvou e guarda versões anteriores, o painel Camadas leve, os avisos e as buscas no editor, a folha de leitura (`--review`), a simetria, copiar o link, e os testes em paralelo, no navegador e no GitHub | 1.160.0 e 1.165.0 a 1.174.0 |
+| ✅ [Efeitos de desenho](efeitos-de-desenho.md) | o contorno por fora (`outline=`), o pincel de carimbo (`stamp`), dissolver (`dissolve=`), o pontilhismo (`art stipple`), as ondas (`wave=`) e o reflexo (`reflect=`) | 1.174.0 a 1.178.0 |
 
 A fila combinada de 10/11/2026 (ajudante do Godot, contas novas, folha de conferência e transições) está toda feita.
 

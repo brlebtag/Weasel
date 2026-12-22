@@ -422,6 +422,8 @@ Com luz na cena, **toda camada é iluminada**, a não ser as marcadas com `unlit
 | `tint=cor,quanto` `brightness=` `saturate=` `contrast=` `hue=` | Tingir, brilho, saturação, contraste e girar o matiz. |
 | `outline=espessura[,cor[,folga]]` | Uma linha por fora de tudo o que a camada pinta, como um adesivo. No `finish`, em volta do desenho inteiro. |
 | `dissolve=0 a 1[,cor[,cor2]]` `dissolvesize=` `dissolvedir=` | A camada some em manchas, com a borda acesa. `dissolvedir=down`: de cima para baixo. Também no `finish`. |
+| `wave=water\|flag\|heat,força,comprimento[,lado]` `wavespeed=` | Entorta a camada em ondas (água, bandeira, calor), que andam numa animação. |
+| `reflect=altura[,força]` | Mostra na camada o que está atrás dela, de cabeça para baixo: um lago, uma poça. |
 | `terrain=nome[,borda[,onda]]` | Nos blocos de um terreno do tileset, a camada só aparece onde o terreno continua, com a beira ondulada: a grama desenhada uma vez vira os 13 blocos de passagem. |
 | `trail=quadros,queda[,cor]` | Rastro de movimento: os quadros anteriores aparecem cada vez mais fracos. |
 | `cast=chão[,opacidade[,desfoque]]` `from=camadas` | Sombra projetada no chão (uma `line`), inclinada para longe de cada luz. `from=` usa a silhueta de outras camadas — útil para dar sombra a um personagem que vem de um `include`. |
@@ -741,7 +743,7 @@ css/style.css       visual (tema escuro, como no vídeo)
 js/geom.js          matrizes, curvas suaves, traço de espessura variável, cores
 js/lang.js          leitura da linguagem: linhas → modelo, com contas, componentes, include e mensagens de erro
 js/art.js           estilos de arte (art pixel, ascii, toon, engraving…): a imagem pronta pintada de outro jeito
-js/pixfx.js         efeitos ponto a ponto na imagem de uma camada: o contorno por fora (outline=) e o sumiço (dissolve=)
+js/pixfx.js         efeitos ponto a ponto na imagem de uma camada: o contorno por fora (outline=), o sumiço (dissolve=) e a onda (wave=)
 js/scene.js         ossos, molas, tecido, membros IK, morph, gradientes, luz, sombras, partículas, hachura,
                     efeitos de camada, acabamentos, desenho por camadas, pintura passo a passo
 js/solid.js         sólidos (layer … solid): as formas com volume, a luz, a sombra, as juntas e o tecido

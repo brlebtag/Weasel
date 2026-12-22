@@ -101,6 +101,12 @@ module.exports = [
     await run('(async () => { const A = Weasel.app; A.st.files.set("contorno.weasel", "canvas 100 100\\nlayer a\\nrect r 20,20 40,40 c=#f00\\n"); A.openFile("contorno.weasel"); A.setSel([2], 2); await WTeste.wait(6); const c = document.querySelector("[data-fxon=outline]"); c.checked = true; c.dispatchEvent(new Event("change", { bubbles: true })); await WTeste.wait(6); })()');
     ok(/layer a outline=4,#ffffff/.test(await run('Weasel.app.editor.value')), 'contorno por fora', 'ligar no painel não escreveu a linha');
   }],
+  ['onda no painel', async ({ run, ok }) => {
+    await run('(async () => { const A = Weasel.app; A.st.files.set("onda.weasel", "canvas 100 100\\nlayer a wave=flag,5,17,right\\nrect r 20,20 40,40 c=#f00\\n"); A.openFile("onda.weasel"); A.setSel([2], 2); await WTeste.wait(6); const c = document.querySelector("[data-fxp=\\"wave:1\\"]"); c.value = "9"; c.dispatchEvent(new Event("change", { bubbles: true })); await WTeste.wait(6); })()');
+    ok(/layer a wave=flag,9,17,right/.test(await run('Weasel.app.editor.value')), 'onda', 'mudar a força no painel perdeu o lado preso, ou não escreveu');
+    await run('(async () => { const c = document.querySelector("[data-fxp=\\"wave:0\\"]"); c.value = "water"; c.dispatchEvent(new Event("change", { bubbles: true })); await WTeste.wait(6); const r = document.querySelector("[data-fxon=reflect]"); r.checked = true; r.dispatchEvent(new Event("change", { bubbles: true })); await WTeste.wait(6); })()');
+    ok(/layer a wave=water,9,17 reflect=60/.test(await run('Weasel.app.editor.value')), 'reflexo', 'trocar o tipo ou ligar o reflexo não escreveu a linha');
+  }],
   ['copiar o link', async ({ run, ok }) => {
     await open(run, 'link.weasel');
     ok(await run('(async () => { const G = Weasel.guiaLink, code = Weasel.app.editor.value, l = await G.makeLink("meu desenho.weasel", code, { "b.weasel": "def x\\nend\\n" }), got = await G.decodeLink(G.parseLink(new URL(l).hash)); return got.code === code && got.files.get("b.weasel") === "def x\\nend\\n" && G.parseLink(new URL(l).hash).name === "meu desenho"; })()'), 'link', 'o link não abre o mesmo código');

@@ -80,7 +80,7 @@
     for (const el of model.elements) {
       const L = el.layer;
       let k = 'rigid';
-      if (el.type === 'emitter' || L.trail || L.cast || dynLayers.has(L.name) || (lightsMove && lit(el))) k = 'world';
+      if (el.type === 'emitter' || L.trail || L.cast || (L.fx && (L.fx.wave || L.fx.reflect !== undefined)) || dynLayers.has(L.name) || (lightsMove && lit(el))) k = 'world';
       else if (el.limb || el.cloth || el.bones || el.pins) k = shapeT.has(el) || (el.cloth && (el.limb || el.bones || el.pins)) ? 'world' : 'skin';
       else if (shapeT.has(el)) k = 'shape';
       kind.set(el, k);
@@ -98,6 +98,7 @@
     }
     if (model.lights.size && !lightsMove) notes.add('a luz da cena fica desenhada nas peças como na pose parada (no Godot, use as luzes 2D com o normal map)');
     // weld=: cada peça é uma imagem à parte, que gira sozinha: o contorno de cada uma sai inteiro
+    if (model.finish.fx && S.wholeFx(model, { lprops: null })) notes.add('o outline= e o dissolve= do finish não valem no esqueleto: cada peça é uma imagem à parte (para eles, use a folha de sprites)');
     if (model.elements.some((e) => e.welds)) notes.add('o weld= não vale no esqueleto: cada peça é uma imagem à parte, e o contorno de cada uma sai inteiro (para o contorno único, use a folha de quadros: --no-rig)');
     // art: cada peça é desenhada uma vez, parada, já no estilo
     if (model.art) notes.add(`com art ${model.art.style}, cada peça sai no estilo como na pose parada: a textura não ferve${model.art.style === 'pixel' ? ', e o pixel art perde a grade quando a peça gira (para pixel art que gira, use a folha de quadros: --no-rig)' : ''}`);

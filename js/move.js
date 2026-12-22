@@ -8,7 +8,7 @@
    - o include não muda: o que vem dele fica no lugar (W.move.text devolve os include, para avisar).
    O que anda: os pontos do shape, stroke, line e stamp; a posição do ellipse, rect, text, emitter, use, ref, point, box e da
    luz point e spot; os pontos do gradient sem box; o pivot= (bone, cloth e layer), o root= (godot e unity), o tip=,
-   o side=, o back= e o lat= do bone; o hip= e o foot= (stroke e ik); o espelho do mirror=; o horizon= e o ground= da camada. */
+   o side=, o back= e o lat= do bone; o hip= e o foot= (stroke e ik); o espelho do mirror=; o horizon=, o ground= e o reflect= da camada. */
 (function (W) {
   'use strict';
   const L = W.lang;
@@ -128,6 +128,7 @@
           // foot=chão,x: o x anda; foot=x,y: os dois
           if (ps.length === 2 && /^[A-Za-z_]/.test(ps[0])) shift(at, v, [undefined, dx], 'o foot='); else shift(at, v, [dx, dy], 'o foot=');
         } else if (k === 'horizon' && cmd === 'layer') shift(at, v, [dy], 'o horizon=');
+        else if (k === 'reflect' && cmd === 'layer') shift(at, v, [dy], 'o reflect=');
         else if (k === 'ground' && cmd === 'layer') shift(at, v, [dy], 'o ground=');
         else if (k === 'mirror' && !onMap && (POINTS.has(cmd) || cmd === 'ellipse' || cmd === 'rect' || cmd === 'text')) {
           const m = /^([^@]+)(@(y?)(.*))?$/.exec(v);

@@ -3486,6 +3486,29 @@
   const fxSpread = (fx) => PX.grow(fx) + Math.max(fx.blur > 0 ? 3 * fx.blur : 0, fx.glow > 0 ? 1.5 * fx.glow : 0, fx.shadow ? Math.max(Math.abs(fx.shadow.dx), Math.abs(fx.shadow.dy)) + 1.5 * fx.shadow.b : 0);
   // a tela é só um pedaço da imagem (renderImage com part): { canvas, x, y, W, H }, como o win dele
   let WIN = null;
+  // layer … reflect=y: as camadas pintadas antes desta, espelhadas na linha da água, numa tela do tamanho da camada.
+  // Um reflexo não aparece dentro do outro.
+  function drawReflect(ctx, R, layer, fx, box, lim) {
+    const { model, pose, opts } = R, below = new Set();
+    for (const L of orderLayers(model, pose)) {
+      if (L === layer) break;
+      // com opts.items (uma peça do esqueleto do Godot), opts.layers é só a camada dela, e o reflexo é da cena toda
+      if (!L.guide && (opts.layers && !opts.items ? opts.layers.has(L) : layerVisible(L, pose, {}))) below.add(L);
+    }
+    if (!below.size || (box && !box.w)) return null;
+    const M2 = scratchBox('mirror', box, ctx.canvas, lim);
+    if (!M2) return null;
+    const was = [ISO, WIN, FILM];
+    setMat(M2.ctx, shiftMat(M.mul(matOf(ctx), [1, 0, 0, -1, 0, 2 * fx.reflect]), M2.x, M2.y));
+    ISO = true;
+    WIN = null;
+    FILM = null;
+    try { drawScene0(M2.ctx, model, pose, { background: false, inWhole: true, noReflect: true, glows: opts.glows, layers: below }); } finally { [ISO, WIN, FILM] = was; }
+    // os mapas de luz foram refeitos para a cena virada
+    R.maps = null;
+    return M2;
+  }
+
   function drawFxLayer(ctx, R, layer, items, alpha, lit, fx, body, iso) {
     const { model, pose } = R;
     const W = ctx.canvas.width, H = ctx.canvas.height, m = matOf(ctx), s = scaleOf(m);
@@ -3497,6 +3520,8 @@
     const px = PX.on(fx), grow = px ? Math.ceil(PX.grow(fx) * s) + 1 : 0, box0 = !trail && !body ? paintBox(model, pose, items, m) : null;
     // o contorno e a onda pintam em volta da camada, e contam com o que está logo fora da tela
     const lim = px ? { x0: -spread, y0: -spread, x1: W + spread, y1: H + spread } : P && { x0: Math.max(-P.x, -spread), y0: Math.max(-P.y, -spread), x1: Math.min(P.W - P.x, W + spread), y1: Math.min(P.H - P.y, H + spread) };
+    // reflect=: o que as camadas de trás mostram, de cabeça para baixo (antes da tela 'fx', que ele também usa)
+    const mir = fx.reflect !== undefined && !body && !R.opts.noReflect ? drawReflect(ctx, R, layer, fx, box0, lim) : null;
     const T = scratchBox('fx', box0 && grow && box0.w ? { x: box0.x - grow, y: box0.y - grow, w: box0.w + 2 * grow, h: box0.h + 2 * grow } : box0, ctx.canvas, lim);
     if (!T) return;
     if (trail) {
@@ -3525,6 +3550,13 @@
     } finally { ISO = was; }
     T.ctx.setTransform(1, 0, 0, 1, 0, 0);
     if (layer.terrainCut && !body) terrainMask(T, m, layer.terrainCut);
+    if (mir) {
+      T.ctx.globalCompositeOperation = 'source-atop';
+      T.ctx.globalAlpha = fx.reflects;
+      T.ctx.drawImage(mir.canvas, mir.x - T.x, mir.y - T.y);
+      T.ctx.globalCompositeOperation = 'source-over';
+      T.ctx.globalAlpha = 1;
+    }
     if (fx.tint > 0 && fx.tintc) {
       T.ctx.globalCompositeOperation = 'source-atop';
       T.ctx.globalAlpha = Math.min(1, fx.tint);
@@ -4802,7 +4834,7 @@
     makePose, spinPose, testPose, poseVals, alongOf, turnOf, timePose, blendPose, boneMatrices, boneLocal, matsFrom, ikVals, ik2, pinWeights, pointMap, drawRefs, refOn, refMatrix, exprPose, skinWeights, pathAt, animIn, boxState, pointState, pointPath, gait, gaitText, slipFrames, turnPlan, turnDraws, partName, morphPlan, drawMorph, feetPhase, phaseFrame, trajectories, drawTrajectory, orderItems, orderLayers, drawParts, geometry, drawScene, renderImage, paintView, volRing, buildPlan, buildState, buildFilter, drawTrace, drawPen, handlePos, ELEMENT_HANDLES,
     flatOf, pathOf, layerVisible, mapper, textBox, textMatrix, textFont, localBox, gradGeom, textGradGeom, clipEls, crossing, moldHoles, findNamed, limbPoints, fillBg,
     el3, info3, fullMap, textMat, proxy3, solidParts, sideColor, zSort, viewOrder, viewShift, propsOf, isoOrigin, groupUnder, inGroup,
-    sceneLights, lightAt, lightWeight, litColor, layerFx, castShadows, castSources, particles, patternLines, isTexture, textureSvg, segsBox, hasPost, postFx, hasScreen, screenNote, pixNote, canFilter,
+    sceneLights, lightAt, lightWeight, litColor, layerFx, castShadows, castSources, particles, patternLines, isTexture, textureSvg, segsBox, hasPost, postFx, hasScreen, screenNote, pixNote, wholeFx, canFilter,
     GLOW, SOFT, EDGE, paintFlat, flatBox, solidImage, filmFrame, plateBox, boxArea, placeCanvas, eachShown, shapesAt, shapesIn, segInRect, unseen, emptyFrames, weldInk, clipOrder,
   };
 })(window.Weasel = window.Weasel || {});

@@ -792,7 +792,8 @@ body[data-layout=code] .statusbar .zoom, body[data-layout=code] #coords { displa
 .fm-trans canvas { width: 100%; height: auto; aspect-ratio: 84 / 47; display: block; border-radius: 3px; background: #000; }
 .fm-pop { width: 300px; }
 .pp-fxv input[type=text] { width: 38px; height: 22px; padding: 0 3px; font: 11px var(--mono); background: var(--panel2); border: 1px solid var(--line); border-radius: 4px; }
-.pp-fxv input:disabled { opacity: .35; }
+.pp-fxv select { flex: 1; min-width: 0; height: 22px; padding: 0 2px; font-size: 11px; }
+.pp-fxv input:disabled, .pp-fxv select:disabled { opacity: .35; }
 .pp-fxv .pp-col { width: 24px; height: 22px; }
 .sw-to { display: flex; align-items: center; gap: 4px; padding: 2px 0 4px; color: var(--dim); }
 .sw-to button, .sw-vars button { padding: 1px 7px; font-size: 11px; }
