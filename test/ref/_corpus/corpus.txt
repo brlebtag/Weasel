@@ -22,3 +22,7 @@ a medida: formas 60 · camadas 10
 corpus: nenhum desenho com "nada_com_esse_nome" no nome
 --each nao_existe.js: saída 2
 corpus: não achei "nao_existe.js"
+--antes nao-existe-esse-commit: saída 2
+corpus: não achei "nao-existe-esse-commit" no git: use um commit, como HEAD ou HEAD~1
+--antes HEAD --each test/corpus_medida.js: saída 2
+corpus: use --antes ou --each, não os dois

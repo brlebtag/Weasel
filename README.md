@@ -719,6 +719,12 @@ Os mesmos exemplos estão em [`exemplos/`](exemplos/) como arquivos `.weasel`.
 
 As referências dos desenhos foram gravadas antes de o filme existir, então o teste mostra que os desenhos e as exportações de jogo continuam iguais. Quando algo muda, o teste diz o que foi e grava a saída nova em `test/out/`, com uma imagem dos pixels diferentes em vermelho. Se a mudança foi de propósito, `npm run test:update` regrava as referências; `node test/regress.js coruja` roda só os casos com esse nome.
 
+Os casos rodam vários ao mesmo tempo, e a conferência inteira leva perto de 1 minuto. Para rodar um de cada vez: `node test/regress.js -j 1`.
+
+`npm run editor` testa o **editor num navegador de verdade**, sem abrir janela: ele abre cada exemplo, compara a tela com o desenho, dá zoom, digita, desfaz e exporta. Usa o Edge ou o Chrome que já está no computador e o Node 22 ou mais novo; sem eles, diz que pulou. Fica fora do `npm test`.
+
+`npm run corpus -- --antes HEAD` pinta todos os desenhos do repositório com o Weasel de agora e com o do último commit, e diz quais mudaram, em quantos pontos e quanto. Uma folha mostra os que mais mudaram, antes e agora.
+
 O `npm test` também roda os exemplos do [guia](docs/guia/README.md) que geram uma imagem ou estão marcados para conferir, e falha se algum der erro ou aviso; ele também confere se a referência do guia tem todo comando e toda opção, se os atalhos do guia são os do editor e se os links entre os capítulos levam a um título que existe; `npm run docs` gera as imagens do guia de novo, e os links **✎ Abrir na página** de cada exemplo, que abrem o código no editor (o `npm test` confere que cada link abre o código do seu bloco).
 
 A comparação tolera diferenças mínimas de antialiasing, para os testes passarem em outras máquinas; `node test/regress.js --strict` exige pixels idênticos. As referências foram geradas no Windows; em outro sistema, textos podem sair um pouco diferentes por causa das fontes.
@@ -771,6 +777,8 @@ cli/gifread.js      lê os quadros de um GIF, para o --diff … --frames
 test/regress.js     testes de regressão; test/ref/ guarda as referências; test/casos/ tem um arquivo por função
 tools/versao.js     a versão nos três arquivos de uma vez (npm run versao 1.x.y); o npm test confere que batem
 tools/corpus.js     o --check em todos os desenhos do repositório, com o tempo (npm run corpus); --each mede um protótipo
+tools/antes.js      a comparação com outro commit (npm run corpus -- --antes HEAD)
+tools/editor.js     o editor testado num navegador (npm run editor); editor-casos.js tem os casos
 exemplos/           os exemplos do menu como arquivos .weasel
 docs/               imagens deste README, geradas pela linha de comando
 docs/logo.weasel    o logo, desenhado no próprio Weasel (logo.svg, logo.png e icone.png saem dele)

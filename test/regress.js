@@ -8,6 +8,7 @@
      npm test                      compara tudo
      npm run test:update           regrava as referências (só depois de conferir que a mudança é desejada)
      node test/regress.js coruja   só os casos cujo nome contém "coruja"
+     node test/regress.js -j 1     um caso de cada vez (sem -j, vários ao mesmo tempo)
 */
 'use strict';
 const fs = require('fs');
@@ -30,7 +31,9 @@ const CLI = path.join(ROOT, 'cli', 'weasel.js');
 const args = process.argv.slice(2);
 const UPDATE = args.includes('--update');
 const STRICT = args.includes('--strict');
-const only = args.filter((a) => !a.startsWith('--'));
+// -j 4: quantos casos ao mesmo tempo (sem isso, conforme o computador, até 8; -j 1 roda um de cada vez)
+const ji = args.indexOf('-j'), JOBS = ji >= 0 ? Math.max(1, parseInt(args[ji + 1], 10) || 1) : 0;
+const only = args.filter((a, i) => !a.startsWith('-') && (ji < 0 || i !== ji + 1));
 
 // Um pixel conta como diferente se algum canal mudar mais que TOL; o caso falha se mais de
 // MAXFRAC dos pixels mudarem (antialiasing e fontes variam um pouco entre sistemas).
@@ -1754,6 +1757,8 @@ async function corpusCase() {
   run(['--only', 'ponto', '--quiet']);
   run(['--only', 'nada_com_esse_nome']);
   run(['--each', 'nao_existe.js']);
+  run(['--antes', 'nao-existe-esse-commit']);
+  run(['--antes', 'HEAD', '--each', 'test/corpus_medida.js']);
   await check('_corpus', 'corpus.txt', 'text', lines.join('\n') + '\n');
 }
 
@@ -2552,72 +2557,147 @@ async function traceCase() {
   record(okP, '_tracado/cli-peca', `saída ${rp.status}, ${half.length} de ${full.length} linhas, diferença máxima ${worstP.toFixed(2)} do arredondamento (limite 1), nomes ${named ? 'com o prefixo' : 'SEM o prefixo'}, erros: ${mP.errors.map((e) => e.msg).join('; ') || 'nenhum'} ${(rp.stderr || '').trim().slice(0, 200)}`);
 }
 
+// os casos do nome próprio: _gif, _audio…
+const NAMED = {
+  _gif: gifCase,
+  _audio: audioCase,
+  _trilha: trilhaCase,
+  _guialink: guiaLinkCase,
+  _diagrama: diagramaCase,
+  _previa: previewCase,
+  _contas: exprCase,
+  _janela: jobCase,
+  _animado: animCase,
+  _mistura: blendCase,
+  _transicao: transCase,
+  _fase: phaseCase,
+  _trocar: swapCase,
+  _virada: turnCase,
+  _metamorfose: morphCase,
+  _giro: spinCase,
+  _vistas: viewsCase,
+  _vistas_escondida: hiddenViewCase,
+  _vistas_lateral: lateralCase,
+  _pose: poseCase,
+  _costas_espelho: mirrorLayerCase,
+  _velocidade: speedCase,
+  _conferencia: contactCase,
+  _pacote: packCase,
+  _escolha: pickCase,
+  _opcoes: optionsCase,
+  _interface: uiCase,
+  _simplificar: simplifyCase,
+  _mover: moveCase,
+  _adesivo: overlayCase,
+  _caminhos: pathsCase,
+  _avisos: warnCase,
+  _ponto: atCase,
+  _pedaco: cropCase,
+  _regua: gridCase,
+  _diferenca: diffCase,
+  _naoaparece: unseenCase,
+  _godot_conferir: godotCheckCase,
+  _versao: versionCase,
+  _corpus: corpusCase,
+  _pesado: heavyCase,
+  _guia_avisos: guideWarnCase,
+  _tracado: traceCase,
+};
+
+// a lista de casos a rodar: { id, name, run }
+function jobList() {
+  const list = [], want = (n) => !only.length || only.some((o) => n.includes(o));
+  const dir = (d, prefix, svg) => {
+    if (!fs.existsSync(d)) return;
+    for (const f of fs.readdirSync(d).filter((x) => x.endsWith('.weasel')).sort()) {
+      if (!want(f)) continue;
+      const p = path.join(d, f);
+      list.push({ id: (prefix || '') + f, run: () => (load(p).film ? filmCases(p, prefix) : drawingCases(p, prefix, svg)) });
+    }
+  };
+  dir(EX, undefined, undefined);
+  dir(CASES, 'caso_', true);
+  for (const [n, run] of Object.entries(NAMED)) if (want(n)) list.push({ id: n, run });
+  return list;
+}
+
+// Em paralelo (1.160.0): cada processo pede um caso por vez, e o de hoje (este) mostra o resultado na ordem da lista.
+// Os mais demorados da última vez (test/out/tempos.json) vão primeiro, para nenhum ficar sozinho no fim.
+const CHILD = process.env.WEASEL_TESTE === '1';
+async function child() {
+  const jobs = new Map(jobList().map((j) => [j.id, j.run]));
+  process.on('message', async (id) => {
+    if (id === null) process.exit(0);
+    const lines = [], log = console.log, t0 = Date.now();
+    Object.assign(results, { ok: 0, fail: 0, new: 0, updated: 0 });
+    console.log = (...a) => lines.push(a.join(' '));
+    let err = null;
+    try { await jobs.get(id)(); } catch (e) { err = String(e && e.stack ? e.stack : e); }
+    console.log = log;
+    process.send({ id, lines, results: Object.assign({}, results), err, ms: Date.now() - t0 });
+  });
+  process.send({ ready: true });
+}
+async function parallel(jobs, n) {
+  const { fork } = require('child_process'), file = path.join(OUT, 'tempos.json');
+  let last = {};
+  try { last = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { /* a primeira vez */ }
+  const queue = jobs.map((j) => j.id).sort((a, b) => (last[b] || 1e9) - (last[a] || 1e9)), done = new Map();
+  let next = 0, crash = null;
+  const show = () => {
+    while (next < jobs.length && done.has(jobs[next].id)) {
+      const r = done.get(jobs[next++].id);
+      for (const l of r.lines) console.log(l);
+      if (r.err) { crash = crash || r.err; console.error(r.err); }
+      for (const k of Object.keys(results)) results[k] += r.results[k];
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(n, jobs.length) }, () => new Promise((end) => {
+    const p = fork(__filename, args, { env: Object.assign({}, process.env, { WEASEL_TESTE: '1' }) });
+    let now = null;
+    const give = () => { now = queue.length ? queue.shift() : null; p.send(now); };
+    p.on('message', (m) => {
+      if (m.ready) return give();
+      done.set(m.id, m);
+      last[m.id] = m.ms;
+      show();
+      give();
+    });
+    p.on('exit', () => {
+      // o processo caiu no meio de um caso: o caso conta como falha, e os outros processos seguem
+      if (now !== null && !done.has(now)) { done.set(now, { lines: [], results: { ok: 0, fail: 1, new: 0, updated: 0 }, err: `${now}: o processo do teste caiu` }); show(); }
+      end();
+    });
+  })));
+  if (next < jobs.length) crash = crash || 'os processos dos testes caíram antes do fim';
+  fs.mkdirSync(OUT, { recursive: true });
+  fs.writeFileSync(file, JSON.stringify(last));
+  if (crash) { console.error(crash); process.exit(3); }
+}
+
 async function main() {
-  const t0 = Date.now();
-  const files = fs.readdirSync(EX).filter((f) => f.endsWith('.weasel')).sort().map((f) => path.join(EX, f));
-  for (const f of files) {
-    if (only.length && !only.some((o) => path.basename(f).includes(o))) continue;
-    const m = load(f);
-    if (m.film) await filmCases(f);
-    else await drawingCases(f);
-  }
-  const cases = fs.existsSync(CASES) ? fs.readdirSync(CASES).filter((f) => f.endsWith('.weasel')).sort().map((f) => path.join(CASES, f)) : [];
-  for (const f of cases) {
-    if (only.length && !only.some((o) => path.basename(f).includes(o))) continue;
-    if (load(f).film) await filmCases(f, 'caso_');
-    else await drawingCases(f, 'caso_', true);
-  }
-  if (!only.length || only.some((o) => '_gif'.includes(o))) await gifCase();
-  if (!only.length || only.some((o) => '_audio'.includes(o))) await audioCase();
-  if (!only.length || only.some((o) => '_trilha'.includes(o))) await trilhaCase();
-  if (!only.length || only.some((o) => '_guialink'.includes(o))) await guiaLinkCase();
-  if (!only.length || only.some((o) => '_diagrama'.includes(o))) await diagramaCase();
-  if (!only.length || only.some((o) => '_previa'.includes(o))) await previewCase();
-  if (!only.length || only.some((o) => '_contas'.includes(o))) await exprCase();
-  if (!only.length || only.some((o) => '_janela'.includes(o))) await jobCase();
-  if (!only.length || only.some((o) => '_animado'.includes(o))) await animCase();
-  if (!only.length || only.some((o) => '_mistura'.includes(o))) await blendCase();
-  if (!only.length || only.some((o) => '_transicao'.includes(o))) await transCase();
-  if (!only.length || only.some((o) => '_fase'.includes(o))) await phaseCase();
-  if (!only.length || only.some((o) => '_trocar'.includes(o))) await swapCase();
-  if (!only.length || only.some((o) => '_virada'.includes(o))) await turnCase();
-  if (!only.length || only.some((o) => '_metamorfose'.includes(o))) await morphCase();
-  if (!only.length || only.some((o) => '_giro'.includes(o))) await spinCase();
-  if (!only.length || only.some((o) => '_vistas'.includes(o))) await viewsCase();
-  if (!only.length || only.some((o) => '_vistas_escondida'.includes(o))) await hiddenViewCase();
-  if (!only.length || only.some((o) => '_vistas_lateral'.includes(o))) await lateralCase();
-  if (!only.length || only.some((o) => '_pose'.includes(o))) await poseCase();
-  if (!only.length || only.some((o) => '_costas_espelho'.includes(o))) await mirrorLayerCase();
-  if (!only.length || only.some((o) => '_velocidade'.includes(o))) await speedCase();
-  if (!only.length || only.some((o) => '_conferencia'.includes(o))) await contactCase();
-  if (!only.length || only.some((o) => '_pacote'.includes(o))) await packCase();
-  if (!only.length || only.some((o) => '_escolha'.includes(o))) await pickCase();
-  if (!only.length || only.some((o) => '_opcoes'.includes(o))) await optionsCase();
-  if (!only.length || only.some((o) => '_interface'.includes(o))) await uiCase();
-  if (!only.length || only.some((o) => '_simplificar'.includes(o))) await simplifyCase();
-  if (!only.length || only.some((o) => '_mover'.includes(o))) await moveCase();
-  if (!only.length || only.some((o) => '_adesivo'.includes(o))) await overlayCase();
-  if (!only.length || only.some((o) => '_caminhos'.includes(o))) await pathsCase();
-  if (!only.length || only.some((o) => '_avisos'.includes(o))) await warnCase();
-  if (!only.length || only.some((o) => '_ponto'.includes(o))) await atCase();
-  if (!only.length || only.some((o) => '_pedaco'.includes(o))) await cropCase();
-  if (!only.length || only.some((o) => '_regua'.includes(o))) await gridCase();
-  if (!only.length || only.some((o) => '_diferenca'.includes(o))) await diffCase();
-  if (!only.length || only.some((o) => '_naoaparece'.includes(o))) await unseenCase();
-  if (!only.length || only.some((o) => '_godot_conferir'.includes(o))) await godotCheckCase();
-  if (!only.length || only.some((o) => '_versao'.includes(o))) await versionCase();
-  if (!only.length || only.some((o) => '_corpus'.includes(o))) await corpusCase();
-  if (!only.length || only.some((o) => '_pesado'.includes(o))) await heavyCase();
-  if (!only.length || only.some((o) => '_guia_avisos'.includes(o))) await guideWarnCase();
-  if (!only.length || only.some((o) => '_tracado'.includes(o))) await traceCase();
+  const t0 = Date.now(), jobs = jobList(), n = JOBS || Math.max(1, Math.min(8, require('os').cpus().length - 1));
+  // --tudo (o npm test): a conferência do guia roda ao mesmo tempo
+  const guide = args.includes('--tudo') ? new Promise((end) => {
+    const p = require('child_process').spawn(process.execPath, [path.join(ROOT, 'docs', 'guia', 'gerar.js'), '--check']);
+    let out = '';
+    p.stdout.on('data', (d) => { out += d; });
+    p.stderr.on('data', (d) => { out += d; });
+    p.on('close', (code) => end({ code, out }));
+  }) : null;
+  if (n > 1 && jobs.length > 1) await parallel(jobs, n);
+  else for (const j of jobs) await j.run();
+  const g = guide && await guide;
   const secs = ((Date.now() - t0) / 1000).toFixed(1);
   console.log('');
+  if (g) console.log(g.out.trimEnd());
   if (UPDATE) console.log(`referências regravadas (${results.updated} conferidas, ${results.new} novas) em ${secs}s`);
   else console.log(`${results.fail ? paint('31;1', `${results.fail} falha(s)`) : paint('32;1', 'tudo igual')} · ${results.ok} conferidos${results.new ? ` · ${results.new} referências novas` : ''} · ${secs}s`);
   if (results.fail) {
     console.log('\nSe a mudança foi de propósito, confira as imagens em test/out/ e rode "npm run test:update".');
     process.exit(1);
   }
+  if (g && g.code) process.exit(1);
 }
 
-main().catch((e) => { console.error(e); process.exit(3); });
+(CHILD ? child() : main()).catch((e) => { console.error(e); process.exit(3); });

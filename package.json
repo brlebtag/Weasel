@@ -1,6 +1,6 @@
 {
   "name": "weasel",
-  "version": "1.159.0",
+  "version": "1.160.0",
   "description": "Linguagem de desenho por código: editor web e linha de comando que exportam PNG, JPG, SVG, GIF animado, sprite sheet, SpriteFrames do Godot e filmes em vídeo.",
   "license": "MIT",
   "private": true,
@@ -10,11 +10,12 @@
   "scripts": {
     "web": "node cli/web.js",
     "weasel": "node cli/weasel.js",
-    "test": "node tools/versao.js --check && node test/regress.js && node docs/guia/gerar.js --check",
+    "test": "node tools/versao.js --check && node test/regress.js --tudo",
     "test:update": "node test/regress.js --update",
     "docs": "node docs/guia/gerar.js",
     "versao": "node tools/versao.js",
-    "corpus": "node tools/corpus.js"
+    "corpus": "node tools/corpus.js",
+    "editor": "node tools/editor.js"
   },
   "engines": {
     "node": ">=18"

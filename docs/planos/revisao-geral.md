@@ -1,6 +1,6 @@
 # Revisão geral: mais rápido, mais seguro e mais fácil de conferir
 
-**Situação:** proposta de 22/12/2026, esperando você. Veio do pedido "analise o Weasel procurando por melhoras": performance, qualidade do trabalho, interface, funcionalidades novas e harness (as ferramentas que ajudam o Claude a trabalhar). Medido na 1.156.0.
+**Situação:** aprovado em 22/12/2026, em andamento. Veio do pedido "analise o Weasel procurando por melhoras": performance, qualidade do trabalho, interface, funcionalidades novas e harness (as ferramentas que ajudam o Claude a trabalhar). Medido na 1.156.0.
 
 ## Em resumo
 
@@ -154,3 +154,13 @@ Ficam por último, só se você quiser: o link do desenho (4.2), a simetria (4.3
 1. Quais etapas fazer, e se a ordem serve.
 2. O nome `--review`, e se a folha tem mais algum quadro.
 3. Quantas versões anteriores guardar de cada arquivo (sugestão: 20).
+
+## Como ficou
+
+O "pode fazer" veio em 22/12/2026, para todas as etapas, também as que tinham ficado "por último". Os testes foram feitos primeiro, para as outras etapas já usarem.
+
+### 1.160.0: os testes (5.1, 5.2 e 5.3)
+
+- **`npm test` em paralelo:** até 8 casos ao mesmo tempo, os mais demorados primeiro. A conferência do guia roda junto. De mais de 4 minutos para perto de 1, com as mesmas conferências. `-j 1` roda um de cada vez.
+- **`npm run editor`:** o editor num navegador sem janela, em 33 s. Além dos exemplos, tem casos de digitar, desfazer, guardar, exportar, zoom com acabamento e trocar de vista. Estragando de propósito o pedaço do código que falhou na 1.155.0, o teste acusa.
+- **`npm run corpus -- --antes HEAD`:** compara os 677 desenhos em meio minuto e faz uma folha com os que mais mudaram.
