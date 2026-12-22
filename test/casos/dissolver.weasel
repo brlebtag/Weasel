@@ -1,0 +1,24 @@
+# dissolve=: a camada some em pedaços, com a borda acesa; no finish, o desenho inteiro
+canvas 360 130 bg=#26304a
+palette ink=#22222c line=3
+
+def bicho
+ellipse corpo 0,20 34,26 c=#e8743b ink=line
+ellipse cabeca 0,-18 24 c=#f2a65a ink=line
+end
+
+finish dissolve=0,#9ff0c8 dissolvedir=right
+
+layer a dissolve=0.35,#ffb347
+use bicho 60,62
+layer b dissolve=0.6,#ffe08a,#d8432b dissolvesize=26 glow=#ff8a3c,8
+use bicho 180,62
+layer c dissolve=0.5,#7fe8e0 dissolvedir=down outline=2,#ffffff
+use bicho 300,62
+
+anim some frames=9 fps=9 once
+key 0 a.dissolve=0 b.dissolve=0 c.dissolve=0
+key 4 a.dissolve=1
+key 8 b.dissolve=1 c.dissolve=1
+key 0 finish.dissolve=0
+key 8 finish.dissolve=0.6

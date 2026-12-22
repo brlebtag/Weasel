@@ -32,6 +32,7 @@
     { k: 'glow', label: 'Brilho', on: '#ffffff,12', parts: [{ t: 'color' }, { t: 'num', l: 'raio' }] },
     { k: 'shadow', label: 'Sombra', on: '#000000,4,6,8', parts: [{ t: 'color' }, { t: 'num', l: 'dx' }, { t: 'num', l: 'dy' }, { t: 'num', l: 'desf.' }] },
     { k: 'outline', label: 'Contorno', on: '4,#ffffff', parts: [{ t: 'num', l: 'px' }, { t: 'color' }, { t: 'num', l: 'folga' }] },
+    { k: 'dissolve', label: 'Dissolver', on: '0.4,#ffb347', parts: [{ t: 'num', l: '0 a 1' }, { t: 'color' }] },
     { k: 'tint', label: 'Tingir', on: '#ff8a1f,0.5', parts: [{ t: 'color' }, { t: 'num', l: 'quanto' }] },
     { k: 'brightness', label: 'Claridade', on: '1.2', parts: [{ t: 'num', l: '×' }] },
     { k: 'saturate', label: 'Saturação', on: '1.5', parts: [{ t: 'num', l: '×' }] },

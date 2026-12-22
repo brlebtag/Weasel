@@ -168,3 +168,10 @@ O "pode fazer" veio em 22/12/2026, para todas as etapas, com os nomes propostos 
 - `stamp componente gap= [alt] [vary=] [turn=] [taper=] : pontos`. Além do plano: `closed` (traço fechado), `seed=` (outro sorteio), `smooth=`, e as opções do `use` (`scale=`, `bone=`, `opacity=`, os parâmetros).
 - Vale dentro de um `def`, sai em SVG e anda com o `--move`. No editor, os pontos são arrastados no desenho.
 - As cópias não acompanham um traço que se mexe: com `bone=`, andam todas juntas.
+
+### 1.176.0: dissolver (etapa 3)
+
+- `dissolve=quanto,cor[,cor2]`, `dissolvesize=` e `dissolvedir=` (`down`, `up`, `left`, `right`), na `layer` e no `finish`.
+- Em 0,5 some perto de metade: no Cavaleiro, sobram 83%, 57% e 29% em 0,25, 0,5 e 0,75.
+- Com um lado, a borda acesa saía três vezes mais larga. Ela agora tem a mesma largura.
+- **O tempo:** no Cavaleiro (800×640), de 7 para 16 ms.

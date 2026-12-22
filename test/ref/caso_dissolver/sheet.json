@@ -1,0 +1,275 @@
+{
+  "frames": {
+    "some_00": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 97,
+        "h": 34
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 97,
+        "h": 34
+      },
+      "sourceSize": {
+        "w": 97,
+        "h": 34
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 111
+    },
+    "some_01": {
+      "frame": {
+        "x": 101,
+        "y": 2,
+        "w": 97,
+        "h": 34
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 97,
+        "h": 34
+      },
+      "sourceSize": {
+        "w": 97,
+        "h": 34
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 111
+    },
+    "some_02": {
+      "frame": {
+        "x": 200,
+        "y": 2,
+        "w": 97,
+        "h": 34
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 97,
+        "h": 34
+      },
+      "sourceSize": {
+        "w": 97,
+        "h": 34
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 111
+    },
+    "some_03": {
+      "frame": {
+        "x": 299,
+        "y": 2,
+        "w": 97,
+        "h": 34
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 97,
+        "h": 34
+      },
+      "sourceSize": {
+        "w": 97,
+        "h": 34
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 111
+    },
+    "some_04": {
+      "frame": {
+        "x": 398,
+        "y": 2,
+        "w": 97,
+        "h": 34
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 97,
+        "h": 34
+      },
+      "sourceSize": {
+        "w": 97,
+        "h": 34
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 111
+    },
+    "some_05": {
+      "frame": {
+        "x": 497,
+        "y": 2,
+        "w": 97,
+        "h": 34
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 97,
+        "h": 34
+      },
+      "sourceSize": {
+        "w": 97,
+        "h": 34
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 111
+    },
+    "some_06": {
+      "frame": {
+        "x": 596,
+        "y": 2,
+        "w": 97,
+        "h": 34
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 97,
+        "h": 34
+      },
+      "sourceSize": {
+        "w": 97,
+        "h": 34
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 111
+    },
+    "some_07": {
+      "frame": {
+        "x": 695,
+        "y": 2,
+        "w": 97,
+        "h": 34
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 97,
+        "h": 34
+      },
+      "sourceSize": {
+        "w": 97,
+        "h": 34
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 111
+    },
+    "some_08": {
+      "frame": {
+        "x": 794,
+        "y": 2,
+        "w": 97,
+        "h": 34
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 97,
+        "h": 34
+      },
+      "sourceSize": {
+        "w": 97,
+        "h": 34
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 111
+    }
+  },
+  "animations": {
+    "some": [
+      "some_00",
+      "some_01",
+      "some_02",
+      "some_03",
+      "some_04",
+      "some_05",
+      "some_06",
+      "some_07",
+      "some_08"
+    ]
+  },
+  "meta": {
+    "app": "Weasel",
+    "version": "1.1",
+    "image": "caso_dissolver.png",
+    "format": "RGBA8888",
+    "size": {
+      "w": 893,
+      "h": 38
+    },
+    "scale": "0.3",
+    "frameSize": {
+      "w": 97,
+      "h": 34
+    },
+    "padding": 2,
+    "frameTags": [
+      {
+        "name": "some",
+        "from": 0,
+        "to": 8,
+        "direction": "forward",
+        "fps": 9,
+        "loop": false
+      }
+    ],
+    "events": [],
+    "sourceRect": {
+      "x": 20,
+      "y": 7,
+      "w": 322,
+      "h": 114
+    }
+  }
+}

@@ -439,6 +439,9 @@ ellipse lua 150,75 40 c=#fff6c0 ink=4
 | `crt=` | televisão de tubo: a imagem curva, os cantos escuros e as linhas da tela | de 0 a 1 | 0 | não |
 | `glitch=` | falha digital: em alguns quadros, faixas da imagem pulam de lado e as cores se separam | de 0 a 1 | 0 | não |
 | `outline=espessura,cor,folga` | uma linha por fora do desenho inteiro, sem contar o fundo ([capítulo 11](11-efeitos.md#contorno-por-fora-outline)). Num filme, só no arquivo do ator | espessura e folga: de 0 a 200, em pixels; cor: uma cor `#hex` | cor branca, folga 0 | `key` (`finish.outline=`, a espessura) |
+| `dissolve=quanto,cor,cor2` | o desenho inteiro some em manchas ([capítulo 11](11-efeitos.md#sumir-em-pedaços-dissolve)). Num filme, só no arquivo do ator | como na [`layer`](#layer) | — | `key` (`finish.dissolve=`) |
+| `dissolvesize=` | o tamanho das manchas | de 1 a 10000, em pixels | o lado maior do `canvas`, dividido por 24 | não |
+| `dissolvedir=` | para onde o sumiço anda | `down`, `up`, `left` ou `right` | sem lado | não |
 
 **Cuidado:**
 - Só a primeira palavra vale: em `finish game flat`, o `flat` fica de fora, com um aviso. Duas linhas `finish` no mesmo arquivo se somam, e vale o estilo da última (com aviso); um `finish` depois de um `include`, para trocar o do outro arquivo, não avisa.
@@ -450,7 +453,7 @@ ellipse lua 150,75 40 c=#fff6c0 ink=4
 - O `posterize=palette` usa as cores opacas da `palette`, em `#hex` ou com nome do CSS (`pele=wheat`). Os números e as cores com transparência (`brilho=#ffffff66`) ficam de fora: uma cor transparente só aparece misturada com o que está embaixo, e é a mistura que vira a cor mais parecida. O que é transparente na imagem continua transparente.
 - Até a versão 1.67.11, o `posterize=palette` deixava de fora os nomes do CSS e usava as cores com transparência como se fossem opacas.
 - Os efeitos de tela (`oldfilm=`, `vhs=`, `crt=`, `glitch=`) mudam a cada quadro. Eles saem no PNG, no JPG, no GIF, no WebP, no vídeo e no filme. Na folha de sprites, no Godot, no SVG e nas folhas de conferência (`--contact`, `--trajectory`), ficam de fora.
-- No SVG, o `pixel=`, o `posterize=` e o `outline=` também ficam de fora.
+- No SVG, o `pixel=`, o `posterize=`, o `outline=` e o `dissolve=` também ficam de fora.
 
 **Para aprender:** [Acabamento](12-acabamento.md#acabamento-finish).
 
@@ -1639,6 +1642,9 @@ rect tabua 190,15 90,40 r=4 c=#a0522d
 | `contrast=` | mais contraste (acima de 1) ou menos (abaixo de 1) | de 0 a 10 | 1 | `key` e `at` |
 | `hue=` | gira as cores no círculo das cores | qualquer número, em graus | 0 | `key` e `at` |
 | `outline=espessura,cor,folga` | uma linha por fora de tudo o que a camada pinta | espessura e folga: de 0 a 200, em pixels (fora disso, corta, com um aviso); cor: uma cor `#hex` | cor branca, folga 0 | `key` e `at` (a espessura) |
+| `dissolve=quanto,cor,cor2` | a camada some em manchas, com a borda acesa | quanto: de 0 (inteira) a 1 (sumiu; fora disso, corta, com um aviso); cor e cor2: a borda, uma cor `#hex` | cor `#ffb347`; a cor2 é igual à cor | `key` e `at` (o quanto) |
+| `dissolvesize=` | o tamanho das manchas do `dissolve=` | de 1 a 10000, em pixels | o lado maior do `canvas`, dividido por 24 | não |
+| `dissolvedir=` | para onde o sumiço anda | `down`, `up`, `left` ou `right` | por igual, sem lado | não |
 | `trail=quadros,queda,cor` | rastro: as poses anteriores da animação ficam pintadas atrás, cada uma mais fraca | quadros: de 1 a 30 (arredonda; fora disso, erro); queda: de 0.05 a 0.95; quanto maior, mais fortes as cópias (fora disso, corta, com um aviso); cor: uma cor `#hex`, opcional, que tinge as cópias | queda 0.5, sem cor | não |
 
 **Cuidado:**
@@ -2682,6 +2688,7 @@ Escreva o nome da camada: `key 6 fundo.blur=4`.
 | `contrast=` | o contraste: 1 = normal, menos de 1 = mais apagado | 0 ou mais | o `contrast=` da linha, ou 1 | aos poucos |
 | `hue=` | gira as cores | qualquer número, em graus | o `hue=` da linha, ou 0 | aos poucos |
 | `outline=` | a espessura do contorno por fora. A cor e a folga vêm do `outline=` da linha `layer` (sem ele, avisa). `finish.outline=` muda o do [`finish`](#finish) | de 0 a 200 | a da linha | aos poucos |
+| `dissolve=` | o quanto a camada já sumiu. As cores vêm do `dissolve=` da linha `layer` (sem ele, avisa). `finish.dissolve=` muda o do [`finish`](#finish) | de 0 a 1 | o da linha | aos poucos |
 | `above=` | pinta a camada logo na frente de outra | o nome de outra camada, ou `none` (volta à ordem do arquivo) | a ordem do arquivo | troca de uma vez |
 | `below=` | pinta a camada logo atrás de outra | o nome de outra camada, ou `none` | a ordem do arquivo | troca de uma vez |
 | `yaw=` | o giro 3D de lado da camada inteira | qualquer número, em graus | o `yaw=` da linha | aos poucos |
@@ -3753,6 +3760,7 @@ Só as camadas ([`layer`](#layer)) do arquivo do filme.
 | `contrast=` | o contraste: 1 é normal | qualquer número (na linha `layer`, de 0 a 10) | o da linha (sem ele, 1) | aos poucos |
 | `hue=` | gira as cores no círculo das cores | qualquer número, em graus | o da linha (sem ele, 0) | aos poucos |
 | `outline=` | a espessura do contorno por fora; precisa de `outline=` na linha da camada | de 0 a 200 | a da linha | aos poucos |
+| `dissolve=` | o quanto a camada já sumiu; precisa de `dissolve=` na linha da camada | de 0 a 1 | o da linha | aos poucos |
 | `above=` | não vale no `at`: a ordem das camadas só muda numa `key` (dá erro) | — | — | — |
 | `below=` | não vale no `at`, como o `above=` (dá erro) | — | — | — |
 | `yaw=` | o giro 3D em volta do eixo de pé | qualquer número, em graus | o `yaw=` da linha | aos poucos |

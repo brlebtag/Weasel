@@ -41,10 +41,10 @@
   const BODY = ['merge', 'paint', 'shine', 'shade'];
   const ATTRS = {
     canvas: ['bg', 'light'],
-    finish: ['inner', 'pixel', 'bloom', 'vignette', 'grain', 'posterize', 'oldfilm', 'vhs', 'crt', 'glitch', 'outline'],
+    finish: ['inner', 'pixel', 'bloom', 'vignette', 'grain', 'posterize', 'oldfilm', 'vhs', 'crt', 'glitch', 'outline', 'dissolve', 'dissolvesize', 'dissolvedir'],
     art: ['size', 'palette', 'dither', 'chars', 'steps', 'shadow', 'gap', 'angle', 'tones', 'c', 'w', 'inks', 'shift', 'lead', 'grout', 'levels', 'paper', 'boil', 'seed', 'actor'],
     unity: ['unit', 'root', 'collider'],
-    layer: ['ground', 'dirs', 'terrain', 'clip', 'cut', 'rough', 'boil', 'only', 'view', 'angle', 'opacity', 'blend', 'blur', 'glow', 'shadow', 'tint', 'brightness', 'saturate', 'contrast', 'hue', 'outline', 'trail', 'cast', 'from', 'rim', 'shade', 'depth', 'yaw', 'pitch', 'persp', 'pivot', 'horizon', 'iso', 'mirror', 'hide', 'copy'],
+    layer: ['ground', 'dirs', 'terrain', 'clip', 'cut', 'rough', 'boil', 'only', 'view', 'angle', 'opacity', 'blend', 'blur', 'glow', 'shadow', 'tint', 'brightness', 'saturate', 'contrast', 'hue', 'outline', 'dissolve', 'dissolvesize', 'dissolvedir', 'trail', 'cast', 'from', 'rim', 'shade', 'depth', 'yaw', 'pitch', 'persp', 'pivot', 'horizon', 'iso', 'mirror', 'hide', 'copy'],
     bone: ['parent', 'pivot', 'sway', 'bob', 'jitter', 'spring', 'path', 'turn', 'yaw', 'pitch', 'persp', 'round', 'side', 'lat', 'tip', 'shorten', 'back', 'follow'],
     // três vistas (docs/planos/tres-vistas.md): tilt= é o ângulo da câmera do jogo, em graus
     views: ['tilt', 'lateral'],
@@ -106,10 +106,10 @@
   // order = above=/below= (pinta logo depois/antes de outra forma ou camada); draw = quanto já foi desenhado (0 a 1)
   const PROPS = { opacity: 'num', show: 'step', c: 'color', inkc: 'color', w: 'width', ink: 'width', shape: 'shape', draw: 'num', above: 'order', below: 'order', yaw: 'free', pitch: 'free', z: 'free' };
   // os efeitos ponto a ponto (js/pixfx.js) que a key anima: a palavra e um exemplo da linha
-  const PIX_KEYS = new Map([['outline', 'outline=4,#ffffff']]);
-  const LAYER_PROPS = { opacity: 'num', show: 'step', blur: 'free', glow: 'free', tint: 'free', brightness: 'free', saturate: 'free', contrast: 'free', hue: 'free', outline: 'free', above: 'order', below: 'order', yaw: 'free', pitch: 'free' };
+  const PIX_KEYS = new Map([['outline', 'outline=4,#ffffff'], ['dissolve', 'dissolve=0,#ffb347']]);
+  const LAYER_PROPS = { opacity: 'num', show: 'step', blur: 'free', glow: 'free', tint: 'free', brightness: 'free', saturate: 'free', contrast: 'free', hue: 'free', outline: 'free', dissolve: 'free', above: 'order', below: 'order', yaw: 'free', pitch: 'free' };
   // o que a key anima no desenho inteiro (key 6 finish.outline=4)
-  const FINISH_PROPS = { outline: 'free' };
+  const FINISH_PROPS = { outline: 'free', dissolve: 'free' };
   const LIGHT_PROPS = { power: 'free', radius: 'free', c: 'color', glow: 'free', aim: 'free', cone: 'free' };
   // o que o "at" muda num filme (xy = par x,y; step = troca de uma vez, sem transição)
   const ACTOR_PROPS = { pos: 'xy', x: 'free', y: 'free', scale: 'scale', rot: 'free', opacity: 'num', depth: 'pos', speed: 'stepnum', anim: 'anim', flip: 'flip', show: 'step', variant: 'variant', along: 'free', expr: 'expr', morph: 'morph' };
@@ -123,7 +123,7 @@
   // o que só muda a aparência: numa forma ou camada com hidden, não faz nada sem show=1
   // atributos soltos do at (sem alvo.): a curva, a mistura de anim= e os da metamorfose (morph=)
   const AT_PLAIN = new Set(['ease', 'blend', 'dur', 'pairs', 'born', 'in']);
-  const HIDE_VISUAL = new Set(['opacity', 'draw', 'blur', 'glow', 'tint', 'brightness', 'saturate', 'contrast', 'hue', 'outline']);
+  const HIDE_VISUAL = new Set(['opacity', 'draw', 'blur', 'glow', 'tint', 'brightness', 'saturate', 'contrast', 'hue', 'outline', 'dissolve']);
   // transições na entrada de um plano: shot nome dur=4s in=fade,0.5s
   const TRANSITIONS = ['fade', 'wipe', 'slide', 'zoom', 'iris'];
   const FILM_W = 1920, FILM_H = 1080;
@@ -132,7 +132,7 @@
   // as faixas que a linha light e a linha layer usam (numa key, o número passa como está; o --check avisa)
   const KEY_RANGE = {
     light: { power: [0, 20], radius: [1, 100000], glow: [0, 100000], cone: [1, 180] },
-    layer: { blur: [0, 500], tint: [0, 1], brightness: [0, 10], saturate: [0, 10], contrast: [0, 10], outline: [0, 200] },
+    layer: { blur: [0, 500], tint: [0, 1], brightness: [0, 10], saturate: [0, 10], contrast: [0, 10], outline: [0, 200], dissolve: [0, 1] },
   };
   // o que numa key não muda nada no emitter (as partículas usam o c= e o size= da linha)
   const EMIT_STILL = new Set(['c', 'inkc', 'w', 'ink', 'shape']);
@@ -1756,7 +1756,7 @@
     }
 
     // efeitos das camadas
-    // outline=espessura,cor[,folga]: na layer e no finish
+    // outline=espessura,cor[,folga] e dissolve=quanto,cor[,cor]: na layer e no finish
     function readPix(st, A, fx) {
       if (A.has('outline')) {
         const a = A.get('outline'), p = splitTop(a.text, ','), w = num(p[0]), c = p[1] === undefined || p[1] === '' ? '#ffffff' : plainColor(st, a, p[1]), g = p[2] === undefined ? 0 : num(p[2]);
@@ -1767,10 +1767,28 @@
         }
       }
     }
+    const DISSOLVE_DIRS = ['up', 'down', 'left', 'right'];
+    function readDissolve(st, A, fx) {
+      if (A.has('dissolve')) {
+        const a = A.get('dissolve'), p = splitTop(a.text, ','), v = num(p[0]), c = p[1] === undefined || p[1] === '' ? '#ffb347' : plainColor(st, a, p[1]), c2 = p[2] === undefined || p[2] === '' ? c : plainColor(st, a, p[2]);
+        if (isNaN(v) || p.length > 3) bad(st, a, 'use dissolve=quanto,cor (quanto: de 0, inteira, a 1, sumiu; ex.: dissolve=0.4,#ffb347)');
+        else {
+          if (v < 0 || v > 1) bad(st, a, 'dissolve= vai de 0 (inteira) a 1 (sumiu)', 'warn');
+          if (c && c2) Object.assign(fx, { dissolve: Math.min(1, Math.max(0, v)), dissolvec: c, dissolvec2: c2 });
+        }
+      }
+      if (A.has('dissolvesize')) { fx.dissolves = number(st, A.get('dissolvesize'), 30, 1, 10000); if (fx.dissolve === undefined) bad(st, A.get('dissolvesize'), 'dissolvesize= só vale com dissolve= (ex.: dissolve=0.4 dissolvesize=30)', 'warn'); }
+      if (A.has('dissolvedir')) {
+        const a = A.get('dissolvedir');
+        if (!DISSOLVE_DIRS.includes(a.text)) bad(st, a, `dissolvedir= aceita ${DISSOLVE_DIRS.join(', ')}: para onde o sumiço anda`);
+        else { fx.dissolvedir = a.text; if (fx.dissolve === undefined) bad(st, a, 'dissolvedir= só vale com dissolve= (ex.: dissolve=0.4 dissolvedir=down)', 'warn'); }
+      }
+    }
     for (const st of finishFx) {
       const fx = m.finish.fx || {};
       if (isFilm) { for (const k of PIX_KEYS.keys()) if (st.attrs.has(k)) bad(st, st.attrs.get(k), `num filme, o ${k}= do finish não vale: escreva na linha layer, ou no finish do arquivo do ator`, 'warn'); continue; }
-      readPix(st, st.attrs, fx); if (Object.keys(fx).length) m.finish.fx = fx;
+      readPix(st, st.attrs, fx);
+      readDissolve(st, st.attrs, fx); if (Object.keys(fx).length) m.finish.fx = fx;
     }
     for (const { st, Ly } of layerFx) {
       const A = st.attrs, fx = {};
@@ -1800,6 +1818,7 @@
       for (const k of ['brightness', 'saturate', 'contrast']) if (A.has(k)) fx[k] = number(st, A.get(k), 1, 0, 10);
       if (A.has('hue')) fx.hue = number(st, A.get('hue'), 0);
       readPix(st, A, fx);
+      readDissolve(st, A, fx);
       if (Object.keys(fx).length) Ly.fx = fx;
       // layer … terrain=nome[,borda[,onda]]: nos blocos desse terreno, a camada só aparece onde o terreno continua, com
       // uma borda ondulada (docs/planos/terrenos-no-tileset.md, etapa 4). A borda e a onda são partes do bloco

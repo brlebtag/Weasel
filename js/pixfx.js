@@ -122,8 +122,9 @@
 
   // ---------- o sumiço em pedaços ----------
   // G: { inv: da tela para o desenho, s, box: a caixa da camada no desenho }
-  const EDGE = 0.07;
   function dissolve(T, fx, G) {
+    // com um lado, o valor muda mais devagar de um ponto para o outro: a borda acesa fica com a mesma largura
+    const EDGE = fx.dissolvedir ? 0.03 : 0.07;
     const { w, h } = T, t = Math.min(1, fx.dissolve);
     if (t >= 1) { T.ctx.clearRect(0, 0, w, h); return; }
     const img = T.ctx.getImageData(0, 0, w, h), D = img.data, m = G.inv, k = 1 / G.size, dir = fx.dissolvedir, B = G.box;

@@ -1,0 +1,7 @@
+ellipse corpo @0.000 +0.625
+ellipse cabeca @0.625 +0.558
+ellipse corpo @1.184 +0.625
+ellipse cabeca @1.809 +0.558
+ellipse corpo @2.367 +0.625
+ellipse cabeca @2.992 +0.558
+total 3.551

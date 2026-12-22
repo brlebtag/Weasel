@@ -1,0 +1,9 @@
+canvas   360 × 130, fundo #26304a
+componentes bicho (3×)
+camadas  3
+  a                2 item(ns)  efeitos: dissolve
+  b                2 item(ns)  efeitos: glow,dissolve
+  c                2 item(ns)  efeitos: outline,dissolve
+formas   6
+animações 1
+  some           9 quadros, 9 fps, once, anima a.dissolve b.dissolve c.dissolve finish.dissolve
