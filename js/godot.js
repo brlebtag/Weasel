@@ -76,7 +76,7 @@
       cv.width = best.s[0];
       cv.height = best.s[1];
       const ctx = cv.getContext('2d');
-      for (const p of pieces) if (!p.empty) ctx.drawImage(src, p.sx, p.sy, p.w, p.h, p.x, p.y, p.w, p.h);
+      for (const p of pieces) if (!p.empty) ctx.putImageData(src.getContext('2d').getImageData(p.sx, p.sy, p.w, p.h), p.x, p.y); // um drawImage de um pedaço copia a folha inteira antes, a cada vez
       return cv;
     });
     return { canvases: out, pieces, of, fw, fh };

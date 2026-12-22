@@ -27,15 +27,22 @@
         // chamada ao código nativo (100 vezes mais lenta que ler uma variável), e o laço passa por todos os pixels
         const w = img.width, h = img.height;
         const d = img.getContext('2d').getImageData(0, 0, w, h).data;
+        // de fora para dentro: a linha do meio do retângulo que já se tem não precisa ser lida outra vez, só as pontas
         for (let y = 0; y < h; y++) {
-          for (let x = 0; x < w; x++) {
-            if (d[(y * w + x) * 4 + 3] > 6) {
-              if (x < x0) x0 = x;
-              if (x > x1) x1 = x;
-              if (y < y0) y0 = y;
-              if (y > y1) y1 = y;
-            }
-          }
+          const row = y * w * 4 + 3;
+          let a = 0;
+          const enda = Math.min(w, y >= y0 && y <= y1 ? x0 : w);
+          while (a < enda && !(d[row + a * 4] > 6)) a++;
+          if (a >= w) continue;
+          const inside = a < enda;
+          let b = w - 1;
+          const endb = inside ? a : Math.max(x1, -1);
+          while (b > endb && !(d[row + b * 4] > 6)) b--;
+          if (!inside && b <= endb) continue;
+          if (inside && a < x0) x0 = a;
+          if (b > x1 && d[row + b * 4] > 6) x1 = b;
+          if (y < y0) y0 = y;
+          if (y > y1) y1 = y;
         }
       }
     }

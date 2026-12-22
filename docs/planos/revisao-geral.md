@@ -164,3 +164,9 @@ O "pode fazer" veio em 22/12/2026, para todas as etapas, também as que tinham f
 - **`npm test` em paralelo:** até 8 casos ao mesmo tempo, os mais demorados primeiro. A conferência do guia roda junto. De mais de 4 minutos para perto de 1, com as mesmas conferências. `-j 1` roda um de cada vez.
 - **`npm run editor`:** o editor num navegador sem janela, em 33 s. Além dos exemplos, tem casos de digitar, desfazer, guardar, exportar, zoom com acabamento e trocar de vista. Estragando de propósito o pedaço do código que falhou na 1.155.0, o teste acusa.
 - **`npm run corpus -- --antes HEAD`:** compara os 677 desenhos em meio minuto e faz uma folha com os que mais mudaram.
+
+### 1.165.0: o pacote do Godot (etapa 2)
+
+- **A folha apertada (`pack=tight`):** copia só os pontos do quadro, e não a folha inteira a cada recorte.
+- **O recorte:** cada quadro é lido de fora para dentro, só no que ainda pode aumentar o retângulo.
+- No soldado, `-o soldado.tscn` foi de 35 para 23 s, com os arquivos iguais, byte a byte.
