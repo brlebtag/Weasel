@@ -155,7 +155,7 @@
   const GODOT_STRETCH = ['stretch', 'tile', 'fit'];
   const FINISHES = ['game', 'flat'];
   // art: estilos de arte (a imagem pronta pintada de outro jeito). ART_LATER = os que ainda vão chegar.
-  const ART_STYLES = ['pixel', 'ascii', 'toon', 'engraving', 'woodcut', 'halftone', 'comic', 'manga', 'riso', 'stencil', 'silhouette', 'sketch', 'marker', 'pencil', 'crayon', 'chalk', 'watercolor', 'lines', 'neon', 'cutout', 'clay', 'glass', 'embroidery', 'stitch', 'mosaic', 'knit'];
+  const ART_STYLES = ['pixel', 'ascii', 'toon', 'engraving', 'woodcut', 'halftone', 'stipple', 'comic', 'manga', 'riso', 'stencil', 'silhouette', 'sketch', 'marker', 'pencil', 'crayon', 'chalk', 'watercolor', 'lines', 'neon', 'cutout', 'clay', 'glass', 'embroidery', 'stitch', 'mosaic', 'knit'];
   const ART_LATER = [];
   // boil= e seed= só aparecem (no autocompletar) nos estilos com textura
   const ART_OPTS = {
@@ -165,6 +165,7 @@
     engraving: { attrs: ['gap', 'levels', 'paper', 'boil', 'seed'], flags: [] },
     woodcut: { attrs: ['gap', 'levels', 'paper', 'boil', 'seed'], flags: [] },
     halftone: { attrs: ['size', 'angle', 'levels', 'paper', 'boil', 'seed'], flags: ['color'] },
+    stipple: { attrs: ['size', 'c', 'levels', 'paper', 'boil', 'seed'], flags: [] },
     comic: { attrs: ['size', 'shadow', 'shift', 'levels', 'paper', 'boil', 'seed'], flags: ['old', 'bw'] },
     manga: { attrs: ['size', 'shadow', 'tones', 'levels', 'paper', 'boil', 'seed'], flags: [] },
     riso: { attrs: ['inks', 'size', 'shift', 'levels', 'paper', 'boil', 'seed'], flags: [] },
@@ -193,7 +194,7 @@
   // aquarela (watercolor), o recorte (cutout), a massinha (clay), o vitral (glass), o bordado (embroidery) e o
   // mosaico (mosaic) ficam parados. O ponto-cruz (stitch) e o tricô (knit) são uma grade parada no canvas, como o
   // pixel art: não têm boil=.
-  const ART_BOIL = { halftone: 'screen', comic: 'screen', manga: 'screen', riso: 'screen', sketch: 2, marker: 2, pencil: 2, crayon: 2, chalk: 2 };
+  const ART_BOIL = { halftone: 'screen', stipple: 'screen', comic: 'screen', manga: 'screen', riso: 'screen', sketch: 2, marker: 2, pencil: 2, crayon: 2, chalk: 2 };
   const artBoil = (a) => (a.style === 'comic' && a.bw ? 0 : ART_BOIL[a.style] || 0);
   const RISO_INKS = ['#ff48b0', '#00838a', '#ffe800'];
   const ART_COMMON = ['boil', 'seed', 'actor'];
@@ -1083,6 +1084,7 @@
     // ---- art: o estilo de arte (pixel, ascii…); a imagem pronta é pintada de outro jeito ----
     // art pixel size=8 palette=gameboy dither=bayer outline small · art ascii size=6,12 chars=" .:#@" color · art none
     // art toon steps=3 shadow=0.3 · art engraving gap=5 levels=0.05,0.7 paper=#f6f2ea · art halftone size=6 angle=45 color
+    // art stipple size=1 c=#1c1a17 levels=0,0.6
     // art stencil tones=3 c=#2a1f3d · art silhouette c=#000000 · art woodcut gap=8 · art comic old bw size=5 shadow=0.3
     // art manga size=4 tones=3 · art riso inks=#ff48b0,#00838a size=1 shift=1.5 · art sketch · art marker · art pencil
     // art crayon · art chalk paper=#203028 · art watercolor · art cutout · art clay · art glass size=40 lead=4 frame
@@ -1158,6 +1160,9 @@
         a.size = A.has('size') ? number(st, A.get('size'), 6, 2, 64) : 6;
         a.angle = A.has('angle') ? number(st, A.get('angle'), 45, -360, 360) : 45;
         if (a.color && A.has('angle')) bad(st, A.get('angle'), 'angle= não vale no halftone color: cada tinta tem o seu ângulo, fixo, como na gráfica', 'warn');
+      } else if (style === 'stipple') {
+        a.size = A.has('size') ? number(st, A.get('size'), 1, 0.5, 16) : 1;
+        if (A.has('boil') && A.get('boil').text === '0') bad(st, A.get('boil'), 'no stipple, os pontos ficam parados na tela: boil=0 (presos às formas) não vale (use um número para eles ferverem)', 'warn');
       } else if (style === 'comic' || style === 'manga') {
         // shadow=: a faixa de sombra do toon (0 = sem faixa); size=: o espaço entre os pontos (e entre as linhas)
         const sz0 = style === 'manga' ? 4 : 5;

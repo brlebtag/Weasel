@@ -41,7 +41,7 @@ O guia tem seis partes. As cinco primeiras são **aulas**: leia em ordem, porque
 | 10 | [Luz e sombra](10-luz.md) | lâmpadas, holofotes, sol e lua, brilho e sombra no chão |
 | 11 | [Efeitos e partículas](11-efeitos.md) | os efeitos de camada, o rastro e as partículas |
 | 12 | [Acabamento](12-acabamento.md) | a linha `finish`: o estilo do desenho inteiro, os acabamentos de cinema e os efeitos de tela |
-| 13 | [Estilos de arte](13-estilos.md) | a linha `art`: o mesmo desenho em pixel art, aquarela, gravura, HQ, mangá, vitral, tricô e mais 19 estilos |
+| 13 | [Estilos de arte](13-estilos.md) | a linha `art`: o mesmo desenho em pixel art, aquarela, gravura, HQ, mangá, vitral, tricô e mais 20 estilos |
 | 14 | [Profundidade (2.5D)](14-profundidade.md) | girar formas em 3D, verso e espessura, chão em perspectiva, mapa isométrico, lente e névoa |
 
 ### 5. Jogo e filme

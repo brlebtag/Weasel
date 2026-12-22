@@ -175,3 +175,10 @@ O "pode fazer" veio em 22/12/2026, para todas as etapas, com os nomes propostos 
 - Em 0,5 some perto de metade: no Cavaleiro, sobram 83%, 57% e 29% em 0,25, 0,5 e 0,75.
 - Com um lado, a borda acesa saía três vezes mais larga. Ela agora tem a mesma largura.
 - **O tempo:** no Cavaleiro (800×640), de 7 para 16 ms.
+
+### 1.177.0: o pontilhismo (etapa 4)
+
+- `art stipple size= c= paper= levels= seed= boil=`. Os contornos saem inteiros, em separado, como na gravura.
+- **O ladrilho dos pontos** ficou quatro vezes maior que o do protótipo: numa área grande e escura, o pequeno se repetia e aparecia uma grade.
+- **O quase preto sai liso.** Só com pontos, o preto ficava cinza, com pontinhos claros.
+- **O tempo:** no Cavaleiro, 45 ms, como a gravura e a retícula. A primeira imagem leva uns 0,2 s a mais, para montar o ladrilho.

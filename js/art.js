@@ -563,6 +563,83 @@
     return {};
   }
 
+  // ---------- stipple (pontilhismo) ----------
+  // A sombra feita só de pontinhos, como no nanquim: quanto mais escuro, mais pontos, e todos quase do mesmo tamanho.
+  // Os lugares são um ladrilho fixo, em ordem: os primeiros já ficam bem espalhados, e cada tom usa os primeiros tantos.
+  // Os pontos ficam parados na tela; numa animação, eles só aparecem ou somem conforme a sombra.
+  const DOTS_N = 10400, DOTS_L = 96;
+  let DOTS = null;
+  function dotTile() {
+    if (DOTS) return DOTS;
+    const L = DOTS_L, cell = 2, n = L / cell, grid = Array.from({ length: n * n }, () => []), out = [];
+    // cada ponto novo é o mais longe dos que já existem, entre alguns sorteados (o ladrilho emenda nos quatro lados)
+    for (let i = 0, k = 0; i < DOTS_N; i++) {
+      let best = null, far = -1;
+      const R = Math.min(n / 2, Math.ceil(Math.min(L / 2, (1.6 * L) / Math.sqrt(i + 1)) / cell) + 1);
+      for (let t = i < 200 ? 24 : 16; t > 0; t--, k++) {
+        const x = rnd(k, 7) * L, y = rnd(k, 11) * L, cx = Math.floor(x / cell), cy = Math.floor(y / cell);
+        let near = 1e9;
+        for (let a = -R; a <= R; a++) {
+          for (let b = -R; b <= R; b++) {
+            for (const q of grid[((cy + a + n * 2) % n) * n + ((cx + b + n * 2) % n)]) {
+              const dx = Math.abs(q[0] - x), dy = Math.abs(q[1] - y), ex = dx > L / 2 ? L - dx : dx, ey = dy > L / 2 ? L - dy : dy;
+              near = Math.min(near, ex * ex + ey * ey);
+            }
+          }
+        }
+        if (near > far) { far = near; best = [x, y]; }
+      }
+      grid[Math.floor(best[1] / cell) * n + Math.floor(best[0] / cell)].push(best);
+      out.push([best[0], best[1], (i + 0.5) / DOTS_N]);
+    }
+    DOTS = out;
+    return out;
+  }
+  function stippleDraw(ctx, base, g, src, art, info, m) {
+    const B0 = src.bg ? bgShot(g, src, m) : null;
+    const C = shot('art_c', g, src, m, undefined, B0), N = shot('art_n', g, src, m, { noInk: true }, B0);
+    const { Wd, Hd } = g, ci = C.ctx.getImageData(0, 0, Wd, Hd), c = ci.data, nd = N.ctx.getImageData(0, 0, Wd, Hd).data;
+    const pp = rgbOf(art.paper || PAPER), dk = rgbOf(art.c || DARK), ik = rgbOf(firstInk(info)), off = texOff(art, info);
+    // o escuro de cada ponto, sem os contornos (eles saem inteiros, por cima)
+    const dark = new Float32Array(Wd * Hd), dots = new Float32Array(Wd * Hd);
+    for (let i = 0, o = 0; i < dark.length; i++, o += 4) {
+      const a = nd[o + 3] / 255;
+      dark[i] = 1 - levels(lum3(nd[o] * a + pp[0] * (1 - a), nd[o + 1] * a + pp[1] * (1 - a), nd[o + 2] * a + pp[2] * (1 - a)), art.levels);
+    }
+    const L = (DOTS_L * art.size) / g.cw, X0 = (g.gx0 + off[0] * art.size / g.cw), Y0 = (g.gy0 + off[1] * art.size / g.ch), r0 = (0.62 * art.size) / g.cw;
+    const P = dotTile();
+    for (let ty = Math.floor((Y0 - r0 * 2) / L); ty * L < Y0 + Hd + r0 * 2; ty++) {
+      for (let tx = Math.floor((X0 - r0 * 2) / L); tx * L < X0 + Wd + r0 * 2; tx++) {
+        for (const p of P) {
+          const x = (tx + p[0] / DOTS_L) * L - X0, y = (ty + p[1] / DOTS_L) * L - Y0;
+          if (x < -r0 * 2 || y < -r0 * 2 || x > Wd + r0 * 2 || y > Hd + r0 * 2) continue;
+          const D = dark[Math.min(Hd - 1, Math.max(0, Math.floor(y))) * Wd + Math.min(Wd - 1, Math.max(0, Math.floor(x)))], k = Math.pow(cl((D - 0.06) / 0.9), 1.7);
+          if (p[2] > k) continue;
+          const r = r0 * (0.75 + 0.35 * k), R = r + 0.5, thin = Math.min(1, 2 * r);
+          for (let j = Math.max(0, Math.floor(y - R)); j < Math.min(Hd, y + R); j++) {
+            for (let i = Math.max(0, Math.floor(x - R)); i < Math.min(Wd, x + R); i++) {
+              const q = Math.min(thin, r + 0.5 - Math.hypot(i + 0.5 - x, j + 0.5 - y)), o = j * Wd + i;
+              if (q > dots[o]) dots[o] = q;
+            }
+          }
+        }
+      }
+    }
+    for (let i = 0, o = 0; i < dark.length; i++, o += 4) {
+      const ac = c[o + 3] / 255, an = nd[o + 3] / 255;
+      if (!ac && !an) continue;
+      const mix = (d, a, j) => d[o + j] * a + pp[j] * (1 - a);
+      const nr = mix(nd, an, 0), ng = mix(nd, an, 1), nb = mix(nd, an, 2), ir = ik[0] - nr, ig = ik[1] - ng, ib = ik[2] - nb, ii = ir * ir + ig * ig + ib * ib;
+      const e = ii > 300 ? cl(((mix(c, ac, 0) - nr) * ir + (mix(c, ac, 1) - ng) * ig + (mix(c, ac, 2) - nb) * ib) / ii) : 0;
+      const t = 1 - (1 - Math.max(dots[i], cl((dark[i] - 0.8) / 0.05))) * (1 - e);
+      for (let j = 0; j < 3; j++) c[o + j] = pp[j] + (dk[j] - pp[j]) * t;
+      c[o + 3] = B0 ? 255 : Math.max(c[o + 3], nd[o + 3]);
+    }
+    C.ctx.putImageData(ci, 0, 0);
+    blit(ctx, base, g, C.canvas);
+    return {};
+  }
+
   // ---------- halftone (retícula) ----------
   // Pontos numa grade girada (size=, angle=), maiores onde é mais escuro. Com color, quatro retículas (ciano
   // 15°, magenta 75°, amarelo 0° e preto 45°) que se misturam no papel.
@@ -3878,6 +3955,7 @@
     engraving: tone(engravingDraw, true),
     woodcut: tone(woodcutDraw, true),
     halftone: tone(halftoneDraw, true),
+    stipple: tone(stippleDraw, true),
     comic: tone(comicDraw, true),
     manga: tone(mangaDraw, true),
     riso: tone(risoDraw, true),
@@ -3976,6 +4054,8 @@
       if (a.tones !== undefined && a.tones !== 3) p.push(`tones=${a.tones}`);
     } else if (a.style === 'riso') {
       if (a.inks.join(',') !== ((W.lang && W.lang.RISO_INKS) || []).join(',')) p.push(`inks=${a.inks.join(',')}`);
+      if (a.size !== 1) p.push(`size=${a.size}`);
+    } else if (a.style === 'stipple') {
       if (a.size !== 1) p.push(`size=${a.size}`);
     } else if (a.style === 'halftone') {
       if (a.size !== 6) p.push(`size=${a.size}`);

@@ -69,14 +69,14 @@ Repare:
 
 No editor, **Janela › Acabamento e estilo** mostra uma miniatura de cada estilo, feita com o seu desenho, e escreve a linha `art` por você ([capítulo 23](23-editor.md#acabamento-e-estilo)).
 
-### Os 26 estilos
+### Os 27 estilos
 
 | Grupo | Estilos | Como pintam |
 |---|---|---|
 | [Uma cor só](#uma-cor-só-silhouette-lines-e-neon) | `silhouette`, `lines`, `neon` | o desenho vira uma silhueta, um contorno ou um tubo de neon |
 | [Pixel art](#pixel-art-art-pixel) e [letras](#letras-art-ascii) | `pixel`, `ascii` | o desenho vira blocos ou letras |
 | [Luz em degraus](#luz-em-degraus-art-toon) | `toon` | cores lisas e uma sombra dura em cada forma, como num desenho animado |
-| [Impressão](#impressão-engraving-woodcut-halftone-e-stencil) | `engraving`, `woodcut`, `halftone`, `stencil` | o tom de cada ponto vira linhas, sulcos, pontos ou tinta spray |
+| [Impressão](#impressão-engraving-woodcut-halftone-e-stencil) | `engraving`, `woodcut`, `halftone`, `stipple`, `stencil` | o tom de cada ponto vira linhas, sulcos, pontos ou tinta spray |
 | [Quadrinhos](#quadrinhos-comic-manga-e-riso) | `comic` (com `old` e `bw`), `manga`, `riso` | HQ moderna, gibi antigo, tira de jornal, mangá e risografia |
 | [À mão](#à-mão-sketch-marker-pencil-crayon-chalk-e-watercolor) | `sketch`, `marker`, `pencil`, `crayon`, `chalk`, `watercolor` | cada forma é desenhada à mão: lápis, marcador, giz, aquarela |
 | [Peças](#peças-cutout-clay-glass-mosaic-e-embroidery) | `cutout`, `clay`, `glass`, `mosaic`, `embroidery` | cada forma vira papel, massinha, vidro, pastilhas ou bordado |
@@ -445,10 +445,11 @@ Repare:
 art engraving [gap=…] [levels=…] [paper=…]
 art woodcut [gap=…] [levels=…] [paper=…]
 art halftone [size=…] [angle=…] [color] [levels=…] [paper=…]
+art stipple [size=…] [c=…] [levels=…] [paper=…]
 art stencil [tones=…] [c=…] [levels=…] [paper=…]
 ```
 
-Estes quatro olham o **tom** de cada ponto, do preto ao branco, e o transformam em tinta, como nas técnicas de impressão.
+Estes cinco olham o **tom** de cada ponto, do preto ao branco, e o transformam em tinta, como nas técnicas de impressão.
 
 <details>
 <summary>Código dos quatro</summary>
@@ -574,6 +575,39 @@ art halftone size=5 color
 
 **Experimente:** troque para `size=8 angle=0`.
 
+### Pontilhismo: `stipple`
+
+<details>
+<summary>Código dos dois</summary>
+
+<!-- gerar: img/13_stipple.png -s 0.8 -->
+```weasel
+include "cavaleiro.weasel"
+art stipple
+```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQSk4sS8xJzSzK1ytPTSxOzVHiSiwqUSguySwoyEkFAA&nome=guia-13-estilos-30)
+
+<!-- gerar: img/13_stipple_noite.png -s 0.8 -->
+```weasel
+include "noite.weasel"
+art stipple levels=0,0.6
+```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQysvPLEnVK09NLE7NUeJKLCpRKC7JLCjISVXISS1LzSm2NdAx0DMDAA&nome=guia-13-estilos-31)
+
+</details>
+
+| `art stipple` | `art stipple levels=0,0.6` |
+|---|---|
+| ![O Cavaleiro em pontilhismo: contorno preto, a máscara quase sem pontos e a capa feita de pontinhos](img/13_stipple.png) | ![A noite em pontilhismo: o céu cheio de pontos, a lua, as janelas e a luz do poste claras](img/13_stipple_noite.png) |
+
+- A sombra é feita só de pontinhos do mesmo tamanho, como nas ilustrações a nanquim: quanto mais escuro, mais pontos. O quase preto sai liso, e o contorno sai inteiro.
+- Numa animação, os pontos ficam parados na tela. Eles só aparecem ou somem conforme a sombra passa. Com `boil=2`, trocam de lugar a cada 2 quadros.
+- Uma cena escura pede o `levels=`, como na gravura.
+
+**Experimente:** troque para `art stipple size=2 c=#1a3a6a`: pontos maiores, em azul.
+
 ### Estêncil: `stencil`
 
 <!-- gerar: img/14_vila_stencil.png -->
@@ -582,7 +616,7 @@ include "dia.weasel"
 art stencil
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQSslM1CtPTSxOzVHiSiwqUSguSc1LzswBAA&nome=guia-13-estilos-30&junto=Vc_BboMwDAbgVzFwjSonMQEqIfVBuJjgtGxpWgHdDtPefQrtJu3m3_r1yf4qp5kPn8KrxPJYek4fvIIhBO0QxnPv5TGk88LTLGkDLw-IcxJeABUCqtw6QlWHkYRPCNUYxIb6hIcGqhCC8f6kh3TnKNsmMKf3vtKkrcHd6e2QJMb5vgqstwi6Q2Vb0A58X4UwtcRDWi98F7jeluWW1_U4IvFOZQKO-QzTFtCg0kigKWcEgzljfkZpbYrn4LB4nl38wpvEC0873bJl84-2pLq2AGdUQwV0mNOQFvEbeF4ZCFXngEhZyoC0Dsn_Aa_mGyeJDDUpjQ60Udq8_rM0ld8_)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQSslM1CtPTSxOzVHiSiwqUSguSc1LzswBAA&nome=guia-13-estilos-32&junto=Vc_BboMwDAbgVzFwjSonMQEqIfVBuJjgtGxpWgHdDtPefQrtJu3m3_r1yf4qp5kPn8KrxPJYek4fvIIhBO0QxnPv5TGk88LTLGkDLw-IcxJeABUCqtw6QlWHkYRPCNUYxIb6hIcGqhCC8f6kh3TnKNsmMKf3vtKkrcHd6e2QJMb5vgqstwi6Q2Vb0A58X4UwtcRDWi98F7jeluWW1_U4IvFOZQKO-QzTFtCg0kigKWcEgzljfkZpbYrn4LB4nl38wpvEC0873bJl84-2pLq2AGdUQwV0mNOQFvEbeF4ZCFXngEhZyoC0Dsn_Aa_mGyeJDDUpjQ60Udq8_rM0ld8_)
 
 ![A vila de dia em três tons: o papel, um cinza e a tinta escura, com salpicos de spray onde o céu muda de tom](img/14_vila_stencil.png)
 
@@ -597,10 +631,12 @@ art stencil
 | `size=` | `halftone` | o tamanho da célula de cada ponto | de 2 a 64 | 6 |
 | `angle=` | `halftone` | o ângulo da grade, em graus (com `color`, cada cor tem o seu, e o `angle=` não vale) | de −360 a 360 | 45 |
 | `color` | `halftone` | quatro cores em vez de só preto | palavra | desligado |
+| `size=` | `stipple` | o tamanho dos pontos (1 é um ponto fino, de pouco mais de um pixel) | de 0.5 a 16 | 1 |
+| `c=` | `stipple` | a cor da tinta | uma cor `#hex` ou um nome da `palette` | `#1c1a17`, quase preto |
 | `tones=` | `stencil` | quantos tons, contando o papel | de 2 a 6 | 3 |
 | `c=` | `stencil` | a cor da tinta | uma cor `#hex` ou um nome da `palette` | a `ink` da `palette` |
 
-O `levels=` e o `paper=` valem nos quatro: estão em [As opções que vários estilos têm](#as-opções-que-vários-estilos-têm).
+O `levels=` e o `paper=` valem nos cinco: estão em [As opções que vários estilos têm](#as-opções-que-vários-estilos-têm).
 
 ## Quadrinhos: `comic`, `manga` e `riso`
 
@@ -619,7 +655,7 @@ include "cavaleiro.weasel"
 art comic
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQSk4sS8xJzSzK1ytPTSxOzVHiSiwqUUjOz81MBgA&nome=guia-13-estilos-31)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQSk4sS8xJzSzK1ytPTSxOzVHiSiwqUUjOz81MBgA&nome=guia-13-estilos-33)
 
 <!-- gerar: img/14_hq_comic_old.png -s 0.6 -->
 ```weasel
@@ -627,7 +663,7 @@ include "cavaleiro.weasel"
 art comic old
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQSk4sS8xJzSzK1ytPTSxOzVHiSiwqUUjOz81MVsjPSQEA&nome=guia-13-estilos-32)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQSk4sS8xJzSzK1ytPTSxOzVHiSiwqUUjOz81MVsjPSQEA&nome=guia-13-estilos-34)
 
 <!-- gerar: img/14_hq_comic_old_bw.png -s 0.6 -->
 ```weasel
@@ -635,7 +671,7 @@ include "cavaleiro.weasel"
 art comic old bw
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQSk4sS8xJzSzK1ytPTSxOzVHiSiwqUUjOz81MVsjPSVFIKgcA&nome=guia-13-estilos-33)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQSk4sS8xJzSzK1ytPTSxOzVHiSiwqUUjOz81MVsjPSVFIKgcA&nome=guia-13-estilos-35)
 
 <!-- gerar: img/14_hq_manga.png -s 0.6 -->
 ```weasel
@@ -643,7 +679,7 @@ include "cavaleiro.weasel"
 art manga
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQSk4sS8xJzSzK1ytPTSxOzVHiSiwqUchNzEtPBAA&nome=guia-13-estilos-34)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQSk4sS8xJzSzK1ytPTSxOzVHiSiwqUchNzEtPBAA&nome=guia-13-estilos-36)
 
 <!-- gerar: img/14_hq_riso.png -s 0.6 -->
 ```weasel
@@ -651,7 +687,7 @@ include "cavaleiro.weasel"
 art riso
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQSk4sS8xJzSzK1ytPTSxOzVHiSiwqUSjKLM4HAA&nome=guia-13-estilos-35)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQSk4sS8xJzSzK1ytPTSxOzVHiSiwqUSjKLM4HAA&nome=guia-13-estilos-37)
 
 </details>
 
@@ -674,7 +710,7 @@ include "noite.weasel"
 art comic
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQysvPLEnVK09NLE7NUeJKLCpRSM7PzUwGAA&nome=guia-13-estilos-36)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQysvPLEnVK09NLE7NUeJKLCpRSM7PzUwGAA&nome=guia-13-estilos-38)
 
 <!-- gerar: img/14_hq_noite_old.png -s 0.5 -->
 ```weasel
@@ -682,7 +718,7 @@ include "noite.weasel"
 art comic old
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQysvPLEnVK09NLE7NUeJKLCpRSM7PzUxWyM9JAQA&nome=guia-13-estilos-37)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQysvPLEnVK09NLE7NUeJKLCpRSM7PzUxWyM9JAQA&nome=guia-13-estilos-39)
 
 <!-- gerar: img/14_hq_noite_bw.png -s 0.5 -->
 ```weasel
@@ -690,7 +726,7 @@ include "noite.weasel"
 art comic old bw
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQysvPLEnVK09NLE7NUeJKLCpRSM7PzUxWyM9JUUgqBwA&nome=guia-13-estilos-38)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQysvPLEnVK09NLE7NUeJKLCpRSM7PzUxWyM9JUUgqBwA&nome=guia-13-estilos-40)
 
 </details>
 
@@ -716,7 +752,7 @@ include "noite.weasel"
 art manga
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQysvPLEnVK09NLE7NUeJKLCpRyE3MS08EAA&nome=guia-13-estilos-39)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQysvPLEnVK09NLE7NUeJKLCpRyE3MS08EAA&nome=guia-13-estilos-41)
 
 <!-- gerar: img/14_vila_riso.png -->
 ```weasel
@@ -724,7 +760,7 @@ include "dia.weasel"
 art riso
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQSslM1CtPTSxOzVHiSiwqUSjKLM4HAA&nome=guia-13-estilos-40&junto=Vc_BboMwDAbgVzFwjSonMQEqIfVBuJjgtGxpWgHdDtPefQrtJu3m3_r1yf4qp5kPn8KrxPJYek4fvIIhBO0QxnPv5TGk88LTLGkDLw-IcxJeABUCqtw6QlWHkYRPCNUYxIb6hIcGqhCC8f6kh3TnKNsmMKf3vtKkrcHd6e2QJMb5vgqstwi6Q2Vb0A58X4UwtcRDWi98F7jeluWW1_U4IvFOZQKO-QzTFtCg0kigKWcEgzljfkZpbYrn4LB4nl38wpvEC0873bJl84-2pLq2AGdUQwV0mNOQFvEbeF4ZCFXngEhZyoC0Dsn_Aa_mGyeJDDUpjQ60Udq8_rM0ld8_)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQSslM1CtPTSxOzVHiSiwqUSjKLM4HAA&nome=guia-13-estilos-42&junto=Vc_BboMwDAbgVzFwjSonMQEqIfVBuJjgtGxpWgHdDtPefQrtJu3m3_r1yf4qp5kPn8KrxPJYek4fvIIhBO0QxnPv5TGk88LTLGkDLw-IcxJeABUCqtw6QlWHkYRPCNUYxIb6hIcGqhCC8f6kh3TnKNsmMKf3vtKkrcHd6e2QJMb5vgqstwi6Q2Vb0A58X4UwtcRDWi98F7jeluWW1_U4IvFOZQKO-QzTFtCg0kigKWcEgzljfkZpbYrn4LB4nl38wpvEC0873bJl84-2pLq2AGdUQwV0mNOQFvEbeF4ZCFXngEhZyoC0Dsn_Aa_mGyeJDDUpjQ60Udq8_rM0ld8_)
 
 <!-- gerar: img/14_vila_riso_duas.png -->
 ```weasel
@@ -732,7 +768,7 @@ include "dia.weasel"
 art riso inks=#ff48b0,#0078bf
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQSslM1CtPTSxOzVHiSiwqUSjKLM5XyMzLLrZVTkszsUgy0FE2MDC3SEoDAA&nome=guia-13-estilos-41&junto=Vc_BboMwDAbgVzFwjSonMQEqIfVBuJjgtGxpWgHdDtPefQrtJu3m3_r1yf4qp5kPn8KrxPJYek4fvIIhBO0QxnPv5TGk88LTLGkDLw-IcxJeABUCqtw6QlWHkYRPCNUYxIb6hIcGqhCC8f6kh3TnKNsmMKf3vtKkrcHd6e2QJMb5vgqstwi6Q2Vb0A58X4UwtcRDWi98F7jeluWW1_U4IvFOZQKO-QzTFtCg0kigKWcEgzljfkZpbYrn4LB4nl38wpvEC0873bJl84-2pLq2AGdUQwV0mNOQFvEbeF4ZCFXngEhZyoC0Dsn_Aa_mGyeJDDUpjQ60Udq8_rM0ld8_)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQSslM1CtPTSxOzVHiSiwqUSjKLM5XyMzLLrZVTkszsUgy0FE2MDC3SEoDAA&nome=guia-13-estilos-43&junto=Vc_BboMwDAbgVzFwjSonMQEqIfVBuJjgtGxpWgHdDtPefQrtJu3m3_r1yf4qp5kPn8KrxPJYek4fvIIhBO0QxnPv5TGk88LTLGkDLw-IcxJeABUCqtw6QlWHkYRPCNUYxIb6hIcGqhCC8f6kh3TnKNsmMKf3vtKkrcHd6e2QJMb5vgqstwi6Q2Vb0A58X4UwtcRDWi98F7jeluWW1_U4IvFOZQKO-QzTFtCg0kigKWcEgzljfkZpbYrn4LB4nl38wpvEC0873bJl84-2pLq2AGdUQwV0mNOQFvEbeF4ZCFXngEhZyoC0Dsn_Aa_mGyeJDDUpjQ60Udq8_rM0ld8_)
 
 </details>
 
@@ -776,7 +812,7 @@ include "dia.weasel"
 art riso seed=3 paper=#f3e3c6
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQSslM1CtPTSxOzVHiSiwqUSjKLM5XKE5NTbE1VihILEgtslVOM041TjYDAA&nome=guia-13-estilos-42&junto=Vc_BboMwDAbgVzFwjSonMQEqIfVBuJjgtGxpWgHdDtPefQrtJu3m3_r1yf4qp5kPn8KrxPJYek4fvIIhBO0QxnPv5TGk88LTLGkDLw-IcxJeABUCqtw6QlWHkYRPCNUYxIb6hIcGqhCC8f6kh3TnKNsmMKf3vtKkrcHd6e2QJMb5vgqstwi6Q2Vb0A58X4UwtcRDWi98F7jeluWW1_U4IvFOZQKO-QzTFtCg0kigKWcEgzljfkZpbYrn4LB4nl38wpvEC0873bJl84-2pLq2AGdUQwV0mNOQFvEbeF4ZCFXngEhZyoC0Dsn_Aa_mGyeJDDUpjQ60Udq8_rM0ld8_)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQSslM1CtPTSxOzVHiSiwqUSjKLM5XKE5NTbE1VihILEgtslVOM041TjYDAA&nome=guia-13-estilos-44&junto=Vc_BboMwDAbgVzFwjSonMQEqIfVBuJjgtGxpWgHdDtPefQrtJu3m3_r1yf4qp5kPn8KrxPJYek4fvIIhBO0QxnPv5TGk88LTLGkDLw-IcxJeABUCqtw6QlWHkYRPCNUYxIb6hIcGqhCC8f6kh3TnKNsmMKf3vtKkrcHd6e2QJMb5vgqstwi6Q2Vb0A58X4UwtcRDWi98F7jeluWW1_U4IvFOZQKO-QzTFtCg0kigKWcEgzljfkZpbYrn4LB4nl38wpvEC0873bJl84-2pLq2AGdUQwV0mNOQFvEbeF4ZCFXngEhZyoC0Dsn_Aa_mGyeJDDUpjQ60Udq8_rM0ld8_)
 
 | `art riso` | `art riso seed=3 paper=#f3e3c6` |
 |---|---|
@@ -792,7 +828,7 @@ A hachura, os pontos, o grão, as passadas e os cortes dos estilos são uma **te
 | `boil=` | A textura | Se não escrever, vale em |
 |---|---|---|
 | `0` | presa às formas: anda e gira com o osso de cada uma | `engraving`, `woodcut`, `stencil`, `comic old bw`, `watercolor`, `cutout`, `clay`, `glass`, `mosaic`, `embroidery` |
-| `screen` | parada na tela: o desenho passa por baixo dela, como um papel impresso | `halftone`, `comic`, `comic old`, `manga`, `riso` |
+| `screen` | parada na tela: o desenho passa por baixo dela, como um papel impresso | `halftone`, `stipple`, `comic`, `comic old`, `manga`, `riso` |
 | um número, como `2` | presa às formas e sorteada de novo a cada 2 quadros: a linha "ferve", como num desenho à mão | `sketch`, `marker`, `pencil`, `crayon`, `chalk` |
 
 <!-- gerar: img/14_boil.png -f sheet -a all -s 1 -->
@@ -809,7 +845,7 @@ key 0 bola=0,0,0
 key 4 bola=0,0,90
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=TY7BaoYwEITveYoBr6Gs-WNaCwFvfY5V1zSYPxEVoW9fTKHtwh7mY4aZifPFB1pD9cfgG-nFzFbxfkJy2PmKOSDw5q3aOMl5CmJefdPO7WicCjvPUfKJsST-wK04wTptLTqHdzRLvYHQTNSTo4Feug7Ngw0bGlo1liw1jS1e5fSOtCMlKcXtEIyoGpYw-Z-Ou_6BO1bBr7Wkz4JXpzsDp3tMPub1n41zfCLEnbHs_JTDWyzb4d_UKl-gusCTJk0V2D_Q0zc&nome=guia-13-estilos-43)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=TY7BaoYwEITveYoBr6Gs-WNaCwFvfY5V1zSYPxEVoW9fTKHtwh7mY4aZifPFB1pD9cfgG-nFzFbxfkJy2PmKOSDw5q3aOMl5CmJefdPO7WicCjvPUfKJsST-wK04wTptLTqHdzRLvYHQTNSTo4Feug7Ngw0bGlo1liw1jS1e5fSOtCMlKcXtEIyoGpYw-Z-Ou_6BO1bBr7Wkz4JXpzsDp3tMPub1n41zfCLEnbHs_JTDWyzb4d_UKl-gusCTJk0V2D_Q0zc&nome=guia-13-estilos-45)
 
 <!-- gerar: img/13_boil_tela.png -f sheet -a all -s 1 -->
 ```weasel
@@ -825,7 +861,7 @@ key 0 bola=0,0,0
 key 4 bola=0,0,90
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=TY7BaoYwEITvPsWAVylr_pjWQsBbn2OjaxrMn0gUoW9fTKHtwh7mY4aZmdPFB3pF9Z23rYyiFt1wOSHJF75C8vC8Ww2XQ7THXERSs3OU8xSEtNm2X3qnTOMLL0HSCZcjf-BWHKFNpzUGg3e0a72J0M40kqGJXoYB7YMVK5r6xuUkNY09XPm0hjpDjcQY9kPgUDU0YbY_HXf9A3esgl9rjp8Zr6YbFEw3YrYhbf9snMITPhTGWvgph9VY98O-NZt8geoCSx11VIH-AyN9Aw&nome=guia-13-estilos-44)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=TY7BaoYwEITvPsWAVylr_pjWQsBbn2OjaxrMn0gUoW9fTKHtwh7mY4aZmdPFB3pF9Z23rYyiFt1wOSHJF75C8vC8Ww2XQ7THXERSs3OU8xSEtNm2X3qnTOMLL0HSCZcjf-BWHKFNpzUGg3e0a72J0M40kqGJXoYB7YMVK5r6xuUkNY09XPm0hjpDjcQY9kPgUDU0YbY_HXf9A3esgl9rjp8Zr6YbFEw3YrYhbf9snMITPhTGWvgph9VY98O-NZt8geoCSx11VIH-AyN9Aw&nome=guia-13-estilos-46)
 
 | `art engraving gap=4` (o padrão, `boil=0`) |
 |---|
@@ -859,7 +895,7 @@ include "cavaleiro.weasel"
 art sketch
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQSk4sS8xJzSzK1ytPTSxOzVHiSiwqUSjOTi1JzgAA&nome=guia-13-estilos-45)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQSk4sS8xJzSzK1ytPTSxOzVHiSiwqUSjOTi1JzgAA&nome=guia-13-estilos-47)
 
 <!-- gerar: img/14_traco_marker.png -s 0.6 -->
 ```weasel
@@ -867,7 +903,7 @@ include "cavaleiro.weasel"
 art marker
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQSk4sS8xJzSzK1ytPTSxOzVHiSiwqUchNLMpOLQIA&nome=guia-13-estilos-46)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQSk4sS8xJzSzK1ytPTSxOzVHiSiwqUchNLMpOLQIA&nome=guia-13-estilos-48)
 
 <!-- gerar: img/14_traco_pencil.png -s 0.6 -->
 ```weasel
@@ -875,7 +911,7 @@ include "cavaleiro.weasel"
 art pencil
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQSk4sS8xJzSzK1ytPTSxOzVHiSiwqUShIzUvOzAEA&nome=guia-13-estilos-47)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQSk4sS8xJzSzK1ytPTSxOzVHiSiwqUShIzUvOzAEA&nome=guia-13-estilos-49)
 
 <!-- gerar: img/14_traco_crayon.png -s 0.6 -->
 ```weasel
@@ -883,7 +919,7 @@ include "cavaleiro.weasel"
 art crayon
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQSk4sS8xJzSzK1ytPTSxOzVHiSiwqUUguSqzMzwMA&nome=guia-13-estilos-48)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQSk4sS8xJzSzK1ytPTSxOzVHiSiwqUUguSqzMzwMA&nome=guia-13-estilos-50)
 
 <!-- gerar: img/14_traco_chalk.png -s 0.6 -->
 ```weasel
@@ -891,7 +927,7 @@ include "cavaleiro.weasel"
 art chalk
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQSk4sS8xJzSzK1ytPTSxOzVHiSiwqUUjOSMzJBgA&nome=guia-13-estilos-49)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQSk4sS8xJzSzK1ytPTSxOzVHiSiwqUUjOSMzJBgA&nome=guia-13-estilos-51)
 
 <!-- gerar: img/14_traco_watercolor.png -s 0.6 -->
 ```weasel
@@ -899,7 +935,7 @@ include "cavaleiro.weasel"
 art watercolor
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQSk4sS8xJzSzK1ytPTSxOzVHiSiwqUShPLEktSs7PyS8CAA&nome=guia-13-estilos-50)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQSk4sS8xJzSzK1ytPTSxOzVHiSiwqUShPLEktSs7PyS8CAA&nome=guia-13-estilos-52)
 
 </details>
 
@@ -918,7 +954,7 @@ include "noite.weasel"
 art sketch
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQysvPLEnVK09NLE7NUeJKLCpRKM5OLUnOAAA&nome=guia-13-estilos-51)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQysvPLEnVK09NLE7NUeJKLCpRKM5OLUnOAAA&nome=guia-13-estilos-53)
 
 <!-- gerar: img/14_traco_noite_pencil.png -s 0.5 -->
 ```weasel
@@ -926,7 +962,7 @@ include "noite.weasel"
 art pencil
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQysvPLEnVK09NLE7NUeJKLCpRKEjNS87MAQA&nome=guia-13-estilos-52)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQysvPLEnVK09NLE7NUeJKLCpRKEjNS87MAQA&nome=guia-13-estilos-54)
 
 <!-- gerar: img/14_vila_crayon.png -s 1.5 -->
 ```weasel
@@ -934,7 +970,7 @@ include "vila.weasel"
 art crayon
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQKsvMSdQrT00sTs1R4kosKlFILkqszM8DAA&nome=guia-13-estilos-53&junto=Vc_BboMwDAbgVzFwjSo7cdNSCakPwsUE07KlaQW0O0x79ymwTdrNv_Xrk_1ZvsYouw-VWWN5KoOkl8xgGYE8Qndpgj7bdJmkHzUtEPQJcUwqE6BBQJNbJ6iwI3R4Rqic8FDLGXceqgE7POCZ2vSQqMuiMKb3piImZ3F1GtcmjXF8zArxKUA1GncE8hCaahgGF7hN81UeCrf7NN3z2nYsTlYqE3DKZ9hjAQc0hAzEOSNYzBnzM4bIFtvgsdjOLn7hReNV-pXeixX7j3Zs6mMB3poDF1BjTm2aNCwQZBZgNLUHZuM4A4F57_wf8NN8k6RRYM-G0ANZQ3b7r3fcl1_f)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQKsvMSdQrT00sTs1R4kosKlFILkqszM8DAA&nome=guia-13-estilos-55&junto=Vc_BboMwDAbgVzFwjSo7cdNSCakPwsUE07KlaQW0O0x79ymwTdrNv_Xrk_1ZvsYouw-VWWN5KoOkl8xgGYE8Qndpgj7bdJmkHzUtEPQJcUwqE6BBQJNbJ6iwI3R4Rqic8FDLGXceqgE7POCZ2vSQqMuiMKb3piImZ3F1GtcmjXF8zArxKUA1GncE8hCaahgGF7hN81UeCrf7NN3z2nYsTlYqE3DKZ9hjAQc0hAzEOSNYzBnzM4bIFtvgsdjOLn7hReNV-pXeixX7j3Zs6mMB3poDF1BjTm2aNCwQZBZgNLUHZuM4A4F57_wf8NN8k6RRYM-G0ANZQ3b7r3fcl1_f)
 
 <!-- gerar: img/14_vila_chalk.png -s 1.5 -->
 ```weasel
@@ -942,7 +978,7 @@ include "vila.weasel"
 art chalk
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQKsvMSdQrT00sTs1R4kosKlFIzkjMyQYA&nome=guia-13-estilos-54&junto=Vc_BboMwDAbgVzFwjSo7cdNSCakPwsUE07KlaQW0O0x79ymwTdrNv_Xrk_1ZvsYouw-VWWN5KoOkl8xgGYE8Qndpgj7bdJmkHzUtEPQJcUwqE6BBQJNbJ6iwI3R4Rqic8FDLGXceqgE7POCZ2vSQqMuiMKb3piImZ3F1GtcmjXF8zArxKUA1GncE8hCaahgGF7hN81UeCrf7NN3z2nYsTlYqE3DKZ9hjAQc0hAzEOSNYzBnzM4bIFtvgsdjOLn7hReNV-pXeixX7j3Zs6mMB3poDF1BjTm2aNCwQZBZgNLUHZuM4A4F57_wf8NN8k6RRYM-G0ANZQ3b7r3fcl1_f)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQKsvMSdQrT00sTs1R4kosKlFIzkjMyQYA&nome=guia-13-estilos-56&junto=Vc_BboMwDAbgVzFwjSo7cdNSCakPwsUE07KlaQW0O0x79ymwTdrNv_Xrk_1ZvsYouw-VWWN5KoOkl8xgGYE8Qndpgj7bdJmkHzUtEPQJcUwqE6BBQJNbJ6iwI3R4Rqic8FDLGXceqgE7POCZ2vSQqMuiMKb3piImZ3F1GtcmjXF8zArxKUA1GncE8hCaahgGF7hN81UeCrf7NN3z2nYsTlYqE3DKZ9hjAQc0hAzEOSNYzBnzM4bIFtvgsdjOLn7hReNV-pXeixX7j3Zs6mMB3poDF1BjTm2aNCwQZBZgNLUHZuM4A4F57_wf8NN8k6RRYM-G0ANZQ3b7r3fcl1_f)
 
 <!-- gerar: img/14_vila_watercolor.png -s 1.5 -->
 ```weasel
@@ -950,7 +986,7 @@ include "vila.weasel"
 art watercolor
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQKsvMSdQrT00sTs1R4kosKlEoTyxJLUrOz8kvAgA&nome=guia-13-estilos-55&junto=Vc_BboMwDAbgVzFwjSo7cdNSCakPwsUE07KlaQW0O0x79ymwTdrNv_Xrk_1ZvsYouw-VWWN5KoOkl8xgGYE8Qndpgj7bdJmkHzUtEPQJcUwqE6BBQJNbJ6iwI3R4Rqic8FDLGXceqgE7POCZ2vSQqMuiMKb3piImZ3F1GtcmjXF8zArxKUA1GncE8hCaahgGF7hN81UeCrf7NN3z2nYsTlYqE3DKZ9hjAQc0hAzEOSNYzBnzM4bIFtvgsdjOLn7hReNV-pXeixX7j3Zs6mMB3poDF1BjTm2aNCwQZBZgNLUHZuM4A4F57_wf8NN8k6RRYM-G0ANZQ3b7r3fcl1_f)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQKsvMSdQrT00sTs1R4kosKlEoTyxJLUrOz8kvAgA&nome=guia-13-estilos-57&junto=Vc_BboMwDAbgVzFwjSo7cdNSCakPwsUE07KlaQW0O0x79ymwTdrNv_Xrk_1ZvsYouw-VWWN5KoOkl8xgGYE8Qndpgj7bdJmkHzUtEPQJcUwqE6BBQJNbJ6iwI3R4Rqic8FDLGXceqgE7POCZ2vSQqMuiMKb3piImZ3F1GtcmjXF8zArxKUA1GncE8hCaahgGF7hN81UeCrf7NN3z2nYsTlYqE3DKZ9hjAQc0hAzEOSNYzBnzM4bIFtvgsdjOLn7hReNV-pXeixX7j3Zs6mMB3poDF1BjTm2aNCwQZBZgNLUHZuM4A4F57_wf8NN8k6RRYM-G0ANZQ3b7r3fcl1_f)
 
 </details>
 
@@ -1002,7 +1038,7 @@ include "cavaleiro.weasel"
 art cutout
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQSk4sS8xJzSzK1ytPTSxOzVHiSiwqUUguLckvLQEA&nome=guia-13-estilos-56)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQSk4sS8xJzSzK1ytPTSxOzVHiSiwqUUguLckvLQEA&nome=guia-13-estilos-58)
 
 <!-- gerar: img/14_pecas_clay.png -s 0.6 -->
 ```weasel
@@ -1010,7 +1046,7 @@ include "cavaleiro.weasel"
 art clay
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQSk4sS8xJzSzK1ytPTSxOzVHiSiwqUUjOSawEAA&nome=guia-13-estilos-57)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQSk4sS8xJzSzK1ytPTSxOzVHiSiwqUUjOSawEAA&nome=guia-13-estilos-59)
 
 <!-- gerar: img/14_pecas_glass.png -s 0.6 -->
 ```weasel
@@ -1018,7 +1054,7 @@ include "cavaleiro.weasel"
 art glass
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQSk4sS8xJzSzK1ytPTSxOzVHiSiwqUUjPSSwuBgA&nome=guia-13-estilos-58)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQSk4sS8xJzSzK1ytPTSxOzVHiSiwqUUjPSSwuBgA&nome=guia-13-estilos-60)
 
 <!-- gerar: img/14_casas_mosaic.png -s 0.6 -->
 ```weasel
@@ -1026,7 +1062,7 @@ include "cavaleiro.weasel"
 art mosaic
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQSk4sS8xJzSzK1ytPTSxOzVHiSiwqUcjNL07MTAYA&nome=guia-13-estilos-59)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQSk4sS8xJzSzK1ytPTSxOzVHiSiwqUcjNL07MTAYA&nome=guia-13-estilos-61)
 
 <!-- gerar: img/14_pecas_embroidery.png -s 0.6 -->
 ```weasel
@@ -1034,7 +1070,7 @@ include "cavaleiro.weasel"
 art embroidery
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQSk4sS8xJzSzK1ytPTSxOzVHiSiwqUUjNTSrKz0xJLaoEAA&nome=guia-13-estilos-60)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQSk4sS8xJzSzK1ytPTSxOzVHiSiwqUUjNTSrKz0xJLaoEAA&nome=guia-13-estilos-62)
 
 <!-- gerar: img/14_vila_cutout.png -s 1.5 -->
 ```weasel
@@ -1042,7 +1078,7 @@ include "vila.weasel"
 art cutout
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQKsvMSdQrT00sTs1R4kosKlFILi3JLy0BAA&nome=guia-13-estilos-61&junto=Vc_BboMwDAbgVzFwjSo7cdNSCakPwsUE07KlaQW0O0x79ymwTdrNv_Xrk_1ZvsYouw-VWWN5KoOkl8xgGYE8Qndpgj7bdJmkHzUtEPQJcUwqE6BBQJNbJ6iwI3R4Rqic8FDLGXceqgE7POCZ2vSQqMuiMKb3piImZ3F1GtcmjXF8zArxKUA1GncE8hCaahgGF7hN81UeCrf7NN3z2nYsTlYqE3DKZ9hjAQc0hAzEOSNYzBnzM4bIFtvgsdjOLn7hReNV-pXeixX7j3Zs6mMB3poDF1BjTm2aNCwQZBZgNLUHZuM4A4F57_wf8NN8k6RRYM-G0ANZQ3b7r3fcl1_f)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQKsvMSdQrT00sTs1R4kosKlFILi3JLy0BAA&nome=guia-13-estilos-63&junto=Vc_BboMwDAbgVzFwjSo7cdNSCakPwsUE07KlaQW0O0x79ymwTdrNv_Xrk_1ZvsYouw-VWWN5KoOkl8xgGYE8Qndpgj7bdJmkHzUtEPQJcUwqE6BBQJNbJ6iwI3R4Rqic8FDLGXceqgE7POCZ2vSQqMuiMKb3piImZ3F1GtcmjXF8zArxKUA1GncE8hCaahgGF7hN81UeCrf7NN3z2nYsTlYqE3DKZ9hjAQc0hAzEOSNYzBnzM4bIFtvgsdjOLn7hReNV-pXeixX7j3Zs6mMB3poDF1BjTm2aNCwQZBZgNLUHZuM4A4F57_wf8NN8k6RRYM-G0ANZQ3b7r3fcl1_f)
 
 <!-- gerar: img/14_vila_clay.png -s 1.5 -->
 ```weasel
@@ -1050,7 +1086,7 @@ include "vila.weasel"
 art clay
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQKsvMSdQrT00sTs1R4kosKlFIzkmsBAA&nome=guia-13-estilos-62&junto=Vc_BboMwDAbgVzFwjSo7cdNSCakPwsUE07KlaQW0O0x79ymwTdrNv_Xrk_1ZvsYouw-VWWN5KoOkl8xgGYE8Qndpgj7bdJmkHzUtEPQJcUwqE6BBQJNbJ6iwI3R4Rqic8FDLGXceqgE7POCZ2vSQqMuiMKb3piImZ3F1GtcmjXF8zArxKUA1GncE8hCaahgGF7hN81UeCrf7NN3z2nYsTlYqE3DKZ9hjAQc0hAzEOSNYzBnzM4bIFtvgsdjOLn7hReNV-pXeixX7j3Zs6mMB3poDF1BjTm2aNCwQZBZgNLUHZuM4A4F57_wf8NN8k6RRYM-G0ANZQ3b7r3fcl1_f)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQKsvMSdQrT00sTs1R4kosKlFIzkmsBAA&nome=guia-13-estilos-64&junto=Vc_BboMwDAbgVzFwjSo7cdNSCakPwsUE07KlaQW0O0x79ymwTdrNv_Xrk_1ZvsYouw-VWWN5KoOkl8xgGYE8Qndpgj7bdJmkHzUtEPQJcUwqE6BBQJNbJ6iwI3R4Rqic8FDLGXceqgE7POCZ2vSQqMuiMKb3piImZ3F1GtcmjXF8zArxKUA1GncE8hCaahgGF7hN81UeCrf7NN3z2nYsTlYqE3DKZ9hjAQc0hAzEOSNYzBnzM4bIFtvgsdjOLn7hReNV-pXeixX7j3Zs6mMB3poDF1BjTm2aNCwQZBZgNLUHZuM4A4F57_wf8NN8k6RRYM-G0ANZQ3b7r3fcl1_f)
 
 <!-- gerar: img/14_vila_glass.png -s 1.5 -->
 ```weasel
@@ -1058,7 +1094,7 @@ include "vila.weasel"
 art glass frame
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQKsvMSdQrT00sTs1R4kosKlFIz0ksLlZIK0rMTQUA&nome=guia-13-estilos-63&junto=Vc_BboMwDAbgVzFwjSo7cdNSCakPwsUE07KlaQW0O0x79ymwTdrNv_Xrk_1ZvsYouw-VWWN5KoOkl8xgGYE8Qndpgj7bdJmkHzUtEPQJcUwqE6BBQJNbJ6iwI3R4Rqic8FDLGXceqgE7POCZ2vSQqMuiMKb3piImZ3F1GtcmjXF8zArxKUA1GncE8hCaahgGF7hN81UeCrf7NN3z2nYsTlYqE3DKZ9hjAQc0hAzEOSNYzBnzM4bIFtvgsdjOLn7hReNV-pXeixX7j3Zs6mMB3poDF1BjTm2aNCwQZBZgNLUHZuM4A4F57_wf8NN8k6RRYM-G0ANZQ3b7r3fcl1_f)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQKsvMSdQrT00sTs1R4kosKlFIz0ksLlZIK0rMTQUA&nome=guia-13-estilos-65&junto=Vc_BboMwDAbgVzFwjSo7cdNSCakPwsUE07KlaQW0O0x79ymwTdrNv_Xrk_1ZvsYouw-VWWN5KoOkl8xgGYE8Qndpgj7bdJmkHzUtEPQJcUwqE6BBQJNbJ6iwI3R4Rqic8FDLGXceqgE7POCZ2vSQqMuiMKb3piImZ3F1GtcmjXF8zArxKUA1GncE8hCaahgGF7hN81UeCrf7NN3z2nYsTlYqE3DKZ9hjAQc0hAzEOSNYzBnzM4bIFtvgsdjOLn7hReNV-pXeixX7j3Zs6mMB3poDF1BjTm2aNCwQZBZgNLUHZuM4A4F57_wf8NN8k6RRYM-G0ANZQ3b7r3fcl1_f)
 
 <!-- gerar: img/14_vila_mosaic.png -s 1.5 -->
 ```weasel
@@ -1066,7 +1102,7 @@ include "vila.weasel"
 art mosaic
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQKsvMSdQrT00sTs1R4kosKlHIzS9OzEwGAA&nome=guia-13-estilos-64&junto=Vc_BboMwDAbgVzFwjSo7cdNSCakPwsUE07KlaQW0O0x79ymwTdrNv_Xrk_1ZvsYouw-VWWN5KoOkl8xgGYE8Qndpgj7bdJmkHzUtEPQJcUwqE6BBQJNbJ6iwI3R4Rqic8FDLGXceqgE7POCZ2vSQqMuiMKb3piImZ3F1GtcmjXF8zArxKUA1GncE8hCaahgGF7hN81UeCrf7NN3z2nYsTlYqE3DKZ9hjAQc0hAzEOSNYzBnzM4bIFtvgsdjOLn7hReNV-pXeixX7j3Zs6mMB3poDF1BjTm2aNCwQZBZgNLUHZuM4A4F57_wf8NN8k6RRYM-G0ANZQ3b7r3fcl1_f)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQKsvMSdQrT00sTs1R4kosKlHIzS9OzEwGAA&nome=guia-13-estilos-66&junto=Vc_BboMwDAbgVzFwjSo7cdNSCakPwsUE07KlaQW0O0x79ymwTdrNv_Xrk_1ZvsYouw-VWWN5KoOkl8xgGYE8Qndpgj7bdJmkHzUtEPQJcUwqE6BBQJNbJ6iwI3R4Rqic8FDLGXceqgE7POCZ2vSQqMuiMKb3piImZ3F1GtcmjXF8zArxKUA1GncE8hCaahgGF7hN81UeCrf7NN3z2nYsTlYqE3DKZ9hjAQc0hAzEOSNYzBnzM4bIFtvgsdjOLn7hReNV-pXeixX7j3Zs6mMB3poDF1BjTm2aNCwQZBZgNLUHZuM4A4F57_wf8NN8k6RRYM-G0ANZQ3b7r3fcl1_f)
 
 <!-- gerar: img/14_vila_embroidery.png -s 1.5 -->
 ```weasel
@@ -1074,7 +1110,7 @@ include "vila.weasel"
 art embroidery
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQKsvMSdQrT00sTs1R4kosKlFIzU0qys9MSS2qBAA&nome=guia-13-estilos-65&junto=Vc_BboMwDAbgVzFwjSo7cdNSCakPwsUE07KlaQW0O0x79ymwTdrNv_Xrk_1ZvsYouw-VWWN5KoOkl8xgGYE8Qndpgj7bdJmkHzUtEPQJcUwqE6BBQJNbJ6iwI3R4Rqic8FDLGXceqgE7POCZ2vSQqMuiMKb3piImZ3F1GtcmjXF8zArxKUA1GncE8hCaahgGF7hN81UeCrf7NN3z2nYsTlYqE3DKZ9hjAQc0hAzEOSNYzBnzM4bIFtvgsdjOLn7hReNV-pXeixX7j3Zs6mMB3poDF1BjTm2aNCwQZBZgNLUHZuM4A4F57_wf8NN8k6RRYM-G0ANZQ3b7r3fcl1_f)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQKsvMSdQrT00sTs1R4kosKlFIzU0qys9MSS2qBAA&nome=guia-13-estilos-67&junto=Vc_BboMwDAbgVzFwjSo7cdNSCakPwsUE07KlaQW0O0x79ymwTdrNv_Xrk_1ZvsYouw-VWWN5KoOkl8xgGYE8Qndpgj7bdJmkHzUtEPQJcUwqE6BBQJNbJ6iwI3R4Rqic8FDLGXceqgE7POCZ2vSQqMuiMKb3piImZ3F1GtcmjXF8zArxKUA1GncE8hCaahgGF7hN81UeCrf7NN3z2nYsTlYqE3DKZ9hjAQc0hAzEOSNYzBnzM4bIFtvgsdjOLn7hReNV-pXeixX7j3Zs6mMB3poDF1BjTm2aNCwQZBZgNLUHZuM4A4F57_wf8NN8k6RRYM-G0ANZQ3b7r3fcl1_f)
 
 </details>
 
@@ -1124,7 +1160,7 @@ include "cavaleiro.weasel"
 art stitch size=10
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQSk4sS8xJzSzK1ytPTSxOzVHiSiwqUSguySxJzlAozqxKtTU0AAA&nome=guia-13-estilos-66)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQSk4sS8xJzSzK1ytPTSxOzVHiSiwqUSguySxJzlAozqxKtTU0AAA&nome=guia-13-estilos-68)
 
 <!-- gerar: img/14_casas_knit.png -s 0.6 -->
 ```weasel
@@ -1132,7 +1168,7 @@ include "cavaleiro.weasel"
 art knit size=12
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQSk4sS8xJzSzK1ytPTSxOzVHiSiwqUcjOyyxRKM6sSrU1NAIA&nome=guia-13-estilos-67)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQSk4sS8xJzSzK1ytPTSxOzVHiSiwqUcjOyyxRKM6sSrU1NAIA&nome=guia-13-estilos-69)
 
 <!-- gerar: img/14_vila_stitch.png -s 1.5 -->
 ```weasel
@@ -1140,7 +1176,7 @@ include "vila.weasel"
 art stitch
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQKsvMSdQrT00sTs1R4kosKlEoLsksSc4AAA&nome=guia-13-estilos-68&junto=Vc_BboMwDAbgVzFwjSo7cdNSCakPwsUE07KlaQW0O0x79ymwTdrNv_Xrk_1ZvsYouw-VWWN5KoOkl8xgGYE8Qndpgj7bdJmkHzUtEPQJcUwqE6BBQJNbJ6iwI3R4Rqic8FDLGXceqgE7POCZ2vSQqMuiMKb3piImZ3F1GtcmjXF8zArxKUA1GncE8hCaahgGF7hN81UeCrf7NN3z2nYsTlYqE3DKZ9hjAQc0hAzEOSNYzBnzM4bIFtvgsdjOLn7hReNV-pXeixX7j3Zs6mMB3poDF1BjTm2aNCwQZBZgNLUHZuM4A4F57_wf8NN8k6RRYM-G0ANZQ3b7r3fcl1_f)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQKsvMSdQrT00sTs1R4kosKlEoLsksSc4AAA&nome=guia-13-estilos-70&junto=Vc_BboMwDAbgVzFwjSo7cdNSCakPwsUE07KlaQW0O0x79ymwTdrNv_Xrk_1ZvsYouw-VWWN5KoOkl8xgGYE8Qndpgj7bdJmkHzUtEPQJcUwqE6BBQJNbJ6iwI3R4Rqic8FDLGXceqgE7POCZ2vSQqMuiMKb3piImZ3F1GtcmjXF8zArxKUA1GncE8hCaahgGF7hN81UeCrf7NN3z2nYsTlYqE3DKZ9hjAQc0hAzEOSNYzBnzM4bIFtvgsdjOLn7hReNV-pXeixX7j3Zs6mMB3poDF1BjTm2aNCwQZBZgNLUHZuM4A4F57_wf8NN8k6RRYM-G0ANZQ3b7r3fcl1_f)
 
 <!-- gerar: img/14_vila_knit.png -s 1.5 -->
 ```weasel
@@ -1148,7 +1184,7 @@ include "vila.weasel"
 art knit
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQKsvMSdQrT00sTs1R4kosKlHIzsssAQA&nome=guia-13-estilos-69&junto=Vc_BboMwDAbgVzFwjSo7cdNSCakPwsUE07KlaQW0O0x79ymwTdrNv_Xrk_1ZvsYouw-VWWN5KoOkl8xgGYE8Qndpgj7bdJmkHzUtEPQJcUwqE6BBQJNbJ6iwI3R4Rqic8FDLGXceqgE7POCZ2vSQqMuiMKb3piImZ3F1GtcmjXF8zArxKUA1GncE8hCaahgGF7hN81UeCrf7NN3z2nYsTlYqE3DKZ9hjAQc0hAzEOSNYzBnzM4bIFtvgsdjOLn7hReNV-pXeixX7j3Zs6mMB3poDF1BjTm2aNCwQZBZgNLUHZuM4A4F57_wf8NN8k6RRYM-G0ANZQ3b7r3fcl1_f)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQKsvMSdQrT00sTs1R4kosKlHIzsssAQA&nome=guia-13-estilos-71&junto=Vc_BboMwDAbgVzFwjSo7cdNSCakPwsUE07KlaQW0O0x79ymwTdrNv_Xrk_1ZvsYouw-VWWN5KoOkl8xgGYE8Qndpgj7bdJmkHzUtEPQJcUwqE6BBQJNbJ6iwI3R4Rqic8FDLGXceqgE7POCZ2vSQqMuiMKb3piImZ3F1GtcmjXF8zArxKUA1GncE8hCaahgGF7hN81UeCrf7NN3z2nYsTlYqE3DKZ9hjAQc0hAzEOSNYzBnzM4bIFtvgsdjOLn7hReNV-pXeixX7j3Zs6mMB3poDF1BjTm2aNCwQZBZgNLUHZuM4A4F57_wf8NN8k6RRYM-G0ANZQ3b7r3fcl1_f)
 
 </details>
 
@@ -1219,7 +1255,7 @@ shot fantasma dur=1s
 art ascii actor=fantasma
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=bVBbboMwEPz3KUbJL0KLgRSp8mE2ZgmWDEa2SR_X6hF6sYokRJXav5XmtTOD8xOGJZlKK8vzlROajqBfCOeLOVa9Pre14pixuHfxSO5TzAkLe8lZzOJs6JTy_CERduSgotiMS-SJQYXWtNkVLcGaI1H30lZKvHdLEviV0RAVJ4I-bfgwDJV0SrHNIWKUGBwOlq_sxcVQvgkn8QdULRW6JSTLXgyVdftQDDxnThPjsF9PTd1QoRtCiO7iZqMbKupfFg1G14uxsip1RFUiYHB-EuTQB8j0KM8xqzSGfYt-jaZKm0KXkJQFi-f5xveSI6c7-X7v7G1KTta5-5RtUdHmUJdI319b7l7i6fKKgCgpB9gwZzev_M9HT9mfmNs2Zsd_AA&nome=guia-13-estilos-70)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=bVBbboMwEPz3KUbJL0KLgRSp8mE2ZgmWDEa2SR_X6hF6sYokRJXav5XmtTOD8xOGJZlKK8vzlROajqBfCOeLOVa9Pre14pixuHfxSO5TzAkLe8lZzOJs6JTy_CERduSgotiMS-SJQYXWtNkVLcGaI1H30lZKvHdLEviV0RAVJ4I-bfgwDJV0SrHNIWKUGBwOlq_sxcVQvgkn8QdULRW6JSTLXgyVdftQDDxnThPjsF9PTd1QoRtCiO7iZqMbKupfFg1G14uxsip1RFUiYHB-EuTQB8j0KM8xqzSGfYt-jaZKm0KXkJQFi-f5xveSI6c7-X7v7G1KTta5-5RtUdHmUJdI319b7l7i6fKKgCgpB9gwZzev_M9HT9mfmNs2Zsd_AA&nome=guia-13-estilos-72)
 
 | `shot pixel` | `shot letras` | `shot fantasma` |
 |---|---|---|
@@ -1284,7 +1320,7 @@ stroke listra2 w=3 c=listra bone=corpo : 150,144 154,158
 anim noite frames=24 fps=12
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=hVTRbuM2EHzXV4zhV7bgLimaDkAgD3cfsqZpR40iGpJ8h-vXF6QcOW7T3NNS4szucLjLKMMPmWBYg63G4RxiujYyzojXOV9nHHLXB9OcRzl2aZgR0xV9NyQZoZWGVoX2hC15dlaeNbbGttrLs_6zbbFNek9teqbmIn2a54RueA1bEnLsap5gcJY5h-2Jha2g76Z5lLCN2gk7zKl_kbDdi9XGI3ZHOaawZeFTy02T-r67TAn9VcCtVq0FW8SwPR1SihbprZvfPxSt8EQwThkHvmPvmwwyrJg_3zWgvVY7-7Db9PIrjejzcE7N9CKXhMuYjl2eEMMiGk_4g6pbm7qgnYO5B6fh7Bo8Y89raDWI9T16C9YfonNg4-5x58Fe32PrYMw9FgnNmOKMv2RIvRBsSeLhlKtnOh15Jx8RDCp12i8gBrxfpDxCbs5EmeRmTL3RY0YMdVUbojTCu0FkN6C2Ktosesufumhv3pVFM81jfk2YCT-DKRV3wokFT2CtmPWSxHMVxqxXAv-H4LRiw5XAWtdOYsPL8eKLvBV1zK7eADtl6wFdsmLSKv_9pKWZm0MeEmIeLxmX7keeAxlbr_qQD4EVL4BRDhkXGdMwhwdw6xXtNKaf8ivwCo9ySFE-JZBXZHkhOGVvTke5HgUxFEl3m0uuUEs_YanEoNomFuS9Irag_U4R--XbaZAr3ajXKZjHPMQMMst2barPC1WZK-8g49idBcS-dhwZRVS7xSeO-jPKReaCv01D7a3flokyCqop7FGo-_9hVUdvbuWxtOP3r5DFsTIIrDcgzWrvNyCyiog3D1m-_S5LEUW8QemLmqXMLevNeoTcv-TvICJF7GBUixi64fVB90fsNxC3X2AXdYOM3d_F76Sd38m_VVGryJgNiOm2KB6a3Tpsy-P8PnHL14cLKDnKW2IZZG15cB6J_BWxTKu1oLYQfdPI0L1hyN2ccBrlLU2BLU6XKRD_Aw&nome=guia-13-estilos-71)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=hVTRbuM2EHzXV4zhV7bgLimaDkAgD3cfsqZpR40iGpJ8h-vXF6QcOW7T3NNS4szucLjLKMMPmWBYg63G4RxiujYyzojXOV9nHHLXB9OcRzl2aZgR0xV9NyQZoZWGVoX2hC15dlaeNbbGttrLs_6zbbFNek9teqbmIn2a54RueA1bEnLsap5gcJY5h-2Jha2g76Z5lLCN2gk7zKl_kbDdi9XGI3ZHOaawZeFTy02T-r67TAn9VcCtVq0FW8SwPR1SihbprZvfPxSt8EQwThkHvmPvmwwyrJg_3zWgvVY7-7Db9PIrjejzcE7N9CKXhMuYjl2eEMMiGk_4g6pbm7qgnYO5B6fh7Bo8Y89raDWI9T16C9YfonNg4-5x58Fe32PrYMw9FgnNmOKMv2RIvRBsSeLhlKtnOh15Jx8RDCp12i8gBrxfpDxCbs5EmeRmTL3RY0YMdVUbojTCu0FkN6C2Ktosesufumhv3pVFM81jfk2YCT-DKRV3wokFT2CtmPWSxHMVxqxXAv-H4LRiw5XAWtdOYsPL8eKLvBV1zK7eADtl6wFdsmLSKv_9pKWZm0MeEmIeLxmX7keeAxlbr_qQD4EVL4BRDhkXGdMwhwdw6xXtNKaf8ivwCo9ySFE-JZBXZHkhOGVvTke5HgUxFEl3m0uuUEs_YanEoNomFuS9Irag_U4R--XbaZAr3ajXKZjHPMQMMst2barPC1WZK-8g49idBcS-dhwZRVS7xSeO-jPKReaCv01D7a3flokyCqop7FGo-_9hVUdvbuWxtOP3r5DFsTIIrDcgzWrvNyCyiog3D1m-_S5LEUW8QemLmqXMLevNeoTcv-TvICJF7GBUixi64fVB90fsNxC3X2AXdYOM3d_F76Sd38m_VVGryJgNiOm2KB6a3Tpsy-P8PnHL14cLKDnKW2IZZG15cB6J_BWxTKu1oLYQfdPI0L1hyN2ccBrlLU2BLU6XKRD_Aw&nome=guia-13-estilos-73)
 
 ![Um gato laranja de papel recortado sentado num telhado vermelho, balançando o rabo e a cabeça; atrás, uma cidade escura com janelas acesas e uma lua cheia com anéis de papel claro; as bordas de tesoura mudam um pouco a cada poucos quadros](img/13_gato.gif)
 

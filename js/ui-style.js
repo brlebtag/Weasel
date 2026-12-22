@@ -24,7 +24,7 @@
   const isFilm = () => A.isFilm();
   const E = W.exporter;
 
-  const NAMES = { none: 'nenhum', pixel: 'pixel art', ascii: 'ASCII', toon: 'desenho animado', engraving: 'gravura', woodcut: 'xilogravura', halftone: 'retícula', comic: 'HQ', manga: 'mangá', riso: 'risografia', stencil: 'estêncil', silhouette: 'silhueta', sketch: 'esboço', marker: 'marcador', pencil: 'lápis', crayon: 'giz de cera', chalk: 'giz', watercolor: 'aquarela', lines: 'só contorno', neon: 'neon', cutout: 'recorte', clay: 'massinha', glass: 'vitral', embroidery: 'bordado', stitch: 'ponto-cruz', mosaic: 'mosaico', knit: 'tricô' };
+  const NAMES = { none: 'nenhum', pixel: 'pixel art', ascii: 'ASCII', toon: 'desenho animado', engraving: 'gravura', woodcut: 'xilogravura', halftone: 'retícula', stipple: 'pontilhismo', comic: 'HQ', manga: 'mangá', riso: 'risografia', stencil: 'estêncil', silhouette: 'silhueta', sketch: 'esboço', marker: 'marcador', pencil: 'lápis', crayon: 'giz de cera', chalk: 'giz', watercolor: 'aquarela', lines: 'só contorno', neon: 'neon', cutout: 'recorte', clay: 'massinha', glass: 'vitral', embroidery: 'bordado', stitch: 'ponto-cruz', mosaic: 'mosaico', knit: 'tricô' };
   const STYLES = ['none'].concat(L.ART_STYLES);
   const OPTS = L.ART_OPTS;
   const COMMON = ['boil', 'seed', 'actor'];

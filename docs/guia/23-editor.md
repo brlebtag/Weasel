@@ -504,7 +504,7 @@ Os efeitos de camada ([capítulo 11](11-efeitos.md#efeitos-de-camada)) se ligam 
 
 **Estilo de arte:**
 
-- Uma miniatura de cada um dos 26 estilos, e **nenhum**, feita com o seu desenho (na pose do player; no filme, no quadro do player). Num desenho grande, a miniatura é um pedaço do meio, para o estilo aparecer.
+- Uma miniatura de cada um dos 27 estilos, e **nenhum**, feita com o seu desenho (na pose do player; no filme, no quadro do player). Num desenho grande, a miniatura é um pedaço do meio, para o estilo aparecer.
 - Um clique escreve a linha `art` (sem ela, a linha nasce logo depois do `finish`) e liga **Exibir › Estilo de arte**. A miniatura **nenhum** tira a linha. Trocar de estilo mantém as opções que valem no novo, e o `boil=`, o `seed=` e o `actor=`.
 - As opções do estilo ficam embaixo das miniaturas: um campo para cada número (vazio, ele mostra o padrão apagado; apagar o que tem nele tira a opção da linha), uma lista para o `palette=` e o `dither=` e uma caixinha para cada palavra (`outline`, `color`, `old`, `bw`…).
 - **No filme:** quando o plano do player tem um `art` próprio, o painel muda esse `art` (o título diz "do plano …", e **nenhum** vira `art none`). Senão, muda o do filme todo ("do filme todo"). O `art` de uma cena ou de um ator só muda no código.

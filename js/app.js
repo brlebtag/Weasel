@@ -2151,6 +2151,7 @@
         { label: 'pixel', detail: 'pixel art nítido' }, { label: 'ascii', detail: 'letras (sai também em .txt)' },
         { label: 'toon', detail: 'cel shading: sombra dura e luz em degraus' }, { label: 'engraving', detail: 'gravura: hachura pelo tom' },
         { label: 'woodcut', detail: 'xilogravura: sulcos brancos no preto' }, { label: 'halftone', detail: 'retícula de pontos (color: quatro cores)' },
+        { label: 'stipple', detail: 'pontilhismo: a sombra feita de pontinhos' },
         { label: 'comic', detail: 'HQ (old: gibi antigo; old bw: tira de jornal)' }, { label: 'manga', detail: 'mangá: preto chapado e retícula' },
         { label: 'riso', detail: 'risografia: 2 ou 3 tintas em grão' }, { label: 'stencil', detail: 'estêncil: poucos tons e spray' },
         { label: 'silhouette', detail: 'silhueta de uma cor só' }, { label: 'sketch', detail: 'esboço: lápis tremido e cor fora do lugar' },

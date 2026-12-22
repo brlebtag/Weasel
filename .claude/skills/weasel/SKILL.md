@@ -105,7 +105,7 @@ line meio c=ouro w=1 : 100,28 140,28                 # linha reta
 | degradê | `gradient luz linear 0,0 0,1 box : ouro #7a5a20` e `c=luz` |
 | pixel art | `art pixel size=4` (com `palette=pico8\|nes\|gameboy\|mono`, `dither=bayer` ou `full`, `outline`) |
 | cel shading | `art toon steps=3 shadow=0.3` |
-| outros estilos | `art engraving`, `woodcut`, `halftone`, `comic`, `sketch`… (capítulo 13) |
+| outros estilos | `art engraving`, `woodcut`, `halftone`, `stipple`, `comic`, `sketch`… (capítulo 13) |
 | o mesmo tema em vários arquivos | `include "tema.weasel"` (o caminho é a partir do arquivo que inclui) |
 | volume numa peça que gira um pouco (o nariz que sai do rosto, a aba do chapéu, a quina de uma caixa), sem desenhar outra vista | `x,y^z` nos pontos: a profundidade de cada um (`150,150^45`, `60,100!^-40`, antes do `@osso`); quando o osso ou a forma gira (`yaw`, `pitch`), o ponto mais perto anda mais. Nas três vistas, vale com `osso.yaw=` na animação base: o focinho acompanha a cabeça antes do `turns` trocar (a profundidade é para a câmera de cada vista). Para o que é redondo, `round=` no osso |
 | a mira que sobe e desce com o mouse, o corpo que se inclina na curva | duas poses (`anim mira_baixo` e `anim mira_cima`, uma `key 0` cada) e `anim mira blend=mira_baixo,mira_cima frames=9`; no Godot, `misturar("mira", valor)` com o valor de 0 a 1 |
@@ -234,7 +234,7 @@ Quando o pedido é "me dá opções", "brainstorm" ou o estilo ainda não está 
 | `def`, `use`, `mirror=`, `include`, `variant` | `docs/guia/06-componentes.md` |
 | `glow=`, `shadow=` e os outros efeitos | `docs/guia/11-efeitos.md` |
 | `finish` (bloom, vinheta, granulado, posterizar) | `docs/guia/12-acabamento.md` |
-| `art pixel`, `art toon` e os 26 estilos | `docs/guia/13-estilos.md` |
+| `art pixel`, `art toon` e os 27 estilos | `docs/guia/13-estilos.md` |
 | personagem de jogo, Godot, três vistas | `docs/guia/15-jogo-personagem.md`, `16-jogo-avancado.md` e `17-jogo-tres-vistas.md` |
 | a interface do Godot (`godot ui=`, `slice=`, o tema) | `docs/guia/16-jogo-avancado.md`, seção "A interface do jogo" |
 | a linha de comando | `docs/guia/22-linha-de-comando.md` |
