@@ -793,7 +793,7 @@ A folha sai em PNG, mais um JSON no formato do TexturePacker e do Phaser: a posi
 | Opção da linha de comando | O que faz | Se não escrever |
 |---|---|---|
 | `-f sheet` (ou `-o x.json`, `-o x.zip`) | a folha e o JSON; com `.zip`, os dois num arquivo só | — |
-| `-a idle_right` ou `-a all` | as animações da folha | todas |
+| `-a idle_right`, `-a "idle walk"` ou `-a all` | as animações da folha; `walk` vale por todas as direções | todas |
 | `--trim [folga]` | recorta o espaço vazio em volta, igual em todos os quadros, deixando uma folga (de 0 a 1000 pixels) | sem recorte; com `--trim`, folga de 8 |
 | `-t` | fundo transparente | o `bg=` do `canvas` |
 | `-s 0.5` | escala | 1 |

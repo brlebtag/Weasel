@@ -1365,6 +1365,27 @@ async function optionsCase() {
   await check('_opcoes', 'opcoes.txt', 'text', lines.join('\n') + '\n');
 }
 
+// -a "parado andar" na folha e no Godot (1.159.0): as animações que saem em cada arquivo, as transições que vão junto só
+// com as duas pontas, o nome do arquivo sem -o e as mensagens de erro.
+async function pickCase() {
+  console.log(paint('1', '_escolha'));
+  const env = Object.assign({}, process.env, { NO_COLOR: '1' }), dir = path.join(OUT, '_escolha'), lines = [];
+  fs.rmSync(dir, { recursive: true, force: true });
+  fs.mkdirSync(dir, { recursive: true });
+  const trans = path.join(CASES, 'transicao_pecas.weasel'), furao = path.join(EX, 'furao.weasel');
+  const names = (f) => [...fs.readFileSync(f, 'utf8').matchAll(/"name": &?"([^"]+)",\n?"speed"|&"([a-z_0-9]+)": SubResource/g)].map((m) => m[1] || m[2]);
+  for (const [file, ...a] of [[trans, '-f', 'godot', '-a', 'walk idle'], [trans, '-f', 'godot', '-a', 'idle_right,walk'], [trans, '-f', 'godot', '-a', 'walk'], [trans, '-f', 'godot', '-a', 'walk idle attack_right after_attack_right'],
+    [furao, '-f', 'godot', '-a', 'walk'], [furao, '-f', 'godot', '-a', 'walk_down all'], [furao, '-f', 'tscn', '-a', 'attack'], [furao, '-f', 'tscn', '--rig', '-a', 'walk'], [furao, '-f', 'sheet', '-a', 'walk*2'], [furao, '-f', 'sheet', '-a', 'nada idle'], [furao, '-f', 'tscn', '-a', 'nada'], [furao, '-f', 'png', '-a', 'walk_down idle_down']]) {
+    for (const f of fs.readdirSync(dir)) fs.rmSync(path.join(dir, f));
+    const r = spawnSync(process.execPath, [CLI, file, ...a, '-s', '0.1', '--quiet'], { encoding: 'utf8', env, cwd: dir });
+    const made = fs.readdirSync(dir).sort();
+    lines.push(`${path.basename(file)} ${a.join(' ')}: saída ${r.status}`, ...r.stderr.split(/\r?\n/).filter((l) => l && !/^Use "weasel/.test(l)).map((l) => '  ' + l));
+    for (const f of made) lines.push(`  ${f}${/\.(tres|tscn)$/.test(f) ? ': ' + names(path.join(dir, f)).join(', ') : ''}`);
+  }
+  for (const f of fs.readdirSync(dir)) fs.rmSync(path.join(dir, f));
+  await check('_escolha', 'escolha.txt', 'text', lines.join('\n') + '\n');
+}
+
 // --at (1.87.0): as formas num ponto ou numa caixa, com o arquivo e a linha (test/casos/ponto/: um include com def,
 // repeat, inkon=, uma camada guia, uma variante e uma animação com osso), e as mensagens de erro.
 async function atCase() {
@@ -2570,6 +2591,7 @@ async function main() {
   if (!only.length || only.some((o) => '_velocidade'.includes(o))) await speedCase();
   if (!only.length || only.some((o) => '_conferencia'.includes(o))) await contactCase();
   if (!only.length || only.some((o) => '_pacote'.includes(o))) await packCase();
+  if (!only.length || only.some((o) => '_escolha'.includes(o))) await pickCase();
   if (!only.length || only.some((o) => '_opcoes'.includes(o))) await optionsCase();
   if (!only.length || only.some((o) => '_interface'.includes(o))) await uiCase();
   if (!only.length || only.some((o) => '_simplificar'.includes(o))) await simplifyCase();

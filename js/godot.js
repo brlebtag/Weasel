@@ -195,11 +195,12 @@
   // (a cena fica como antes).
   const mirrorName = (n) => { const d = dirOf(n), m = d && MIRROR[d]; return m ? n.slice(0, -d.length) + m : n; };
   function transProp(model, anims) {
-    const by = new Map();
+    const by = new Map(), have = new Set(anims.map((p) => p.name));
     for (const p of anims) {
       const b = p.anim.blendOf;
       if (!b) continue;
       const from = p.flip ? mirrorName(b.from.name) : b.from.name, to = p.flip ? mirrorName(b.to.name) : b.to.name;
+      if (!have.has(from) || !have.has(to)) continue; // -a: uma ponta da transição ficou de fora
       if (!by.has(from)) by.set(from, new Map());
       const outs = by.get(from);
       if (!outs.has(to)) outs.set(to, []);

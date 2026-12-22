@@ -1,0 +1,36 @@
+transicao_pecas.weasel -f godot -a walk idle: saída 0
+  transicao_pecas_walk_idle.png
+  transicao_pecas_walk_idle.tres: walk_right, walk_down, idle_right, idle_down, to_idle_0_right, to_idle_4_right, to_idle_0_down, to_idle_4_down
+transicao_pecas.weasel -f godot -a idle_right,walk: saída 0
+  transicao_pecas_idle_right_walk.png
+  transicao_pecas_idle_right_walk.tres: walk_right, walk_down, idle_right, to_idle_0_right, to_idle_4_right
+transicao_pecas.weasel -f godot -a walk: saída 0
+  transicao_pecas_walk.png
+  transicao_pecas_walk.tres: walk_right, walk_down
+transicao_pecas.weasel -f godot -a walk idle attack_right after_attack_right: saída 2
+  weasel: animação "after_attack_right" não existe (tem: walk_right, walk_down, idle_right, idle_down, attack_right, to_idle_0_right, to_idle_4_right, to_idle_0_down, to_idle_4_down, after_attack_5_right)
+furao.weasel -f godot -a walk: saída 0
+  furao_walk.png
+  furao_walk.tres: walk_down, walk_up, walk_right
+furao.weasel -f godot -a walk_down all: saída 0
+  furao_todas.png
+  furao_todas.tres: idle_down, idle_up, idle_right, walk_down, walk_up, walk_right, attack_down, attack_up, attack_right
+furao.weasel -f tscn -a attack: saída 0
+  furao.png
+  furao.tres: attack_down, attack_up, attack_right
+  furao.tscn: attack_down, attack_up, attack_right, attack_left
+  furao_normal.png
+  weasel_anim.gd
+furao.weasel -f tscn --rig -a walk: saída 0
+  furao.png
+  furao.tscn: walk_down, walk_up, walk_right, walk_left
+  furao_normal.png
+  weasel_anim.gd
+furao.weasel -f sheet -a walk*2: saída 2
+  weasel: -a "walk*2": repetir (walk*2) vale para gif, webp e vídeo; na folha e no Godot, cada animação entra uma vez
+furao.weasel -f sheet -a nada idle: saída 2
+  weasel: animação "nada" não existe (tem: idle_down, idle_up, idle_right, walk_down, walk_up, walk_right, attack_down, attack_up, attack_right)
+furao.weasel -f tscn -a nada: saída 2
+  weasel: animação "nada" não existe (tem: idle_down, idle_up, idle_right, walk_down, walk_up, walk_right, attack_down, attack_up, attack_right)
+furao.weasel -f png -a walk_down idle_down: saída 2
+  weasel: várias animações (-a "idle walk") valem para gif, webp, vídeo, a folha (-f sheet) e o Godot

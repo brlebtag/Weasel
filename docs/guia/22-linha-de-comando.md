@@ -583,7 +583,7 @@ Uma linha por animação.
 | Opção | O que faz | Valores | Padrão |
 |---|---|---|---|
 | `-f sheet` | a sprite sheet: um PNG e um JSON (no formato do TexturePacker e do Phaser) | — | também sai com `-o` terminado em `.zip` (os dois num zip) ou `.json` |
-| `-a`, `--anim` | quais animações entram | `all` (todas) ou o nome de uma | todas |
+| `-a`, `--anim` | quais animações entram | `all` (todas), o nome de uma ou vários entre aspas: `-a "idle walk"`. O nome sem a direção vale por todas: `walk` leva `walk_down`, `walk_right`… | todas |
 | `--layout` | como os quadros se arrumam | `grid` (uma grade) ou `rows` (uma linha por animação) | `grid` |
 | `--cols` | quantas colunas a grade tem | de 0 a 1000; 0 = automático, uma grade quase quadrada | 0 |
 | `--padding` | o espaço entre os quadros e em volta deles | de 0 a 1000 pixels | 2 |
@@ -635,12 +635,14 @@ Numa peça de interface (`godot ui=`), o `-f godot` (ou `-o botao.tres`) faz uma
 | `-f godot` (ou `-o arquivo.tres`) | só a folha e o SpriteFrames (`.tres`); num arquivo com `tileset`, o TileSet; com `godot ui=`, os estilos da interface | — | — |
 | `--normal` | o normal map também no `-f godot` (e na sprite sheet) | — | desligada; na cena, ligada |
 | `--no-normal` | a cena sem o normal map | — | a cena vem com o normal map |
+| `-a`, `--anim` | quais animações entram | `all`, um nome ou vários entre aspas, como na [sprite sheet](#sprite-sheet) | todas |
 | `--no-mirror` | a cena sem o lado espelhado | — | a cena cria o lado que falta: de `walk_right`, o `walk_left` |
 | `--rig` | a cena com esqueleto de verdade (ossos e peças, no lugar dos quadros); experimental | — | desligada, a não ser com `godot rig=bones` no arquivo |
 | `--no-rig` | a cena por quadros, mesmo com `godot rig=bones` no arquivo | — | — |
 | `-s`, `--scale` | a escala | de 0.05 a 16 | 1 |
 
-- A cena (`.tscn`) leva **sempre todas** as animações, com fundo transparente e recortadas: o `-a`, o `-t` e o `--trim` não mudam isso. O `--trim=20` só muda a margem (padrão 8).
+- Com `-a "idle walk"`, a cena e o SpriteFrames levam só essas animações, e uma [transição](09-animacao.md) vai junto quando as duas pontas dela estão na lista. Sem `-a`, vão todas. A ordem é sempre a do arquivo.
+- A cena (`.tscn`) sai **sempre** com fundo transparente e recortada: o `-t` e o `--trim` não mudam isso. O `--trim=20` só muda a margem (padrão 8).
 - `--layout`, `--cols` e `--padding` arrumam a folha da cena e a do `-f godot`, como na [sprite sheet](#sprite-sheet).
 - Num `tileset`, a escala precisa deixar os blocos com um tamanho inteiro. Senão, a resposta é, por exemplo, `com escala 0.3 o bloco de 32×32 não fica com tamanho inteiro`. Com `-o blocos.tscn`, sai o mesmo TileSet, já com o normal map.
 - O passo a passo do Godot, com o script do jogo, está no [capítulo 15](15-jogo-personagem.md#do-weasel-para-o-godot); o esqueleto de verdade, em [`rig=bones`](16-jogo-avancado.md#esqueleto-de-verdade-rigbones-experimental).

@@ -554,7 +554,7 @@ Os dois têm também `traco` (a grossura do contorno) e `passo` (1 é o normal; 
 **Cuidado:**
 - **Perna, tronco e cabeça grandes** podem passar do alto do papel. Ponha um `canvas` maior depois do `include`.
 - **`sentar` com uma saia comprida** não fica bom: ela vira uma tábua. Use a calça, ou outra pose.
-- **A folha inteira demora:** a pessoa tem 320 quadros nas cinco direções, perto de meio minuto num computador de oito núcleos. Se o jogo não usa uma animação, apague a `anim` dela na sua cópia do molde.
+- **A folha inteira demora:** a pessoa tem 320 quadros nas cinco direções, perto de meio minuto num computador de oito núcleos. Leve só o que o jogo usa: `-a "parado andar"`, na folha e no Godot.
 - **O molde é uma cópia sua:** pode abrir e mudar. Se uma versão nova do Weasel melhorar o molde, a sua cópia continua como está.
 
 ## Chão em perspectiva: `floor`

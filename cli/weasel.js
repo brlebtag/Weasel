@@ -36,8 +36,10 @@ Saída:
   -f, --format <tipo>     png | jpg | gif | webp | svg | sheet | godot | tscn | build (a pintura;
                           GIF, ou o formato do -o: -f build -o pintura.mp4) | txt (art ascii)
                           | mp4 | mov | webm | mkv
-  -a, --anim <nome>       animação usada (gif, webp, vídeo, sheet, godot, png/jpg/svg). Em sheet,
-                          "all" = todas. No gif, no webp e no vídeo, uma sequência de animações:
+  -a, --anim <nome>       animação usada (gif, webp, vídeo, sheet, godot, png/jpg/svg). Na folha
+                          (sheet) e no Godot, uma, várias (-a "idle walk") ou "all" = todas (o
+                          padrão); o nome sem a direção vale por todas (walk: walk_down, walk_right…).
+                          No gif, no webp e no vídeo, uma sequência de animações:
                           -a "idle walk*3 jump" (na ordem; *3 repete 3 vezes)
       --frame <n>         quadro do png/jpg/svg (o mesmo número usado em key; começa em 0)
       --frames            png/jpg/svg: salva todos os quadros, um arquivo por quadro
@@ -694,6 +696,28 @@ function save(file, buf, what, quiet) {
 const kb = (n) => (n > 1024 * 1024 ? (n / 1024 / 1024).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB');
 const withSuffix = (file, suffix) => file.replace(/(\.[^./\\]+)?$/, (ext) => suffix + (ext || ''));
 
+// As animações da folha e do Godot (1.159.0): -a "parado andar" leva só essas, na ordem do arquivo. Um nome sem a
+// direção vale por todas (andar: andar_down, andar_right…); um nome exato ganha. Com as duas pontas de uma transição na
+// lista, as peças dela vão junto. Sem -a, ou com all, todas; sem animações, a pose (null).
+function pickAnims(m, text) {
+  const all = m.anims.length ? m.anims.map((a) => a.name) : [null], toks = String(text || '').split(/[\s,]+/).filter(Boolean);
+  if (!toks.length || toks.includes('all')) return all;
+  const got = new Set();
+  for (const t of toks) {
+    if (t.includes('*')) usage(`-a "${text}": repetir (${t}) vale para gif, webp e vídeo; na folha e no Godot, cada animação entra uma vez`);
+    if (m.animMap.has(t)) { got.add(t); continue; }
+    const side = m.anims.filter((a) => a.name.startsWith(t + '_') && W.views.dirOf(a.name) === a.name.slice(t.length + 1));
+    if (!side.length) pickAnim(m, t, true);
+    for (const a of side) got.add(a.name);
+  }
+  return m.anims.filter((a) => got.has(a.name) || (a.blendOf && a.blendOf.from !== a.blendOf.to && got.has(a.blendOf.from.name) && got.has(a.blendOf.to.name))).map((a) => a.name);
+}
+// o pedaço do nome do arquivo: todas, andar_down, parado_andar; com mais de três nomes, escolhidas
+function animsTag(m, text, names) {
+  const toks = [...new Set(String(text || '').split(/[\s,]+/).filter(Boolean))];
+  if (!toks.length || toks.includes('all')) return m.anims.length > 1 ? 'todas' : names[0] || 'pose';
+  return toks.length > 3 ? 'escolhidas' : toks.join('_');
+}
 function pickAnim(m, name, required) {
   if (!name) {
     if (!required) return null;
@@ -848,10 +872,16 @@ function sizesSheet(o, model, source) {
 // Exporta um modelo (uma variante). sfx vai no fim do nome dos arquivos.
 // Os sólidos (layer … solid) pesam: com muitos quadros, eles são pintados antes, em várias threads (-j), e a exportação
 // os encontra prontos. O resultado é o mesmo, byte a byte. Num estilo de arte, a pintura é outra (sem adiantar).
-async function warmSolids(model, o, source, variant) {
+async function warmSolids(model, o, source, variant, format) {
   W.solid.SEED.clear();
   if (model.film || model.art || o.frame || !model.layers.some((L) => L.solid && L.items.length)) return;
-  const anims = o.anim && model.animMap.has(o.anim) ? [model.animMap.get(o.anim)] : model.anims, list = [];
+  // só as animações que vão sair: numa sequência (-a "idle walk*3"), as dela; no gif e no vídeo sem -a, a primeira. Um
+  // nome errado é avisado depois, na exportação
+  let anims = model.anims;
+  if (['sheet', 'godot', 'tscn'].includes(format)) { const n = new Set(pickAnims(model, o.anim)); anims = anims.filter((a) => n.has(a.name)); }
+  else if (o.anim && o.anim !== 'all') { const n = new Set(o.anim.split(/[\s,]+/).map((t) => t.replace(/\*.*/, ''))); anims = anims.filter((a) => n.has(a.name)); }
+  else if (!o.contact) anims = anims.slice(0, 1);
+  const list = [];
   for (const a of anims) for (let f = 0; f < a.frames; f++) list.push([a.name, f]);
   const n = o.jobs || Math.max(1, Math.min(8, (os.availableParallelism ? os.availableParallelism() : os.cpus().length) - 1)), size = model.canvas.w * model.canvas.h * o.scale * o.scale;
   // poucos quadros pequenos: abrir as threads demora mais que pintar. Muitos e enormes não cabem na memória
@@ -936,7 +966,8 @@ async function exportModel(model, o, format, base, sfx) {
   }
 
   const animated = format === 'gif' || format === 'webp' || format === 'build' || V.VIDEO.includes(format);
-  if (!animated && X.isSeq(o.anim)) usage('uma sequência de animações (-a "idle walk*3") vale para gif, webp e vídeo');
+  const many = ['sheet', 'godot', 'tscn'].includes(format);
+  if (!animated && !many && X.isSeq(o.anim)) usage('várias animações (-a "idle walk") valem para gif, webp, vídeo, a folha (-f sheet) e o Godot');
   if (!animated && o.sticker) usage('--sticker vale para webp');
   if (!animated && o.minLength !== null) usage('--min-length vale para o vídeo (mp4, mov, webm, mkv)');
 
@@ -1064,7 +1095,7 @@ async function exportModel(model, o, format, base, sfx) {
     if (rig) {
       let pr;
       try {
-        pr = W.rig.packageFiles(model, { base: b, scale: o.scale, mirror: o.mirror, normal: o.normal !== false });
+        pr = W.rig.packageFiles(model, { base: b, scale: o.scale, mirror: o.mirror, normal: o.normal !== false, names: pickAnims(model, o.anim) });
       } catch (e) { usage(e.message); }
       const say = (f) => {
         if (f.canvas) return /_normal\.png$/.test(f.name) ? `${f.canvas.width}×${f.canvas.height}, normal map` : `${f.canvas.width}×${f.canvas.height}, ${pr.images} imagens de peças`;
@@ -1079,7 +1110,7 @@ async function exportModel(model, o, format, base, sfx) {
     }
     let pkg;
     try {
-      pkg = W.godot.packageFiles(model, { base: b, scale: o.scale, normal, mirror: o.mirror, padding: o.padding, layout: o.layout, cols: o.cols, margin: o.margin });
+      pkg = W.godot.packageFiles(model, { base: b, scale: o.scale, normal, mirror: o.mirror, padding: o.padding, layout: o.layout, cols: o.cols, margin: o.margin, names: pickAnims(model, o.anim) });
     } catch (e) { usage(e.message); }
     const what = (f) => {
       if (f.canvas) return `${f.canvas.width}×${f.canvas.height}${/_normal\.png$/.test(f.name) ? ', normal map' : pkg.sheet ? `, ${pkg.sheet.frames} quadros de ${pkg.sheet.fw}×${pkg.sheet.fh}` : ''}`;
@@ -1094,10 +1125,7 @@ async function exportModel(model, o, format, base, sfx) {
   }
 
   // sprite sheet (PNG + JSON) ou Godot (PNG + .tres)
-  let names;
-  if (!o.anim || o.anim === 'all') names = model.anims.length ? model.anims.map((a) => a.name) : [null];
-  else names = [pickAnim(model, o.anim, true)];
-  const tag = !o.anim || o.anim === 'all' ? (model.anims.length > 1 ? 'todas' : names[0] || 'pose') : o.anim;
+  const names = pickAnims(model, o.anim), tag = animsTag(model, o.anim, names);
   const out = named(o.out || `${base}_${tag}.png`);
   const zip = path.extname(out).toLowerCase() === '.zip';
   const pngFile = out.replace(/\.(zip|json|png|tres)$/i, '') + '.png';
@@ -1309,11 +1337,11 @@ async function run(o) {
       await exportModel(model, Object.assign({}, o, { variantModels: [{ name: 'normal', model }, ...model.variants.map((v) => ({ name: v, model: parse(v) }))] }), format, source.base, '');
       return { code: 0, watched };
     }
-    await warmSolids(model, o, source, null);
+    await warmSolids(model, o, source, null, format);
     await exportModel(model, o, format, source.base, '');
-    for (const v of model.variants) { const mv = parse(v); await warmSolids(mv, o, source, v); await exportModel(mv, o, format, source.base, '_' + v); }
+    for (const v of model.variants) { const mv = parse(v); await warmSolids(mv, o, source, v, format); await exportModel(mv, o, format, source.base, '_' + v); }
   } else {
-    if (!['png', 'jpg', 'svg', 'txt'].includes(format) || o.frames || o.contact) await warmSolids(model, o, source, o.variant);
+    if (!['png', 'jpg', 'svg', 'txt'].includes(format) || o.frames || o.contact) await warmSolids(model, o, source, o.variant, format);
     await exportModel(model, o, format, source.base, '');
   }
   return { code: 0, watched };
@@ -2013,7 +2041,7 @@ async function overlayExport(o, format, source, parse) {
   if (format === 'tscn' && (o.rig === true || (o.rig !== false && base.godot && base.godot.rig === 'bones'))) usage('--overlay vale na cena por quadros; com esqueleto (rig=bones), use --no-rig');
   if (base.tileset) usage('--overlay não vale num tileset');
   if (format === 'png' && o.frames) usage('use --overlay ou --frames, não os dois');
-  const names = !o.anim || o.anim === 'all' ? (base.anims.length ? base.anims.map((a) => a.name) : [null]) : [pickAnim(base, o.anim, true)];
+  const names = pickAnims(base, o.anim);
   // a variante com a palavra sheet (variant apagada sheet …) sai como folha inteira, não como adesivo: no Godot, o
   // variante() troca a folha do Sprite. Numa soma (a+b), basta uma das partes ter a palavra
   const vs = (o.variant && o.variant !== 'all' ? [o.variant] : base.variants).map((v) => ({ name: v, model: parse(v), sheet: v.split('+').some((n) => base.variantSheets.has(n)) }));
@@ -2147,7 +2175,7 @@ async function overlayExport(o, format, source, parse) {
     return;
   }
   // a folha (PNG + JSON) ou o Godot (PNG + .tres): a da base e um adesivo por variante, com o mesmo JSON (a grade)
-  const tag = !o.anim || o.anim === 'all' ? (base.anims.length > 1 ? 'todas' : names[0] || 'pose') : o.anim;
+  const tag = animsTag(base, o.anim, names);
   const pngFile = (o.out || `${source.base}_${tag}.png`).replace(/\.(zip|json|png|tres)$/i, '') + '.png';
   if (/\.zip$/i.test(o.out || '')) usage('--overlay grava os arquivos soltos: use -o x.png');
   const opts = { scale: o.scale, transparent: o.transparent, trim, margin: o.margin, layout: o.layout, cols: o.cols, padding: o.padding, rect, imageName: path.basename(pngFile) };

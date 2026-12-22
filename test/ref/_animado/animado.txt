@@ -16,7 +16,7 @@ mp4: ftyp moov(mvhd trak(tkhd edts(elst) mdia(mdhd hdlr minf(vmhd dinf(dref) stb
   stts 6×1000 · stss 1,5 · ctts 1000,2000,0,1000,1000,1000 · elst começa em 1000 · tamanhos 10,11,12,13,14,15 · os quadros começam no mdat: true
 cli webp: ok (0)
   40×40, 24 quadros
-cli png com sequência: weasel: uma sequência de animações (-a "idle walk*3") vale para gif, webp e vídeo
+cli png com sequência: weasel: várias animações (-a "idle walk") valem para gif, webp, vídeo, a folha (-f sheet) e o Godot
 cli figurinha em gif: weasel: --sticker vale para webp
 cli --min-length em webp: weasel: --min-length vale para o vídeo (mp4, mov, webm, mkv)
 cli -o x.bmp: weasel: extensão desconhecida ".bmp" no -o (use .png, .jpg, .gif, .webp, .svg, .txt, .json, .zip, .tres, .tscn, .mp4, .mov, .webm, .mkv, .wav, .edl ou .fcpxml)
