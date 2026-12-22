@@ -277,6 +277,7 @@
   function breakOne(line, key) {
     const m = st.model, rec = m.byLine.get(line);
     if (!rec || !rec.use) return { why: 'não é um use' };
+    if (rec.stamp) return { why: 'o stamp põe várias cópias de uma vez' };
     const name = rec.use, at = A.defLines(name), A2 = rec.st.attrs;
     if (!at) return { why: `o def ${name} vem de outro arquivo (include)` };
     if (A2.has('bone') || A2.has('cloth')) return { why: 'o use está preso a um osso ou tecido (bone=, cloth=)' };

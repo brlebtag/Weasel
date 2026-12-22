@@ -79,6 +79,7 @@ line meio c=ouro w=1 : 100,28 140,28                 # linha reta
 |---|---|
 | uma peça que se repete (canto, rebite, ornamento) | `def canto cor=ouro` … `end`, e `use canto x,y rot= scale= flip=x\|y\|xy cor=…` |
 | a outra metade, espelhada | `shape asaD mirror=asaE@80` (reflete na linha x=80) |
+| cópias ao longo de uma curva (costura, corrente, folhas, pelos) | `stamp peça gap=16 [alt] [vary=0.2] [turn=12] [taper=0.5] : pontos`; a peça aponta para a direita |
 | fileiras, grades | `repeat i 0..7` … `end`, com `{i*12}` nas contas; `if={conta}` pula as cópias em que a conta dá 0 (`repeat k 0..35 if={abs(k*10-90)>30}`) |
 | cantos de moldura (mordidos ou cortados) | `rect m 0,0 96,48 r=8 corner=notch` (ou `chamfer`) |
 | canto vivo no contorno | `join=miter` (ou `bevel`, cortado); o padrão é redondo |
@@ -217,7 +218,7 @@ Quando o pedido é "me dá opções", "brainstorm" ou o estilo ainda não está 
 - **`pattern`** só preenche formas fechadas (`shape`, `rect`, `ellipse`), e o `c=` e o `bg=` dele só aceitam `#hex` (ou um nome da `palette` que guarda um `#hex`).
 - **`rot=`** só existe na `ellipse`, no `rect` e no `text`. Para girar um `shape`, escreva outros pontos ou ponha a forma num `def` e use `use … rot=`.
 - **`taper=`** precisa dos dois números: `taper=0,0.5`.
-- **Dentro de um `def`** valem as formas, o `use`, o `repeat`, o `group`, o `mirror=` e o `include`: uma `layer`, um `let` ou uma `palette` lá dentro dão erro.
+- **Dentro de um `def`** valem as formas, o `use`, o `stamp`, o `repeat`, o `group`, o `mirror=` e o `include`: uma `layer`, um `let` ou uma `palette` lá dentro dão erro.
 - **`include`** precisa do `.weasel` no nome. Com duas linhas `canvas`, vale a de baixo, sem aviso.
 - **A cópia na `palette`** (`sombra=cabelo`) precisa do original antes, e a `variant` que troca `cabelo` não troca a `sombra`: cite as duas.
 

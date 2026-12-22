@@ -93,6 +93,10 @@ module.exports = [
     ok(/mirror=rect1@50/.test(await run('Weasel.app.editor.value')), 'simetria', 'arrastar o punho não mudou o eixo');
     await run('Weasel.sym.toggle()');
   }],
+  ['os pontos do stamp', async ({ run, ok }) => {
+    await run('(async () => { const A = Weasel.app; A.st.files.set("carimbo.weasel", "canvas 100 100\\ndef a\\nrect r -3,-3 6,6 c=#f00\\nend\\nlayer l\\nstamp a gap=10 : 10,50 90,50\\n"); A.openFile("carimbo.weasel"); await WTeste.wait(4); })()');
+    ok(await run('(() => { const p = Weasel.app.editPlan(5); return !p.why && p.pts.length === 2 && Weasel.app.st.model.byLine.get(5).handles.filter((h) => h.kind === "pt").length === 2; })()'), 'stamp', 'os pontos do stamp não têm alças');
+  }],
   ['contorno por fora no painel', async ({ run, ok }) => {
     await run('(async () => { const A = Weasel.app; A.st.files.set("contorno.weasel", "canvas 100 100\\nlayer a\\nrect r 20,20 40,40 c=#f00\\n"); A.openFile("contorno.weasel"); A.setSel([2], 2); await WTeste.wait(6); const c = document.querySelector("[data-fxon=outline]"); c.checked = true; c.dispatchEvent(new Event("change", { bubbles: true })); await WTeste.wait(6); })()');
     ok(/layer a outline=4,#ffffff/.test(await run('Weasel.app.editor.value')), 'contorno por fora', 'ligar no painel não escreveu a linha');

@@ -24,14 +24,14 @@
   if (!Array.isArray(cfg.fold)) cfg.fold = [];
   // os campos da caixa e do documento: números que valem como estão (sem ↺, sem apagar)
   const TF = ['tx', 'ty', 'tw', 'th', 'rot', 'cw', 'ch'];
-  const DRAWN = new Set(['shape', 'stroke', 'line', 'ellipse', 'rect', 'text', 'use', 'emitter']);
+  const DRAWN = new Set(['shape', 'stroke', 'line', 'ellipse', 'rect', 'text', 'use', 'stamp', 'emitter']);
   const BLENDS = ['normal', 'multiply', 'screen', 'overlay', 'darken', 'lighten', 'color-dodge', 'color-burn', 'hard-light', 'soft-light', 'difference', 'exclusion', 'hue', 'saturation', 'color', 'luminosity'];
   // os efeitos da camada: o valor que entra ao ligar e os campos de cada um (como o código escreve: glow=cor,raio)
   const FX = [
     { k: 'blur', label: 'Desfoque', on: '4', parts: [{ t: 'num', l: 'px' }] },
     { k: 'glow', label: 'Brilho', on: '#ffffff,12', parts: [{ t: 'color' }, { t: 'num', l: 'raio' }] },
     { k: 'shadow', label: 'Sombra', on: '#000000,4,6,8', parts: [{ t: 'color' }, { t: 'num', l: 'dx' }, { t: 'num', l: 'dy' }, { t: 'num', l: 'desf.' }] },
-    { k: 'outline', label: 'Contorno por fora', on: '4,#ffffff', parts: [{ t: 'num', l: 'px' }, { t: 'color' }, { t: 'num', l: 'folga' }] },
+    { k: 'outline', label: 'Contorno', on: '4,#ffffff', parts: [{ t: 'num', l: 'px' }, { t: 'color' }, { t: 'num', l: 'folga' }] },
     { k: 'tint', label: 'Tingir', on: '#ff8a1f,0.5', parts: [{ t: 'color' }, { t: 'num', l: 'quanto' }] },
     { k: 'brightness', label: 'Claridade', on: '1.2', parts: [{ t: 'num', l: '×' }] },
     { k: 'saturate', label: 'Saturação', on: '1.5', parts: [{ t: 'num', l: '×' }] },
@@ -249,7 +249,7 @@
     if (supports(info, 'ink')) ap += row('Contorno px', numIn('ink', 'padrão'), 'ink');
     if (supports(info, 'w')) ap += row('Largura', numIn('w', 'padrão'), 'w');
     if (supports(info, 'r')) ap += row('Cantos', numIn('r', '0'), 'r');
-    if (supports(info, 'taper')) ap += row('Afinar', txtIn('taper', 'início,fim'), 'taper');
+    if (supports(info, 'taper') && !info.cmds.includes('stamp')) ap += row('Afinar', txtIn('taper', 'início,fim'), 'taper');
     if (supports(info, 'cap')) ap += row('Pontas', selIn('cap', ['round', 'butt', 'square']), 'cap');
     if (supports(info, 'dash')) ap += row('Tracejado', txtIn('dash', 'traço,vão'), 'dash');
     if (supports(info, 'opacity')) ap += row('Opacidade', `${numIn('opacity', '1')}<input type="range" class="pp-range" data-range="opacity" min="0" max="1" step="0.05">`, 'opacity');

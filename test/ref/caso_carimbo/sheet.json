@@ -1,0 +1,249 @@
+{
+  "frames": {
+    "balanca_00": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 209,
+        "h": 81
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 209,
+        "h": 81
+      },
+      "sourceSize": {
+        "w": 209,
+        "h": 81
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 125
+    },
+    "balanca_01": {
+      "frame": {
+        "x": 213,
+        "y": 2,
+        "w": 209,
+        "h": 81
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 209,
+        "h": 81
+      },
+      "sourceSize": {
+        "w": 209,
+        "h": 81
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 125
+    },
+    "balanca_02": {
+      "frame": {
+        "x": 424,
+        "y": 2,
+        "w": 209,
+        "h": 81
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 209,
+        "h": 81
+      },
+      "sourceSize": {
+        "w": 209,
+        "h": 81
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 125
+    },
+    "balanca_03": {
+      "frame": {
+        "x": 635,
+        "y": 2,
+        "w": 209,
+        "h": 81
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 209,
+        "h": 81
+      },
+      "sourceSize": {
+        "w": 209,
+        "h": 81
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 125
+    },
+    "balanca_04": {
+      "frame": {
+        "x": 846,
+        "y": 2,
+        "w": 209,
+        "h": 81
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 209,
+        "h": 81
+      },
+      "sourceSize": {
+        "w": 209,
+        "h": 81
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 125
+    },
+    "balanca_05": {
+      "frame": {
+        "x": 1057,
+        "y": 2,
+        "w": 209,
+        "h": 81
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 209,
+        "h": 81
+      },
+      "sourceSize": {
+        "w": 209,
+        "h": 81
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 125
+    },
+    "balanca_06": {
+      "frame": {
+        "x": 1268,
+        "y": 2,
+        "w": 209,
+        "h": 81
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 209,
+        "h": 81
+      },
+      "sourceSize": {
+        "w": 209,
+        "h": 81
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 125
+    },
+    "balanca_07": {
+      "frame": {
+        "x": 1479,
+        "y": 2,
+        "w": 209,
+        "h": 81
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 209,
+        "h": 81
+      },
+      "sourceSize": {
+        "w": 209,
+        "h": 81
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 125
+    }
+  },
+  "animations": {
+    "balanca": [
+      "balanca_00",
+      "balanca_01",
+      "balanca_02",
+      "balanca_03",
+      "balanca_04",
+      "balanca_05",
+      "balanca_06",
+      "balanca_07"
+    ]
+  },
+  "meta": {
+    "app": "Weasel",
+    "version": "1.1",
+    "image": "caso_carimbo.png",
+    "format": "RGBA8888",
+    "size": {
+      "w": 1690,
+      "h": 85
+    },
+    "scale": "0.3",
+    "frameSize": {
+      "w": 209,
+      "h": 81
+    },
+    "padding": 2,
+    "frameTags": [
+      {
+        "name": "balanca",
+        "from": 0,
+        "to": 7,
+        "direction": "forward",
+        "fps": 8,
+        "loop": true
+      }
+    ],
+    "events": [],
+    "sourceRect": {
+      "x": 20,
+      "y": 21,
+      "w": 697,
+      "h": 270
+    }
+  }
+}

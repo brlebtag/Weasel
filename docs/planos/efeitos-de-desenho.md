@@ -162,3 +162,9 @@ O "pode fazer" veio em 22/12/2026, para todas as etapas, com os nomes propostos 
 - **A borda:** a distância conta o quanto cada ponto da beira está coberto, e olha também os vizinhos. Sem isso, a linha saía com degraus e pontinhos.
 - **Sombra macia não ganha linha:** só conta o que tem mais de um terço de opacidade.
 - **O tempo:** no Cavaleiro (800×640), a pose foi de 6 para 35 ms. Sem a palavra nova, nada muda.
+
+### 1.175.0: o pincel de carimbo (etapa 2)
+
+- `stamp componente gap= [alt] [vary=] [turn=] [taper=] : pontos`. Além do plano: `closed` (traço fechado), `seed=` (outro sorteio), `smooth=`, e as opções do `use` (`scale=`, `bone=`, `opacity=`, os parâmetros).
+- Vale dentro de um `def`, sai em SVG e anda com o `--move`. No editor, os pontos são arrastados no desenho.
+- As cópias não acompanham um traço que se mexe: com `bone=`, andam todas juntas.

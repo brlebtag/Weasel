@@ -163,7 +163,7 @@
       sp.words.slice(1).forEach((w, wi) => {
         if (decl.has(w)) { swap(off + w.from, w.text); return; }
         if (w.text[0] === '"') return;
-        if (wi === 0 && cmd === 'use') { if (kindOk(w.text, ['def'])) swap(off + w.from, w.text); return; }
+        if (wi === 0 && (cmd === 'use' || cmd === 'stamp')) { if (kindOk(w.text, ['def'])) swap(off + w.from, w.text); return; }
         const eq = L.topIndex(w.text, '=');
         if (eq < 0) return;
         const key = w.text.slice(0, eq), dot = key.indexOf('.');
@@ -212,7 +212,7 @@
   function renameAt(line, to, key) {
     const v = editor.value, lines = v.split('\n'), sp = L.splitLine(lines[line] || ''), cmd = sp.words[0] && sp.words[0].text;
     const dw = nameWord(sp), from = dw && dw.text;
-    if (!from) return { why: cmd === 'use' ? 'o use não tem nome: renomeie o def dele (no painel Símbolos)' : 'esta linha não cria um nome' };
+    if (!from) return { why: cmd === 'use' || cmd === 'stamp' ? 'esta linha não tem nome: renomeie o def dele (no painel Símbolos)' : 'esta linha não cria um nome' };
     to = String(to || '').trim();
     if (to === from) return { n: 0 };
     if (!L.IDENT.test(to)) return { why: `"${to}" não serve de nome: use letras, números, _ e -, começando por uma letra` };
@@ -232,7 +232,7 @@
       s2.words.slice(1).forEach((w, wi) => {
         if (li === line && w.from === dw.from) { edits.push(off + w.from); return; }
         if (twins || w.text[0] === '"') return;
-        if (wi === 0 && (c2 === 'use' || c2 === 'mouth')) { if (w.text === from && ((c2 === 'use' && kind === 'def') || (c2 === 'mouth' && drawn))) edits.push(off + w.from); return; }
+        if (wi === 0 && (c2 === 'use' || c2 === 'stamp' || c2 === 'mouth')) { if (w.text === from && ((c2 !== 'mouth' && kind === 'def') || (c2 === 'mouth' && drawn))) edits.push(off + w.from); return; }
         const eq = L.topIndex(w.text, '=');
         if (eq < 0) return;
         const k = w.text.slice(0, eq), dot = k.indexOf('.');
@@ -1031,7 +1031,7 @@
       if (a.inherited || isNaN(Number(a.text))) { plan.noSpin = 'o rot= tem {conta}'; return null; }
       return { deg: Number(a.text), from: a.vfrom, to: a.to };
     };
-    if (rec.use) {
+    if (rec.use && !rec.stamp) {
       const h = rec.handles.find((q) => q.kind === 'pos');
       if (!h) return { why: 'o use não tem a posição x,y' };
       if (h.fixed) return { why: 'a posição tem {conta}' };
@@ -1040,11 +1040,11 @@
       plan.ref = { kind: 'pos', x: h.x, y: h.y };
       return plan;
     }
-    const el = rec.el;
+    const el = rec.el || (rec.stamp && {});
     if (!el) return { why: 'não é uma forma' };
     if (el.mirrorOf) return { why: `espelho de ${el.mirrorOf}: segue a forma de lá` };
     if (el.limb) return { why: 'membro com IK: mude o hip= e o foot= no código' };
-    if (s.cmd === 'shape' || s.cmd === 'stroke' || s.cmd === 'line') {
+    if (s.cmd === 'shape' || s.cmd === 'stroke' || s.cmd === 'line' || s.cmd === 'stamp') {
       if (!s.pts.length) return { why: 'sem pontos' };
       if (s.pts.some((p) => p.fixed)) return { why: 'tem ponto com {conta}' };
       plan.pts = s.pts.map((p) => ({ x: p.x, y: p.y, corner: p.corner, tan: p.tan, tin: p.tin || null, from: p.from, xyTo: p.tan ? p.tanFrom - 1 : p.to, to: p.to }));
@@ -1947,7 +1947,7 @@
   const KDESC = {
     canvas: 'tamanho e fundo', finish: 'acabamento', art: 'estilo de arte (pixel, ascii)', unity: 'escala da Unity', palette: 'cores e espessuras', gradient: 'gradiente', let: 'variáveis',
     variant: 'variação de cores', include: 'usar outro arquivo', layer: 'camada', shape: 'forma fechada', stroke: 'traço ou membro', line: 'linha reta',
-    ellipse: 'elipse/círculo', rect: 'retângulo', text: 'texto', def: 'componente', end: 'fim do def, do repeat ou do group', use: 'usar componente', group: 'grupo: junta linhas até o end (só o editor usa)', bone: 'osso',
+    ellipse: 'elipse/círculo', rect: 'retângulo', text: 'texto', def: 'componente', end: 'fim do def, do repeat ou do group', use: 'usar componente', stamp: 'repete um componente ao longo de um traço', group: 'grupo: junta linhas até o end (só o editor usa)', bone: 'osso',
     cloth: 'tecido', ik: 'perna ou braço de ossos com IK', anim: 'animação', key: 'pose num quadro', event: 'evento num quadro',
     light: 'luz (lâmpada, spot, sol)', ambient: 'luz geral da cena', emitter: 'partículas', pattern: 'hachura ou pontos',
     film: 'este arquivo é um filme', shot: 'plano do filme', actor: 'outro arquivo em cena', camera: 'câmera do plano',
@@ -2051,7 +2051,7 @@
       if (cmd === 'light' || cmd === 'ambient' || cmd === 'pattern') { if (key === 'c' || key === 'bg') return names(colors, 'cor'); }
       if (key === 'cast') return names(els.filter((n) => m.named.get(n)[0].type === 'line'), 'linha do chão');
       if (key === 'posterize') return names(['palette', '4', '8'], 'cores');
-      if (cmd === 'use') {
+      if (cmd === 'use' || cmd === 'stamp') {
         const def = m.defs.get(ws[1] && ws[1].text);
         if (def && def.st.attrs.has(key)) return isNaN(Number(def.st.attrs.get(key).text)) ? colorList() : names(widths, 'espessura');
       }
@@ -2124,10 +2124,10 @@
     }
     if (cmd === 'box' && idx === 2) return names(['body', 'hit', 'hurt'], 'tipo');
     if (cmd === 'box' && idx === 3) return names(['rect', 'circle', 'capsule'], 'formato');
-    if (cmd === 'use' && idx === 1) return names([...m.defs.keys()], 'componente');
-    if (cmd === 'use' && idx >= 2) {
+    if ((cmd === 'use' || cmd === 'stamp') && idx === 1) return names([...m.defs.keys()], 'componente');
+    if ((cmd === 'use' || cmd === 'stamp') && idx >= 2) {
       const def = m.defs.get(ws[1] && ws[1].text);
-      return [...names(L.ATTRS.use.map((a) => a + '='), 'atributo'), ...names(L.FLAGS.use, 'opção'), ...(def ? names([...def.st.attrs.keys()].map((k) => k + '='), 'parâmetro') : [])];
+      return [...names(L.ATTRS[cmd].map((a) => a + '='), 'atributo'), ...names(L.FLAGS[cmd], 'opção'), ...(def ? names([...def.st.attrs.keys()].map((k) => k + '='), 'parâmetro') : [])];
     }
     if (cmd === 'include' && idx === 1) return names([...st.files.keys()].filter((f) => f !== st.current), 'arquivo');
     if ((cmd === 'actor' && idx === 2) || (cmd === 'scene' && idx === 1)) return fileList();

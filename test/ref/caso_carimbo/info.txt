@@ -1,0 +1,12 @@
+canvas   720 × 300, fundo #efe7d6
+componentes folha (2×), elo (1×), ponto (2×), pelo (1×), lajota (1×), colar (1×)
+camadas  5
+  cipo            33 item(ns)
+  corrente        46 item(ns)
+  couro           26 item(ns)
+  bicho           26 item(ns)
+  trilha          34 item(ns)
+formas   165
+ossos    cabo
+animações 1
+  balanca        8 quadros, 8 fps

@@ -69,6 +69,7 @@ São 49 comandos, na ordem deste capítulo.
 | [`def`](#def-e-end) | começa um componente: um desenho para usar várias vezes | Componentes e repetição |
 | [`end`](#def-e-end) | fecha o `def`, o `repeat` ou o `group` | Componentes e repetição |
 | [`use`](#use) | põe uma cópia de um componente no desenho | Componentes e repetição |
+| [`stamp`](#stamp) | repete um componente ao longo de um traço | Componentes e repetição |
 | [`repeat`](#repeat) | repete as linhas até o `end`, com um número que muda | Componentes e repetição |
 | [`group`](#group) | junta linhas para o editor escolher e mover juntas | Componentes e repetição |
 | [`bone`](#bone) | um osso: gira em volta do pivô e leva as formas presas a ele | Ossos e animação |
@@ -2191,6 +2192,53 @@ Um nome que não é nada disso dá um aviso com a lista dos parâmetros do `def`
 
 **Para aprender:** [Parâmetros](06-componentes.md#parâmetros-números-e-cores), [Tamanho e giro](06-componentes.md#tamanho-e-giro-scale-e-rot), [Espelhar](06-componentes.md#espelhar-flip) e [Transparência](06-componentes.md#transparência-opacity).
 
+### `stamp`
+
+Repete um componente (`def`) ao longo de um traço, a distâncias iguais e virado na direção dele. O componente é desenhado apontando para a direita.
+
+```
+stamp componente [gap=distância] [opções] [parâmetro=valor …] [alt] [closed] [lock] : x,y x,y …
+```
+
+<!-- conferir -->
+```weasel
+canvas 380 120 bg=#f4efe6
+palette ink=#2b2a33
+def pedra
+  rect p -9,-7 18,14 r=4 c=#a7a9b8 ink=2
+end
+stamp pedra gap=24 turn=14 vary=0.15 : 20,90 130,40 250,80 360,30
+```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=JctBCoMwEAXQfU7xwW0sk0m0sZDDjDpKaRtCTIXevtC-_Vskn3LAR4Jjwrynbgu66WiKPLU1xT0_Usczi_dm1Q1F1yoGqLo0FPST7a9w0bqAmgKW1MlVpjn-IhvNqzmavMo_YpeSOKC9a04u4JT6SXRxA25gshPBebKBwAPZSPAjWU9f&nome=guia-20-referencia-55)
+
+| Opção | O que faz | Valores | Padrão | Anima? |
+|---|---|---|---|---|
+| o componente | qual `def` repetir | o nome de um `def` | obrigatório | não |
+| `gap=` | a distância entre as cópias. O Weasel ajusta um pouco, para a última cair no fim | de 0.5 a 100000, em pixels (até 4000 cópias; acima, avisa) | 20 | não |
+| `alt` | uma cópia de cada lado do traço | — | todas do mesmo lado | não |
+| `closed` | liga o último ponto ao primeiro (precisa de 3 pontos) | — | traço aberto | não |
+| `vary=` | o quanto o tamanho varia, por sorteio fixo | de 0 a 1 (0.2 = até 20%) | 0 | não |
+| `turn=` | o quanto o giro varia, por sorteio fixo | de 0 a 180, em graus | 0 | não |
+| `taper=` | o quanto as cópias diminuem até o fim | de 0 a 1 (1 = até sumir) | 0 | não |
+| `seed=` | troca o sorteio do `vary=` e do `turn=` | um número inteiro | 0 | não |
+| `smooth=` | a suavidade da curva entre os pontos, como no `stroke` | de 0 (retas) a 3 | 1 | não |
+| `scale=` | o tamanho de todas as cópias | um número, ou dois (`largura,altura`) | 1 | não |
+| `rot=` | um giro a mais em cada cópia, em volta do lugar dela | qualquer número, em graus | 0 | não |
+| `bone=` | as cópias seguem o osso, todas juntas | o nome de um osso | nenhum | não |
+| `cloth=` | as cópias balançam com o tecido | o nome de um `cloth` | nenhum | não |
+| `opacity=` | a transparência de cada cópia | de 0 a 1 | 1 | não |
+| `z=` | a profundidade 2.5D | qualquer número, em pixels | 0 | não |
+| um parâmetro `nome=valor` | troca um valor em todas as cópias | como no [`use`](#use) | o valor do `def` | não |
+| `lock` | trava a linha no editor | — | — | não |
+
+**Cuidado:**
+- Os pontos aceitam `!` e `~`, como no `stroke`, mas não `@osso` nem `^` (aviso). As cópias não dobram com um traço que se mexe.
+- Num canto fechado (`!`), duas cópias podem se cruzar. Um `stamp` por lado evita isso.
+- O traço não é desenhado: para vê-lo, repita os pontos num `stroke`.
+
+**Para aprender:** [Ao longo de um traço](06-componentes.md#ao-longo-de-um-traço-stamp).
+
 ### `repeat`
 
 Repete as linhas até o `end`. A cada volta, uma variável muda de valor, e ela vale nas contas `{…}` das linhas de dentro.
@@ -2221,7 +2269,7 @@ repeat n 5..1
 end
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=TZBNboQwDIX3nOJJbFrIoPwQ2hmJwxgwbdQQEGRmgzhMz9KLVUBH6sZ-smX782spPGiBKSXUVaL5qNO-5J6rZCLPMTJc-KpT3WgyJknh8CDPkAJKQAsYgRIMe8PCbkEzeloEWuoI94EwkBvnZOaJKcJBFoVNAPbeTQtjNTJ3mbWbMBJrlbtMb2jrtO-rpqSEQ5ekuA_4m-84xHlEN2K8x3m8geBd-DwiIg97ztXJ8Ly5t2RRmATPLe3o94p3IQH-sZQyb0efGbmJ9V3m3oVdQ8mdqKSr7K6HF3p_IHR_dB0jzj_fCyaaCYR-5hD5hnD6ZAXKwyQNhnpCBdiiUAdSG7FqKfMXewmvmbabWNWbvIRM2Q1aivVUbZ1WbdOfpvwC&nome=guia-20-referencia-55)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=TZBNboQwDIX3nOJJbFrIoPwQ2hmJwxgwbdQQEGRmgzhMz9KLVUBH6sZ-smX782spPGiBKSXUVaL5qNO-5J6rZCLPMTJc-KpT3WgyJknh8CDPkAJKQAsYgRIMe8PCbkEzeloEWuoI94EwkBvnZOaJKcJBFoVNAPbeTQtjNTJ3mbWbMBJrlbtMb2jrtO-rpqSEQ5ekuA_4m-84xHlEN2K8x3m8geBd-DwiIg97ztXJ8Ly5t2RRmATPLe3o94p3IQH-sZQyb0efGbmJ9V3m3oVdQ8mdqKSr7K6HF3p_IHR_dB0jzj_fCyaaCYR-5hD5hnD6ZAXKwyQNhnpCBdiiUAdSG7FqKfMXewmvmbabWNWbvIRM2Q1aivVUbZ1WbdOfpvwC&nome=guia-20-referencia-56)
 
 | Opção | O que faz | Valores | Padrão | Anima? |
 |---|---|---|---|---|
@@ -2269,7 +2317,7 @@ group cabeca
 end
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=ZY5BbsIwEEX3PsWXss1iEkIaqcoODjKxJ5DizkS2QeI8HIWLoZZKSGX79d7T96wXzmiJ0PSE6TBWcyez9G7lKKUIFj2NVTu1vNm4yFdJmEzFm6tgSJaLQWAZFo-WwRr4G19nLZahBglLsfT5AiSX-81QEl84WHaHZOcVnifx7ACJcVmz_IUbonogdAQ_VjP5gen3T-uAp_iMRvMnB7z0n3mPoa8_ttjWPfy46DuxQ9N0_xHR4ETDAw&nome=guia-20-referencia-56)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=ZY5BbsIwEEX3PsWXss1iEkIaqcoODjKxJ5DizkS2QeI8HIWLoZZKSGX79d7T96wXzmiJ0PSE6TBWcyez9G7lKKUIFj2NVTu1vNm4yFdJmEzFm6tgSJaLQWAZFo-WwRr4G19nLZahBglLsfT5AiSX-81QEl84WHaHZOcVnifx7ACJcVmz_IUbonogdAQ_VjP5gen3T-uAp_iMRvMnB7z0n3mPoa8_ttjWPfy46DuxQ9N0_xHR4ETDAw&nome=guia-20-referencia-57)
 
 | Opção | O que faz | Valores | Padrão | Anima? |
 |---|---|---|---|---|
@@ -2317,7 +2365,7 @@ key 12 braco=0,0,-25 antebraco=0,0,-50
 key 24 braco=0,0,0 antebraco=0,0,0
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=fZBRbsIwEET_c4qR8muktUloiuTDbMIGUoIdOQ6IXgj1HFysSkxbVFX93N23M6Np2J15hNkQjCHUe5u3hbSyyQbuJUZB5442N7Xh9RqD9GLzlpqKKcvhwS5KHfh-87h_oO36g8fOI6222HeB8Ta56NH4E6SXrPZO5nvjMXRnH-2GlK4o7R9y842DuGifQb1OZA7GII5Rc8_ufmOM_r1zB95Cl9gHnkaF6cTodgzB2feRMfiAUfaT2_lktSg8XJ5sk9Pr4oTxwlerS6WzIE1EjZKUfiFUpAwhWE1o7NzJUpLBLJwipweGNvOHwQspvUGw1R8P3-7ZGIM_CgZcbIHG5lIVxZoTteTd4iuaoVLpgjJ23QnczMc28ElGawq0w2i1yY5yBaWuLSlS9NNvmhdCmydkZcpf0KpMmCn-U_oE&nome=guia-20-referencia-57)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=fZBRbsIwEET_c4qR8muktUloiuTDbMIGUoIdOQ6IXgj1HFysSkxbVFX93N23M6Np2J15hNkQjCHUe5u3hbSyyQbuJUZB5442N7Xh9RqD9GLzlpqKKcvhwS5KHfh-87h_oO36g8fOI6222HeB8Ta56NH4E6SXrPZO5nvjMXRnH-2GlK4o7R9y842DuGifQb1OZA7GII5Rc8_ufmOM_r1zB95Cl9gHnkaF6cTodgzB2feRMfiAUfaT2_lktSg8XJ5sk9Pr4oTxwlerS6WzIE1EjZKUfiFUpAwhWE1o7NzJUpLBLJwipweGNvOHwQspvUGw1R8P3-7ZGIM_CgZcbIHG5lIVxZoTteTd4iuaoVLpgjJ23QnczMc28ElGawq0w2i1yY5yBaWuLSlS9NNvmhdCmydkZcpf0KpMmCn-U_oE&nome=guia-20-referencia-58)
 
 | Opção | O que faz | Valores | Padrão | Anima? |
 |---|---|---|---|---|
@@ -2378,7 +2426,7 @@ key 12 mastro=0,0,8
 key 24 mastro=0,0,-8
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=ZY9RTsMwEET_fYqp8gOSQWsnTQOSD7NJNjRqY5vYreBEHISLoSQFgfgdvZ0327G_coKtCdYS2hdXDJUMUqvIZ8lZMPqTK2xruSxVG7xg4pTngDheQ3Y1aWtIFQiI7AOGsWPEWVJAlDkH9OH74G67uIeg5TP7zw_G64V9H_DDJMEkb6K6c8jHrfHmqXVFyOLTGLyjx1LN0mVEvmBf65JgSJuG0Lmi6fdctutui2Wx28pVOnJc3L6XceYFlaaqSv6PYvW71f-M1b2DOZDeW5ia9JNdwqbaKfbjhKv4HDDMPElytsIQkzNWneQddPvMkSb90KyZsb_DLbPVX_AL&nome=guia-20-referencia-58)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=ZY9RTsMwEET_fYqp8gOSQWsnTQOSD7NJNjRqY5vYreBEHISLoSQFgfgdvZ0327G_coKtCdYS2hdXDJUMUqvIZ8lZMPqTK2xruSxVG7xg4pTngDheQ3Y1aWtIFQiI7AOGsWPEWVJAlDkH9OH74G67uIeg5TP7zw_G64V9H_DDJMEkb6K6c8jHrfHmqXVFyOLTGLyjx1LN0mVEvmBf65JgSJuG0Lmi6fdctutui2Wx28pVOnJc3L6XceYFlaaqSv6PYvW71f-M1b2DOZDeW5ia9JNdwqbaKfbjhKv4HDDMPElytsIQkzNWneQddPvMkSb90KyZsb_DLbPVX_AL&nome=guia-20-referencia-59)
 
 | Opção | O que faz | Valores | Padrão | Anima? |
 |---|---|---|---|---|
@@ -2428,7 +2476,7 @@ key 12 quadril=0,40
 key 24 quadril=0,0
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=ZZFNbsMgEIX3nOJJ3rIA7LhVJA4zIeME2QFq3N_rdNVz5GIVJo6idgUavjcz7-EovFGGMQqmVTicbDN0PHAvEk28LAwfRtuYg6G2haPJkW1a6pl2YvKB4c4U4WzzTE-0I7zbFnsoabQqTcspDjEwXl7pOPsJyb_FxWqtZH97cfGDkGjmsNj_1PNGUeDpzlVNhcxO6u5GJb4TN_7eyCglGlAdx-VSiZOf6YIcv3w4Uy5yQkS6_mDwjmaECHe-fkfhRySeA6FMyusKsvaQiTHEuNgShtRaCZ4mn3LxNqeIMn6n0Cpp-pLVMBzb7rgma9Zum2-RlzmODKfxbnUHZ9fEK7MuvkcNBZvtTWGKwvxRVIf7DcaWw7ZepkRLhC4fpVroXj7BWR_Gqk8sKPgL6ETuTBhmunC2psOQstVGjPwJtf2sVVKtFW0eSl2tme4R-wU&nome=guia-20-referencia-59)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=ZZFNbsMgEIX3nOJJ3rIA7LhVJA4zIeME2QFq3N_rdNVz5GIVJo6idgUavjcz7-EovFGGMQqmVTicbDN0PHAvEk28LAwfRtuYg6G2haPJkW1a6pl2YvKB4c4U4WzzTE-0I7zbFnsoabQqTcspDjEwXl7pOPsJyb_FxWqtZH97cfGDkGjmsNj_1PNGUeDpzlVNhcxO6u5GJb4TN_7eyCglGlAdx-VSiZOf6YIcv3w4Uy5yQkS6_mDwjmaECHe-fkfhRySeA6FMyusKsvaQiTHEuNgShtRaCZ4mn3LxNqeIMn6n0Cpp-pLVMBzb7rgma9Zum2-RlzmODKfxbnUHZ9fEK7MuvkcNBZvtTWGKwvxRVIf7DcaWw7ZepkRLhC4fpVroXj7BWR_Gqk8sKPgL6ETuTBhmunC2psOQstVGjPwJtf2sVVKtFW0eSl2tme4R-wU&nome=guia-20-referencia-60)
 
 | Opção | O que faz | Valores | Padrão | Anima? |
 |---|---|---|---|---|
@@ -2485,7 +2533,7 @@ key 6 b2=0,-90 ease=in
 key 12 b2=0,0
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=bY5NasMwEIX3PsUDb1pIQZITNwnoMCNn3IjIGsV_pblOVz1HLlb800VCVwMf771vKoojdSiUgn5XcB82r7dcc5klCtz3DB8vNjfOUFFkwUdGdSZBZfM9vdOO8GkNjlAbvdPTzHQzJ5HhNJIfpbd7tdHFboVmhcYslEPwqWM4CaSxRKHLSbClgzod5gcMprZ1-iFvsK6shbou3ZYeCibLcR18Rei4QaKWWrwEkfR6RCeOQf39B4LrQKdWUIIxSugJndx8PNNcAeHCX1AZRd-sc3VLDXdWG9RpOtmcgNNWbRSYOrYy9DMtF_p2WLmPWY40BMLQEEa-gVFPm1FQne_fsnjmxLMGEiv-c5l_XebJNWFt1vQv&nome=guia-20-referencia-60)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=bY5NasMwEIX3PsUDb1pIQZITNwnoMCNn3IjIGsV_pblOVz1HLlb800VCVwMf771vKoojdSiUgn5XcB82r7dcc5klCtz3DB8vNjfOUFFkwUdGdSZBZfM9vdOO8GkNjlAbvdPTzHQzJ5HhNJIfpbd7tdHFboVmhcYslEPwqWM4CaSxRKHLSbClgzod5gcMprZ1-iFvsK6shbou3ZYeCibLcR18Rei4QaKWWrwEkfR6RCeOQf39B4LrQKdWUIIxSugJndx8PNNcAeHCX1AZRd-sc3VLDXdWG9RpOtmcgNNWbRSYOrYy9DMtF_p2WLmPWY40BMLQEEa-gVFPm1FQne_fsnjmxLMGEiv-c5l_XebJNWFt1vQv&nome=guia-20-referencia-61)
 
 | Opção | O que faz | Valores | Padrão | Anima? |
 |---|---|---|---|---|
@@ -2544,7 +2592,7 @@ key 12 b=180,0,0,0.6 bola.c=#ff6b4a
 # do 12 ao 24 não há key: a bola volta sozinha para a key 0 (o loop)
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=RZBRasMwEET_dYoB_7QQgqwYkxh0mFW8jkVkrSo5pu1tQo-Si5XYpGX_dph5w5wpLlRgWo3aaLiLrYaGB25VosDzzPDxaivjDB0OyklkOCS_yGwbvWu14hB8KgwngbC-ULc426qhk-5Pq93gabROUfQTFvIYMk1crGkwpGJroyowFbZymzsU8siPe_K9oCdc-QsajPPIF0LPC10oI25CbdSmO6vXDvt_9CtRVYiCjxv1WVCbDvVRI_lPDgWJMoHQ-8x-ph0WzhOHkcCYOEpWGwTO1ke9W2_f_oGGoXUNqQr9MxgkMA3i40cwPu7Pfh1oW2aRMBOKfPs40ou6NX8TBJH0_gs&nome=guia-20-referencia-61)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=RZBRasMwEET_dYoB_7QQgqwYkxh0mFW8jkVkrSo5pu1tQo-Si5XYpGX_dph5w5wpLlRgWo3aaLiLrYaGB25VosDzzPDxaivjDB0OyklkOCS_yGwbvWu14hB8KgwngbC-ULc426qhk-5Pq93gabROUfQTFvIYMk1crGkwpGJroyowFbZymzsU8siPe_K9oCdc-QsajPPIF0LPC10oI25CbdSmO6vXDvt_9CtRVYiCjxv1WVCbDvVRI_lPDgWJMoHQ-8x-ph0WzhOHkcCYOEpWGwTO1ke9W2_f_oGGoXUNqQr9MxgkMA3i40cwPu7Pfh1oW2aRMBOKfPs40ou6NX8TBJH0_gs&nome=guia-20-referencia-62)
 
 | Opção | O que faz | Valores | Padrão | Anima? |
 |---|---|---|---|---|
@@ -2711,7 +2759,7 @@ event 3 passo
 event 9 passo poeira
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=RczBasMwEATQu75isC8tuLCW2hAX9DErexXUOFrFcg39-2IntKfl7Qwzct64whKht4Rw8W18lygnU3iWdRWkfPWtDZadM0GzoAhK2nT1PVHXExmZ51SqoHLhVfF8w1J3xujb8_TBLhw7FvuCL2I4pxs4T4y48E2q7y1i2Y-5yg8IRfybo44Onnb-qbf_aYusFfdvnhatcBAMUHzpRRHTyKgcJE_6iaZwrdrgRdAUlbRwg6wYXo1sklc4HIWnhofwaP4C&nome=guia-20-referencia-62)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=RczBasMwEATQu75isC8tuLCW2hAX9DErexXUOFrFcg39-2IntKfl7Qwzct64whKht4Rw8W18lygnU3iWdRWkfPWtDZadM0GzoAhK2nT1PVHXExmZ51SqoHLhVfF8w1J3xujb8_TBLhw7FvuCL2I4pxs4T4y48E2q7y1i2Y-5yg8IRfybo44Onnb-qbf_aYusFfdvnhatcBAMUHzpRRHTyKgcJE_6iaZwrdrgRdAUlbRwg6wYXo1sklc4HIWnhofwaP4C&nome=guia-20-referencia-63)
 
 | Opção | O que faz | Valores | Padrão | Anima? |
 |---|---|---|---|---|
@@ -2762,7 +2810,7 @@ ellipse bola1 110,140 28 c=#f4efe6 ink=3
 ellipse bola2 320,140 28 c=#f4efe6 ink=3
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=bZBNboMwFIT3nGIkNq2EqmdDCEnlwzzIM1g12ALn5zzd9Ry5WAVpKlXqfvTNN9PxdOEFlSZoTWh7k6tWU1lmkb2kJHDTh8l1q7ksMx5bJ1NCZ_JdU9dMiOEqs6G3Ksvh759j5BMf4fx5dBNDRlyCTwxO9y9oIkR3E7-8o_fhanCSRaaBETCwD5l3_ZDgeaMgBjclKEVFTWujtW1TPxvV2w4zn9x5MSt2w5WU5RiCDzYkOYJjmBIj8sxo2d0CXtiN5kCvEHA7CzShn_m8PDLdWur59PR4krDEkFBqKtTmcbBC1v54aDyY6MIkRtOvVE3ZLF1CN3AAFWpP68nFbkPseW-bLhPvXVwEbfCstqWqIuhmW1uJlXp7v_wT1A-Vf4Pf&nome=guia-20-referencia-63)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=bZBNboMwFIT3nGIkNq2EqmdDCEnlwzzIM1g12ALn5zzd9Ry5WAVpKlXqfvTNN9PxdOEFlSZoTWh7k6tWU1lmkb2kJHDTh8l1q7ksMx5bJ1NCZ_JdU9dMiOEqs6G3Ksvh759j5BMf4fx5dBNDRlyCTwxO9y9oIkR3E7-8o_fhanCSRaaBETCwD5l3_ZDgeaMgBjclKEVFTWujtW1TPxvV2w4zn9x5MSt2w5WU5RiCDzYkOYJjmBIj8sxo2d0CXtiN5kCvEHA7CzShn_m8PDLdWur59PR4krDEkFBqKtTmcbBC1v54aDyY6MIkRtOvVE3ZLF1CN3AAFWpP68nFbkPseW-bLhPvXVwEbfCstqWqIuhmW1uJlXp7v_wT1A-Vf4Pf&nome=guia-20-referencia-64)
 
 <!-- conferir -->
 ```weasel
@@ -2777,7 +2825,7 @@ layer placa unlit
 rect p 120,40 60,30 c=#ffd34d ink=2
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=NY9dasMwEITfdYoBvzSglrXzRwI-zFpap0tly0hK2vQ0LT1KLlZqu08D3_DtMo7HG2dsiVAfCN2lrU69JxFTISLHAMnl8Q0Z4HRgi8cXvCbRwmf4D0wxa9FbxNNKNxb-jlEuvOCJE8_qxgS9vJb5pteE2j7XcG3V933jCFN8l9TWhodOZSx_zYGOxP8NvexN4LskDDGlaCQEnbJgQL0n2xChIbInmkXX9TuGjm9ts0pTYMe4jkGLqZY8g1c8Pn4ikjjpBOH6CUFmhYsDGC4mSHZJC5skrmBC3ZDdEQ5kt7Qs8NudX979Ag&nome=guia-20-referencia-64)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=NY9dasMwEITfdYoBvzSglrXzRwI-zFpap0tly0hK2vQ0LT1KLlZqu08D3_DtMo7HG2dsiVAfCN2lrU69JxFTISLHAMnl8Q0Z4HRgi8cXvCbRwmf4D0wxa9FbxNNKNxb-jlEuvOCJE8_qxgS9vJb5pteE2j7XcG3V933jCFN8l9TWhodOZSx_zYGOxP8NvexN4LskDDGlaCQEnbJgQL0n2xChIbInmkXX9TuGjm9ts0pTYMe4jkGLqZY8g1c8Pn4ikjjpBOH6CUFmhYsDGC4mSHZJC5skrmBC3ZDdEQ5kt7Qs8NudX979Ag&nome=guia-20-referencia-65)
 
 | Opção | O que faz | Valores | Padrão | Anima? |
 |---|---|---|---|---|
@@ -2831,7 +2879,7 @@ layer letreiro unlit
 text t 110,70 "ABERTO" size=28 align=center c=#ff5050
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=LY1NasMwEEb3OsVHvDVlbOI2LWjRQteB0gtMlJEjGCtBGufH1-oRerGS0Ld-vBc4n7mi7wldT9iNvqEHrkGVCVnyYZ4YmsaDvaH-_oCh84JRCmsLXmblPUMQCwd2PO2SZEPwzYZeKUacjhcpnp4Gp3yTgsrKrkgwnLjIXkAt3f_t_R98E9cS5flfVrEiqRwxZ03mTK4GQ9dR-0JYvX98fn1vV6hpEd9vwJrG7INkk_JIxYEG-gM&nome=guia-20-referencia-65)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=LY1NasMwEEb3OsVHvDVlbOI2LWjRQteB0gtMlJEjGCtBGufH1-oRerGS0Ld-vBc4n7mi7wldT9iNvqEHrkGVCVnyYZ4YmsaDvaH-_oCh84JRCmsLXmblPUMQCwd2PO2SZEPwzYZeKUacjhcpnp4Gp3yTgsrKrkgwnLjIXkAt3f_t_R98E9cS5flfVrEiqRwxZ03mTK4GQ9dR-0JYvX98fn1vV6hpEd9vwJrG7INkk_JIxYEG-gM&nome=guia-20-referencia-66)
 
 | Opção | O que faz | Valores | Padrão | Anima? |
 |---|---|---|---|---|
@@ -2867,7 +2915,7 @@ ellipse cabeca 100,62 30 c=#4a90d9 ink=3
 rect corpo 70,92 60,128 r=20 c=#4a90d9 ink=3
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=ZY_BTcQwFETvqWKkXECyoh9vFDZauQwK-LF_WIvEP7KzCGiEAjhRRxpDWYkTtznMvJnxnN64wBLBdoTxxdVTJ5P0VY2WCGt8l7kgKIIUSVeFQ4tbioGDIDCeU9w-LmBkjp-YomdI2rJAC9b9p1Q1FF7nWDRjkwXU9Ni_0DbnP0wx8LpAsUhUUDOAfVz4oN-hD4yRiyAp_HX_1sfqdpQe8c0dI7PqXRhr6eiaY5DsqOlN25wNGWqGSuY5rkXgeRTPxzfTW5wI3tUdDxQGxPTqTlUWv8FrXhVPZAaLnkxrz8jO_jP_Ag&nome=guia-20-referencia-66)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=ZY_BTcQwFETvqWKkXECyoh9vFDZauQwK-LF_WIvEP7KzCGiEAjhRRxpDWYkTtznMvJnxnN64wBLBdoTxxdVTJ5P0VY2WCGt8l7kgKIIUSVeFQ4tbioGDIDCeU9w-LmBkjp-YomdI2rJAC9b9p1Q1FF7nWDRjkwXU9Ni_0DbnP0wx8LpAsUhUUDOAfVz4oN-hD4yRiyAp_HX_1sfqdpQe8c0dI7PqXRhr6eiaY5DsqOlN25wNGWqGSuY5rkXgeRTPxzfTW5wI3tUdDxQGxPTqTlUWv8FrXhVPZAaLnkxrz8jO_jP_Ag&nome=guia-20-referencia-67)
 
 | Opção | O que faz | Valores | Padrão | Anima? |
 |---|---|---|---|---|
@@ -2915,7 +2963,7 @@ key 3 braco=0,0,20 golpe.show=1
 key 6 golpe.show=0
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=TZExbuMwEEV7neIDbrmLkWzIdgAeZkSObCEyh0vK3vg8qVKk2iPoYgtSKdwRn5_vYYaOw4Mzuo7QEWG42N14kFH6ZtAgGBI7RZweuti2I9MSNUncAqcpKo5kekJPpt0Tkm17OLs78Jn8GVN4t_utLDmyZxTA-VDrXSmemfuh24ooOlt1zQ6aEdev_IZB_ROCSsnrp0IR2af1Uw0kLCWJ6uWGcXKc4AWjJm4G_UCUjGNv2iPhcDIdFWzwAq0qp5jlwfActNbLAdd7WjbZ62TlJS46R3nD_Qa3fid3nxWBETUsBfIzokFe_yEoeOE_dzHwkufpwr4k6xcY7_JESVKVViiu0wI3JTcL2lPdMdrTy0KgYX7aDQkdx4bDdPtRYEx8k2xPGGO2bQcNTppioe3zLBkyv_ZUs_1L1tGm_52v-te29b5_jeg_&nome=guia-20-referencia-67)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=TZExbuMwEEV7neIDbrmLkWzIdgAeZkSObCEyh0vK3vg8qVKk2iPoYgtSKdwRn5_vYYaOw4Mzuo7QEWG42N14kFH6ZtAgGBI7RZweuti2I9MSNUncAqcpKo5kekJPpt0Tkm17OLs78Jn8GVN4t_utLDmyZxTA-VDrXSmemfuh24ooOlt1zQ6aEdev_IZB_ROCSsnrp0IR2af1Uw0kLCWJ6uWGcXKc4AWjJm4G_UCUjGNv2iPhcDIdFWzwAq0qp5jlwfActNbLAdd7WjbZ62TlJS46R3nD_Qa3fid3nxWBETUsBfIzokFe_yEoeOE_dzHwkufpwr4k6xcY7_JESVKVViiu0wI3JTcL2lPdMdrTy0KgYX7aDQkdx4bDdPtRYEx8k2xPGGO2bQcNTppioe3zLBkyv_ZUs_1L1tGm_52v-te29b5_jeg_&nome=guia-20-referencia-68)
 
 | Opção | O que faz | Valores | Padrão | Anima? |
 |---|---|---|---|---|
@@ -2962,7 +3010,7 @@ key 6 braco=0,0,10
 key 12 braco=0,0,-20
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=VY9RasMwEET_dYoB_6qwUoyCCzrMWpaDGqQ1shLoiXqQXCzI_km_FoY3OzOBy5N3WEuwRJhvfljHuEanZikRc-Ug2NJTmjdE2hCpGkNDkLoJrqQdwZE2F0L1xiH4YeSJlgmp3P3lhLlmRrdPY7cY27GJ2c32xNDD_BGmBiwRUpaInRMELVX5BpeFEXFLlfHzKE0QJEN6wdefqE1SaQhcBOZ61Px8ySVl5G5dK-e4e2Oxbv2oe_wFnTM9adJflg7NfWjmlIz9z70B&nome=guia-20-referencia-68)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=VY9RasMwEET_dYoB_6qwUoyCCzrMWpaDGqQ1shLoiXqQXCzI_km_FoY3OzOBy5N3WEuwRJhvfljHuEanZikRc-Ug2NJTmjdE2hCpGkNDkLoJrqQdwZE2F0L1xiH4YeSJlgmp3P3lhLlmRrdPY7cY27GJ2c32xNDD_BGmBiwRUpaInRMELVX5BpeFEXFLlfHzKE0QJEN6wdefqE1SaQhcBOZ61Px8ySVl5G5dK-e4e2Oxbv2oe_wFnTM9adJflg7NfWjmlIz9z70B&nome=guia-20-referencia-69)
 
 | Opção | O que faz | Valores | Padrão | Anima? |
 |---|---|---|---|---|
@@ -2997,7 +3045,7 @@ ellipse brilho 46,44 10,6 c=#fff3b0
 box pega circle 60,60 40
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=PY7NasMwEITvfooBX33YOMKUgA6FXvMQK2ntiEjasPkh7Wv1EfpiJTbkMHOZ-YaJ3B58xW6kVWHxTZt0Pe6VUVUSH6Bof78wzj94ZOM1-jTh8QvxxJUT4_hqDohawVDLi1Q0RZWsSFK4WzTpDUHTt2cTRuMqfqVgqjc_0TARmlrl4sdOSsmXq2wPsIWOEH0_z2nvEnI7e_fy6PtAH0z0ZoLlclK4aXAOOxqmDZv3gbqgT1xkYcRssch7-R8&nome=guia-20-referencia-69)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=PY7NasMwEITvfooBX33YOMKUgA6FXvMQK2ntiEjasPkh7Wv1EfpiJTbkMHOZ-YaJ3B58xW6kVWHxTZt0Pe6VUVUSH6Bof78wzj94ZOM1-jTh8QvxxJUT4_hqDohawVDLi1Q0RZWsSFK4WzTpDUHTt2cTRuMqfqVgqjc_0TARmlrl4sdOSsmXq2wPsIWOEH0_z2nvEnI7e_fy6PtAH0z0ZoLlclK4aXAOOxqmDZv3gbqgT1xkYcRssch7-R8&nome=guia-20-referencia-70)
 
 | Opção | O que faz | Valores | Padrão | Anima? |
 |---|---|---|---|---|
@@ -3041,7 +3089,7 @@ godot ui=button slice=12 pad=14,8 fontc=texto
 rect corpo 2,2 92,36 r=10 corner=notch c=fundo inkc=ouro ink=3
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=PY9RjoMwDET_OcVI_PIBgdLtSj6Mm5g2WohRYlDv06PsxVZU3frLtuaNZjynnQsuI4YW1xslTVKtPIuZQLesVPsLn0-MaUtBqT5xz87B5GFK9dTKGNpq5xw5Ge66S35j0xTcmT_C13yEa5ZSJPyb9uyGbqhqbAuuar9PRWDEZJIn9vINLnijUrDHzAu0QIpx0NJAjqtzWOND5oIg8BwYMwdFOtykWPS8VDcNatgiXTczTShz9EIHyYG6ofnCpMk8vVJXWbzBa14VrnG4uKYfkalrj2eSTEnN3-HpVQMx_Xg6yh8b9X8&nome=guia-20-referencia-70)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=PY9RjoMwDET_OcVI_PIBgdLtSj6Mm5g2WohRYlDv06PsxVZU3frLtuaNZjynnQsuI4YW1xslTVKtPIuZQLesVPsLn0-MaUtBqT5xz87B5GFK9dTKGNpq5xw5Ge66S35j0xTcmT_C13yEa5ZSJPyb9uyGbqhqbAuuar9PRWDEZJIn9vINLnijUrDHzAu0QIpx0NJAjqtzWOND5oIg8BwYMwdFOtykWPS8VDcNatgiXTczTShz9EIHyYG6ofnCpMk8vVJXWbzBa14VrnG4uKYfkalrj2eSTEnN3-HpVQMx_Xg6yh8b9X8&nome=guia-20-referencia-71)
 
 **Para aprender:** [O nó do Godot: `godot`](15-jogo-personagem.md#o-nó-do-godot-godot), [Exportando para o Godot](15-jogo-personagem.md#do-weasel-para-o-godot) e [A interface do jogo](16-jogo-avancado.md#a-interface-do-jogo-botões-e-painéis-que-esticam).
 
@@ -3074,7 +3122,7 @@ key 0 pe=0,0 pe.z=0
 key 4 pe=0,-4 pe.z=12
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=lZBNTsMwEIX3OcWTugEpICdtQ1TJN-gd0DSethaJ7dpJ-TkOLKquOUIuhhwX6A6xsCy_eW_mGzdkjhRQlGI6m5001nC2s8r28Nb2shJ5UYhsBkIzvnfsCbbdExRjscTO0xBWsHDjGYeBcSSNooTTL9wGOPIEwtaz6RmKQ8OoYQg9t1OLVMmOmp8Det32crHMNtYwGuudhdPHX4ZJd3wliipr6ZX994TYRyr7bDJuW-3CZE9G1PkSjZxtxAPNCdo8yRKxo3T8405DK5HXAqXIyyomWJBYiikxT4nJls3iAi0pG_d_gaIAx-OJAsYzCM7b7WCUVqQYN3QYdA6xist70m-3F_CYT9he7_b9Fff63-DrC3lR_Uk-dAQyuqPxNH5YhPFzhUAazX7o6TH-IPjySFzRnARsPXUcZI2tC7LOnvgVAo6lyON1_ybFpC2SdrdIYlF-AQ&nome=guia-20-referencia-71)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=lZBNTsMwEIX3OcWTugEpICdtQ1TJN-gd0DSethaJ7dpJ-TkOLKquOUIuhhwX6A6xsCy_eW_mGzdkjhRQlGI6m5001nC2s8r28Nb2shJ5UYhsBkIzvnfsCbbdExRjscTO0xBWsHDjGYeBcSSNooTTL9wGOPIEwtaz6RmKQ8OoYQg9t1OLVMmOmp8Det32crHMNtYwGuudhdPHX4ZJd3wliipr6ZX994TYRyr7bDJuW-3CZE9G1PkSjZxtxAPNCdo8yRKxo3T8405DK5HXAqXIyyomWJBYiikxT4nJls3iAi0pG_d_gaIAx-OJAsYzCM7b7WCUVqQYN3QYdA6xist70m-3F_CYT9he7_b9Fff63-DrC3lR_Uk-dAQyuqPxNH5YhPFzhUAazX7o6TH-IPjySFzRnARsPXUcZI2tC7LOnvgVAo6lyON1_ybFpC2SdrdIYlF-AQ&nome=guia-20-referencia-72)
 
 | Opção | O que faz | Valores | Padrão | Anima? |
 |---|---|---|---|---|
@@ -3138,7 +3186,7 @@ tile subida 2,0 collision=rampa
 ellipse nuvem 16,48 12,8 c=#ffffff
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=VZBLboQwEET3nKJGbL0Am6BhJM4yakxnsGRs5AYWuUgOMKucg4tFwCifXvSin7qqVJbCSoKmRl2he7QhBs5ydD7aKOgZRm-fRt9gYKNfAgkYGt6FgSSbnWfhGeI-uDUatMwxS2xnzJwSoVAFjFZGw7b5tX8j0534kWj8wdedVrYhQyeduE-0kz_fDVHd6UwGmhiJxol-NXFDXSmjL2hqVRzb6MuRDnageBhJ9K4_bxMl7hnl_6ssnesJu6uN3jtxMbSHU5aDEJaVRwSC3b784vf0JcL2jJh5xK5wg43j0YHC6hIhnj2e-17cSwXhcVd3sj1jxt67SfglXdaquqJ89fF-zDc&nome=guia-20-referencia-72)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=VZBLboQwEET3nKJGbL0Am6BhJM4yakxnsGRs5AYWuUgOMKucg4tFwCifXvSin7qqVJbCSoKmRl2he7QhBs5ydD7aKOgZRm-fRt9gYKNfAgkYGt6FgSSbnWfhGeI-uDUatMwxS2xnzJwSoVAFjFZGw7b5tX8j0534kWj8wdedVrYhQyeduE-0kz_fDVHd6UwGmhiJxol-NXFDXSmjL2hqVRzb6MuRDnageBhJ9K4_bxMl7hnl_6ssnesJu6uN3jtxMbSHU5aDEJaVRwSC3b784vf0JcL2jJh5xK5wg43j0YHC6hIhnj2e-17cSwXhcVd3sj1jxt67SfglXdaquqJ89fF-zDc&nome=guia-20-referencia-73)
 
 | Opção | O que faz | Valores | Padrão | Anima? |
 |---|---|---|---|---|
@@ -3183,7 +3231,7 @@ tile meio_bloco 2,0 collision=metade
 tile enfeite 3,0
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=RZBNbsMgEIX3PsWTsmVh49RKInndY1QDTFokwzgYpz-3iXqEHsEXq7ATZct78803WIpXmtDoA1oN895HiVxlP_DEGZP_4b7VVWKbkTklQq1qtFq1GrbfHdwLteYek5mpRGt-KLE9ku7uceBMjtHtVdOVQtOVxpGoM3e-pdEHNPVeNRpNp3RdGnt7pJaqHawM3jGi4DKTS-QEPmb2SVZd2A-S1W4qxWqHafnDKAnWB1Jl7iwpUBY4Ql5uZqYT3HLDSIkwzgMlOIYh_yXg9TWBwzq-bRglZkajakjkT_ouSoOfvMR-Pf4pWVZHetz8oG6UwF7ezCBWUP7qydjaRbxslcFPy6-cVpYgSmBcyW-2gldxkjcgxzP7zGhV_Q8&nome=guia-20-referencia-73)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=RZBNbsMgEIX3PsWTsmVh49RKInndY1QDTFokwzgYpz-3iXqEHsEXq7ATZct78803WIpXmtDoA1oN895HiVxlP_DEGZP_4b7VVWKbkTklQq1qtFq1GrbfHdwLteYek5mpRGt-KLE9ku7uceBMjtHtVdOVQtOVxpGoM3e-pdEHNPVeNRpNp3RdGnt7pJaqHawM3jGi4DKTS-QEPmb2SVZd2A-S1W4qxWqHafnDKAnWB1Jl7iwpUBY4Ql5uZqYT3HLDSIkwzgMlOIYh_yXg9TWBwzq-bRglZkajakjkT_ouSoOfvMR-Pf4pWVZHetz8oG6UwF7ezCBWUP7qydjaRbxslcFPy6-cVpYgSmBcyW-2gldxkjcgxzP7zGhV_Q8&nome=guia-20-referencia-74)
 
 | Opção | O que faz | Valores | Padrão | Anima? |
 |---|---|---|---|---|
@@ -3223,7 +3271,7 @@ rect cantos 48,0 32,32 c=#5a5a66
 terrain laje 0,0 solid
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=TY0xDsIwEAT7vGKltC6cOInc5DEX5wRG1h3yGQpej4yQoN0ZzSaSJxmixxJxXHZR4aHlwsYNll-8T9tQOTUUujG866JbItI-rrTS9qWJpKl15hFmF-Y_YYQapoCjaFLDSZ-WA-FOteXal6TlIQTvULJcCX5oXCtl-f2alny-AQ&nome=guia-20-referencia-74)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=TY0xDsIwEAT7vGKltC6cOInc5DEX5wRG1h3yGQpej4yQoN0ZzSaSJxmixxJxXHZR4aHlwsYNll-8T9tQOTUUujG866JbItI-rrTS9qWJpKl15hFmF-Y_YYQapoCjaFLDSZ-WA-FOteXal6TlIQTvULJcCX5oXCtl-f2alny-AQ&nome=guia-20-referencia-75)
 
 A arrumação começa na célula dada, no canto de cima à esquerda:
 
@@ -3281,7 +3329,7 @@ expr feliz cabeca=0,0,8 boca.shape=sorriso
 expr bravo cabeca=0,6 cara.c=#ff9a8a
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=fZFNboMwEIX3nOJJbFFkG0ScSN61BxnMEKy6GJkWRb1QD9KLVdhJyaZZeDH2937ksTSttEAJkU53MeXQ8MBt0YWJYaljS5jdGj6MFKKSR1Gw925etsdISJdCoBWwphyGXpOGm95Mjc3BZIc_TfBjeIUW1UlAbwrZyEbaf9kXSPUUXkaaGV2wtAFW1CfVpXz1iOEMrSqp2ty3VpBS77PSN58lxOiW8NRqdH3PE844tpWUOjs0LaRq9rkWRYmBvfs6g9I3_nwT3GS9mwgal0ifCxiUq68uEsI9vuDrHLP6tgEjKlHpxB5SU3NHS3SR1vCY0vNiGS1md2WfQ9KqBrclcXxnP1LOSNo9o03gIS3yRJp-AQ&nome=guia-20-referencia-75)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=fZFNboMwEIX3nOJJbFFkG0ScSN61BxnMEKy6GJkWRb1QD9KLVdhJyaZZeDH2937ksTSttEAJkU53MeXQ8MBt0YWJYaljS5jdGj6MFKKSR1Gw925etsdISJdCoBWwphyGXpOGm95Mjc3BZIc_TfBjeIUW1UlAbwrZyEbaf9kXSPUUXkaaGV2wtAFW1CfVpXz1iOEMrSqp2ty3VpBS77PSN58lxOiW8NRqdH3PE844tpWUOjs0LaRq9rkWRYmBvfs6g9I3_nwT3GS9mwgal0ifCxiUq68uEsI9vuDrHLP6tgEjKlHpxB5SU3NHS3SR1vCY0vNiGS1md2WfQ9KqBrclcXxnP1LOSNo9o03gIS3yRJp-AQ&nome=guia-20-referencia-76)
 
 | Opção | O que faz | Valores | Padrão | Anima? |
 |---|---|---|---|---|
@@ -3327,7 +3375,7 @@ ellipse larga 100,138 22,6 c=#7a2a20 hidden
 mouth boca A=fechada B=larga@0.5 C=aberta@0.5 D=aberta E=bico@0.5 F=bico G=larga@0.3 H=aberta@0.35 X=boca
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=dY9LTsMwFEXnrOJKnUbIzl9Clgq0wBKYvvjTRCQ2ilM2xIgxS8jGUNzigKADS37P534syb6RR8pYOM1BbEyujS6vdN93r15D0kjgjCWcMVQMUmyMUTXV6OyLyCLn-tbtURVJzVAvFM95zuWv9x14-gfYgNA4SVDaa9uSIswfWMZlI8l6dwPycMdpJA_TSRqgvXRWdYo8NPz8CTW_OzgYNw40uZgajEP7rAYvk2wJriillEXGaBlSf2B8xdB2SmkbaWr0OJ3hnAW4vEw3nXTRuEqqy2RP42HtkKbJP66DO07t6U-34rv2nQjSLbsucC9O9cKwOw_Yi6VG2D2EKx6jJsPTqskKPIvF_gs&nome=guia-20-referencia-76)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=dY9LTsMwFEXnrOJKnUbIzl9Clgq0wBKYvvjTRCQ2ilM2xIgxS8jGUNzigKADS37P534syb6RR8pYOM1BbEyujS6vdN93r15D0kjgjCWcMVQMUmyMUTXV6OyLyCLn-tbtURVJzVAvFM95zuWv9x14-gfYgNA4SVDaa9uSIswfWMZlI8l6dwPycMdpJA_TSRqgvXRWdYo8NPz8CTW_OzgYNw40uZgajEP7rAYvk2wJriillEXGaBlSf2B8xdB2SmkbaWr0OJ3hnAW4vEw3nXTRuEqqy2RP42HtkKbJP66DO07t6U-34rv2nQjSLbsucC9O9cKwOw_Yi6VG2D2EKx6jJsPTqskKPIvF_gs&nome=guia-20-referencia-77)
 
 Em cada letra, a boca vira a forma indicada, como um morph (`shape=` da `key`). O `@quanto` diz quanto do caminho até ela: `@0.5` é a metade.
 
@@ -3374,7 +3422,7 @@ shot abertura dur=3s
 sub 0.5s "Era uma vez um cavaleiro." dur=2s
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=Rcy9DoMgFIbhnav4omtjKFjjwtgLOeChkvjTcMAmXn1Tl27P8OaNaVkR3-JMD6lenK95u5ROdmb8Mbg2RtYjqUDbQYKh17CDhn-59u7NYK2iUPaMmfOe0AQ6aOGU9-7DJLw0sEbfrNWQQAs73fWgLa1OCm2TknkvIM-51EyYanZWlFQP3T0EzTMT6ko4-ERd8Z83V2vkCw&nome=guia-20-referencia-77)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=Rcy9DoMgFIbhnav4omtjKFjjwtgLOeChkvjTcMAmXn1Tl27P8OaNaVkR3-JMD6lenK95u5ROdmb8Mbg2RtYjqUDbQYKh17CDhn-59u7NYK2iUPaMmfOe0AQ6aOGU9-7DJLw0sEbfrNWQQAs73fWgLa1OCm2TknkvIM-51EyYanZWlFQP3T0EzTMT6ko4-ERd8Z83V2vkCw&nome=guia-20-referencia-78)
 
 | Opção | O que faz | Valores | Padrão | Anima? |
 |---|---|---|---|---|
@@ -3412,7 +3460,7 @@ shot titulo dur=2s
 scene "filme.weasel"
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=TY0xboQwEEV7TvHFNomEVsZGKCl8mMEegiXjYT1mc5Q90F4sDUXa9_T01pR3rId6O3WBypMU82TgZoPlx9_Gxc7OdRSaVGxcJaEP9KTMqcr9l0k593DWDM4ZaKDM3twnUEm710YldrpJQ0vtzIJ4Vm-1uyHyIUkRBUemIpcfIIrHSa1eXBEZa8o7Xy98jN_WvF-j-TIDuATJW4qiOKgSAi1cPzsNXBj9_67_Aw&nome=guia-20-referencia-78)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=TY0xboQwEEV7TvHFNomEVsZGKCl8mMEegiXjYT1mc5Q90F4sDUXa9_T01pR3rId6O3WBypMU82TgZoPlx9_Gxc7OdRSaVGxcJaEP9KTMqcr9l0k593DWDM4ZaKDM3twnUEm710YldrpJQ0vtzIJ4Vm-1uyHyIUkRBUemIpcfIIrHSa1eXBEZa8o7Xy98jN_WvF-j-TIDuATJW4qiOKgSAi1cPzsNXBj9_67_Aw&nome=guia-20-referencia-79)
 
 | Opção | O que faz | Valores | Padrão | Anima? |
 |---|---|---|---|---|
@@ -3447,7 +3495,7 @@ shot abertura dur=3s in=fade,1s
 camera 320,250 zoom=1.5
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=Hc5BDoMgEEbhPaf4026NQbHuOMwIY0sCjBmwTXr6xu6_l7w95YL9aH5eTKD6poZ1sXCrxfb092mbV-cMhS6KF6sk3AK9KXNSGT9MjfMNbraDcxYtUGZvxwVUU_GtU43mDsGhqVwFjkxVwLUrgXCQ9qSIF-AuA-pZsFNkRMaExs-zRjHtJR20sfZTCfFU7xpS9ZccpmYCFVb6X8wPi69I8dP4-AE&nome=guia-20-referencia-79)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=Hc5BDoMgEEbhPaf4026NQbHuOMwIY0sCjBmwTXr6xu6_l7w95YL9aH5eTKD6poZ1sXCrxfb092mbV-cMhS6KF6sk3AK9KXNSGT9MjfMNbraDcxYtUGZvxwVUU_GtU43mDsGhqVwFjkxVwLUrgXCQ9qSIF-AuA-pZsFNkRMaExs-zRjHtJR20sfZTCfFU7xpS9ZccpmYCFVb6X8wPi69I8dP4-AE&nome=guia-20-referencia-80)
 
 | Opção | O que faz | Valores | Padrão | Anima? |
 |---|---|---|---|---|
@@ -3481,7 +3529,7 @@ actor heroi "cavaleiro.weasel" 320,330 scale=0.4 flip=x anim=dash speed=0.5 hide
 shot corrida dur=2s
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=Nc1BToRAEEbhPaf4M2w0IQQB2fVharoL6Uh3MVUNo9dxYzwHFzPRzPblJd8c14R5M9ePlad8kGEaOwxTh-ubq1-u_TQMVQ3BJrkIOBdliGE7fwxPgj3H8gkVKQ5BQHrb4yHPOChiIyUMfdcMQ1fVOKJSkP9KYLvtrIEaeFHlHASc4M-vxEpYORdqYJxAmPdE5zch0N8bA1XkiygWVom4eDpo5ajS3pmM18sDhXla2XXtiHmNm_sA5ZhcIFtgG3NwXfuKJQZ2luSdK1ukPAyEXV1vvw&nome=guia-20-referencia-80)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=Nc1BToRAEEbhPaf4M2w0IQQB2fVharoL6Uh3MVUNo9dxYzwHFzPRzPblJd8c14R5M9ePlad8kGEaOwxTh-ubq1-u_TQMVQ3BJrkIOBdliGE7fwxPgj3H8gkVKQ5BQHrb4yHPOChiIyUMfdcMQ1fVOKJSkP9KYLvtrIEaeFHlHASc4M-vxEpYORdqYJxAmPdE5zch0N8bA1XkiygWVom4eDpo5ajS3pmM18sDhXla2XXtiHmNm_sA5ZhcIFtgG3NwXfuKJQZ2luSdK1ukPAyEXV1vvw&nome=guia-20-referencia-81)
 
 | Opção | O que faz | Valores | Padrão | Anima? |
 |---|---|---|---|---|
@@ -3535,7 +3583,7 @@ camera follow=heroi offset=0,-80 lag=0.4 zoom=1.5 shake=3
 at 3s heroi.x=600
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=JY9BboMwEEX3PsVXsqXIYIq68WEmZgCrNhN5DIl6nF6hR8jFqiT7p6f35pgy5qv6fjCBtoMU42DhRovL4s_dpR-dMxSqFKxcJOIU6KDEsUh7Y1JOJ3S9bZyz0ECJvW0H0Bazn0hXo6tUBCklToRpL96pOYMQHr-ZC0F52RnylD_-YgNJK22TYM-4yh4EFGImTJy4QZAMqoVUwE-iFs5SkPhgE-jlmyUlufl3q8yzcvW2-fiySLS82n5Esu_aT-hK3-ydoQqn77v27kdr_wE&nome=guia-20-referencia-81)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=JY9BboMwEEX3PsVXsqXIYIq68WEmZgCrNhN5DIl6nF6hR8jFqiT7p6f35pgy5qv6fjCBtoMU42DhRovL4s_dpR-dMxSqFKxcJOIU6KDEsUh7Y1JOJ3S9bZyz0ECJvW0H0Bazn0hXo6tUBCklToRpL96pOYMQHr-ZC0F52RnylD_-YgNJK22TYM-4yh4EFGImTJy4QZAMqoVUwE-iFs5SkPhgE-jlmyUlufl3q8yzcvW2-fiySLS82n5Esu_aT-hK3-ydoQqn77v27kdr_wE&nome=guia-20-referencia-82)
 
 | Opção | O que faz | Valores | Padrão | Anima? |
 |---|---|---|---|---|
@@ -3584,7 +3632,7 @@ at 3s heroi.x=520 camera.zoom=1.3 ease=out
 at 3.5s heroi.anim=stand heroi.flip=x
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=TZBBasMwEEX3PsUn2bRQhCw7WTToMBNJTgSyx4zk1PQ47SL0HL5YsRNod8Mw_PfmdzH16MZsTVs5Gm6UcWw1mqPG-WL39dkcm6YiV1hwDcIRO0c3SiEKq49AOaQdaqPfmkYjO0rBatWChtjbXGjwVb5ygWOR6Al-Etvmag8JYygBjDRdSOAJKQ5XwkZ6x0hCnkFl-UGNfAKlCMd9WO4E2uKC4IVQhB3Bh41Iy335ZvQxl0kIIwu0MsivFRXU-fGAmm1t9HPePD3lK84pDN5qZVa7Lf9Bn-3B6Dd0EmjwjIHRxf60OixffRACjcJz7FeJ7AM08kpr_mgHo-FovVWfzL2tVYO1OMtT2U7VIf_X2Wp7LroURzv_Ag&nome=guia-20-referencia-82)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=TZBBasMwEEX3PsUn2bRQhCw7WTToMBNJTgSyx4zk1PQ47SL0HL5YsRNod8Mw_PfmdzH16MZsTVs5Gm6UcWw1mqPG-WL39dkcm6YiV1hwDcIRO0c3SiEKq49AOaQdaqPfmkYjO0rBatWChtjbXGjwVb5ygWOR6Al-Etvmag8JYygBjDRdSOAJKQ5XwkZ6x0hCnkFl-UGNfAKlCMd9WO4E2uKC4IVQhB3Bh41Iy335ZvQxl0kIIwu0MsivFRXU-fGAmm1t9HPePD3lK84pDN5qZVa7Lf9Bn-3B6Dd0EmjwjIHRxf60OixffRACjcJz7FeJ7AM08kpr_mgHo-FovVWfzL2tVYO1OMtT2U7VIf_X2Wp7LroURzv_Ag&nome=guia-20-referencia-83)
 
 <!-- conferir -->
 ```weasel
@@ -3602,7 +3650,7 @@ at pulo+0.8s camera.shake=10 ease=step
 at +0.3s camera.shake=0
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=XY9BTsMwEEX3OcUXWbayXDtEqJIPM7WnrWkcRx4noB6HHWuO0IuhtAIkljOaef_9YxwSjpM40zWexoUEfadhe43DybW7g-mtbcjXXHDmkiOePC00cCxZvTEJD0-wRm-t1RBPAzutOtAYk5NKY2jknCtklpoR5uKsNInKBdM8ZOzUszQt5gSqkNvXHgR_-0hcCAtF0FTye0w0hozAEhgaskXghU5UtqB6-4SBNFRhBJ7WT3XNOTnzM01Z3CpoOr2e3XPvTdRd8nVOU9NibeKk8rRHRi2ccsExegInaDCGeCIExpwIC1_XtVH2kbwiN1q9_ArImS7sdvqP2rTYwOexEkJeywaGj4n2MKp_UDZa2X8E_Q0&nome=guia-20-referencia-83)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=XY9BTsMwEEX3OcUXWbayXDtEqJIPM7WnrWkcRx4noB6HHWuO0IuhtAIkljOaef_9YxwSjpM40zWexoUEfadhe43DybW7g-mtbcjXXHDmkiOePC00cCxZvTEJD0-wRm-t1RBPAzutOtAYk5NKY2jknCtklpoR5uKsNInKBdM8ZOzUszQt5gSqkNvXHgR_-0hcCAtF0FTye0w0hozAEhgaskXghU5UtqB6-4SBNFRhBJ7WT3XNOTnzM01Z3CpoOr2e3XPvTdRd8nVOU9NibeKk8rRHRi2ccsExegInaDCGeCIExpwIC1_XtVH2kbwiN1q9_ArImS7sdvqP2rTYwOexEkJeywaGj4n2MKp_UDZa2X8E_Q0&nome=guia-20-referencia-84)
 
 <!-- conferir -->
 ```weasel
@@ -3621,7 +3669,7 @@ at 1.5s lampada.power=1.6 placa.opacity=1
 at 3s risco.draw=1
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=XZBLbsMwDET3OsUg2QaGbDmCUUDb3oOR6YSALBmSkjQ9Tq_SixVO0g-64oJvhpyZJMyYluK6XnmKFyqwvYaxGoej27aHzhqjaD4IxwrvtvvBWtJY0pWz081eBTmeKgLNC42EJUmsMJ3eWb3i03QY7A-OTKOcizOdVoFunLEE8oTiM3NUld8qqtRzSN8Wm1eZNyjyzq4fQEGO0XmOlfPdveeJrQoSGVmKT7i6_neBF3RW7wYNM6xDka8p48Q5CTaeLhRYcmquTIXD5n7TGI3iKbDTTQ-KMrtSKY6qnFLFJDPGc3amqC0I4fPjEXtMmCTMDPIcR96BnsloocyewUjPDwtj5MLxRIoqdHmATVrIS72tHa1YM2a6Or0ibbMv3_02jyLbxv6TtStpyl9x-wU&nome=guia-20-referencia-84)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=XZBLbsMwDET3OsUg2QaGbDmCUUDb3oOR6YSALBmSkjQ9Tq_SixVO0g-64oJvhpyZJMyYluK6XnmKFyqwvYaxGoej27aHzhqjaD4IxwrvtvvBWtJY0pWz081eBTmeKgLNC42EJUmsMJ3eWb3i03QY7A-OTKOcizOdVoFunLEE8oTiM3NUld8qqtRzSN8Wm1eZNyjyzq4fQEGO0XmOlfPdveeJrQoSGVmKT7i6_neBF3RW7wYNM6xDka8p48Q5CTaeLhRYcmquTIXD5n7TGI3iKbDTTQ-KMrtSKY6qnFLFJDPGc3amqC0I4fPjEXtMmCTMDPIcR96BnsloocyewUjPDwtj5MLxRIoqdHmATVrIS72tHa1YM2a6Or0ibbMv3_02jyLbxv6TtStpyl9x-wU&nome=guia-20-referencia-85)
 
 | Opção | O que faz | Valores | Padrão | Anima? |
 |---|---|---|---|---|
@@ -3754,7 +3802,7 @@ audio voz "som/coruja_fala.wav" at=0.4s lips=coruja text="Uh-uuh! Boa noite."
 audio grilos "som/grilos.wav" vol=0.3 loop
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=Nc2xUsMwEATQ3l-xOA3MGCMsk04N_0DNXOSLrYysMz7JAb6eyThUu8XO23OIM86Luq6vPKWNFMfewB4NTqM7vJ66o7UV-SwrvKzlQqj3bK9MyrGG7UxjrYGsYQzJdb1petNDPUV2pn3DFAZ2nktzpkiVTpJxaxjK6qxWBwhOwQsG-r9QHguD9tljDAv0J_mnBgxB5u8s2MJKiDxyGgicvgqlLBCozMjiqaIyBMEmv6hV5pdd_ryJ7ZW2GpSdaXtFDIu6---NdvXH9FzK9IB3ISQJmdv6ro1riKI7uPfd2iQ601pEkeUP&nome=guia-20-referencia-85)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=Nc2xUsMwEATQ3l-xOA3MGCMsk04N_0DNXOSLrYysMz7JAb6eyThUu8XO23OIM86Luq6vPKWNFMfewB4NTqM7vJ66o7UV-SwrvKzlQqj3bK9MyrGG7UxjrYGsYQzJdb1petNDPUV2pn3DFAZ2nktzpkiVTpJxaxjK6qxWBwhOwQsG-r9QHguD9tljDAv0J_mnBgxB5u8s2MJKiDxyGgicvgqlLBCozMjiqaIyBMEmv6hV5pdd_ryJ7ZW2GpSdaXtFDIu6---NdvXH9FzK9IB3ISQJmdv6ro1riKI7uPfd2iQ601pEkeUP&nome=guia-20-referencia-86)
 
 | Opção | O que faz | Valores | Padrão | Anima? |
 |---|---|---|---|---|
@@ -3798,7 +3846,7 @@ sub +0.3s "Ninguém…\nSó o vento." dur=2s
 sub 0.5s "Who's there?" lang=en
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=TY4xTsNAEEV7n-LLKSiCVsZO0kRWboCEKGjSjO2xvdLubNjZNS1XoUECiYoj-CacBJGK_um9N1rnMV60rXfQ3Gnb5ShFT7KQ4rCr0BwqdFO7uevqQ9MU1KcQMXMMFmVPCzm2MZgXJmVXoqmr26apoD05biuzA4n1rSaSodA5JPRBFo5KGHJs91po7lCZvaJ8yOzBmtY30Pp1KosNtn94IgwBo_UYCI4nloFAkjjaEI84C54zd5FAcFZmuiq3lWkU5b2VKa8f_uf1_SyP6zcCFpYUTHnt11psQPCsnjCSI7CHlcmtn4qFLC4UCdljtM6zYTEa07_lpzncKNLMkU8lHMnUsvwC&nome=guia-20-referencia-86)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=TY4xTsNAEEV7n-LLKSiCVsZO0kRWboCEKGjSjO2xvdLubNjZNS1XoUECiYoj-CacBJGK_um9N1rnMV60rXfQ3Gnb5ShFT7KQ4rCr0BwqdFO7uevqQ9MU1KcQMXMMFmVPCzm2MZgXJmVXoqmr26apoD05biuzA4n1rSaSodA5JPRBFo5KGHJs91po7lCZvaJ8yOzBmtY30Pp1KosNtn94IgwBo_UYCI4nloFAkjjaEI84C54zd5FAcFZmuiq3lWkU5b2VKa8f_uf1_SyP6zcCFpYUTHnt11psQPCsnjCSI7CHlcmtn4qFLC4UCdljtM6zYTEa07_lpzncKNLMkU8lHMnUsvwC&nome=guia-20-referencia-87)
 
 | Opção | O que faz | Valores | Padrão | Anima? |
 |---|---|---|---|---|
@@ -3836,7 +3884,7 @@ at salto-0.2s camera.zoom=1
 at salto+0.5s camera.zoom=1.4 ease=out
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=Xc_BTsMwEATQu79i1B4By4lDLpU_ZutsacDrjbxOkfh6REE9cBy9w8xc1iK4bJbGyWWqNzLMU0CcA85v6TicxzlGR7lrw5WbrjhkulHhtan_ZDIuB8QxPMcYYJkKp-AnUF0lWae6OLtqx7YXxbK3FM0doRAVrl2x6C91FlQVPkEN1JG1dhIQNmp9bVi4sBNqHzAqXTH40Rz1v3Qf5u-d77tsD3gJfjRkEm7kv1QlDQ97Cv71n_kJP4eS7v0b&nome=guia-20-referencia-87)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=Xc_BTsMwEATQu79i1B4By4lDLpU_ZutsacDrjbxOkfh6REE9cBy9w8xc1iK4bJbGyWWqNzLMU0CcA85v6TicxzlGR7lrw5WbrjhkulHhtan_ZDIuB8QxPMcYYJkKp-AnUF0lWae6OLtqx7YXxbK3FM0doRAVrl2x6C91FlQVPkEN1JG1dhIQNmp9bVi4sBNqHzAqXTH40Rz1v3Qf5u-d77tsD3gJfjRkEm7kv1QlDQ97Cv71n_kJP4eS7v0b&nome=guia-20-referencia-88)
 
 | Opção | O que faz | Valores | Padrão | Anima? |
 |---|---|---|---|---|

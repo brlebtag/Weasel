@@ -341,6 +341,59 @@ O `use` tem mais opções, ensinadas em outros capítulos: `lock` ([capítulo 4]
 - Um componente pode ter outro dentro, até 8 um dentro do outro. Um componente que usa a si mesmo dá erro: `componentes demais um dentro do outro`.
 - As formas de dentro têm o mesmo nome em todas as cópias. Um `cut=` ou um `hide=` com esse nome vale para todas.
 
+## Ao longo de um traço: `stamp`
+
+```
+stamp componente gap=distância [alt] [closed] [vary=…] [turn=…] [taper=…] : ponto ponto …
+```
+
+O `stamp` (carimbo) põe muitas cópias de um componente ao longo de um traço, a distâncias iguais e viradas na direção dele. Serve para uma trepadeira, uma corrente, uma costura, pelos ou um caminho de pedras:
+
+<!-- gerar: img/06_stamp.png -->
+```weasel
+canvas 640 190 bg=#efe7d6
+palette ink=#2b2330 line=2.5
+
+def folha
+shape f c=#5f9a4c ink=line : 0,0! 8,-16 26,-18 34,-10! 24,2 10,4
+end
+def elo
+rect a -12,-6 24,12 r=6 c=none ink=5 inkc=ink
+rect b -12,-6 24,12 r=6 c=none ink=2.4 inkc=#c9ced8
+end
+def ponto
+line p w=3 c=#fff3d6 : -5,0 5,0
+end
+
+layer trepadeira
+stroke caule w=5 c=#4a6b36 : 20,130 80,70 140,130 200,80
+stamp folha gap=24 alt vary=0.2 turn=12 taper=0.45 : 20,130 80,70 140,130 200,80
+
+layer corrente
+stamp elo gap=17 : 240,50 290,130 370,140 430,50
+
+layer couro
+shape bolso c=#9a5a3a ink=line : 480,40! 610,40! 606,110 545,150 484,110
+stamp ponto gap=14 closed : 545,52 600,52! 596,106 545,138 494,106 490,52!
+```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=hZHBjuMgEETv_oqKcsVRAw2xI_ExBLdnovEaC5MZzd-PbEe7e9q9gBpeVRdNivNnXOGZoHvC_S2cZZTr4JslTlKr4DF_hLO5G2sJ02OWYC6uaQYZMebpPTbre1wEI1I4u7GPnHbFRuIGUnRCp1rtYbxqdQfLqtV0gmFloElxI_Ow28mUmyKpIqLVRrV-Y7RBCR4pzHk-srhtTeExfxz0_Z-0ufDBn1OfZOh-d1vyXHOzx1zwFeyWfxxHO3jc0DpFcIp2upnitxTUIksc5FFis9aSPwQpPifBV3CblqO_201rSGlL6EhdCZqPyhCpjpq1xl_LMTe8xSUYRpwqPmP5DnQxqM8yB21Q4yIl0IXdfwxf2VIuReYqrwYy5d1eXzc5k3IE0x9CeyWlmcB2O_5j8Cz59ZX3PK15e1IfXbTx7-_kjhTTCV6_dvJKa4Jjp7QjcMdb_Yqxj_gIwkhTXmXAbWedgSdSzpzgeq80-cPCduCe95r7_f4H&nome=guia-06-componentes-9)
+
+![Uma trepadeira com folhas dos dois lados, uma corrente pendurada e um bolso de couro com uma costura em volta](img/06_stamp.png)
+
+- **Os pontos** depois do `:` são os do `stroke`: curvas por padrão, `!` para um canto. O traço em si não aparece: o caule da trepadeira é um `stroke` com os mesmos pontos.
+- **O componente** é desenhado apontando para a **direita**, com a origem `0,0` no lugar que encosta no traço.
+- `gap=` é a distância entre as cópias. Ela se ajusta um pouco para a última cair bem no fim.
+- `alt` põe uma cópia de cada lado do traço.
+- `vary=0.2` muda o tamanho de cada cópia em até 20%, e `turn=12` muda o giro em até 12 graus. O sorteio é sempre o mesmo; `seed=` troca por outro.
+- `taper=0.45` diminui as cópias até o fim: a última tem 45% a menos.
+
+`scale=`, `rot=`, `bone=`, `cloth=`, `opacity=`, `z=` e os parâmetros do componente funcionam como no `use`. `closed` liga o último ponto ao primeiro.
+
+No editor, os pontos do `stamp` são arrastados no desenho como os de um traço.
+
+**Cuidado:** as cópias ficam onde o código as pôs. Com `bone=`, elas andam todas juntas; não dobram com um traço que se mexe.
+
 ## Espelho de uma forma: `mirror=`
 
 Muita coisa é simétrica: asas, orelhas, olhos, pernas. Desenhe um lado e espelhe o outro com `mirror=`:
@@ -365,7 +418,7 @@ stroke antena w=3 : 196,74 184,44 168,34
 stroke antena2 mirror=antena@200
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=ZY_BToVADEX3fMV9YTuLtlNGMJnEhX5I4Q1KQCBA1M83wMtT47K3N-e0jY0ftkKJIEqoX2PeampTyGYb0rYldGMfc6nFvMfQjSlqlq1vNifYai9oYt62lakdxb2AR3CljpnAnpxXFOKKgKCOpbwcIWsJrmQPfmDPeO-WZVriDn4Sotuqtu5rupmuXq__TF7ASo4DgVmcsFzAgZxQOAuF_EbdPSd4N53wUKtlaRi6eU1opmWeIEQHv3JB0MRu7LN1W6Y-wcYtjYbP6I8zgntQcKlOFRxK5_VvUe7PHeMu_QY&nome=guia-06-componentes-9)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=ZY_BToVADEX3fMV9YTuLtlNGMJnEhX5I4Q1KQCBA1M83wMtT47K3N-e0jY0ftkKJIEqoX2PeampTyGYb0rYldGMfc6nFvMfQjSlqlq1vNifYai9oYt62lakdxb2AR3CljpnAnpxXFOKKgKCOpbwcIWsJrmQPfmDPeO-WZVriDn4Sotuqtu5rupmuXq__TF7ASo4DgVmcsFzAgZxQOAuF_EbdPSd4N53wUKtlaRi6eU1opmWeIEQHv3JB0MRu7LN1W6Y-wcYtjYbP6I8zgntQcKlOFRxK5_VvUe7PHeMu_QY&nome=guia-06-componentes-10)
 
 ![Uma borboleta: as asas da direita são o espelho das da esquerda; a de baixo à direita está vermelha em vez de amarela](img/05_mirror.png)
 
@@ -397,7 +450,7 @@ shape neveR mirror=neve@y180 opacity=0.35
 ellipse solR mirror=sol@y180 opacity=0.35
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=bZBbasMwEEX_vYob_NOCKZL8iBMQdA3dwdgex6ayZCQlNMvpWrqxoiQNoa3-ZnTOhTs92RMFlI1AKQS6g877kduxzlYyHCNjtu86V52isoSZLesqyzz3EYYODqKQrUh6IZVAr_OKtmNXZ2GilbE4G8lOlD5a2nWduMSlGOxRXeQNZC2KRmygmuviJls-cRLHy8P-zknVFrub16oN5FalOWNj5jUwgjNQO1FIKaCaa8RQVkOW5XDwPBr-cHvE4-DAYWUz0eBgKdWbCAPh6_NwJDydtWzFc4GF5oDoyYaVPNvIv-q9YZm9d17_LF7P6SpupX6OZy1eyvqh051Owz_kQ407Gpz5S34D&nome=guia-06-componentes-10)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=bZBbasMwEEX_vYob_NOCKZL8iBMQdA3dwdgex6ayZCQlNMvpWrqxoiQNoa3-ZnTOhTs92RMFlI1AKQS6g877kduxzlYyHCNjtu86V52isoSZLesqyzz3EYYODqKQrUh6IZVAr_OKtmNXZ2GilbE4G8lOlD5a2nWduMSlGOxRXeQNZC2KRmygmuviJls-cRLHy8P-zknVFrub16oN5FalOWNj5jUwgjNQO1FIKaCaa8RQVkOW5XDwPBr-cHvE4-DAYWUz0eBgKdWbCAPh6_NwJDydtWzFc4GF5oDoyYaVPNvIv-q9YZm9d17_LF7P6SpupX6OZy1eyvqh051Owz_kQ407Gpz5S34D&nome=guia-06-componentes-11)
 
 ![Uma montanha com neve no pico e um sol, refletidos de cabeça para baixo num lago azul, mais apagados](img/05_reflexo.png)
 
@@ -460,7 +513,7 @@ use casinha 200,162 cor=#bfe3f5
 use casinha 320,162 cor=#ffd34d
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=VYs7DoMwDED3nMIiK6pMPpQlhzGOXZBQqAi010d0Kuv7MJUPVQiI4BBhfCXLKoNGMxdejizQvIWpPr5CVZbGmE14B55oBWy7Hq-1DQic7JM59mSOKsBU5zIRDFfjbsjhjwGvW7Kjitd48979edXsQz4B&nome=guia-06-componentes-12&junto=TY7NasMwEIRfZWJfpSL_pYlBb-LLWlpjU2clJJUeSt-9ODUlt50dhu_7riI7ym9fTJn3aqxqvD5GUIYLiTMY4TgfMQhL4ayQ-QFhWT8f8JxZ1jBJpJ1LYWzyYet2bqnrsG_CtkekxJ5tvTT-Pg8ovK_kg61dPzTtjBhSIVu_U0-tm2QSzwsc5U1WOhTs336SxK5gSYcEdG-UvhrcjLoaOOtCeqIP5CR5pcgoXAKcPXn_NUbowSg93C4wSjfGXHDmk8FSEnmCbozSXY_WqK6Hs0_TFwyLr35-AQ)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=VYs7DoMwDED3nMIiK6pMPpQlhzGOXZBQqAi010d0Kuv7MJUPVQiI4BBhfCXLKoNGMxdejizQvIWpPr5CVZbGmE14B55oBWy7Hq-1DQic7JM59mSOKsBU5zIRDFfjbsjhjwGvW7Kjitd48979edXsQz4B&nome=guia-06-componentes-13&junto=TY7NasMwEIRfZWJfpSL_pYlBb-LLWlpjU2clJJUeSt-9ODUlt50dhu_7riI7ym9fTJn3aqxqvD5GUIYLiTMY4TgfMQhL4ayQ-QFhWT8f8JxZ1jBJpJ1LYWzyYet2bqnrsG_CtkekxJ5tvTT-Pg8ovK_kg61dPzTtjBhSIVu_U0-tm2QSzwsc5U1WOhTs336SxK5gSYcEdG-UvhrcjLoaOOtCeqIP5CR5pcgoXAKcPXn_NUbowSg93C4wSjfGXHDmk8FSEnmCbozSXY_WqK6Hs0_TFwyLr35-AQ)
 
 ![Três casinhas iguais na grama, com telhado vermelho: uma bege, uma azul-clara e uma amarela](img/05_include_pecas.png)
 
@@ -513,7 +566,7 @@ rect bracoA 140,140 20,60 c=#3a6ea5 ink=line lock
 rect bracoB 240,140 20,60 c=#3a6ea5 ink=line
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=hZAxbsMwDEV3neIDXjXQsuS4g4fmJrRCJ4YF0bCdAr19IQdBinTowIV4j_xk5PzFGzwRGiIM174avYzSmoWT7LtgynNfucFx0yBNWfrGmMTfsmK854siaZzNKnFHvLGCrPNU5tmWEPuq4xMHfiqDZolqrqveF0QeJLIBJKVp2QSrbrvCEdmayozijxQ7piNF2W6Ah6zpppsBXnbpfKLuWvsREGyL2E95_oOc4Wr_jki-mFKPO3RdFPUp2NoTAtnuSNJwKxxeSQ52WDmWrZ4O2D3PfoN_fekwznD_GD8&nome=guia-06-componentes-13)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=hZAxbsMwDEV3neIDXjXQsuS4g4fmJrRCJ4YF0bCdAr19IQdBinTowIV4j_xk5PzFGzwRGiIM174avYzSmoWT7LtgynNfucFx0yBNWfrGmMTfsmK854siaZzNKnFHvLGCrPNU5tmWEPuq4xMHfiqDZolqrqveF0QeJLIBJKVp2QSrbrvCEdmayozijxQ7piNF2W6Ah6zpppsBXnbpfKLuWvsREGyL2E95_oOc4Wr_jki-mFKPO3RdFPUp2NoTAtnuSNJwKxxeSQ52WDmWrZ4O2D3PfoN_fekwznD_GD8&nome=guia-06-componentes-14)
 
 - `group cabeca` … `end` junta o rosto e os olhos. No editor, um clique numa delas escolhe o grupo inteiro, e as três andam juntas.
 - Um grupo pode ter outro dentro: `olhos` está dentro de `cabeca`. O recuo de dois espaços é só para ler melhor.
@@ -552,7 +605,7 @@ rect janela2 238,140 36,36 c=janela ink=fino
 variant noite ceu=#1b2140 grama=#2f5a3a parede=#a99a8a janela=#ffd56b
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=fZHBkoMgEETvfsWkvHKYGcBoqviYASFx10XLmHz_FhqtPe2Nmn7QPU2Q_JYnGETgBsHfXYivapYxrmuEIX-7mj2L1jAOOToLaciT0ycR4svVPkWdLMyyxD66OlHfeQtrHB_ST64OxhJ7mKdlFVdfxQgH-JIcR3F1bJNJHu6L_BQxBNtIVS0xrBAeMgEqZi75lEEIbuN2ebcDIlTECNSiIirMRyjhS-jq-ZA5HnEguON0AHCDrrxhLsCIyuIFNO2Dj1NJvhs0CMaoK8LimmK1KafTRu-bERC3igyCbpQu7D7f4FLiX5iB9f9w9ZZlkLxCnoajdvJcrnyq42RFy_kJ0nXSyllzSr1t_C8&nome=guia-06-componentes-14)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=fZHBkoMgEETvfsWkvHKYGcBoqviYASFx10XLmHz_FhqtPe2Nmn7QPU2Q_JYnGETgBsHfXYivapYxrmuEIX-7mj2L1jAOOToLaciT0ycR4svVPkWdLMyyxD66OlHfeQtrHB_ST64OxhJ7mKdlFVdfxQgH-JIcR3F1bJNJHu6L_BQxBNtIVS0xrBAeMgEqZi75lEEIbuN2ebcDIlTECNSiIirMRyjhS-jq-ZA5HnEguON0AHCDrrxhLsCIyuIFNO2Dj1NJvhs0CMaoK8LimmK1KafTRu-bERC3igyCbpQu7D7f4FLiX5iB9f9w9ZZlkLxCnoajdvJcrnyq42RFy_kJ0nXSyllzSr1t_C8&nome=guia-06-componentes-15)
 
 | Sem variante | Com `--variant noite` |
 |---|---|
@@ -596,7 +649,7 @@ variant mago pele=#ffd9a0 hide=elmo,espada show=chapeu,cajado
 variant sem_elmo hide=elmo
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=VVHLbuMwELv7K1j4qoNeVpQCurXfsRhJ48SNX7DdFPv3Czldp71IB5JDcibReKcVWkooJxEvoU4t-7apZup52xjdeAu1jpqMQd-NHCxm7jnUbRuNi1XV019eEKeR01Rx33fzykgUORGUlOLkYCxSKKp9WplyEKf-Or3De3HSsMIhhW68_ULfoJT-DS-cNnA_THBOGAfnhdZYgkcK9ZnIRf10Wq80M1J5PwvuyMZkDxzXLmce8bqHtS9QRopGvuC0f__78TpTpodzT0M3EpTVopHYo6dQ53PObJ6-O_XySUsmKKOFUhbaC48lmMJPjSebnvxvo0QflKfvVNW6LdONcaeF8BVK_9pTQzqWvNYLq6EaLZR1x84uPNCOGYdzEZyIZdv-MLrT0tG4YaDLdBwzn0kWVw5lseLRF-t1-gqP3YlHskO98vBnv8Eh-gc&nome=guia-06-componentes-15)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=VVHLbuMwELv7K1j4qoNeVpQCurXfsRhJ48SNX7DdFPv3Czldp71IB5JDcibReKcVWkooJxEvoU4t-7apZup52xjdeAu1jpqMQd-NHCxm7jnUbRuNi1XV019eEKeR01Rx33fzykgUORGUlOLkYCxSKKp9WplyEKf-Or3De3HSsMIhhW68_ULfoJT-DS-cNnA_THBOGAfnhdZYgkcK9ZnIRf10Wq80M1J5PwvuyMZkDxzXLmce8bqHtS9QRopGvuC0f__78TpTpodzT0M3EpTVopHYo6dQ53PObJ6-O_XySUsmKKOFUhbaC48lmMJPjSebnvxvo0QflKfvVNW6LdONcaeF8BVK_9pTQzqWvNYLq6EaLZR1x84uPNCOGYdzEZyIZdv-MLrT0tG4YaDLdBwzn0kWVw5lseLRF-t1-gqP3YlHskO98vBnv8Eh-gc&nome=guia-06-componentes-16)
 
 | Sem variante | `--variant mago` | `--variant sem_elmo` |
 |---|---|---|
@@ -675,7 +728,7 @@ repeat k 0..19
 end
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=hVRbbtswEPzXKRbQT2zTBl-S1aIEeobeYE2tXDWyKFBymsTwYYp-FDmHL1aQlpwoDdAPC9ZqZjmcHdJi-4A96IKD0hx2e9O6eqBk77GsqR0gvkJTt4QeOOPAmRQcPkPKd4IrDqlSmm8x6bChYSCo23uTCi0KmUeaUWBdaz0NzqRqp3Wew1D_cI0zaUaqyiQ8kC_JpLLKskxCc3w2aVWVWb4D7HCPJZpUKom6ANwf0aQil1JjkqRwPEDnLy9l7aAkwOHyAgVgW6KnnoF1B0Bwvt7TAVoHBwo4B_b75bdLSqqg8xS41nkziZzoJoOeDtQOZHgC4MkO0KGnkmAtC3Zaj7illGshz5Dl7PRaWoWSNdb5aEgwIjbpCAdA4JvNNgG4VWyoiFgZl_qBLTUIp7UoVnYp5Zmd1oqvMfwFoZnQYM1oD7gObT08mRN-GSWc3_ZCS_3_WjXH59c2d7c-i-Wdx7a8w6Vc2dVoyFLyxRe-yRbXVagtk-sz_JIUEGxdYhmyMFDt8f0kEHahDCXC5df-iHEUV0oCcOxpmosOgZvmoW_zEHOU4Nkb2DZO85qwG0O-Y2zfNs4iI4bwRlBzgpwpKW4wPYepmRL1kZLsHWOmJP9ASf7OElXMpE-w7dX8MU_3IU_qUxhL09RdT0D94GOg4jjvWcb0Nluc2fi-EpyzjAnJF-cJs5KcM74pmFyELKdVVeW2iOtMXZsjxk1_ykEUI0ZYmQTBYwbifXFNRRw2EDjwVDX06D4DwoH6wxQYFk6xxR1d_mA4bAg7rB9dElPc4N6Nt48uOBOKhxMQ4tPgE_mp5y3FfKOyf4RA1dSdeXq7gW9wqL133jRH_PoUxV4burbEfuaoCI6Gsxy_wU8jxz1XVaXCpTg5p4JzTCseHJaiWN0v8_MHX1djRXPOJGfbGT44_Rc&nome=guia-06-componentes-16)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=hVRbbtswEPzXKRbQT2zTBl-S1aIEeobeYE2tXDWyKFBymsTwYYp-FDmHL1aQlpwoDdAPC9ZqZjmcHdJi-4A96IKD0hx2e9O6eqBk77GsqR0gvkJTt4QeOOPAmRQcPkPKd4IrDqlSmm8x6bChYSCo23uTCi0KmUeaUWBdaz0NzqRqp3Wew1D_cI0zaUaqyiQ8kC_JpLLKskxCc3w2aVWVWb4D7HCPJZpUKom6ANwf0aQil1JjkqRwPEDnLy9l7aAkwOHyAgVgW6KnnoF1B0Bwvt7TAVoHBwo4B_b75bdLSqqg8xS41nkziZzoJoOeDtQOZHgC4MkO0KGnkmAtC3Zaj7illGshz5Dl7PRaWoWSNdb5aEgwIjbpCAdA4JvNNgG4VWyoiFgZl_qBLTUIp7UoVnYp5Zmd1oqvMfwFoZnQYM1oD7gObT08mRN-GSWc3_ZCS_3_WjXH59c2d7c-i-Wdx7a8w6Vc2dVoyFLyxRe-yRbXVagtk-sz_JIUEGxdYhmyMFDt8f0kEHahDCXC5df-iHEUV0oCcOxpmosOgZvmoW_zEHOU4Nkb2DZO85qwG0O-Y2zfNs4iI4bwRlBzgpwpKW4wPYepmRL1kZLsHWOmJP9ASf7OElXMpE-w7dX8MU_3IU_qUxhL09RdT0D94GOg4jjvWcb0Nluc2fi-EpyzjAnJF-cJs5KcM74pmFyELKdVVeW2iOtMXZsjxk1_ykEUI0ZYmQTBYwbifXFNRRw2EDjwVDX06D4DwoH6wxQYFk6xxR1d_mA4bAg7rB9dElPc4N6Nt48uOBOKhxMQ4tPgE_mp5y3FfKOyf4RA1dSdeXq7gW9wqL133jRH_PoUxV4burbEfuaoCI6Gsxy_wU8jxz1XVaXCpTg5p4JzTCseHJaiWN0v8_MHX1djRXPOJGfbGT44_Rc&nome=guia-06-componentes-17)
 
 ![Uma cidade à noite na beira de um lago: sete prédios de alturas e cores diferentes, com janelas acesas e apagadas, um céu estrelado e a lua; na água, a cidade e a lua aparecem de cabeça para baixo, mais apagadas, cortadas por ondinhas brancas](img/06_cidade.png)
 

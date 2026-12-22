@@ -1,0 +1,44 @@
+# stamp: um def repetido ao longo de um traço, virado na direção dele
+canvas 720 300 bg=#efe7d6
+palette ink=#2b2330 line=2.5
+def folha verde=#5f9a4c
+  shape f c=verde ink=line : 0,0! 8,-16 26,-18 34,-10! 24,2 10,4
+  stroke n w=1.5 c=#2f5a34 taper=0,1 : 2,-1 26,-9
+end
+def elo
+  rect e -12,-6 24,12 r=6 c=none ink=5 inkc=#2b2330
+  rect g -12,-6 24,12 r=6 c=none ink=2.4 inkc=#c9ced8
+end
+def ponto
+  stroke p w=3 c=#fff3d6 : -5,0 5,0
+end
+def pelo
+  stroke p w=4 c=#6b4630 taper=0,1 : 0,0 4,-12 14,-24
+end
+def lajota
+  rect l -9,-7 18,14 r=4 c=#a7a9b8 ink=2
+end
+# um stamp dentro de um def
+def colar
+  stamp ponto gap=12 scale=0.7 : -30,0 0,18 30,0
+end
+layer cipo
+stroke caule w=5 c=#4a6b36 taper=0,0.7 : 30,120 110,60 190,110 270,60 330,90
+stamp folha gap=24 alt vary=0.2 turn=12 taper=0.45 : 30,120 110,60 190,110 270,60 330,90
+layer corrente
+bone cabo pivot=390,40
+stamp elo gap=17 bone=cabo : 390,40 440,120 520,130 590,80 690,40
+layer couro
+shape bolso c=#9a5a3a ink=line : 40,190! 200,190! 196,250 120,285 44,250
+stamp ponto gap=15 closed : 52,202! 188,202! 184,246 120,272 56,246
+layer bicho
+ellipse corpo 320,235 62,34 c=#8a5c3e ink=line
+stamp pelo gap=6 vary=0.35 turn=18 seed=4 : 262,232 278,208 320,198 362,208 380,230
+layer trilha
+stamp lajota gap=24 turn=14 vary=0.15 opacity=0.8 : 430,270 500,210 570,240 640,180 700,190
+stamp folha gap=20 rot=-90 scale=0.5 smooth=0 verde=#c9772b : 600,280 700,280
+use colar 640,240
+
+anim balanca frames=8 fps=8 loop
+key 0 cabo=0
+key 4 cabo=8

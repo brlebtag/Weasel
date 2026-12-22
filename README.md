@@ -343,6 +343,7 @@ use estrela 452,206 flip=x
 |---|---|
 | `def nome param=padrão ...` … `end` | Define um desenho reutilizável, com coordenadas em volta de 0,0. Parâmetros numéricos viram variáveis (`{param}`) e espessuras (o valor pode ser um nome numérico da `palette`: `borda=line`); os outros, cores. Todo parâmetro precisa de um valor padrão. |
 | `use nome x,y scale= rot= flip=x\|y\|xy bone= cloth= opacity= param=valor` | Desenha o componente na camada atual. As formas de dentro seguem o `bone=` do use. Um componente pode usar outro. |
+| `stamp nome gap= [alt] [closed] vary= turn= taper= seed= : x,y x,y …` | O componente repetido ao longo de um traço, a distâncias iguais e virado na direção dele: trepadeira, corrente, costura, pelos, pedras. `alt` põe uma cópia de cada lado. |
 | `group nome [lock]` … `end` | Só o editor lê (a imagem não muda): junta as linhas para escolher e mover juntas (Ctrl+G no desenho). Fica dentro de uma camada e pode ter outro `group` dentro. Qualquer forma, `use`, `group` ou `layer` aceita `lock`: o desenho não deixa escolher nem arrastar (Ctrl+2). |
 
 ### Esqueleto e animação

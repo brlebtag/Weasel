@@ -6,7 +6,7 @@
   const KEYWORDS = {
     canvas: 'setup', finish: 'setup', art: 'setup', unity: 'setup', palette: 'setup', gradient: 'setup', pattern: 'setup', let: 'setup', variant: 'setup', include: 'setup', ref: 'setup',
     layer: 'draw', shape: 'draw', stroke: 'draw', line: 'draw', ellipse: 'draw', rect: 'draw', text: 'draw', emitter: 'draw',
-    def: 'comp', end: 'comp', use: 'comp', repeat: 'comp', group: 'comp',
+    def: 'comp', end: 'comp', use: 'comp', stamp: 'comp', repeat: 'comp', group: 'comp',
     bone: 'rig', cloth: 'rig', ik: 'rig', anim: 'rig', key: 'rig', event: 'rig', expr: 'rig',
     light: 'fx', ambient: 'fx',
     film: 'film', scene: 'film', shot: 'film', actor: 'film', camera: 'film', at: 'film', audio: 'film', sub: 'film', mark: 'film', mouth: 'rig',
@@ -25,6 +25,8 @@
   // os estilos que pintam forma por forma: nos sólidos, eles só veem a silhueta de cada peça
   const FLAT_ART = new Set(['sketch', 'marker', 'pencil', 'crayon', 'chalk', 'watercolor', 'lines', 'neon', 'cutout', 'clay', 'glass', 'embroidery', 'stitch', 'mosaic', 'knit']);
   const DRAWABLE = new Set(['shape', 'stroke', 'line', 'ellipse', 'rect', 'text', 'emitter']);
+  // as linhas que põem cópias de um def: uma (use) ou várias ao longo de um traço (stamp)
+  const COPIES = new Set(['use', 'stamp']);
   const CLOSED = new Set(['shape', 'ellipse', 'rect']);
   const COMMON = ['c', 'bone', 'bones', 'cloth', 'opacity', 'mirror', 'cut', 'clip', 'emit'];
   const OUTLINE = ['ink', 'inkc', 'weight', 'inkon', 'weld'];
@@ -50,6 +52,7 @@
     ik: ['bones', 'foot', 'target', 'bend'],
     anim: ['frames', 'fps', 'mix', 'bones', 'feet', 'from', 'to', 'every', 'pairs', 'born', 'ground', 'wind', 'blend'],
     use: ['scale', 'rot', 'flip', 'bone', 'cloth', 'opacity', 'z', 'weld'],
+    stamp: ['gap', 'vary', 'turn', 'taper', 'seed', 'scale', 'rot', 'bone', 'cloth', 'opacity', 'z', 'smooth'],
     light: ['c', 'power', 'radius', 'glow', 'bone', 'flicker', 'aim', 'cone', 'rim'],
     ambient: ['c', 'power'],
     pattern: ['c', 'bg', 'gap', 'w', 'r', 'angle', 'scale', 'amount', 'seed'],
@@ -82,6 +85,7 @@
     layer: ['guide', 'hidden', 'lock', 'lit', 'unlit', 'screen', 'front', 'floor', 'zsort', 'iso', 'solid', 'soft'], anim: ['once', 'loop', 'turn', 'ground'], gradient: ['linear', 'radial', 'box'], light: ['point', 'spot', 'dir'], pattern: ['hatch', 'dots', 'cross', 'noise', 'stain', 'speck', 'wood'],
     shape: ['hidden', 'lock', 'billboard'], stroke: ['hidden', 'lock', 'billboard'], line: ['hidden', 'lock', 'billboard'], ellipse: ['hidden', 'lock', 'billboard'], rect: ['hidden', 'lock', 'billboard'], text: ['hidden', 'lock', 'bold', 'italic', 'billboard'], emitter: ['hidden', 'lock'],
     use: ['lock', 'billboard'],
+    stamp: ['alt', 'closed', 'lock'],
     group: ['lock'],
     bone: ['turns'],
     actor: ['screen', 'bg', 'hidden', 'unlit', 'front'],
@@ -897,7 +901,7 @@
       return { a: Math.max(0, Math.min(100, p[0])) * ws, size: Math.max(1, Math.min(2000, p[1] === undefined ? 12 : p[1])) * ws, seed: Math.round(p[2] || 0) };
     }
     // palette strict: as linhas que não podem ter uma cor solta (#hex ou nome em inglês), só um nome da palette
-    const STRICT_CMDS = new Set(['shape', 'stroke', 'line', 'ellipse', 'rect', 'text', 'emitter', 'use', 'def', 'layer']);
+    const STRICT_CMDS = new Set(['shape', 'stroke', 'line', 'ellipse', 'rect', 'text', 'emitter', 'use', 'stamp', 'def', 'layer']);
     const loose = (st, a, v) => { if (m.strict && st && STRICT_CMDS.has(st.cmd)) bad(st, a, `cor fora da palette: ${v} (com palette strict, use um nome da palette)`, 'warn'); };
     function color(st, a, ctx) {
       const v = unq(a.text);
@@ -986,7 +990,7 @@
     };
     function checkAttrs(st) {
       const ok = ATTRS[st.cmd];
-      if (!ok || st.cmd === 'use') return;
+      if (!ok || COPIES.has(st.cmd)) return;
       for (const a of st.attrs.values()) if (!ok.includes(a.key)) bad(st, a, `atributo desconhecido "${a.key}" em ${st.cmd}`, 'warn');
     }
     function info(st, extra) {
@@ -1068,8 +1072,8 @@
       }
       if (open) {
         st.inDef = open;
-        if (DRAWABLE.has(st.cmd) || st.cmd === 'use') open.body.push(st);
-        else if (st.cmd !== 'include') err(st.line, `${st.cmd} não pode ficar dentro de def (lá dentro valem as formas, o use, o repeat, o group e o include)`, st.cmdTok.from, st.cmdTok.to);
+        if (DRAWABLE.has(st.cmd) || COPIES.has(st.cmd)) open.body.push(st);
+        else if (st.cmd !== 'include') err(st.line, `${st.cmd} não pode ficar dentro de def (lá dentro valem as formas, o use, o stamp, o repeat, o group e o include)`, st.cmdTok.from, st.cmdTok.to);
       }
     }
     if (open) err(open.line, `def "${open.name}" sem end`, open.st.cmdTok.from, open.st.cmdTok.to);
@@ -1223,7 +1227,7 @@
     const isFilm = top.some((s) => s.cmd === 'film');
     // há formas soltas antes do primeiro layer (elas vão para a camada "base" que o Weasel cria)?
     const firstLayer = top.findIndex((s) => s.cmd === 'layer');
-    const looseBefore = top.slice(0, firstLayer < 0 ? top.length : firstLayer).some((s) => DRAWABLE.has(s.cmd) || s.cmd === 'use');
+    const looseBefore = top.slice(0, firstLayer < 0 ? top.length : firstLayer).some((s) => DRAWABLE.has(s.cmd) || COPIES.has(s.cmd));
     // palette strict (em qualquer linha palette, também de um include): uma cor solta numa forma, num use, num def ou
     // numa camada dá aviso (ver color)
     m.strict = top.some((s) => s.cmd === 'palette' && s.pos.some((t) => t.text === 'strict'));
@@ -2305,60 +2309,64 @@
       // As alças dos pontos só são montadas quando alguém lê rec.handles: o editor só mostra as da linha do
       // cursor, e um arquivo grande tem milhares de formas (as bolinhas de ponto novo ainda calculam a curva).
       if (!o.noHandles && st.pts.length) {
-        const pts = st.pts, closed = el.closed, smooth = el.smooth, limb = el.limb, isLine = st.cmd === 'line';
-        lazyHandles(rec, (out) => {
-          pts.forEach((p, i) => {
-            // com @osso: arrastar reescreve só o x,y (to/end param antes do @); apagar leva a palavra inteira (tokEnd)
-            const h = { kind: 'pt', idx: i, x: p.x, y: p.y, corner: p.corner, tan: p.tan, tin: p.tin || null, from: p.from, to: p.tan ? p.tanFrom - 1 : p.to, end: p.to, tokEnd: p.tokTo || p.to, fixed: p.fixed };
-            if (p.pin) Object.assign(h, { pin: p.pin, pinW: p.pinW, label: `ponto ${i + 1} (${p.x}, ${p.y}) preso ao osso ${p.pin}${p.pinW !== 1 ? ` com peso ${p.pinW}` : ''}` });
-            out.push(h);
-            // as alças de curva: a de saída (out, em x+b) e a de chegada (in, em x-a). Na alça inteira (~d, sym) as
-            // duas reescrevem o mesmo ~d; na quebrada (~a~b), cada uma o seu pedaço. Nas pontas de um traço aberto,
-            // só o lado que tem curva.
-            const inOk = closed || i > 0, outOk = closed || i < pts.length - 1;
-            if (p.tan && !isLine) {
-              const tin = p.tin || p.tan, base = { kind: 'tan', idx: i, px: p.x, py: p.y, fixed: p.fixed, sym: !p.tin };
-              if (inOk) out.push(Object.assign({ side: 'in', x: p.x - tin[0], y: p.y - tin[1], from: p.tanFrom, to: p.tin ? p.tan2From - 1 : p.to }, base));
-              if (outOk) out.push(Object.assign({ side: 'out', x: p.x + p.tan[0], y: p.y + p.tan[1], from: p.tin ? p.tan2From : p.tanFrom, to: p.to }, base));
-            }
-          });
-          // as alças automáticas (de um ponto liso sem ~): clarinhas, só no ponto escolhido (o editor filtra).
-          // Arrastar uma escreve as duas no código, do jeito que a curva já está, e daí em diante ela é uma alça.
-          if (pts.length >= 2 && !isLine && !limb && smooth > 0) {
-            const n = pts.length, segs = W.geom.smoothSegs(pts, closed, smooth);
-            pts.forEach((p, i) => {
-              if (p.tan || p.corner || p.fixed) return;
-              const sIn = closed || i > 0 ? segs[(i - 1 + n) % n] : null, sOut = closed || i < n - 1 ? segs[i] : null;
-              const a = sIn ? [p.x - sIn[4], p.y - sIn[5]] : null, b = sOut ? [sOut[2] - p.x, sOut[3] - p.y] : null;
-              const base = { kind: 'tan', auto: true, idx: i, px: p.x, py: p.y, from: -1, to: -1, at: p.to, fixed: false, ain: a, aout: b };
-              if (a) out.push(Object.assign({ side: 'in', x: p.x - a[0], y: p.y - a[1] }, base));
-              if (b) out.push(Object.assign({ side: 'out', x: p.x + b[0], y: p.y + b[1] }, base));
-            });
-          }
-          // mover a forma inteira: uma alça no meio dos pontos (nunca é a "do cursor": from/to -1)
-          if (pts.length >= 2) {
-            const xs = pts.map((p) => p.x), ys = pts.map((p) => p.y);
-            const c = [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2], fixed = pts.some((p) => p.fixed);
-            out.push({ kind: 'move', x: c[0], y: c[1], from: -1, to: -1, fixed });
-            // girar a forma inteira em volta do meio dos pontos (sem rot=: os pontos e as alças de curva giram)
-            out.push(spinHandle(st, c, 0, (Math.max(...ys) - Math.min(...ys)) / 2, { pts: true, from: -1, to: -1, insert: false, fixed, label: null }));
-            // ponto novo: uma bolinha no meio de cada lado (em cima da curva); arrastá-la escreve um ponto ali,
-            // logo depois do ponto idx (at = onde o texto dele termina). Entre dois cantos vivos, o novo também é canto.
-            if (!limb) {
-              const n = pts.length, segs = isLine ? null : W.geom.smoothSegs(pts, closed, smooth);
-              for (let i = 0; i < (closed ? n : n - 1); i++) {
-                const p = pts[i], q = pts[(i + 1) % n], s = segs && segs[i];
-                const x = s ? (s[0] + 3 * s[2] + 3 * s[4] + s[6]) / 8 : (p.x + q.x) / 2, y = s ? (s[1] + 3 * s[3] + 3 * s[5] + s[7]) / 8 : (p.y + q.y) / 2;
-                out.push({ kind: 'mid', idx: i, x, y, from: -1, to: -1, at: p.tokTo || p.to, corner: !!(segs && smooth > 0 && p.corner && q.corner), fixed: false, label: `ponto novo entre ${i + 1} e ${((i + 1) % n) + 1}` });
-              }
-            }
-          }
-        });
+        pointHandles(rec, st, el);
       }
       // o que sobra depois das posições (elipse e retângulo: 2, texto: posição e "texto", emissor: 1)
       const loose = pos.slice({ ellipse: 2, rect: 2, text: 2, emitter: 1 }[st.cmd] || 0).filter((t) => !t.inherited);
       if (loose.length) err(st.line, looseMsg(loose[0]), loose[0].from, loose[0].to, 'warn');
       return el;
+    }
+    // as alças dos pontos de uma linha (shape, stroke, line e stamp); el: { closed, smooth, limb }
+    function pointHandles(rec, st, el) {
+      const pts = st.pts, { closed, smooth, limb } = el, isLine = st.cmd === 'line';
+      lazyHandles(rec, (out) => {
+        pts.forEach((p, i) => {
+          // com @osso: arrastar reescreve só o x,y (to/end param antes do @); apagar leva a palavra inteira (tokEnd)
+          const h = { kind: 'pt', idx: i, x: p.x, y: p.y, corner: p.corner, tan: p.tan, tin: p.tin || null, from: p.from, to: p.tan ? p.tanFrom - 1 : p.to, end: p.to, tokEnd: p.tokTo || p.to, fixed: p.fixed };
+          if (p.pin) Object.assign(h, { pin: p.pin, pinW: p.pinW, label: `ponto ${i + 1} (${p.x}, ${p.y}) preso ao osso ${p.pin}${p.pinW !== 1 ? ` com peso ${p.pinW}` : ''}` });
+          out.push(h);
+          // as alças de curva: a de saída (out, em x+b) e a de chegada (in, em x-a). Na alça inteira (~d, sym) as
+          // duas reescrevem o mesmo ~d; na quebrada (~a~b), cada uma o seu pedaço. Nas pontas de um traço aberto,
+          // só o lado que tem curva.
+          const inOk = closed || i > 0, outOk = closed || i < pts.length - 1;
+          if (p.tan && !isLine) {
+            const tin = p.tin || p.tan, base = { kind: 'tan', idx: i, px: p.x, py: p.y, fixed: p.fixed, sym: !p.tin };
+            if (inOk) out.push(Object.assign({ side: 'in', x: p.x - tin[0], y: p.y - tin[1], from: p.tanFrom, to: p.tin ? p.tan2From - 1 : p.to }, base));
+            if (outOk) out.push(Object.assign({ side: 'out', x: p.x + p.tan[0], y: p.y + p.tan[1], from: p.tin ? p.tan2From : p.tanFrom, to: p.to }, base));
+          }
+        });
+        // as alças automáticas (de um ponto liso sem ~): clarinhas, só no ponto escolhido (o editor filtra).
+        // Arrastar uma escreve as duas no código, do jeito que a curva já está, e daí em diante ela é uma alça.
+        if (pts.length >= 2 && !isLine && !limb && smooth > 0) {
+          const n = pts.length, segs = W.geom.smoothSegs(pts, closed, smooth);
+          pts.forEach((p, i) => {
+            if (p.tan || p.corner || p.fixed) return;
+            const sIn = closed || i > 0 ? segs[(i - 1 + n) % n] : null, sOut = closed || i < n - 1 ? segs[i] : null;
+            const a = sIn ? [p.x - sIn[4], p.y - sIn[5]] : null, b = sOut ? [sOut[2] - p.x, sOut[3] - p.y] : null;
+            const base = { kind: 'tan', auto: true, idx: i, px: p.x, py: p.y, from: -1, to: -1, at: p.to, fixed: false, ain: a, aout: b };
+            if (a) out.push(Object.assign({ side: 'in', x: p.x - a[0], y: p.y - a[1] }, base));
+            if (b) out.push(Object.assign({ side: 'out', x: p.x + b[0], y: p.y + b[1] }, base));
+          });
+        }
+        // mover a forma inteira: uma alça no meio dos pontos (nunca é a "do cursor": from/to -1)
+        if (pts.length >= 2) {
+          const xs = pts.map((p) => p.x), ys = pts.map((p) => p.y);
+          const c = [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2], fixed = pts.some((p) => p.fixed);
+          out.push({ kind: 'move', x: c[0], y: c[1], from: -1, to: -1, fixed });
+          // girar a forma inteira em volta do meio dos pontos (sem rot=: os pontos e as alças de curva giram)
+          out.push(spinHandle(st, c, 0, (Math.max(...ys) - Math.min(...ys)) / 2, { pts: true, from: -1, to: -1, insert: false, fixed, label: null }));
+          // ponto novo: uma bolinha no meio de cada lado (em cima da curva); arrastá-la escreve um ponto ali,
+          // logo depois do ponto idx (at = onde o texto dele termina). Entre dois cantos vivos, o novo também é canto.
+          if (!limb) {
+            const n = pts.length, segs = isLine ? null : W.geom.smoothSegs(pts, closed, smooth);
+            for (let i = 0; i < (closed ? n : n - 1); i++) {
+              const p = pts[i], q = pts[(i + 1) % n], s = segs && segs[i];
+              const x = s ? (s[0] + 3 * s[2] + 3 * s[4] + s[6]) / 8 : (p.x + q.x) / 2, y = s ? (s[1] + 3 * s[3] + 3 * s[5] + s[7]) / 8 : (p.y + q.y) / 2;
+              out.push({ kind: 'mid', idx: i, x, y, from: -1, to: -1, at: p.tokTo || p.to, corner: !!(segs && smooth > 0 && p.corner && q.corner), fixed: false, label: `ponto novo entre ${i + 1} e ${((i + 1) % n) + 1}` });
+            }
+          }
+        }
+      });
     }
     // um # grudado numa cor (#cafe, #bad) não começa comentário: o resto da linha vira valor solto
     const looseMsg = (t) => (HEX.test(t.text) ? `valor solto "${t.text}": parece cor, então não virou comentário (cor é c=${t.text}; comentário é "# " com espaço depois)` : `valor solto "${t.text}" (atributos usam nome=valor)`);
@@ -2401,6 +2409,7 @@
         if (!st) continue;
         st.inDef = def;
         if (st.cmd === 'use') buildUse(st, layer, ctx, depth + 1, dry);
+        else if (st.cmd === 'stamp') buildStamp(st, layer, ctx, depth + 1, dry);
         else if (st.attrs.has('mirror')) buildMirror(st, layer, ctx, dry);
         else {
           checkAttrs(st);
@@ -2411,7 +2420,46 @@
       scope = saved;
     }
 
-    function buildUse(st, layer, parent, depth, dry) {
+    // stamp def gap=24 [alt] [closed] [vary=] [turn=] [taper=] [seed=] : pontos — cópias do def a distâncias iguais ao
+    // longo do traço, viradas na direção dele. Cada cópia é montada como um use; o sorteio é fixo (seed=).
+    const STAMP_MAX = 4000;
+    function buildStamp(st, layer, parent, depth, dry) {
+      const A = st.attrs, flags = new Set(st.pos.slice(1).map((t) => t.text)), closed = flags.has('closed'), saved = scope;
+      if (!st.pos[0]) { err(st.line, 'use: stamp componente gap=20 : x,y x,y …', st.cmdTok.from, st.cmdTok.to); return; }
+      for (const f of st.pos.slice(1)) if (!FLAGS.stamp.includes(f.text)) err(st.line, `valor solto "${f.text}"`, f.from, f.to, 'warn');
+      if (st.pts.length < (closed ? 3 : 2)) { err(st.line, `stamp precisa de pelo menos ${closed ? 3 : 2} pontos depois do ":" (o traço que as cópias seguem)`, st.cmdTok.from, st.cmdTok.to); return; }
+      const odd = st.pts.find((p) => p.pin || p.depth !== undefined);
+      if (odd) err(st.line, 'num stamp, os pontos não aceitam @osso nem ^: prenda as cópias todas com bone=', odd.from, odd.tokTo || odd.to, 'warn');
+      scope = parent.vars;
+      const n0 = (k, d, lo, hi) => (A.has(k) ? number(st, A.get(k), d, lo, hi) : d);
+      const gap = n0('gap', 20, 0.5, 100000), vary = n0('vary', 0, 0, 1), swing = n0('turn', 0, 0, 180), taper = n0('taper', 0, 0, 1), seed = Math.round(n0('seed', 0)), smooth = n0('smooth', 1, 0, 3), rot = n0('rot', 0);
+      const sc = A.has('scale') ? list(st, A.get('scale'), 1, 2, [1]) : [1];
+      scope = saved;
+      const flat = W.geom.flatten(W.geom.smoothSegs(st.pts, closed, smooth), 0.2), D = [0];
+      for (let i = 2; i < flat.length; i += 2) D.push(D[D.length - 1] + Math.hypot(flat[i] - flat[i - 2], flat[i + 1] - flat[i - 1]));
+      const len = D[D.length - 1];
+      let n = Math.max(1, Math.round(len / gap));
+      if (n > STAMP_MAX) { err(st.line, `stamp com cópias demais (${n}): vale até ${STAMP_MAX}. Aumente o gap=`, st.cmdTok.from, st.cmdTok.to, 'warn'); n = STAMP_MAX; }
+      const H = (i, s) => { let k = Math.imul(i + 1, 374761393) ^ Math.imul(s + 7, 668265263); k = Math.imul(k ^ (k >>> 13), 1274126177); return ((k ^ (k >>> 16)) >>> 0) / 4294967296; };
+      const many = closed ? n : n + 1, def = defs.get(st.pos[0].text), uses = def && def.uses;
+      let k = 0;
+      for (let i = 0; i < many; i++) {
+        const d = (len * i) / n;
+        while (k < D.length - 2 && D[k + 1] < d) k++;
+        const u = (d - D[k]) / (D[k + 1] - D[k] || 1), x0 = flat[2 * k], y0 = flat[2 * k + 1], dx = flat[2 * k + 2] - x0, dy = flat[2 * k + 3] - y0;
+        const s = (1 + (H(i, seed + 3) - 0.5) * 2 * vary) * (1 - taper * (i / n));
+        if (s <= 0.001) continue;
+        const side = flags.has('alt') && i % 2 ? -1 : 1;
+        const place = { at: [x0 + dx * u, y0 + dy * u], rot: (Math.atan2(dy, dx) * 180) / Math.PI + side * rot + (H(i, seed) - 0.5) * 2 * swing, sx: sc[0] * s, sy: (sc.length > 1 ? sc[1] : sc[0]) * s * side };
+        buildUse(st, layer, parent, depth, dry, place);
+        if (!def) return;
+      }
+      if (def && !dry) def.uses = uses + 1;
+      const rec = m.byLine.get(st.line);
+      if (!dry && rec && rec.use && !rec.stamp) { rec.stamp = many; pointHandles(rec, st, { closed, smooth, limb: null }); }
+    }
+
+    function buildUse(st, layer, parent, depth, dry, place) {
       const saved = scope;
       scope = parent.vars;
       const defTok = st.pos[0];
@@ -2419,14 +2467,14 @@
       if (!def) { err(st.line, defTok ? `componente "${defTok.text}" não existe` : 'use: use componente x,y', defTok ? defTok.from : st.cmdTok.from, defTok ? defTok.to : st.cmdTok.to); scope = saved; return; }
       if (depth > 8) { err(st.line, 'componentes demais um dentro do outro (algum use em ciclo?)', st.cmdTok.from, st.cmdTok.to); scope = saved; return; }
       if (!dry) def.uses++;
-      const at = st.pos[1] ? posPair(st, st.pos[1], 'a posição', [0, 0]) : [0, 0];
+      const at = place ? place.at : st.pos[1] ? posPair(st, st.pos[1], 'a posição', [0, 0]) : [0, 0];
       let board = false;
-      for (const f of st.pos.slice(2)) { if (f.text === 'billboard') board = true; else if (f.text !== 'lock') err(st.line, `valor solto "${f.text}"`, f.from, f.to, 'warn'); }
+      if (!place) for (const f of st.pos.slice(2)) { if (f.text === 'billboard') board = true; else if (f.text !== 'lock') err(st.line, `valor solto "${f.text}"`, f.from, f.to, 'warn'); }
       const A = st.attrs;
       let sx = 1, sy = 1, fx = 1, fy = 1;
-      if (A.has('scale')) { const v = list(st, A.get('scale'), 1, 2, [1]); sx = v[0]; sy = v.length > 1 ? v[1] : v[0]; }
-      const rot = A.has('rot') ? number(st, A.get('rot'), 0) : 0;
-      if (A.has('flip')) {
+      if (place) { sx = place.sx; sy = place.sy; } else if (A.has('scale')) { const v = list(st, A.get('scale'), 1, 2, [1]); sx = v[0]; sy = v.length > 1 ? v[1] : v[0]; }
+      const rot = place ? place.rot : A.has('rot') ? number(st, A.get('rot'), 0) : 0;
+      if (A.has('flip') && !place) {
         const f = A.get('flip').text;
         if (f === 'x') fx = -1;
         else if (f === 'y') fy = -1;
@@ -2453,12 +2501,12 @@
       for (const a of def.st.attrs.values()) applyParam(def.st, a, ctx, parent, def);
       scope = parent.vars;
       for (const a of A.values()) {
-        if (ATTRS.use.includes(a.key)) continue;
+        if (ATTRS[st.cmd].includes(a.key)) continue;
         // além dos parâmetros do def, o use pode trocar um nome da palette, uma variável ou um parâmetro de fora
         const k = a.key, known = def.st.attrs.has(k) || m.palette.has(k) || m.gradients.has(k) || m.patterns.has(k) || (parent.vars && parent.vars.has(k)) || (parent.over && parent.over.has(k));
         const ps = [...def.st.attrs.keys()], has = () => (ps.length ? `ele tem ${ps.join(', ')}` : 'ele não tem parâmetros');
         if (!known && IDENT.test(k)) {
-          bad(st, a, `parâmetro desconhecido "${k}": ${ps.length ? `o componente "${def.name}" tem ${ps.join(', ')}` : `o componente "${def.name}" não tem parâmetros`} (e o use aceita ${ATTRS.use.join(', ')})`, 'warn');
+          bad(st, a, `parâmetro desconhecido "${k}": ${ps.length ? `o componente "${def.name}" tem ${ps.join(', ')}` : `o componente "${def.name}" não tem parâmetros`} (e o ${st.cmd} aceita ${ATTRS[st.cmd].join(', ')})`, 'warn');
         } else if (known && !def.st.attrs.has(k)) {
           // um nome de fora (cor da palette, variável do let) com um valor do outro tipo: quase sempre era um parâmetro
           const isNum = !isNaN(num(a.text)), pv = m.palette.get(k);
@@ -2470,12 +2518,12 @@
       const prev = m.byLine.get(st.line);
       if (!dry && (!(prev && prev.real) || parent.preview)) {
         const rec = info(st, { use: def.name, xf: parent.xf, real: true });
-        if (st.pos[1]) rec.handles.push({ kind: 'pos', x: at[0], y: at[1], from: st.pos[1].from, to: st.pos[1].to, fixed: st.pos[1].text.includes('{') });
+        if (st.pos[1] && !place) rec.handles.push({ kind: 'pos', x: at[0], y: at[1], from: st.pos[1].from, to: st.pos[1].to, fixed: st.pos[1].text.includes('{') });
       }
       const from = (sink || m).elements.length;
       instantiate(def, layer, ctx, depth, dry);
       // weld= no use: vale para a peça principal da cópia (a primeira forma fechada com contorno, sem clip=)
-      if (A.has('weld') && !dry) {
+      if (A.has('weld') && !dry && !place) {
         const main = (sink || m).elements.slice(from).find((e) => e.closed && e.ink > 0 && !e.clipAt && e.type !== 'text');
         if (!main) bad(st, A.get('weld'), `weld= junta o contorno de duas peças, e o componente "${def.name}" não tem uma forma fechada com contorno (ink=)`, 'warn');
         else main.weldAt = { st, a: A.get('weld') };
@@ -2694,6 +2742,7 @@
         continue;
       }
       if (st.cmd === 'use') { buildUse(st, cur || baseLayer(), ROOT, 0, false); continue; }
+      if (st.cmd === 'stamp') { buildStamp(st, cur || baseLayer(), ROOT, 0, false); continue; }
       if (!DRAWABLE.has(st.cmd)) continue;
       const layer = cur || baseLayer();
       if (A.has('mirror')) buildMirror(st, layer, ROOT, false);

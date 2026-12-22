@@ -6,7 +6,7 @@
    - o que é relativo fica: o tamanho, o raio, as alças das curvas (~dx,dy), os deslocamentos das key, a direção da
      luz dir, o gradient com box e o que está dentro de um def (quem anda é o use);
    - o include não muda: o que vem dele fica no lugar (W.move.text devolve os include, para avisar).
-   O que anda: os pontos do shape, stroke e line; a posição do ellipse, rect, text, emitter, use, ref, point, box e da
+   O que anda: os pontos do shape, stroke, line e stamp; a posição do ellipse, rect, text, emitter, use, ref, point, box e da
    luz point e spot; os pontos do gradient sem box; o pivot= (bone, cloth e layer), o root= (godot e unity), o tip=,
    o side=, o back= e o lat= do bone; o hip= e o foot= (stroke e ik); o espelho do mirror=; o horizon= e o ground= da camada. */
 (function (W) {
@@ -15,7 +15,7 @@
 
   // o primeiro x,y da linha (a posição): depois do nome, antes das opções
   const FIRST_PAIR = new Set(['ellipse', 'rect', 'text', 'emitter', 'use', 'ref', 'point', 'box']);
-  const POINTS = new Set(['shape', 'stroke', 'line']);
+  const POINTS = new Set(['shape', 'stroke', 'line', 'stamp']);
   const OPEN = new Set(['def', 'repeat', 'group']);
 
   // número arredondado sem lixo de vírgula flutuante (0.1 + 0.2), sem -0

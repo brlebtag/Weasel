@@ -257,7 +257,7 @@
     if (text && navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).catch(() => {});
   }
   // só formas: o desenho cola o que ele sabe pôr numa camada
-  const PASTE_OK = new Set([...L.DRAWABLE, 'use', 'include', 'repeat', 'group', 'end']);
+  const PASTE_OK = new Set([...L.DRAWABLE, 'use', 'stamp', 'include', 'repeat', 'group', 'end']);
   function shapesOnly(text) {
     const ws = text.split('\n').map((t) => L.splitLine(t).words[0]);
     return ws.some(Boolean) && ws.every((w) => !w || PASTE_OK.has(w.text));

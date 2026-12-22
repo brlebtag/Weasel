@@ -76,4 +76,4 @@ halftone color com angle: [aviso l2] angle= não vale no halftone color: cada ti
 at camera.zoom, lag e fog=none: [aviso l2] zoom= vai até 100 na linha camera; no at, passa (aqui vale 500) | [aviso l2] lag= vai até 10 na linha camera; no at, passa (aqui vale 50) | [aviso l2] fog=none vale só na linha camera: no at, a névoa troca de cor, mas não some
 audio e sub com +: [aviso l2] at=+… no audio conta do começo do filme, não de um tempo anterior: o + não muda nada | [aviso l3] dur= é quanto tempo a legenda fica (ex.: dur=2s): o + não muda nada
 nome com acento: [erro l2] o nome "chaminé" tem acento ou letra de fora do a-z: um nome usa só letras sem acento, números, _ e - | [erro l3] o nome "céu" tem acento ou letra de fora do a-z: um nome usa só letras sem acento, números, _ e -
-layer dentro de def: [erro l3] layer não pode ficar dentro de def (lá dentro valem as formas, o use, o repeat, o group e o include)
+layer dentro de def: [erro l3] layer não pode ficar dentro de def (lá dentro valem as formas, o use, o stamp, o repeat, o group e o include)
