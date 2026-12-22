@@ -208,3 +208,8 @@ O "pode fazer" veio em 22/12/2026, para todas as etapas, também as que tinham f
 - **Buscar um comando** (Ctrl+K): lê os próprios menus, então um item novo já aparece. Também acha as ferramentas.
 - **Ctrl+S no mesmo arquivo,** no Chrome e no Edge. O arquivo de cada desenho fica lembrado entre as visitas (o navegador pede a permissão de novo). Se outro programa mudou o arquivo, o editor pergunta antes.
 - **O menu Ajuda** aparece inteiro de 861 pixels para cima.
+
+### 1.173.0: copiar o link e a simetria (4.2 e 4.3)
+
+- **Arquivo › Copiar o link deste desenho:** o mesmo formato dos links do guia, com os arquivos de `include` junto. O limite é de 16 mil letras (uns 50 mil de código); acima disso, muitos programas de mensagem cortam o endereço, e o editor avisa.
+- **Exibir › Simetria:** o eixo na tela, com um punho para mudá-lo de lugar, e a prévia do outro lado durante o arraste. No código, cada forma ganha a linha do `mirror=`. Texto e símbolos ficam de fora.

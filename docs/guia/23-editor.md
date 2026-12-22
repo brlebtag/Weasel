@@ -165,6 +165,22 @@ Um Ctrl+Z desfaz cada arraste.
 
 Um arraste inteiro se desfaz com um Ctrl+Z só.
 
+## Simetria
+
+**Exibir › Simetria** mostra um eixo em pé no meio do desenho. O que você desenha de um lado (Lápis, Pincel, Caneta, Retângulo, Elipse…) aparece do outro na hora.
+
+No código, são duas linhas:
+
+```text
+stroke stroke1 c=ink w=6 : 40,30 25,60 38,90
+stroke stroke1_m mirror=stroke1@100
+```
+
+- O segundo lado é um espelho de verdade: mexer nos pontos ou na cor da primeira forma muda os dois. O `mirror=` está na [referência](20-referencia.md#opções-de-todas-as-formas).
+- **O punho no alto do eixo** leva o eixo para outro lugar. Um clique duplo nele volta ao meio.
+- O texto e os símbolos não ganham espelho.
+- Desligar a simetria não apaga nada do que já foi desenhado.
+
 ## Simplificar
 
 Desenhos que vêm de outro programa (um vetorizador, um SVG convertido) costumam ter pontos demais. Como o Weasel faz as curvas lisas sozinho, quase sempre dá para ter o mesmo desenho com bem menos pontos.
@@ -583,6 +599,10 @@ No desenho, o **Ctrl+F** continua sendo Colar na frente.
 ### Buscar um comando
 
 **Ctrl+K** abre uma caixa: digite uma parte do nome ("alinhar", "elipse", "exportar") e aperte **Enter**. Ela acha os itens dos menus e as ferramentas, e mostra onde cada um fica e a tecla dele. O que está apagado não vale agora: quase sempre falta escolher uma forma.
+
+### Mandar um desenho por um link
+
+**Arquivo › Copiar o link deste desenho** põe o código dentro do próprio endereço. Quem abre o link vê o desenho e o código na página do Weasel, sem conta e sem servidor. Os arquivos de `include` que o desenho usa vão junto; imagens e sons seus, não. Um desenho grande não cabe num link: mande o arquivo.
 
 ### Versões anteriores
 

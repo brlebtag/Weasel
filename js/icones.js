@@ -19,6 +19,7 @@
     baixar: '<path d="M8 2v8.5M4.8 7.3 8 10.5l3.2-3.2M2.5 9.5v4h11v-4"/>',
     buscar: '<circle cx="7" cy="7" r="4.5"/><path d="M10.3 10.3 14 14"/>',
     comando: '<path d="M2 3.5h12v9H2zM4.5 6l2 2-2 2M8.5 10h3"/>',
+    simetria: '<path d="M8 1.5v13" stroke-dasharray="2 1.6"/><path d="M6 4.5v7H1.8z"/><path class="f" d="M10 4.5v7h4.2z"/>',
     versoes: '<path d="M3 4.5A6 6 0 1 1 2 8.5M3 1.8v3h3M8 5v3.3l2.3 1.4"/>',
     // Editar
     desfazer: '<path d="M5.5 3 2.5 6l3 3M2.5 6h7a3.5 3.5 0 0 1 0 7H7"/>',

@@ -761,6 +761,7 @@ js/icones.js        os ícones dos menus (16×16, de linhas), muitos iguais aos 
 js/avisos.js        os avisos do que não aparece (o --check e a lista do editor)
 js/store.js         o banco do navegador (IndexedDB): os arquivos grandes, as versões anteriores e o arquivo do Ctrl+S
 js/ui-find.js       buscar e trocar no código (Ctrl+F) e buscar um comando (Ctrl+K)
+js/ui-sym.js        Exibir › Simetria: o eixo e a linha mirror= do outro lado
 js/ui-versions.js   a janela Arquivo › Versões anteriores…
 js/guia-link.js     o link "Abrir na página" do guia: o código comprimido no endereço (#codigo=…)
 js/app.js           a interface: arquivos, editor, desenho ao vivo, arrastar pontos, player

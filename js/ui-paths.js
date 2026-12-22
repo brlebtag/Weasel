@@ -403,6 +403,9 @@
           cuts.push(hn);
           extra.push(`${pl.indent}shape ${hn} hidden : ${h.map((p) => tokenOf(loc(p), fr)).join(' ')}`);
         });
+        // com a Simetria ligada, o outro lado (os furos não têm espelho: uma bolha furada fica de um lado só)
+        const twin = !cuts.length && W.sym ? W.sym.line(pl, 'shape', nm) : '';
+        if (twin) extra.push(twin);
         add.push(`${pl.indent}shape ${nm} c=${c}${cuts.length ? ' cut=' + cuts.join(',') : ''} : ${pc.outer.map((p) => tokenOf(loc(p), fr)).join(' ')}`, ...extra);
       });
       const pick = writeAll(new Map(), new Set(), new Map([[pl.at, add]]), 'bolha' + Date.now());

@@ -79,6 +79,25 @@ module.exports = [
     const got = await run('(async () => { const A = Weasel.app, wait = () => new Promise((r) => setTimeout(r, 120)); let text = "", m = 1, asks = 0, writes = 0, no = 0; const h = { name: "disco.weasel", getFile: async () => ({ lastModified: m, text: async () => text }), createWritable: async () => ({ write: async (t) => { text = t; writes++; m++; }, close: async () => {} }) }; const mem = new Map(), rem = Weasel.disk.remember, get = Weasel.disk.get, pick = window.showSaveFilePicker, conf = window.confirm; Weasel.disk.remember = async (n, hh, t) => { mem.set(n, { handle: hh, mtime: t }); }; Weasel.disk.get = async (n) => mem.get(n); window.showSaveFilePicker = async () => { asks++; return h; }; window.confirm = () => { no++; return false; }; A.saveFile(); await wait(); A.editor.replaceRange(0, 0, "# dois\\n"); A.saveFile(); await wait(); const same = text === A.editor.value; m = 99; text = "de outro programa"; A.saveFile(); await wait(); const kept = text === "de outro programa"; Weasel.disk.remember = rem; Weasel.disk.get = get; window.showSaveFilePicker = pick; window.confirm = conf; return [asks, writes, no, same, kept].join(); })()');
     ok(got === '1,2,1,true,true', 'salvar', 'perguntar uma vez, gravar duas, e não passar por cima do que mudou: ' + got);
   }],
+  ['simetria', async ({ run, ok }) => {
+    await open(run, 'simetria.weasel');
+    await run('(async () => { Weasel.sym.toggle(); const A = Weasel.app, pl = A.drawPlace(false); A.addLine(pl, "rect", "rect", "10,10 20,20 c=#ff0000", {}); await WTeste.wait(3); })()');
+    const v = await run('Weasel.app.editor.value');
+    ok(/rect rect1 10,10 20,20 c=#ff0000\nrect rect1_m mirror=rect1@60/.test(v), 'simetria', 'a linha do outro lado não veio: ' + v);
+    ok(await run('Weasel.app.st.model.errors.length') === 0, 'simetria', 'a linha do espelho deu erro');
+    ok(await run('(async () => { Weasel.app.undo(); await WTeste.wait(3); const s = Weasel.app.editor.value; Weasel.sym.toggle(); return s; })()') === SRC.replace(/\\n/g, '\n'), 'simetria', 'um Ctrl+Z não desfez as duas linhas');
+  }],
+  ['simetria: o punho', async ({ run, ok }) => {
+    await open(run, 'simetria2.weasel');
+    await run('(async () => { Weasel.sym.toggle(); const A = Weasel.app, v = document.getElementById("view"), r = v.getBoundingClientRect(), s = A.st.view, ev = (t, x) => v.dispatchEvent(new PointerEvent(t, { bubbles: true, clientX: r.left + x, clientY: r.top + 34, button: 0, buttons: 1, pointerId: 1 })), X = (x) => s.x + x * s.z; ev("pointerdown", X(60)); ev("pointermove", X(50)); ev("pointerup", X(50)); await WTeste.wait(2); A.addLine(A.drawPlace(false), "rect", "rect", "10,10 20,20 c=#ff0000", {}); await WTeste.wait(2); })()');
+    ok(/mirror=rect1@50/.test(await run('Weasel.app.editor.value')), 'simetria', 'arrastar o punho não mudou o eixo');
+    await run('Weasel.sym.toggle()');
+  }],
+  ['copiar o link', async ({ run, ok }) => {
+    await open(run, 'link.weasel');
+    ok(await run('(async () => { const G = Weasel.guiaLink, code = Weasel.app.editor.value, l = await G.makeLink("meu desenho.weasel", code, { "b.weasel": "def x\\nend\\n" }), got = await G.decodeLink(G.parseLink(new URL(l).hash)); return got.code === code && got.files.get("b.weasel") === "def x\\nend\\n" && G.parseLink(new URL(l).hash).name === "meu desenho"; })()'), 'link', 'o link não abre o mesmo código');
+    ok(await run('(async () => { let got = ""; const w = navigator.clipboard.writeText; navigator.clipboard.writeText = async (t) => { got = t; }; await Weasel.app.copyLink(); navigator.clipboard.writeText = w; return got.startsWith(Weasel.guiaLink.PAGE + "#codigo="); })()'), 'link', 'o link não foi copiado');
+  }],
   // o navegador cheio: a faixa aparece, e some quando ele volta a guardar
   ['navegador cheio', async ({ run, ok }) => {
     await open(run, 'cheio.weasel');

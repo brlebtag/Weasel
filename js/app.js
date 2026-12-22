@@ -2938,7 +2938,7 @@
     else if (pointsOn()) { drawHandles(ctx, m, pose, z); if (groupOn()) drawGroup(ctx, m, pose, z); } else if (groupOn()) drawGroup(ctx, m, pose, z);
     if (st.marq && st.marq.moved) drawMarq(ctx, z);
     const tk = toolHooks[st.tool];
-    if (tk && tk.overlay) { ctx.save(); tk.overlay(ctx, z, dpr); ctx.restore(); T(); }
+    if (tk && tk.overlay) { ctx.save(); tk.overlay(ctx, z, dpr); ctx.restore(); T(); if (W.sym) { W.sym.preview(ctx, () => tk.overlay(ctx, z, dpr)); T(); } }
     for (const f of overlays) { ctx.save(); f(ctx, z, dpr); ctx.restore(); T(); }
     }
     const ro = rulersOn();
@@ -6790,6 +6790,25 @@
     openFile(r.name, r.add ? got.code : undefined);
     hint(`Exemplo do guia aberto em ${r.name}, ao lado dos seus desenhos.`, 4000);
   }
+  // Arquivo › Copiar o link deste desenho: o código (e os arquivos de include que ele usa) dentro do próprio endereço
+  async function copyLink() {
+    const G = W.guiaLink, extra = {}, missing = new Set();
+    if (typeof CompressionStream === 'undefined') { hint('Este navegador não sabe fazer o link: atualize-o, ou use o Chrome, o Edge ou o Firefox.', 4000); return; }
+    const walk = (code) => {
+      for (const n of G.usedNames(code)) {
+        const ex = W.examples.find((e) => e.file + '.weasel' === n), own = n === st.current ? undefined : st.files.get(n);
+        if (n in extra || n === st.current || (ex && (own === undefined || own === ex.src)) || (W.exampleMedia && W.exampleMedia[n])) continue;
+        if (own === undefined || !/^[\w.-]+\.weasel$/.test(n)) { missing.add(n); continue; }
+        extra[n] = own;
+        walk(own);
+      }
+    };
+    walk(editor.value);
+    const link = await G.makeLink(st.current.split('/').pop(), editor.value, extra);
+    if (link.length > G.SHARE_MAX || editor.value.length > G.LINK_MAX) { hint(`Este desenho não cabe num link (${Math.round(link.length / 1000)} mil letras; o máximo é ${G.SHARE_MAX / 1000} mil). Mande o arquivo .weasel.`, 5000); return; }
+    try { await navigator.clipboard.writeText(link); } catch (e) { prompt('Copie o link:', link); return; }
+    hint(`Link copiado (${link.length} letras). Quem abrir vê o desenho e o código.${missing.size ? ` Não vão junto: ${[...missing].join(', ')}.` : ''}`, missing.size ? 7000 : 4000);
+  }
   window.addEventListener('hashchange', () => { openGuideLink(); });
   function newFile() { openFile(uniqueName('desenho.weasel'), W.blankProgram); hint('Arquivo novo criado.', 2000); }
   // no Chrome e no Edge, a janela do sistema devolve também o arquivo, para o Ctrl+S gravar nele
@@ -7019,16 +7038,18 @@
     if (!pl || pl.why) { if (pl && pl.why) hint(pl.why, 3200); return -1; }
     // o use (o.name: o def) não cria nome novo
     const name = o && o.name ? o.name : freeName(base), body = `${pl.indent}${cmd} ${name} ${rest}`;
+    // com a Simetria ligada, a linha do outro lado vem junto (js/ui-sym.js)
+    const twin = o && o.name ? '' : W.sym ? W.sym.line(pl, cmd, name) : '';
     const v = editor.value, n = v.split('\n').length;
     let off, txt, nl;
     if (pl.at >= n) {
       const bare = !v.length || v.endsWith('\n');
       off = v.length;
-      txt = (bare ? '' : '\n') + body;
+      txt = (bare ? '' : '\n') + body + (twin ? '\n' + twin : '');
       nl = bare ? n - 1 : n;
     } else {
       off = editor.lineStart(pl.at);
-      txt = body + '\n';
+      txt = body + '\n' + (twin ? twin + '\n' : '');
       nl = pl.at;
     }
     const ls = off + (txt[0] === '\n' ? 1 : 0), q = body.indexOf('"Texto"'), k = ls + pl.indent.length + cmd.length + 1 + name.length;
@@ -7276,7 +7297,7 @@
     // o código de uma versão, lido com os outros arquivos do projeto (a prévia da janela das versões)
     parseText: (src, file) => L.parse(src, { file, resolve: resolveFile, media: mediaInfo, image: () => true }),
     openCopy: (name, src) => { const n = uniqueName(name.replace(/(\.\w+)?$/, (x) => '_antes' + (x || '.weasel'))); openFile(n, src); hint(`Aberta em ${n}.`, 2400); },
-    newFile, openDialog, saveFile, downloadFile: () => downloadFile(), openExport, openExample, openFile: (n, src) => openFile(n, src), files: () => [...st.files.keys()].sort(),
+    copyLink, newFile, openDialog, saveFile, downloadFile: () => downloadFile(), openExport, openExample, openFile: (n, src) => openFile(n, src), files: () => [...st.files.keys()].sort(),
     undo: () => undoRedo(false), redo: () => undoRedo(true),
     hide: () => toggleHidden(hiddenTargets(), 'Ctrl+3'),
     duplicate: () => { if (!duplicateSel()) hint('Escolha uma forma (clique nela com a Seleção, V) para duplicar.', 2800); },

@@ -14,6 +14,7 @@
   'use strict';
 
   const LINK_MAX = 200000; // uma trava contra um link estranho: um exemplo do guia tem poucos milhares de letras
+  const SHARE_MAX = 16000; // o link de um desenho: maior que isso, muitos programas de mensagem cortam
   const PAGE = 'https://brlebtag.github.io/Weasel/';
   const TEXT = '✎ Abrir na página';
 
@@ -42,6 +43,20 @@
     } catch (e) { throw new Error('o link está quebrado (faltou um pedaço dele?)'); }
     if (text.length > LINK_MAX) throw new Error('o código do link é grande demais para um exemplo');
     return text.replace(/\r\n?/g, '\n');
+  }
+
+  // o contrário: um texto comprimido, em base64 de URL (Arquivo › Copiar o link deste desenho)
+  async function deflate(text) {
+    const stream = new Blob([text]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+    const bytes = new Uint8Array(await new Response(stream).arrayBuffer());
+    let bin = '';
+    for (let i = 0; i < bytes.length; i += 8192) bin += String.fromCharCode(...bytes.subarray(i, i + 8192));
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  // o link de um desenho: name (com ou sem .weasel), o código e os arquivos que ele usa ({ nome: texto })
+  async function makeLink(name, code, extra) {
+    const list = Object.keys(extra || {});
+    return `${PAGE}#codigo=${await deflate(code)}&nome=${encodeURIComponent(name.replace(/\.weasel$/i, ''))}${list.length ? `&junto=${await deflate(JSON.stringify(extra))}` : ''}`;
   }
 
   // { code, files: Map nome → texto } de um link lido pelo parseLink
@@ -80,5 +95,5 @@
   // os arquivos entre aspas que um código usa (include, actor, ref, audio, cues…): os nomes, como estão escritos
   const usedNames = (text) => [...String(text).matchAll(/"([^"\n]+\.(?:weasel|wav|mp3|ogg|opus|m4a|flac|png|jpe?g|gif|webp|json|tsv|txt|ferret|wombat))"/gi)].map((m) => m[1]);
 
-  W.guiaLink = { PAGE, TEXT, LINK_MAX, parseLink, decodeLink, fromLink, cleanName, usedNames };
+  W.guiaLink = { PAGE, TEXT, LINK_MAX, SHARE_MAX, makeLink, parseLink, decodeLink, fromLink, cleanName, usedNames };
 })(window.Weasel = window.Weasel || {});
