@@ -156,6 +156,7 @@
       '-',
       { label: 'Salvar', icon: 'salvar', key: 'Ctrl+S', run: A.saveFile },
       { label: 'Baixar todos os arquivos (.zip)', icon: 'zip', enabled: () => A.files().length > 1, run: () => $('fileZip').click() },
+      { label: 'Versões anteriores…', icon: 'versoes', run: () => A.openVersions() },
       '-',
       { label: 'Renomear este arquivo…', icon: 'renomear', run: () => $('fileRen').click() },
       { label: 'Excluir este arquivo…', icon: 'excluir', enabled: () => A.files().length > 1, run: () => $('fileDel').click() },

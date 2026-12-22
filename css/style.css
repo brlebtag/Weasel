@@ -1116,3 +1116,15 @@ pre.ex u { color: var(--num); text-decoration: none; }
 .lost-bar[hidden] { display: none; }
 body:has(> .lost-bar:not([hidden])) { grid-template-rows: 42px auto minmax(0, 1fr) auto; }
 .lost-bar span { flex: 1; }
+
+/* Arquivo › Versões anteriores (js/ui-versions.js) */
+.ver-dlg { width: min(680px, calc(100vw - 32px)); }
+.ver-dlg[open] { grid-template-rows: auto auto minmax(0, 1fr); }
+.ver-note, .ver-none { margin: 0; padding: 10px 16px; color: var(--dim); font-size: 13px; line-height: 1.45; }
+.ver-list { overflow: auto; padding: 0 16px 14px; min-height: 120px; }
+.ver-list h3 { margin: 14px 0 4px; font-size: 13px; }
+.ver-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); }
+.ver-pic { flex: none; width: 130px; height: 80px; display: flex; align-items: center; justify-content: center; color: var(--dim); font-size: 11px; text-align: center; }
+.ver-pic canvas { max-width: 130px; max-height: 80px; border: 1px solid var(--line); }
+.ver-info { flex: 1; min-width: 0; }
+.ver-info small { display: block; color: var(--dim); margin-top: 3px; }

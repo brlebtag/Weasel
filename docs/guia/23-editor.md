@@ -561,6 +561,16 @@ O editor chama o `def` de **símbolo**, e cada `use` de **instância**. O painel
 - Para o `include` ([capítulo 6](06-componentes.md#vários-arquivos-include)) funcionar no editor, o arquivo incluído precisa estar aberto numa aba (**Arquivo › Abrir…**). O editor acha o arquivo pelo nome.
 - Num arquivo só de peças, que não desenha nada, ponha o cursor num `def`: a prévia mostra o componente, e dá para conferir as peças sem sair do arquivo.
 
+### Versões anteriores
+
+**Arquivo › Versões anteriores…** mostra como o arquivo aberto estava antes, com a imagem, a hora e quantas linhas mudaram.
+
+- **Quando uma versão entra:** ao começar a mexer num arquivo (ele como estava ao abrir), depois a cada 5 minutos de trabalho, e antes de excluir um arquivo ou de abrir outro com o mesmo nome. Ficam as 20 últimas de cada arquivo.
+- **Voltar a esta** troca o código pelo da versão. Um **Ctrl+Z** desfaz.
+- **Abrir uma cópia** abre a versão ao lado, noutro arquivo, para comparar.
+- **Arquivos excluídos**, no fim da janela, traz de volta um arquivo que você apagou.
+- As versões ficam só neste navegador. Limpar os dados do site apaga todas. Um trabalho importante pede uma cópia no computador (**Ctrl+S**).
+
 ## Uma pasta do computador
 
 Aberto direto (o `index.html`, ou o GitHub Pages), o editor guarda os arquivos no navegador. Para trabalhar nos `.weasel` de uma pasta do computador (um pacote de peças, o projeto do jogo), abra o editor pelo servidor do Weasel, com `--dir`:

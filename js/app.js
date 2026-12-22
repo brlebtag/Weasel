@@ -1785,11 +1785,24 @@
 
   function saveWorkspace() {
     // no modo pasta, o arquivo vai para o disco, e os guardados no navegador ficam como estão
+    clearTimeout(saveTimer);
+    saveTimer = 0;
+    if (loading) return; // os arquivos ainda estão sendo lidos do banco
+    W.versions.saved(versionKey(st.current), editor.value);
     if (DIR.on) { dirWrite(st.current); store.set('weasel.dir.' + DIR.name, st.current); dirRefs(); dirSounds(); dirDiagrams(); return; }
     const ok = store.set('weasel.files', JSON.stringify(Object.fromEntries(st.files)));
     store.set('weasel.current', st.current);
-    unsaved(!ok);
+    if (ok) { if (store.get(BIG)) { store.del(BIG); W.files.clear().catch(() => {}); } unsaved(false); return; }
+    // não coube no localStorage: todos vão para o banco do navegador (IndexedDB), que aguenta muito mais. O localStorage só
+    // é esvaziado depois que o banco confirma
+    W.files.save(st.files, st.current).then(() => { store.del('weasel.files'); store.set(BIG, '1'); unsaved(false); }, () => unsaved(true));
   }
+  const BIG = 'weasel.noBanco';
+  let loading = false;
+  // o nome de um arquivo nas versões guardadas (os de uma pasta não se misturam com os do navegador)
+  const versionKey = (name) => (DIR.on ? `pasta:${DIR.name}/` : '') + name;
+  // fechar a página logo depois de digitar: grava o que esperava a pausa
+  window.addEventListener('pagehide', () => { if (saveTimer) saveWorkspace(); });
   // O navegador não guardou os arquivos: uma faixa que fica no alto até ele guardar (ou até baixar tudo), e a pergunta
   // do navegador ao fechar a página.
   const lost = { on: false };
@@ -6613,6 +6626,7 @@
     st.view.auto = true;
     stopBuild();
     fillFileSelect();
+    if (!loading) W.versions.opened(versionKey(name), st.files.get(name) || '');
     editor.setValue(st.files.get(name) || '', true);
     saveWorkspace();
   }
@@ -6665,12 +6679,14 @@
     saveGuides(name, st.guides);
     saveGuides(st.current, null);
     st.files.delete(st.current);
+    W.versions.renamed(st.current, name);
     openFile(name, src);
   });
   $('fileDel').addEventListener('click', () => {
     if (DIR.on) { hint('No modo pasta, apague o arquivo na própria pasta: o editor tira ele da lista sozinho.', 3600); return; }
     if (st.files.size < 2) { hint('Este é o único arquivo.', 2000); return; }
-    if (!confirm(`Excluir "${st.current}" deste navegador? (o arquivo baixado, se houver, continua no seu computador)`)) return;
+    if (!confirm(`Excluir "${st.current}" deste navegador? (dá para trazer de volta em Arquivo › Versões anteriores)`)) return;
+    W.versions.keep(st.current, editor.value);
     saveGuides(st.current, null);
     st.files.delete(st.current);
     openFile([...st.files.keys()].sort()[0]);
@@ -6746,7 +6762,12 @@
     for (const f of sounds) await addMedia(f.name, await f.arrayBuffer(), true);
     const infos = [];
     for (const f of images) { const i = await addImage(f.name, await f.arrayBuffer(), true); if (i) infos.push(i); }
-    for (const f of texts) st.files.set(f.name, await f.text());
+    for (const f of texts) {
+      // um arquivo com o mesmo nome: o de antes fica nas versões
+      const t = await f.text(), old = f.name === st.current ? editor.value : st.files.get(f.name);
+      if (old !== undefined && old !== t) W.versions.keep(versionKey(f.name), old);
+      st.files.set(f.name, t);
+    }
     fillMediaList();
     if (texts.length) openFile(texts[0].name); else reparse();
     if (drop && infos.length && !texts.length && !isFilm()) {
@@ -7111,9 +7132,10 @@
   if (stuck) hold(stuck);
   if (dirInfo && dirInfo.files) startDir(dirInfo);
   else startLocal();
-  openGuideLink();
+  if (!loading) openGuideLink();
   function startLocal() {
     let files = null;
+    if (store.get(BIG)) { startBig(); return; }
     try { files = JSON.parse(store.get('weasel.files') || 'null'); } catch (e) { files = null; }
     if (files && Object.keys(files).length) {
       for (const [k, v] of Object.entries(files)) st.files.set(k, v);
@@ -7124,6 +7146,22 @@
       if (old && old.trim()) openFile((store.get('weasel.name') || 'desenho') + '.weasel', old);
       else openFile(W.examples[0].file + '.weasel', W.examples[0].src);
     }
+  }
+  // os arquivos não cabiam no localStorage: vêm do banco do navegador, um instante depois. Até lá, uma folha em branco,
+  // que não é gravada
+  function startBig() {
+    loading = true;
+    openFile('abrindo.weasel', W.blankProgram);
+    W.files.load().then((r) => {
+      if (!r || !r.files || !r.files.length) throw new Error('vazio');
+      st.files.clear();
+      for (const [k, v] of r.files) st.files.set(k, v);
+      loading = false;
+      openFile(st.files.has(r.current) ? r.current : [...st.files.keys()][0]);
+      openGuideLink();
+    }).catch(() => {
+      hint('Não consegui ler os arquivos guardados neste navegador. Nada foi apagado: recarregue a página (F5) para tentar de novo.', 12000);
+    });
   }
   function startDir(info) {
     DIR.on = true;
@@ -7169,7 +7207,11 @@
     on: (k, f) => { (listeners[k] = listeners[k] || []).push(f); },
     isFilm, defPreview: () => !!pvModel(),
     setTool, setLayout, cycleLayout, toggleRulers, toggleHelp, toggleKeys,
-    newFile, openDialog, saveFile, openExport, openExample, openFile: (n) => openFile(n), files: () => [...st.files.keys()].sort(),
+    isDir: () => DIR.on, versionKey: (n) => versionKey(n), flush: () => saveWorkspace(),
+    // o código de uma versão, lido com os outros arquivos do projeto (a prévia da janela das versões)
+    parseText: (src, file) => L.parse(src, { file, resolve: resolveFile, media: mediaInfo, image: () => true }),
+    openCopy: (name, src) => { const n = uniqueName(name.replace(/(\.\w+)?$/, (x) => '_antes' + (x || '.weasel'))); openFile(n, src); hint(`Aberta em ${n}.`, 2400); },
+    newFile, openDialog, saveFile, openExport, openExample, openFile: (n, src) => openFile(n, src), files: () => [...st.files.keys()].sort(),
     undo: () => undoRedo(false), redo: () => undoRedo(true),
     hide: () => toggleHidden(hiddenTargets(), 'Ctrl+3'),
     duplicate: () => { if (!duplicateSel()) hint('Escolha uma forma (clique nela com a Seleção, V) para duplicar.', 2800); },

@@ -191,3 +191,9 @@ O "pode fazer" veio em 22/12/2026, para todas as etapas, também as que tinham f
 - **As threads** pintam os quadros inteiros, com o recorte e o normal map, e não só o normal map: medindo, a pintura também pesava. No soldado, `-o soldado.tscn` foi de 23 para 12 s (eram 35 antes da etapa 2). Com `--overlay`, de 126 para 91 s: o que sobra é separar e conferir os adesivos, que continua numa thread só. Os arquivos saem iguais, byte a byte.
 - Elas só abrem quando o desenho demora mais que uns 2 segundos, ou com o `-j` escrito. `-j 1` pinta um quadro de cada vez.
 - **`--profile`** com `-f sheet`, `-f godot` ou `-o x.tscn` diz o tempo de cada parte.
+
+### 1.170.0: os arquivos grandes e as versões anteriores (etapa 7, primeira parte)
+
+- **Quando não cabe no `localStorage`,** o editor passa os arquivos para o IndexedDB, que aguenta muito mais. O aviso vermelho só aparece se os dois recusarem. Quem tem poucos arquivos não muda de lugar.
+- **Arquivo › Versões anteriores…:** as 20 últimas de cada arquivo, com a imagem. Também vale para uma pasta aberta com `--dir`, e traz de volta um arquivo excluído.
+- Fechar a página logo depois de digitar também grava: antes, o último meio segundo podia se perder.
