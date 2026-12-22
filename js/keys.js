@@ -14,9 +14,10 @@
 
   const groups = [
     { id: 'geral', title: 'Geral e arquivo', items: [
-      { k: 'Ctrl+S', d: 'salva o arquivo (baixa o .weasel)', w: ANY },
+      { k: 'Ctrl+S', d: 'salva no arquivo do computador (no Firefox e no Safari, baixa o .weasel)', w: ANY },
       { k: 'Ctrl+O', d: 'abre arquivos: .weasel, imagens e sons', w: ANY },
       { k: 'Ctrl+E', d: 'abre a janela Exportar', w: ANY },
+      { k: 'Ctrl+K', d: 'busca um comando pelo nome (os itens dos menus e as ferramentas); Enter faz', w: ANY },
       { k: 'F1', d: 'abre e fecha a referência da linguagem', w: ANY },
       { k: ['Shift+F1', 'Ctrl+?'], d: 'abre e fecha esta folha de atalhos', w: ANY },
       { k: 'Esc', d: 'fecha a referência e esta folha', w: ANY },
@@ -155,6 +156,8 @@
       { k: ['Enter', 'Tab'], d: 'aceita a sugestão', w: 'com as sugestões abertas' },
       { k: 'Esc', d: 'fecha as sugestões', w: 'com as sugestões abertas' },
       { k: 'Tab', d: 'escreve dois espaços' },
+      { k: 'Ctrl+F', d: 'busca e troca no código' },
+      { k: ['F3', 'Shift+F3'], d: 'vai para o achado seguinte / o anterior', w: 'com a busca do código aberta' },
       { k: 'Ctrl+/', d: 'comenta e descomenta as linhas' },
       { k: ['Ctrl+D', 'Ctrl+Shift+D'], d: 'duplica a linha (ou as linhas), com um nome novo' },
       { k: ['Ctrl+H', 'Ctrl+3'], d: 'esconde e mostra (hidden) a linha do cursor', mac: ['Ctrl+H', '⌘+3'] },

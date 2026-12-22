@@ -58,6 +58,27 @@ module.exports = [
     await run('(async () => { const E = Weasel.app.editor, i = E.value.indexOf("300,300"); E.replaceRange(i, i + 7, "70,60"); await WTeste.wait(3); })()');
     ok(await run('document.getElementById("errBtn").textContent') === 'sem erros', 'avisos', 'o aviso não saiu quando a linha mudou');
   }],
+  ['buscar e trocar', async ({ run, ok }) => {
+    await open(run, 'busca.weasel', 'canvas 120 100\\nrect perna 20,20 40,30 c=#ff0000\\nrect perna2 60,20 20,30 c=#FF0000\\n');
+    await run('(async () => { const E = Weasel.app.editor; E.ta.focus(); E.ta.dispatchEvent(new KeyboardEvent("keydown", { key: "f", ctrlKey: true, bubbles: true, cancelable: true })); const q = document.getElementById("findQ"), r = document.getElementById("findR"); q.value = "#ff0000"; q.dispatchEvent(new Event("input")); r.value = "#00ff00"; window.found0 = document.getElementById("findN").textContent + "|" + document.querySelectorAll(".ed-found i").length; document.getElementById("findAll").click(); await WTeste.wait(3); })()');
+    ok(await run('window.found0') === '1 de 2|2', 'buscar', 'não achou as duas cores: ' + await run('window.found0'));
+    ok(await run('(Weasel.app.editor.value.match(/#00ff00/g) || []).length') === 2, 'buscar', 'Trocar todos não trocou as duas');
+    ok(await run('(async () => { Weasel.app.undo(); await WTeste.wait(3); return /#ff0000/.test(Weasel.app.editor.value) && /#FF0000/.test(Weasel.app.editor.value); })()'), 'buscar', 'um Ctrl+Z não desfez todas');
+    ok(await run('(async () => { const q = document.getElementById("findQ"); document.getElementById("findWord").checked = true; q.value = "perna"; q.dispatchEvent(new Event("input")); const n = document.getElementById("findN").textContent; document.getElementById("findWord").checked = false; document.getElementById("findClose").click(); return n; })()') === '1 de 1', 'buscar', 'a palavra inteira achou perna2');
+  }],
+  ['buscar um comando', async ({ run, ok }) => {
+    await open(run, 'comando.weasel');
+    await run('(async () => { document.dispatchEvent(new KeyboardEvent("keydown", { key: "k", ctrlKey: true, bubbles: true, cancelable: true })); const q = document.getElementById("cmdQ"); q.value = "elipse"; q.dispatchEvent(new Event("input")); q.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true })); await WTeste.wait(2); })()');
+    ok(await run('Weasel.app.st.tool === "ellipse" && !document.getElementById("cmdDlg").open'), 'comando', 'Ctrl+K, "elipse", Enter não escolheu a Elipse');
+    ok(await run('Weasel.commands().length') > 100, 'comando', 'a lista de comandos está pequena');
+    await run('Weasel.app.setTool("select")');
+  }],
+  // o Ctrl+S grava no mesmo arquivo (com um arquivo de mentira no lugar do do computador)
+  ['salvar no mesmo arquivo', async ({ run, ok }) => {
+    await open(run, 'disco.weasel');
+    const got = await run('(async () => { const A = Weasel.app, wait = () => new Promise((r) => setTimeout(r, 120)); let text = "", m = 1, asks = 0, writes = 0, no = 0; const h = { name: "disco.weasel", getFile: async () => ({ lastModified: m, text: async () => text }), createWritable: async () => ({ write: async (t) => { text = t; writes++; m++; }, close: async () => {} }) }; const mem = new Map(), rem = Weasel.disk.remember, get = Weasel.disk.get, pick = window.showSaveFilePicker, conf = window.confirm; Weasel.disk.remember = async (n, hh, t) => { mem.set(n, { handle: hh, mtime: t }); }; Weasel.disk.get = async (n) => mem.get(n); window.showSaveFilePicker = async () => { asks++; return h; }; window.confirm = () => { no++; return false; }; A.saveFile(); await wait(); A.editor.replaceRange(0, 0, "# dois\\n"); A.saveFile(); await wait(); const same = text === A.editor.value; m = 99; text = "de outro programa"; A.saveFile(); await wait(); const kept = text === "de outro programa"; Weasel.disk.remember = rem; Weasel.disk.get = get; window.showSaveFilePicker = pick; window.confirm = conf; return [asks, writes, no, same, kept].join(); })()');
+    ok(got === '1,2,1,true,true', 'salvar', 'perguntar uma vez, gravar duas, e não passar por cima do que mudou: ' + got);
+  }],
   // o navegador cheio: a faixa aparece, e some quando ele volta a guardar
   ['navegador cheio', async ({ run, ok }) => {
     await open(run, 'cheio.weasel');

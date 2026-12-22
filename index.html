@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="64x64" href="docs/icone.png">
 <!-- o tema (Exibir › Tema) antes de pintar, para não piscar; a troca fica em js/ui-theme.js -->
 <script>try{var p=localStorage.getItem('weasel.theme');document.documentElement.dataset.theme=p==='dark'||(p==='system'&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'}catch(e){document.documentElement.dataset.theme='light'}</script>
-<link rel="stylesheet" href="css/style.css?v=1.171.0">
+<link rel="stylesheet" href="css/style.css?v=1.172.0">
 </head>
 <body>
 <header class="top">
@@ -36,6 +36,11 @@
       <button id="fileZip" class="ic" title="Baixar todos os arquivos num .zip" aria-label="Baixar todos" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.8 3h12.4v3H1.8zM2.8 6v7.5h10.4V6M8 7.5v4M6 9.8l2 2 2-2"/></svg></button>
       <a id="dirGallery" class="ic" href="/galeria" target="weasel-galeria" title="Galeria: as peças exportadas da pasta (weasel build), atualizadas sozinhas" aria-label="Galeria" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="5" height="5"/><rect x="9" y="2" width="5" height="5"/><rect x="2" y="9" width="5" height="5"/><rect x="9" y="9" width="5" height="5"/></svg></a>
       <button id="mediaBtn" title="Sons guardados neste navegador (para o audio dos filmes)" hidden>♪</button>
+    </div>
+    <div id="findBar" class="find-bar" role="search" hidden>
+      <div><input id="findQ" type="text" placeholder="Buscar no código" aria-label="Buscar no código" spellcheck="false" autocomplete="off"><span id="findN"></span><button id="findPrev" type="button" title="O anterior (Shift+Enter)" aria-label="O anterior">↑</button><button id="findNext" type="button" title="O próximo (Enter)" aria-label="O próximo">↓</button><button id="findClose" type="button" title="Fechar (Esc)" aria-label="Fechar">✕</button></div>
+      <div><input id="findR" type="text" placeholder="Trocar por" aria-label="Trocar por" spellcheck="false" autocomplete="off"><button id="findOne" type="button">Trocar</button><button id="findAll" type="button" title="Troca em todos os lugares do arquivo; um Ctrl+Z desfaz">Trocar todos</button></div>
+      <div><label><input id="findWord" type="checkbox"> palavra inteira</label><label><input id="findCase" type="checkbox"> maiúsculas e minúsculas</label></div>
     </div>
     <div id="editor"></div>
   </section>
@@ -341,6 +346,8 @@ at 3s heroi.pos=1400,900 camera.pos=1300,540 ease=out</pre>
       <li><b>Medir</b> (na barra de ferramentas): arraste no desenho de um ponto a outro para ver a distância, o ângulo (como no <code>rot=</code>) e quanto anda em x e em y. As pontas grudam nos pontos da forma do cursor e nas linhas guia; com <kbd>Shift</kbd>, de 45 em 45 graus. Arraste uma ponta para ajustar; um clique ou <kbd>Esc</kbd> tira a medida. Com o Medir ligado, arrastar no desenho mede em vez de mexer nos pontos.</li>
       <li><b>Prender</b> (<kbd>Shift</kbd>+<kbd>P</kbd>): mostra os pontos de todos os <code>shape</code>, <code>stroke</code> e <code>line</code>; os presos a um osso (<code>@osso</code>) ficam com a cor dele, e os soltos, cinza. Clique num ponto para escolhê-lo (<kbd>Shift</kbd> soma, <kbd>Alt</kbd> tira) ou arraste uma caixa em volta de vários. Pontos no mesmo lugar (formas coladas) vêm juntos; clique de novo no mesmo lugar para pegar só o de uma forma. O botão direito abre o menu: um osso (o mais perto primeiro) escreve <code>@osso</code> depois de cada ponto escolhido, com o peso do campo (<code>@osso:0.5</code>); <b>Cada um no osso mais perto</b> e <b>Soltar</b> (tira o <code>@</code>). Um <kbd>Ctrl</kbd>+<kbd>Z</kbd> desfaz tudo. Com o painel Camadas aberto e formas escolhidas nele, só aparecem os pontos delas. Ficam de fora as cópias de <code>use</code>, as linhas de <code>repeat</code> e de <code>include</code> e as formas com <code>bones=</code>. Um clique na bolinha de um osso escolhe os pontos presos a ele. Num arquivo com vistas (<code>view=</code>), na vista de lado (o botão <b>→</b> do player), arrastar a bolinha de um osso para os lados escreve o <code>side=</code> dele, a profundidade do osso (<kbd>Shift</kbd>: de 1 em 1; as outras vistas e a ordem das peças mudam junto), e o duplo clique nela apaga o <code>side=</code>; num jogo de plataforma, é o <code>lat=</code>, arrastado de frente ou de costas. O Prender só prende: para mexer nos ossos e ver o que vai junto, use o <b>Testar ossos</b>. Não aparece em filmes.</li>
       <li><b>Testar ossos</b> (<kbd>O</kbd>): mexe nos ossos só na tela, para ver se tudo está conectado. Arraste a bolinha de um osso para movê-lo, a ponta da haste para girar (<kbd>Shift</kbd>: de 15 em 15 graus) e o quadradinho no meio da haste para esticar (<kbd>Shift</kbd>: por igual). O <code>ik</code> continua valendo: girar o corpo dobra a perna, e o pé fica no chão. <kbd>Alt</kbd> ao arrastar a bolinha de uma mão puxa o braço: o pai e o avô giram para ela chegar ao mouse (<kbd>Alt</kbd>+<kbd>Shift</kbd>: só o pai gira, mirando); posando com <b>Exibir › Ossos</b>, o mesmo gesto escreve o giro dos dois na <code>key</code> do quadro. Alças uma em cima da outra: clique de novo no mesmo lugar para pegar o osso de baixo. O duplo clique numa alça volta o osso. O teste começa no quadro do player (sem animação, na pose parada); o painel <b>Testar ossos</b>, na coluna da direita, mostra os valores do osso na mão para digitar. Com o mouse numa alça (ou um osso na mão), o que vai junto com ele fica aceso, e o resto, apagado. Um clique numa forma diz a que osso ela segue. Nada vai para o código até <b>Escrever como key</b> (no quadro do player, ou numa <code>anim teste</code> nova; um <kbd>Ctrl</kbd>+<kbd>Z</kbd> desfaz): o <kbd>Esc</kbd> zera, e trocar de ferramenta volta tudo. Num arquivo com vistas (<code>view=</code>), o teste mexe na animação base (<code>walk</code>), e a vista do player mostra o que o Weasel gera dela, com a ordem das peças e os <code>turns</code>: o painel ganha <b>z</b> (para a frente), <b>yaw</b> e <b>pitch</b>; a bolinha anda no plano da vista (de lado, para a frente e para trás; de costas, com o lado invertido); a ponta da haste gira o giro de frente e de costas e o <code>pitch</code> de lado (numa diagonal, use os campos); e <b>Escrever como key</b> grava na <code>anim walk</code> (o botão diz <code>Escrever como key 2 em walk</code>); o anel azul em volta da bolinha gira o <code>yaw</code> (arraste para os lados). Sem o Testar ossos, com <b>Exibir › Ossos</b> e o player pausado numa animação das vistas, arrastar um osso posa em 3D direto: a <code>key</code> vai para a <code>anim walk</code> ao soltar. Não aparece em filmes.</li>
+      <li><kbd>Ctrl</kbd>+<kbd>K</kbd>: busca um comando pelo nome (menus e ferramentas). <kbd>Ctrl</kbd>+<kbd>F</kbd> no código: busca e troca, com Trocar todos num <kbd>Ctrl</kbd>+<kbd>Z</kbd> só.</li>
+      <li><kbd>Ctrl</kbd>+<kbd>S</kbd>: no Chrome e no Edge, grava no mesmo arquivo do computador que você abriu; nos outros, baixa uma cópia.</li>
       <li><b>Arquivo › Versões anteriores…</b>: o arquivo como estava ao abrir e a cada 5 minutos de trabalho (as 20 últimas), com a imagem de cada uma. Também traz de volta um arquivo excluído.</li>
       <li>Arraste uma imagem do computador para a janela: ela vira uma linha <code>ref</code> abaixo do <code>canvas</code>. Solta no desenho, fica no ponto onde caiu. Um <code>.weasel</code> ou um som solto abre como no <b>Arquivo › Abrir…</b>.</li>
       <li><kbd>Alt</kbd>+arrastar sobre um número muda o valor (com <kbd>Shift</kbd>, 10× mais rápido). <kbd>Alt</kbd>+clique numa cor <code>#hex</code> abre o seletor de cor.</li>
@@ -370,6 +377,11 @@ at 3s heroi.pos=1400,900 camera.pos=1300,540 ease=out</pre>
   <div class="keys-find"><input id="keysFind" type="search" placeholder="Procurar: zoom, duplicar, Ctrl+D…" aria-label="Procurar um atalho" autocomplete="off" spellcheck="false"></div>
   <div id="keysBody" class="help-body keys-body"></div>
 </aside>
+
+<dialog id="cmdDlg" class="cmd-dlg" aria-label="Buscar um comando">
+  <input id="cmdQ" type="text" placeholder="Buscar um comando: alinhar, exportar, espelhar…" aria-label="Buscar um comando" spellcheck="false" autocomplete="off">
+  <div id="cmdList" class="cmd-list"></div>
+</dialog>
 
 <dialog id="versionsDlg" class="dlg ver-dlg">
   <div class="dlg-head"><h2>Versões anteriores</h2><button class="x" type="button" onclick="this.closest('dialog').close()" title="Fechar">✕</button></div>
@@ -454,59 +466,60 @@ at 3s heroi.pos=1400,900 camera.pos=1300,540 ease=out</pre>
   </div>
 </dialog>
 
-<script src="js/geom.js?v=1.171.0"></script>
-<script src="js/lang.js?v=1.171.0"></script>
-<script src="js/views.js?v=1.171.0"></script>
-<script src="js/simplify.js?v=1.171.0"></script>
-<script src="js/trace.js?v=1.171.0"></script>
-<script src="js/pathops.js?v=1.171.0"></script>
-<script src="js/art.js?v=1.171.0"></script>
-<script src="js/scene.js?v=1.171.0"></script>
-<script src="js/solid.js?v=1.171.0"></script>
-<script src="js/film.js?v=1.171.0"></script>
-<script src="js/audio.js?v=1.171.0"></script>
-<script src="js/nle.js?v=1.171.0"></script>
-<script src="js/webm.js?v=1.171.0"></script>
-<script src="js/svg.js?v=1.171.0"></script>
-<script src="js/gif.js?v=1.171.0"></script>
-<script src="js/webp.js?v=1.171.0"></script>
-<script src="js/mp4.js?v=1.171.0"></script>
-<script src="js/zip.js?v=1.171.0"></script>
-<script src="js/normal.js?v=1.171.0"></script>
-<script src="js/export.js?v=1.171.0"></script>
-<script src="js/godot.js?v=1.171.0"></script>
-<script src="js/rig.js?v=1.171.0"></script>
-<script src="js/avisos.js?v=1.171.0"></script>
-<script src="js/editor.js?v=1.171.0"></script>
-<script src="js/examples.js?v=1.171.0"></script>
-<script src="js/ui-theme.js?v=1.171.0"></script>
-<script src="js/timeline.js?v=1.171.0"></script>
-<script src="js/keys.js?v=1.171.0"></script>
-<script src="js/guia-link.js?v=1.171.0"></script>
-<script src="js/store.js?v=1.171.0"></script>
-<script src="js/app.js?v=1.171.0"></script>
-<script src="js/icones.js?v=1.171.0"></script>
-<script src="js/ui-menu.js?v=1.171.0"></script>
-<script src="js/ui-versions.js?v=1.171.0"></script>
-<script src="js/ui-shell.js?v=1.171.0"></script>
-<script src="js/ui-3d.js?v=1.171.0"></script>
-<script src="js/ui-compare.js?v=1.171.0"></script>
-<script src="js/ui-strip.js?v=1.171.0"></script>
-<script src="js/ui-props.js?v=1.171.0"></script>
-<script src="js/ui-select.js?v=1.171.0"></script>
-<script src="js/ui-draw.js?v=1.171.0"></script>
-<script src="js/ui-pen.js?v=1.171.0"></script>
-<script src="js/ui-pencil.js?v=1.171.0"></script>
-<script src="js/ui-trace.js?v=1.171.0"></script>
-<script src="js/ui-paths.js?v=1.171.0"></script>
-<script src="js/ui-cut.js?v=1.171.0"></script>
-<script src="js/ui-layers.js?v=1.171.0"></script>
-<script src="js/ui-symbols.js?v=1.171.0"></script>
-<script src="js/ui-bones.js?v=1.171.0"></script>
-<script src="js/ui-pose.js?v=1.171.0"></script>
-<script src="js/ui-anim.js?v=1.171.0"></script>
-<script src="js/ui-film.js?v=1.171.0"></script>
-<script src="js/ui-style.js?v=1.171.0"></script>
-<script src="js/ui-keys.js?v=1.171.0"></script>
+<script src="js/geom.js?v=1.172.0"></script>
+<script src="js/lang.js?v=1.172.0"></script>
+<script src="js/views.js?v=1.172.0"></script>
+<script src="js/simplify.js?v=1.172.0"></script>
+<script src="js/trace.js?v=1.172.0"></script>
+<script src="js/pathops.js?v=1.172.0"></script>
+<script src="js/art.js?v=1.172.0"></script>
+<script src="js/scene.js?v=1.172.0"></script>
+<script src="js/solid.js?v=1.172.0"></script>
+<script src="js/film.js?v=1.172.0"></script>
+<script src="js/audio.js?v=1.172.0"></script>
+<script src="js/nle.js?v=1.172.0"></script>
+<script src="js/webm.js?v=1.172.0"></script>
+<script src="js/svg.js?v=1.172.0"></script>
+<script src="js/gif.js?v=1.172.0"></script>
+<script src="js/webp.js?v=1.172.0"></script>
+<script src="js/mp4.js?v=1.172.0"></script>
+<script src="js/zip.js?v=1.172.0"></script>
+<script src="js/normal.js?v=1.172.0"></script>
+<script src="js/export.js?v=1.172.0"></script>
+<script src="js/godot.js?v=1.172.0"></script>
+<script src="js/rig.js?v=1.172.0"></script>
+<script src="js/avisos.js?v=1.172.0"></script>
+<script src="js/editor.js?v=1.172.0"></script>
+<script src="js/examples.js?v=1.172.0"></script>
+<script src="js/ui-theme.js?v=1.172.0"></script>
+<script src="js/timeline.js?v=1.172.0"></script>
+<script src="js/keys.js?v=1.172.0"></script>
+<script src="js/guia-link.js?v=1.172.0"></script>
+<script src="js/store.js?v=1.172.0"></script>
+<script src="js/app.js?v=1.172.0"></script>
+<script src="js/icones.js?v=1.172.0"></script>
+<script src="js/ui-menu.js?v=1.172.0"></script>
+<script src="js/ui-versions.js?v=1.172.0"></script>
+<script src="js/ui-shell.js?v=1.172.0"></script>
+<script src="js/ui-find.js?v=1.172.0"></script>
+<script src="js/ui-3d.js?v=1.172.0"></script>
+<script src="js/ui-compare.js?v=1.172.0"></script>
+<script src="js/ui-strip.js?v=1.172.0"></script>
+<script src="js/ui-props.js?v=1.172.0"></script>
+<script src="js/ui-select.js?v=1.172.0"></script>
+<script src="js/ui-draw.js?v=1.172.0"></script>
+<script src="js/ui-pen.js?v=1.172.0"></script>
+<script src="js/ui-pencil.js?v=1.172.0"></script>
+<script src="js/ui-trace.js?v=1.172.0"></script>
+<script src="js/ui-paths.js?v=1.172.0"></script>
+<script src="js/ui-cut.js?v=1.172.0"></script>
+<script src="js/ui-layers.js?v=1.172.0"></script>
+<script src="js/ui-symbols.js?v=1.172.0"></script>
+<script src="js/ui-bones.js?v=1.172.0"></script>
+<script src="js/ui-pose.js?v=1.172.0"></script>
+<script src="js/ui-anim.js?v=1.172.0"></script>
+<script src="js/ui-film.js?v=1.172.0"></script>
+<script src="js/ui-style.js?v=1.172.0"></script>
+<script src="js/ui-keys.js?v=1.172.0"></script>
 </body>
 </html>

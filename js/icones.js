@@ -16,6 +16,9 @@
     renomear: '<path d="M10.8 2.2a1.4 1.4 0 0 1 2 2L5.5 11.5l-2.8.8.8-2.8zM9.5 3.5l3 3"/>',
     excluir: '<path d="M2.5 4.5h11M6 4.5V3a.5.5 0 0 1 .5-.5h3a.5.5 0 0 1 .5.5v1.5M4 4.5l.7 9a1 1 0 0 0 1 .9h4.6a1 1 0 0 0 1-.9l.7-9M6.7 7v4.5M9.3 7v4.5"/>',
     exportar: '<path d="M8 10.5V2M4.8 5.2 8 2l3.2 3.2M2.5 9v4.5h11V9"/>',
+    baixar: '<path d="M8 2v8.5M4.8 7.3 8 10.5l3.2-3.2M2.5 9.5v4h11v-4"/>',
+    buscar: '<circle cx="7" cy="7" r="4.5"/><path d="M10.3 10.3 14 14"/>',
+    comando: '<path d="M2 3.5h12v9H2zM4.5 6l2 2-2 2M8.5 10h3"/>',
     versoes: '<path d="M3 4.5A6 6 0 1 1 2 8.5M3 1.8v3h3M8 5v3.3l2.3 1.4"/>',
     // Editar
     desfazer: '<path d="M5.5 3 2.5 6l3 3M2.5 6h7a3.5 3.5 0 0 1 0 7H7"/>',

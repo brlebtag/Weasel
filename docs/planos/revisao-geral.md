@@ -201,3 +201,10 @@ O "pode fazer" veio em 22/12/2026, para todas as etapas, também as que tinham f
 ### 1.171.0: os avisos do `--check` no editor (etapa 7, segunda parte)
 
 - A mesma conta da linha de comando, um segundo depois da última mudança, na lista de baixo e sublinhada no código. Ela roda no worker. Com o `index.html` aberto direto do disco, onde o navegador não deixa abrir o worker, roda na página, e para se passar de um quarto de segundo.
+
+### 1.172.0: as buscas e o salvar (etapa 8)
+
+- **Buscar e trocar no código** (Ctrl+F com o cursor no código), com Trocar todos num Ctrl+Z só e a opção de palavra inteira. No desenho, o Ctrl+F continua Colar na frente.
+- **Buscar um comando** (Ctrl+K): lê os próprios menus, então um item novo já aparece. Também acha as ferramentas.
+- **Ctrl+S no mesmo arquivo,** no Chrome e no Edge. O arquivo de cada desenho fica lembrado entre as visitas (o navegador pede a permissão de novo). Se outro programa mudou o arquivo, o editor pergunta antes.
+- **O menu Ajuda** aparece inteiro de 861 pixels para cima.

@@ -53,7 +53,7 @@ Depois abra <http://localhost:5317> (o endereço aparece no terminal e dá para 
 
 Para publicar a sua cópia (num fork, por exemplo): no GitHub, vá em **Settings → Pages**, escolha **Deploy from a branch**, o branch `master` e a pasta `/ (root)`, e salve. Em um ou dois minutos o editor aparece em `https://<seu-usuário>.github.io/Weasel/`. O arquivo vazio `.nojekyll` avisa o GitHub para publicar os arquivos como estão, sem passar pelo Jekyll.
 
-Os arquivos ficam salvos automaticamente no navegador (localStorage, e IndexedDB quando são grandes). **Arquivo › Versões anteriores…** guarda as 20 últimas versões de cada um e traz de volta um arquivo excluído. **Arquivo › Abrir…** (Ctrl+O) aceita vários `.weasel` de uma vez (arrastar os arquivos para a janela faz o mesmo), **Salvar** baixa o arquivo atual e **Baixar todos** junta todos num `.zip`.
+Os arquivos ficam salvos automaticamente no navegador (localStorage, e IndexedDB quando são grandes). **Arquivo › Versões anteriores…** guarda as 20 últimas versões de cada um e traz de volta um arquivo excluído. **Arquivo › Abrir…** (Ctrl+O) aceita vários `.weasel` de uma vez (arrastar os arquivos para a janela faz o mesmo), **Salvar** (Ctrl+S) grava no mesmo arquivo do computador (Chrome e Edge; nos outros, baixa uma cópia) e **Baixar todos** junta todos num `.zip`.
 
 ## Linha de comando
 
@@ -759,7 +759,8 @@ js/worker.js        a folha, o Godot, o GIF, o WebP e o vídeo da janela de expo
 js/examples.js      exemplos do menu
 js/icones.js        os ícones dos menus (16×16, de linhas), muitos iguais aos do Wombat
 js/avisos.js        os avisos do que não aparece (o --check e a lista do editor)
-js/store.js         o banco do navegador (IndexedDB): os arquivos grandes e as versões anteriores
+js/store.js         o banco do navegador (IndexedDB): os arquivos grandes, as versões anteriores e o arquivo do Ctrl+S
+js/ui-find.js       buscar e trocar no código (Ctrl+F) e buscar um comando (Ctrl+K)
 js/ui-versions.js   a janela Arquivo › Versões anteriores…
 js/guia-link.js     o link "Abrir na página" do guia: o código comprimido no endereço (#codigo=…)
 js/app.js           a interface: arquivos, editor, desenho ao vivo, arrastar pontos, player

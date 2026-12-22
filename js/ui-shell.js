@@ -154,7 +154,9 @@
       { label: 'Exemplos', icon: 'exemplos', sub: () => W.examples.map((x) => ({ label: x.title, run: () => A.openExample(x.id) })) },
       { label: 'Arquivos deste projeto', icon: 'pasta', sub: () => A.files().map((f) => ({ label: f, radio: true, on: f === st.current, run: () => A.openFile(f) })) },
       '-',
-      { label: 'Salvar', icon: 'salvar', key: 'Ctrl+S', run: A.saveFile },
+      { label: 'Salvar', icon: 'salvar', key: 'Ctrl+S', run: () => A.saveFile() },
+      { label: 'Salvar em outro arquivo…', icon: 'salvar', visible: () => !A.isDir() && W.disk.can, run: () => A.saveFile(true) },
+      { label: 'Baixar uma cópia', icon: 'baixar', visible: () => A.isDir() || W.disk.can, run: () => A.downloadFile() },
       { label: 'Baixar todos os arquivos (.zip)', icon: 'zip', enabled: () => A.files().length > 1, run: () => $('fileZip').click() },
       { label: 'Versões anteriores…', icon: 'versoes', run: () => A.openVersions() },
       '-',
@@ -175,6 +177,8 @@
       { label: 'Apagar', icon: 'apagar', key: 'Delete', enabled: hasSel, run: () => X().del() },
       '-',
       { label: 'Duplicar', icon: 'duplicar', enabled: drawing, run: A.duplicate },
+      '-',
+      { label: 'Buscar e trocar no código…', icon: 'buscar', run: () => A.openFind() },
     ] },
     { label: 'Objeto', items: [
       { label: 'Transformar', icon: 'transformar', enabled: drawing, sub: () => [
@@ -298,6 +302,7 @@
     ] },
     { label: 'Ajuda', items: [
       { label: 'Referência da linguagem', icon: 'ajuda', key: 'F1', run: () => A.toggleHelp() },
+      { label: 'Buscar um comando…', icon: 'comando', key: 'Ctrl+K', run: () => A.openCommands() },
       { label: 'Atalhos do teclado', icon: 'atalhos', key: 'Shift+F1', run: () => A.toggleKeys() },
       { label: 'O guia', icon: 'guia', run: () => window.open(GUIA, '_blank', 'noopener') },
       '-',
@@ -307,6 +312,23 @@
   const menus = W.ui.menubar($('menubar'), MENUS);
   // o menu solto, para os painéis (o botão direito na linha do tempo da animação, js/ui-anim.js)
   W.ui.popup = (items, x, y) => menus.popup(items, x, y);
+
+  // todos os itens dos menus e as ferramentas, para a busca (Ctrl+K, js/ui-find.js)
+  W.commands = () => {
+    const v = (x, d) => (typeof x === 'function' ? x() : x === undefined ? d : x), out = [];
+    const walk = (items, where, ok) => {
+      for (const it of v(items, []) || []) {
+        if (!it || it === '-' || it.head || !v(it.visible, true)) continue;
+        const label = v(it.label, ''), on = ok && !!v(it.enabled, true);
+        if (it.sub) { walk(it.sub, `${where} › ${label}`, on); continue; }
+        out.push({ label: label + (v(it.on, false) ? ' ✓' : ''), where, key: it.key, icon: W.icone && it.icon ? W.icone(it.icon) : '', ok: on, run: it.run });
+      }
+    };
+    for (const m of MENUS) walk(m.items, m.label, true);
+    const few = A.isFilm() || st.view3d || st.compare;
+    for (const t of TOOLS) if (t !== '-') out.push({ label: t.label, where: 'Ferramenta', key: keyLabel(t), icon: t.icon, tip: t.tip, ok: !few || FILM_TOOLS.includes(t.id), run: () => A.setTool(t.id) });
+    return out;
+  };
 
   // ---------- o menu do botão direito no desenho (etapa 4a) ----------
   // O do Illustrator: o que vale para a escolha (Organizar, Agrupar, Transformar…), sem os itens apagados. A forma

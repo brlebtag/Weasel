@@ -6723,6 +6723,8 @@
     saveGuides(st.current, null);
     st.files.delete(st.current);
     W.versions.renamed(st.current, name);
+    W.disk.forget(st.current);
+    W.disk.forget(name);
     openFile(name, src);
   });
   $('fileDel').addEventListener('click', () => {
@@ -6730,6 +6732,7 @@
     if (st.files.size < 2) { hint('Este é o único arquivo.', 2000); return; }
     if (!confirm(`Excluir "${st.current}" deste navegador? (dá para trazer de volta em Arquivo › Versões anteriores)`)) return;
     W.versions.keep(st.current, editor.value);
+    W.disk.forget(st.current);
     saveGuides(st.current, null);
     st.files.delete(st.current);
     openFile([...st.files.keys()].sort()[0]);
@@ -6755,6 +6758,7 @@
     const want = (W.exampleMedia ? Object.keys(W.exampleMedia) : []).filter((k) => x.src.includes(`"${k}"`) && !st.media.has(k));
     for (const k of want) addMedia(k, W.exampleMedia[k]().buffer, true).then(() => { fillMediaList(); reparse(); });
     if (st.files.has(name) && st.files.get(name) !== x.src && !confirm(`Substituir "${name}" pelo exemplo original?`)) { openFile(name); return; }
+    W.disk.forget(name); // o exemplo não vai por cima de um arquivo seu do computador
     openFile(name, x.src);
     hint(`Exemplo "${x.title}" aberto em ${name}.`, 3000);
   }
@@ -6788,7 +6792,15 @@
   }
   window.addEventListener('hashchange', () => { openGuideLink(); });
   function newFile() { openFile(uniqueName('desenho.weasel'), W.blankProgram); hint('Arquivo novo criado.', 2000); }
-  const openDialog = () => $('fileIn').click();
+  // no Chrome e no Edge, a janela do sistema devolve também o arquivo, para o Ctrl+S gravar nele
+  const PICK = [{ description: 'Desenhos, sons e imagens', accept: { 'text/plain': ['.weasel', '.txt', '.json', '.tsv'], 'audio/*': ['.wav', '.mp3', '.ogg', '.opus', '.m4a', '.flac'], 'image/*': ['.png', '.jpg', '.jpeg', '.gif', '.webp', '.bmp', '.svg'] } }];
+  function openDialog() {
+    if (DIR.on || typeof window.showOpenFilePicker !== 'function') { $('fileIn').click(); return; }
+    window.showOpenFilePicker({ multiple: true, types: PICK }).then(async (hs) => {
+      const list = await Promise.all(hs.map((h) => h.getFile())), disk = new Map(list.map((f, i) => [f, hs[i]]));
+      openFiles(list, null, disk);
+    }).catch((e) => { if (!e || e.name !== 'AbortError') $('fileIn').click(); });
+  }
   $('fileIn').addEventListener('change', (e) => {
     const list = [...e.target.files];
     e.target.value = '';
@@ -6798,7 +6810,8 @@
   // drop: soltou na janela. Aí as imagens (sem texto junto) já viram linhas ref, abaixo do canvas: o meio da
   // imagem fica onde ela caiu no desenho (drop.at) ou, solta no código, no meio do desenho.
   const TEXT_EXT = /\.(weasel|txt|json|tsv)$/i;
-  async function openFiles(list, drop) {
+  // disk: arquivo → o acesso a ele no computador, para o Ctrl+S gravar no mesmo lugar
+  async function openFiles(list, drop, disk) {
     const sounds = list.filter((f) => AUDIO_EXT.test(f.name)), images = list.filter((f) => IMAGE_EXT.test(f.name));
     const rest = list.filter((f) => !AUDIO_EXT.test(f.name) && !IMAGE_EXT.test(f.name));
     const texts = drop ? rest.filter((f) => TEXT_EXT.test(f.name)) : rest, skip = rest.filter((f) => !texts.includes(f));
@@ -6810,6 +6823,8 @@
       const t = await f.text(), old = f.name === st.current ? editor.value : st.files.get(f.name);
       if (old !== undefined && old !== t) W.versions.keep(versionKey(f.name), old);
       st.files.set(f.name, t);
+      const h = disk && disk.get(f);
+      if (!DIR.on) { if (h) W.disk.remember(f.name, h, f.lastModified); else W.disk.forget(f.name); }
     }
     fillMediaList();
     if (texts.length) openFile(texts[0].name); else reparse();
@@ -6857,13 +6872,20 @@
       const c = st.model.canvas, p = toWorld(e);
       at = [Math.min(c.w, Math.max(0, p[0])), Math.min(c.h, Math.max(0, p[1]))];
     }
-    openFiles(list, { at });
+    // o acesso aos arquivos é pedido agora: depois do evento, o navegador não dá mais
+    const items = [...e.dataTransfer.items].filter((i) => i.kind === 'file');
+    const ask = items.length === list.length && items[0].getAsFileSystemHandle ? items.map((i) => i.getAsFileSystemHandle().catch(() => null)) : [];
+    Promise.all(ask).then((hs) => openFiles(list, { at }, new Map(hs.map((h, i) => [list[i], h]))));
   });
-  function saveFile() {
+  function saveFile(other) {
     // no modo pasta, Salvar grava na pasta na hora (sem esperar)
     if (DIR.on) { dirWrite(st.current).then((ok) => { if (ok) hint(`Gravado em ${DIR.name}/${st.current}.`, 1800); }); return; }
-    W.exporter.download(new Blob([editor.value], { type: 'text/plain;charset=utf-8' }), st.current);
+    if (!W.disk.can) { downloadFile(); return; }
+    const name = st.current;
+    W.disk.save(name, editor.value, { other: other === true }).then((to) => { if (to) hint(`Gravado em ${to}, no seu computador.`, 2000); },
+      () => { downloadFile(); hint('Não consegui gravar no arquivo do computador: baixei uma cópia.', 4000); });
   }
+  const downloadFile = () => W.exporter.download(new Blob([editor.value], { type: 'text/plain;charset=utf-8' }), st.current);
 
   // a versão: a mesma do ?v= dos scripts (muda a cada versão nova); aparece ao lado do nome e na referência
   const appSrc = (document.querySelector('script[src*="js/app.js"]') || {}).src || '';
@@ -7254,7 +7276,7 @@
     // o código de uma versão, lido com os outros arquivos do projeto (a prévia da janela das versões)
     parseText: (src, file) => L.parse(src, { file, resolve: resolveFile, media: mediaInfo, image: () => true }),
     openCopy: (name, src) => { const n = uniqueName(name.replace(/(\.\w+)?$/, (x) => '_antes' + (x || '.weasel'))); openFile(n, src); hint(`Aberta em ${n}.`, 2400); },
-    newFile, openDialog, saveFile, openExport, openExample, openFile: (n, src) => openFile(n, src), files: () => [...st.files.keys()].sort(),
+    newFile, openDialog, saveFile, downloadFile: () => downloadFile(), openExport, openExample, openFile: (n, src) => openFile(n, src), files: () => [...st.files.keys()].sort(),
     undo: () => undoRedo(false), redo: () => undoRedo(true),
     hide: () => toggleHidden(hiddenTargets(), 'Ctrl+3'),
     duplicate: () => { if (!duplicateSel()) hint('Escolha uma forma (clique nela com a Seleção, V) para duplicar.', 2800); },

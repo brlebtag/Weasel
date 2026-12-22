@@ -11,12 +11,15 @@
   let opening = null;
   const open = () => opening || (opening = new Promise((res) => {
     try {
-      const r = indexedDB.open('weasel-arquivos', 1);
+      const r = indexedDB.open('weasel-arquivos', 2);
       r.onupgradeneeded = () => {
-        r.result.createObjectStore('files');
-        r.result.createObjectStore('versions', { keyPath: 'id', autoIncrement: true }).createIndex('file', 'file');
+        const has = (n) => r.result.objectStoreNames.contains(n);
+        if (!has('files')) r.result.createObjectStore('files');
+        if (!has('versions')) r.result.createObjectStore('versions', { keyPath: 'id', autoIncrement: true }).createIndex('file', 'file');
+        if (!has('disk')) r.result.createObjectStore('disk');
       };
-      r.onsuccess = () => res(r.result);
+      // outra aba com uma versão mais nova do Weasel precisa mudar o banco: esta solta
+      r.onsuccess = () => { r.result.onversionchange = () => { r.result.close(); opening = null; }; res(r.result); };
       r.onerror = () => res(null);
     } catch (e) { res(null); }
   }));
@@ -35,6 +38,40 @@
     save: (map, current) => run('files', 'readwrite', (s) => { s.clear(); return s.put({ files: [...map], current }, 'tudo'); }),
     load: () => run('files', 'readonly', (s) => s.get('tudo')),
     clear: () => run('files', 'readwrite', (s) => s.clear()),
+  };
+
+  // ---------- o arquivo no computador (Ctrl+S) ----------
+  // No Chrome e no Edge, a página pode gravar no arquivo que a pessoa abriu (ou escolheu ao salvar): fica guardado qual é
+  // o de cada desenho, com a data dele. Nos outros navegadores, W.disk.can é false, e o Ctrl+S baixa uma cópia.
+  const TYPES = [{ description: 'Desenho do Weasel', accept: { 'text/plain': ['.weasel'] } }];
+  const base = (n) => n.split('/').pop();
+  W.disk = {
+    get can() { return typeof window.showSaveFilePicker === 'function'; },
+    remember: (name, handle, mtime) => run('disk', 'readwrite', (s) => s.put({ handle, mtime }, name)).catch(() => {}),
+    forget: (name) => run('disk', 'readwrite', (s) => s.delete(name)).catch(() => {}),
+    get: (name) => run('disk', 'readonly', (s) => s.get(name)).catch(() => undefined),
+    // grava o texto; devolve o nome do arquivo no computador, ou null se a pessoa desistiu
+    async save(name, text, o) {
+      o = o || {};
+      let r = o.other ? undefined : await this.get(name), handle = r && r.handle;
+      if (handle) {
+        // depois de recarregar a página, o navegador pede a permissão de novo
+        const w = { mode: 'readwrite' };
+        if (handle.queryPermission && (await handle.queryPermission(w)) !== 'granted' && (await handle.requestPermission(w)) !== 'granted') return null;
+        let f = null;
+        try { f = await handle.getFile(); } catch (e) { handle = null; } // apagado ou movido: pergunta onde gravar
+        // outro programa mexeu nele depois da última vez: não passa por cima sem perguntar
+        if (f && r.mtime && f.lastModified !== r.mtime && (await f.text()) !== text && !confirm(`"${handle.name}" mudou no computador depois que você abriu. Gravar por cima?`)) return null;
+      }
+      if (!handle) {
+        try { handle = await window.showSaveFilePicker({ suggestedName: base(name), types: TYPES }); } catch (e) { if (e && e.name === 'AbortError') return null; throw e; }
+      }
+      const out = await handle.createWritable();
+      await out.write(text);
+      await out.close();
+      await this.remember(name, handle, (await handle.getFile()).lastModified);
+      return handle.name;
+    },
   };
 
   // ---------- guardar uma versão ----------

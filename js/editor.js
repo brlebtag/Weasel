@@ -86,10 +86,12 @@
     constructor(root, opts) {
       this.opts = opts || {};
       root.classList.add('ed');
-      root.innerHTML = '<div class="ed-gutter"><div class="ed-gin"></div></div><div class="ed-body"><pre class="ed-hl" aria-hidden="true"></pre><textarea class="ed-ta" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" aria-label="Código do desenho"></textarea></div>';
+      root.innerHTML = '<div class="ed-gutter"><div class="ed-gin"></div></div><div class="ed-body"><div class="ed-found" aria-hidden="true"></div><pre class="ed-hl" aria-hidden="true"></pre><textarea class="ed-ta" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" aria-label="Código do desenho"></textarea></div>';
       this.gutter = root.querySelector('.ed-gin');
       this.hl = root.querySelector('.ed-hl');
       this.ta = root.querySelector('.ed-ta');
+      this.foundEl = root.querySelector('.ed-found');
+      this.found = [];
       this.errors = [];
       this.hist = new History();
       this.curLine = -1;
@@ -396,6 +398,21 @@
       this.hl.style.paddingTop = this.gutter.style.paddingTop = m.pt + this.first * m.lh + 'px';
       this.marks = [];
       this._marks();
+      this._foundPaint();
+    }
+
+    // os achados da busca (js/ui-find.js): list = [começo, fim] de cada um, cur = o de agora
+    setFound(list, cur) { if (!list.length && !this.found.length) return; this.found = list; this.foundCur = cur; this._foundPaint(); }
+    _foundPaint() {
+      if (!this.found.length) { if (this.foundEl.firstChild) this.foundEl.innerHTML = ''; return; }
+      const m = this._metrics(), st = this._starts(), a = st[this.first] || 0, b = this.last < st.length ? st[this.last] : this.value.length + 1;
+      let h = '', line = this.first;
+      this.found.forEach(([s, e], i) => {
+        if (s < a || s >= b) return;
+        while (line + 1 < st.length && st[line + 1] <= s) line++;
+        h += `<i${i === this.foundCur ? ' class="cur"' : ''} style="left:${m.pl + (s - st[line]) * m.cw}px;top:${m.pt + line * m.lh}px;width:${(e - s) * m.cw}px"></i>`;
+      });
+      this.foundEl.innerHTML = h;
     }
 
     // as linhas com erro ou aviso: linha → { level, msg } (o pior nível, as mensagens juntas)
@@ -426,7 +443,7 @@
     _sync() {
       if (this.lines.length) this._paint(false);
       const x = this.ta.scrollLeft, y = this.ta.scrollTop;
-      this.hl.style.transform = `translate(${-x}px, ${-y}px)`;
+      this.foundEl.style.transform = this.hl.style.transform = `translate(${-x}px, ${-y}px)`;
       this.gutter.style.transform = `translateY(${-y}px)`;
     }
 

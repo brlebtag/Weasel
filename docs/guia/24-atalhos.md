@@ -14,9 +14,10 @@ No Mac, use ⌘ no lugar de Ctrl e ⌥ (Option) no lugar de Alt, menos onde a li
 
 | Tecla | O que faz | Onde vale |
 |---|---|---|
-| `Ctrl+S` | salva o arquivo (baixa o .weasel) | em qualquer lugar |
+| `Ctrl+S` | salva no arquivo do computador (no Firefox e no Safari, baixa o .weasel) | em qualquer lugar |
 | `Ctrl+O` | abre arquivos: .weasel, imagens e sons | em qualquer lugar |
 | `Ctrl+E` | abre a janela Exportar | em qualquer lugar |
+| `Ctrl+K` | busca um comando pelo nome (os itens dos menus e as ferramentas); Enter faz | em qualquer lugar |
 | `F1` | abre e fecha a referência da linguagem | em qualquer lugar |
 | `Shift+F1` ou `Ctrl+?` | abre e fecha esta folha de atalhos | em qualquer lugar |
 | `Esc` | fecha a referência e esta folha | em qualquer lugar |
@@ -182,6 +183,8 @@ Com o cursor no código.
 | `Enter` ou `Tab` | aceita a sugestão | com as sugestões abertas |
 | `Esc` | fecha as sugestões | com as sugestões abertas |
 | `Tab` | escreve dois espaços | no código |
+| `Ctrl+F` | busca e troca no código | no código |
+| `F3` ou `Shift+F3` | vai para o achado seguinte / o anterior | com a busca do código aberta |
 | `Ctrl+/` | comenta e descomenta as linhas | no código |
 | `Ctrl+D` ou `Ctrl+Shift+D` | duplica a linha (ou as linhas), com um nome novo | no código |
 | `Ctrl+H` ou `Ctrl+3` (no Mac, `Ctrl+H` ou `⌘+3`) | esconde e mostra (hidden) a linha do cursor | no código |

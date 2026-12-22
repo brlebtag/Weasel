@@ -562,6 +562,28 @@ O editor chama o `def` de **símbolo**, e cada `use` de **instância**. O painel
 - Para o `include` ([capítulo 6](06-componentes.md#vários-arquivos-include)) funcionar no editor, o arquivo incluído precisa estar aberto numa aba (**Arquivo › Abrir…**). O editor acha o arquivo pelo nome.
 - Num arquivo só de peças, que não desenha nada, ponha o cursor num `def`: a prévia mostra o componente, e dá para conferir as peças sem sair do arquivo.
 
+### Salvar no computador
+
+O navegador guarda tudo sozinho. O **Ctrl+S** grava também num arquivo do computador:
+
+- **No Chrome e no Edge,** ele grava no mesmo arquivo que você abriu (**Arquivo › Abrir…**, ou arrastado para a janela). Num desenho novo, a primeira vez pergunta onde. Se outro programa mudou o arquivo no meio-tempo, o editor pergunta antes de gravar por cima.
+- **No Firefox e no Safari,** ele baixa uma cópia a cada vez.
+- **Arquivo › Salvar em outro arquivo…** pergunta de novo onde gravar, e **Arquivo › Baixar uma cópia** baixa.
+
+### Buscar e trocar no código
+
+Com o cursor no código, **Ctrl+F** abre a busca (ou **Editar › Buscar e trocar no código…**). Os achados ficam marcados.
+
+- **Enter** vai para o próximo, **Shift+Enter** para o anterior, **Esc** fecha.
+- **Trocar todos** troca no arquivo inteiro. Um **Ctrl+Z** desfaz todas as trocas. Bom para trocar uma cor, ou o nome de uma peça.
+- **palavra inteira** não confunde `perna` com `perna2`.
+
+No desenho, o **Ctrl+F** continua sendo Colar na frente.
+
+### Buscar um comando
+
+**Ctrl+K** abre uma caixa: digite uma parte do nome ("alinhar", "elipse", "exportar") e aperte **Enter**. Ela acha os itens dos menus e as ferramentas, e mostra onde cada um fica e a tecla dele. O que está apagado não vale agora: quase sempre falta escolher uma forma.
+
 ### Versões anteriores
 
 **Arquivo › Versões anteriores…** mostra como o arquivo aberto estava antes, com a imagem, a hora e quantas linhas mudaram.
