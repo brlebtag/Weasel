@@ -25,7 +25,7 @@ if (typeof CSS === 'undefined') {
   };
 }
 // a mesma lista do cli/runtime.js, com o ?v= da página (o js/export.js abre este arquivo com ele)
-importScripts(...['geom', 'lang', 'views', 'art', 'scene', 'solid', 'film', 'audio', 'nle', 'normal', 'svg', 'gif', 'webp', 'mp4', 'zip', 'export', 'godot', 'rig'].map((f) => `${f}.js${self.location.search}`));
+importScripts(...['geom', 'lang', 'views', 'art', 'scene', 'solid', 'film', 'audio', 'nle', 'normal', 'svg', 'gif', 'webp', 'mp4', 'zip', 'export', 'godot', 'rig', 'avisos'].map((f) => `${f}.js${self.location.search}`));
 
 // as miniaturas: uma por estilo, cada uma devolvida assim que fica pronta (um ImageBitmap, sem cópia). Entre uma e
 // outra, uma pausa para um pedido novo chegar: ele abandona este.
@@ -87,6 +87,15 @@ function paintView(job) {
 self.onmessage = async (e) => {
   const job = e.data;
   if (job.type === 'view') { paintView(job); return; }
+  // os avisos do que não aparece (os do --check), para a lista do editor
+  if (job.type === 'look') {
+    const files = new Map(job.files), resolve = (name) => { for (const k of [name, name + '.weasel']) if (files.has(k)) return files.get(k); return null; };
+    const parse = (variant) => self.Weasel.lang.parse(job.text, { file: job.file, resolve, variant: variant || null });
+    let list = [];
+    try { list = self.Weasel.avisos.lookWarnings(parse(job.variant), job.text, parse); } catch (err) { list = []; }
+    self.postMessage({ type: 'look', id: job.id, list });
+    return;
+  }
   if (job.type === 'thumbs') { thumbs(job); return; }
   const files = new Map(job.files);
   const resolve = (name) => {

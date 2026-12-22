@@ -50,6 +50,14 @@ module.exports = [
     await run('(async () => { document.getElementById("fileDel").click(); await WTeste.wait(3); await Weasel.app.openVersions(); await WTeste.wait(8); [...document.querySelectorAll("#versionsDlg .ver-row")].find((r) => r.textContent.includes("versoes.weasel")).querySelector("button").click(); await WTeste.wait(3); })()');
     ok(await run('Weasel.app.st.current === "versoes.weasel" && Weasel.app.editor.value.startsWith("# mudei")'), 'versões', 'o arquivo excluído não voltou');
   }],
+  // os avisos do --check na lista de baixo: aparecem depois de uma pausa, e saem quando a linha é consertada
+  ['avisos do desenho', async ({ run, ok }) => {
+    await open(run, 'avisos.weasel', 'canvas 120 100 bg=#ffffff\\nrect longe 300,300 40,30 c=#ff0000\\nrect r 20,20 40,30 c=#ff0000\\n');
+    await run('new Promise((r) => setTimeout(r, 2500))');
+    ok(await run('/1 aviso/.test(document.getElementById("errBtn").textContent) && /fora do canvas/.test(document.getElementById("errList").textContent)'), 'avisos', 'a forma fora do canvas não deu aviso');
+    await run('(async () => { const E = Weasel.app.editor, i = E.value.indexOf("300,300"); E.replaceRange(i, i + 7, "70,60"); await WTeste.wait(3); })()');
+    ok(await run('document.getElementById("errBtn").textContent') === 'sem erros', 'avisos', 'o aviso não saiu quando a linha mudou');
+  }],
   // o navegador cheio: a faixa aparece, e some quando ele volta a guardar
   ['navegador cheio', async ({ run, ok }) => {
     await open(run, 'cheio.weasel');

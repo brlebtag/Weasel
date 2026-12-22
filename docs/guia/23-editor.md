@@ -10,6 +10,7 @@ O editor escreve o código por você: cada ferramenta, painel e ponto de arrasta
 - **Arquivo › Novo** cria um arquivo, que já vem com um desenho de exemplo. Cole o seu código no lugar dele.
 - O desenho muda enquanto você digita.
 - O botão no canto de baixo, à esquerda, diz "sem erros" ou conta os erros e os avisos. Clique nele para ver a lista; um clique numa mensagem leva à linha dela. O que cada mensagem quer dizer está nos [problemas comuns](25-problemas.md#achar-pela-mensagem).
+- Os **avisos do que não aparece** entram na mesma lista, um segundo depois de você parar de mexer: uma forma fora do `canvas`, uma escondida inteira atrás de outra, um quadro sem nada, um texto que quase não se lê. São os mesmos do [`--check`](22-linha-de-comando.md).
 - Uma linha com erro ganha uma marca na margem, e a barra de baixo mostra a mensagem.
 - Os desenhos com `anim` tocam no player.
 - Cada item dos menus tem um ícone à esquerda, o mesmo do botão que faz a mesma coisa (as ferramentas, as chaves da barra de baixo, os botões de alinhar). O ✓ de uma chave ligada fica à direita.

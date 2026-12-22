@@ -1773,6 +1773,8 @@
     checkSel();
     fillLayerPanel();
     syncRulers();
+    lookSoon();
+    if (look.list.length) editor.setErrors(st.model.errors.concat(look.list));
     updateErrors();
     if (isFilm() && !FILM_TOOLS.includes(st.tool)) { st.tool = 'select'; stage.dataset.tool = 'select'; emit('tool'); }
     selMemo = null;
@@ -1814,8 +1816,48 @@
   $('lostSave').addEventListener('click', () => $('fileZip').click());
   window.addEventListener('beforeunload', (e) => { if (lost.on) { e.preventDefault(); e.returnValue = ''; } });
 
+  // Os avisos do --check (a forma fora do canvas, a escondida atrás de outra, o quadro sem nada, o texto sem contraste):
+  // uma pausa depois da última mudança, no worker, para não pesar na digitação. Aberto do disco, sem worker, a conta é
+  // feita na página, enquanto ela for rápida. Mudou a linha de um aviso? Ele sai na hora, até a próxima conta.
+  const look = { list: [], timer: 0, id: 0, w: null, none: false, slow: '' };
+  function lookSoon() {
+    clearTimeout(look.timer);
+    const lines = look.list.length ? editor.value.split('\n') : null;
+    if (lines) look.list = look.list.filter((e) => lines[e.line] === e.text);
+    if (st.model.errors.some((e) => e.level === 'error')) look.list = [];
+    look.id++;
+    look.timer = setTimeout(lookNow, 1200);
+  }
+  function lookNow() {
+    const id = look.id, text = editor.value, variant = st.variant || null;
+    if (loading || !st.model || st.model.errors.some((e) => e.level === 'error') || held.file === st.current) return;
+    const got = (list) => {
+      if (id !== look.id) return;
+      const lines = text.split('\n'), seen = new Set(st.model.errors.map((e) => e.line + e.msg));
+      look.list = list.filter((e) => !seen.has(e.line + e.msg)).map((e) => ({ line: e.line, from: e.from, to: e.to, msg: e.msg, level: 'warn', text: lines[e.line] }));
+      editor.setErrors(st.model.errors.concat(look.list));
+      updateErrors();
+      emit('look');
+    };
+    if (!look.none && !look.w) {
+      const v = /\?.*/.exec((document.querySelector('script[src*="scene.js"]') || {}).src || '');
+      try { look.w = new Worker(`js/worker.js${v ? v[0] : ''}`); } catch (e) { look.none = true; }
+      if (look.w) look.w.onerror = (e) => { e.preventDefault(); look.w = null; look.none = true; lookNow(); };
+    }
+    if (look.w) {
+      look.w.onmessage = (e) => { if (e.data.type === 'look' && e.data.id === id) got(e.data.list); };
+      look.w.postMessage({ type: 'look', id, text, file: st.current, variant, files: [...st.files] });
+      return;
+    }
+    if (look.slow === st.current) return;
+    const t = performance.now();
+    let list = [];
+    try { list = W.avisos.lookWarnings(st.model, text, (vr) => parseFor(vr)); } catch (e) { list = []; }
+    if (performance.now() - t > 250) look.slow = st.current;
+    got(list);
+  }
   function updateErrors() {
-    const errs = st.model.errors, n = errs.filter((e) => e.level === 'error').length, w = errs.length - n;
+    const errs = st.model.errors.concat(look.list), n = errs.filter((e) => e.level === 'error').length, w = errs.length - n;
     const b = $('errBtn');
     b.className = 'errs ' + (n ? 'bad-n' : w ? 'warn-n' : 'ok');
     b.textContent = n ? `${n} erro${n > 1 ? 's' : ''}${w ? ` · ${w} aviso${w > 1 ? 's' : ''}` : ''}` : w ? `${w} aviso${w > 1 ? 's' : ''}` : 'sem erros';
@@ -6627,6 +6669,7 @@
     stopBuild();
     fillFileSelect();
     if (!loading) W.versions.opened(versionKey(name), st.files.get(name) || '');
+    look.list = [];
     editor.setValue(st.files.get(name) || '', true);
     saveWorkspace();
   }

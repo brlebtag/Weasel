@@ -758,6 +758,7 @@ js/export.js        PNG, JPG, GIF, SVG, sprite sheet, Godot, vídeo e a janela d
 js/worker.js        a folha, o Godot, o GIF, o WebP e o vídeo da janela de exportação, em segundo plano (Web Worker)
 js/examples.js      exemplos do menu
 js/icones.js        os ícones dos menus (16×16, de linhas), muitos iguais aos do Wombat
+js/avisos.js        os avisos do que não aparece (o --check e a lista do editor)
 js/store.js         o banco do navegador (IndexedDB): os arquivos grandes e as versões anteriores
 js/ui-versions.js   a janela Arquivo › Versões anteriores…
 js/guia-link.js     o link "Abrir na página" do guia: o código comprimido no endereço (#codigo=…)
@@ -774,7 +775,7 @@ cli/web.js          servidor local do editor (npm run web), só com o Node; com 
 cli/godot-check.js  o --godot-check: o projeto do Godot que confere a interface (build), a cena e o TileSet, e a foto (--foto)
 cli/weasel_check.gd o script que confere a cena no Godot (gravado ao lado dela)
 cli/weasel_foto.gd  o script que fotografa a cena no Godot, quadro a quadro (--foto, num projeto temporário)
-cli/avisos.js       os avisos do que não aparece (o --check, o --info, o corpus e o conferidor do guia)
+cli/avisos.js       chama o js/avisos.js, para o --check, o --info, o corpus e o conferidor do guia
 cli/gifread.js      lê os quadros de um GIF, para o --diff … --frames
 .nojekyll           arquivo vazio: o GitHub Pages publica o editor como está, sem o Jekyll
 test/regress.js     testes de regressão; test/ref/ guarda as referências; test/casos/ tem um arquivo por função

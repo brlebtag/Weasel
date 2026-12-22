@@ -197,3 +197,7 @@ O "pode fazer" veio em 22/12/2026, para todas as etapas, também as que tinham f
 - **Quando não cabe no `localStorage`,** o editor passa os arquivos para o IndexedDB, que aguenta muito mais. O aviso vermelho só aparece se os dois recusarem. Quem tem poucos arquivos não muda de lugar.
 - **Arquivo › Versões anteriores…:** as 20 últimas de cada arquivo, com a imagem. Também vale para uma pasta aberta com `--dir`, e traz de volta um arquivo excluído.
 - Fechar a página logo depois de digitar também grava: antes, o último meio segundo podia se perder.
+
+### 1.171.0: os avisos do `--check` no editor (etapa 7, segunda parte)
+
+- A mesma conta da linha de comando, um segundo depois da última mudança, na lista de baixo e sublinhada no código. Ela roda no worker. Com o `index.html` aberto direto do disco, onde o navegador não deixa abrir o worker, roda na página, e para se passar de um quarto de segundo.
