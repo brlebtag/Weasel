@@ -13,45 +13,59 @@
 
   // Retângulo (em unidades do canvas) que contém tudo o que é desenhado nas animações dadas.
   // progress(fase, i, n): a cada quadro (a janela de exportar mostra a barra)
-  function contentRect(model, names, margin, progress) {
-    const c = model.canvas;
-    const s = Math.min(1, 640 / Math.max(c.w, c.h));
+  // a caixa do que aparece nos quadros [[animação, quadro], …], nos pontos de uma pintura pequena: [x0, y0, x1, y1]
+  const boxScale = (c) => Math.min(1, 640 / Math.max(c.w, c.h));
+  function contentBox(model, list, progress) {
+    const s = boxScale(model.canvas);
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-    const total = progress ? names.reduce((n, name) => n + frameIdx(model, name).length, 0) : 0;
     let done = 0;
-    for (const name of names) {
-      for (const f of frameIdx(model, name)) {
-        if (progress) progress('recorte', ++done, total);
-        const img = S.renderImage(model, S.makePose(model, name, f), { scale: s, transparent: true, screen: false });
-        // a largura e a altura numa variável: no canvas da linha de comando, cada leitura de img.width é uma
-        // chamada ao código nativo (100 vezes mais lenta que ler uma variável), e o laço passa por todos os pixels
-        const w = img.width, h = img.height;
-        const d = img.getContext('2d').getImageData(0, 0, w, h).data;
-        // de fora para dentro: a linha do meio do retângulo que já se tem não precisa ser lida outra vez, só as pontas
-        for (let y = 0; y < h; y++) {
-          const row = y * w * 4 + 3;
-          let a = 0;
-          const enda = Math.min(w, y >= y0 && y <= y1 ? x0 : w);
-          while (a < enda && !(d[row + a * 4] > 6)) a++;
-          if (a >= w) continue;
-          const inside = a < enda;
-          let b = w - 1;
-          const endb = inside ? a : Math.max(x1, -1);
-          while (b > endb && !(d[row + b * 4] > 6)) b--;
-          if (!inside && b <= endb) continue;
-          if (inside && a < x0) x0 = a;
-          if (b > x1 && d[row + b * 4] > 6) x1 = b;
-          if (y < y0) y0 = y;
-          if (y > y1) y1 = y;
-        }
+    for (const [name, f] of list) {
+      if (progress) progress('recorte', ++done, list.length);
+      const img = S.renderImage(model, S.makePose(model, name, f), { scale: s, transparent: true, screen: false });
+      // a largura e a altura numa variável: no canvas da linha de comando, cada leitura de img.width é uma
+      // chamada ao código nativo (100 vezes mais lenta que ler uma variável), e o laço passa por todos os pixels
+      const w = img.width, h = img.height;
+      const d = img.getContext('2d').getImageData(0, 0, w, h).data;
+      // de fora para dentro: a linha do meio do retângulo que já se tem não precisa ser lida outra vez, só as pontas
+      for (let y = 0; y < h; y++) {
+        const row = y * w * 4 + 3;
+        let a = 0;
+        const enda = Math.min(w, y >= y0 && y <= y1 ? x0 : w);
+        while (a < enda && !(d[row + a * 4] > 6)) a++;
+        if (a >= w) continue;
+        const inside = a < enda;
+        let b = w - 1;
+        const endb = inside ? a : Math.max(x1, -1);
+        while (b > endb && !(d[row + b * 4] > 6)) b--;
+        if (!inside && b <= endb) continue;
+        if (inside && a < x0) x0 = a;
+        if (b > x1 && d[row + b * 4] > 6) x1 = b;
+        if (y < y0) y0 = y;
+        if (y > y1) y1 = y;
       }
     }
+    return [x0, y0, x1, y1];
+  }
+  function contentRect(model, names, margin, progress) {
+    return boxRect(model, contentBox(model, names.flatMap((name) => frameIdx(model, name).map((f) => [name, f])), progress), margin);
+  }
+  // o recorte a partir da caixa, com a folga (margin)
+  function boxRect(model, [x0, y0, x1, y1], margin) {
+    const c = model.canvas, s = boxScale(c);
     if (x0 === Infinity) return { x: 0, y: 0, w: c.w, h: c.h };
     const m = margin || 0;
     const rx = Math.max(0, Math.floor(x0 / s) - m), ry = Math.max(0, Math.floor(y0 / s) - m);
     const rx2 = Math.min(c.w, Math.ceil((x1 + 1) / s) + m), ry2 = Math.min(c.h, Math.ceil((y1 + 1) / s) + m);
     return { x: rx, y: ry, w: rx2 - rx, h: ry2 - ry };
   }
+
+  // Os quadros da folha já pintados pelas threads da linha de comando (cli/sheet-worker.js): modelo → chave → os pontos.
+  // Quem não está aqui é pintado na hora.
+  const READY = new WeakMap();
+  const readyKey = (name, f, scale, r, transparent) => `${name}@${f}@${scale}@${r.x},${r.y},${r.w},${r.h}@${!!transparent}`;
+  const readyOf = (model, name, f, scale, r, transparent) => { const m = READY.get(model); return (m && m.get(readyKey(name, f, scale, r, transparent))) || null; };
+  // times: quanto tempo levou cada parte da exportação (--profile): Map nome → ms
+  const timed = (times, name, fn) => { if (!times) return fn(); const t = performance.now(), r = fn(); times.set(name, (times.get(name) || 0) + performance.now() - t); return r; };
 
   const fullRect = (model) => ({ x: 0, y: 0, w: model.canvas.w, h: model.canvas.h });
   // o PNG/JPG de um canvas: o da página, o OffscreenCanvas (no worker da exportação) ou o da linha de comando
@@ -974,7 +988,7 @@
     // art pixel … small: a folha sai com 1 pixel por bloco, e o recorte cai na grade do pixel art
     if (W.art && W.art.small(model)) o = Object.assign({}, o, { scale: W.art.smallScale(model, o.scale) });
     // o.rect: um recorte dado (o adesivo, --overlay: a base e as variantes na mesma grade)
-    const rect0 = o.rect || (o.trim ? contentRect(model, list, o.margin, o.progress) : fullRect(model));
+    const rect0 = o.rect || (o.trim ? timed(o.times, 'achar o recorte', () => contentRect(model, list, o.margin, o.progress)) : fullRect(model));
     const rect = W.art ? W.art.snapRect(model, rect0) : rect0;
     const fw = Math.max(1, Math.round(rect.w * o.scale)), fh = Math.max(1, Math.round(rect.h * o.scale));
     const pad = o.padding || 0;
@@ -1009,8 +1023,11 @@
         const c = cells[flat];
         if (o.progress) o.progress('quadros', flat + 1, cells.length);
         // a folha é para o jogo: sem os efeitos de tela
-        const cv = S.renderImage(model, S.makePose(model, name, f), { scale: o.scale, rect, transparent: o.transparent, guides: o.guides, joints: o.joints, screen: false });
-        ctx.drawImage(cv, c.x, c.y);
+        const got = o.guides || o.joints ? null : readyOf(model, name, f, o.scale, rect, o.transparent);
+        timed(o.times, 'pintar e montar a folha', () => {
+          if (got) ctx.putImageData(got.image, c.x, c.y);
+          else ctx.drawImage(S.renderImage(model, S.makePose(model, name, f), { scale: o.scale, rect, transparent: o.transparent, guides: o.guides, joints: o.joints, screen: false }), c.x, c.y);
+        });
         const id = `${key}_${String(f).padStart(2, '0')}`;
         const root = model.unity ? model.unity.root : [rect.x + rect.w / 2, rect.y + rect.h];
         const fe = anim ? anim.events.filter((e) => e.frame === f).map((e) => e.name) : [];
@@ -1650,5 +1667,5 @@
     return out;
   }
 
-  W.exporter = { imageCanvas, gridCanvas, diffImages, overlayCanvas, jointPlaces, jointInfo, trajectoryCanvas, contactCanvas, uiContactCanvas, compareCanvas, stackCanvas, cmp: { color: cmpColor, num: cmpNum, off: cmpOff, colors: CMP }, filmContactCanvas, contactTime, svgText, gifBytes, webpBytes, videoFrames, frameList, parseSeq, isSeq, sheetCanvas, godotText, image, gif, sheet, contentRect, buildFiles, exportJob, download, setupDialog, BUILD, ALL, SEQ, solidBg, artTarget, artThumb };
+  W.exporter = { READY, readyKey, readyOf, timed, contentBox, boxRect, imageCanvas, gridCanvas, diffImages, overlayCanvas, jointPlaces, jointInfo, trajectoryCanvas, contactCanvas, uiContactCanvas, compareCanvas, stackCanvas, cmp: { color: cmpColor, num: cmpNum, off: cmpOff, colors: CMP }, filmContactCanvas, contactTime, svgText, gifBytes, webpBytes, videoFrames, frameList, parseSeq, isSeq, sheetCanvas, godotText, image, gif, sheet, contentRect, buildFiles, exportJob, download, setupDialog, BUILD, ALL, SEQ, solidBg, artTarget, artThumb };
 })(window.Weasel = window.Weasel || {});

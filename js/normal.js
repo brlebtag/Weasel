@@ -320,6 +320,8 @@
     const color = r.canvas.getContext('2d');
     r.cells.forEach((c, i) => {
       if (o && o.progress) o.progress('normal', i + 1, r.cells.length);
+      const got = W.exporter && W.exporter.readyOf(model, c.name, c.f, r.scale, r.rect, true);
+      if (got && got.normal) { ctx.putImageData(got.normal, c.x, c.y); return; }
       const alpha = color.getImageData(c.x, c.y, r.fw, r.fh).data;
       const n = frame(model, S.makePose(model, c.name, c.f), { rect: r.rect, scale: r.scale, strength: o && o.strength, alpha });
       ctx.drawImage(n, c.x, c.y);

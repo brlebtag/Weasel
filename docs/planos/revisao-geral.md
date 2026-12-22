@@ -185,3 +185,9 @@ O "pode fazer" veio em 22/12/2026, para todas as etapas, também as que tinham f
 
 - O desenho, a silhueta, os valores em cinza e pequeno (64 e 32 pixels, ou a escala do `-s`). Uma linha por animação com `-a`, e uma por variante com `--variant all`.
 - A silhueta não usa o `art silhouette`: ela é tudo o que aparece no desenho, em preto, sem o fundo do `canvas`.
+
+### 1.169.0: a folha e o Godot em threads, e o `--profile` da exportação (etapa 6)
+
+- **As threads** pintam os quadros inteiros, com o recorte e o normal map, e não só o normal map: medindo, a pintura também pesava. No soldado, `-o soldado.tscn` foi de 23 para 12 s (eram 35 antes da etapa 2). Com `--overlay`, de 126 para 91 s: o que sobra é separar e conferir os adesivos, que continua numa thread só. Os arquivos saem iguais, byte a byte.
+- Elas só abrem quando o desenho demora mais que uns 2 segundos, ou com o `-j` escrito. `-j 1` pinta um quadro de cada vez.
+- **`--profile`** com `-f sheet`, `-f godot` ou `-o x.tscn` diz o tempo de cada parte.

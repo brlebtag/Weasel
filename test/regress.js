@@ -14,7 +14,7 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
-const { spawnSync } = require('child_process');
+const { spawn, spawnSync } = require('child_process');
 const { W, createCanvas, loadImage } = require('../cli/runtime');
 const { makeMediaResolver } = require('../cli/media');
 require('../js/examples.js');
@@ -1391,6 +1391,30 @@ async function pickCase() {
   await check('_escolha', 'escolha.txt', 'text', lines.join('\n') + '\n');
 }
 
+// a folha e o Godot em threads (1.169.0): com -j 3 (cli/sheet-worker.js) saem os mesmos arquivos do -j 1, byte a byte
+async function threadsCase() {
+  console.log(paint('1', '_threads'));
+  const env = Object.assign({}, process.env, { NO_COLOR: '1' }), T = path.join(CASES, 'folha_apertada.weasel'), P = path.join(CASES, 'variante_desfeita.weasel'), K = path.join(EX, 'cavaleiro.weasel');
+  const runs = [[T, '-o', 'x.tscn'], [P, '-o', 'x.tscn', '--overlay'], [P, '-o', 'x.png', '-f', 'sheet', '--overlay'], [K, '-o', 'x.png', '-f', 'sheet', '--normal', '-s', '0.3', '--bg', '#335577'], [K, '-o', 'x.png', '-f', 'sheet', '-t', '-s', '0.5', '--art', 'pixel size=4 small'], [path.join(EX, 'guarda3d.weasel'), '-o', 'x.tscn', '-s', '0.3', '-a', 'walk']];
+  await Promise.all(runs.map(async ([file, ...a], n) => {
+    const dirs = await Promise.all([1, 3].map((j) => new Promise((done) => {
+      const dir = path.join(OUT, '_threads', `${n}_${j}`);
+      fs.rmSync(dir, { recursive: true, force: true });
+      fs.mkdirSync(dir, { recursive: true });
+      const p = spawn(process.execPath, [CLI, file, ...a, '-j', String(j), ...(j > 1 ? ['--profile'] : ['--quiet'])], { env, cwd: dir, stdio: ['ignore', 'pipe', 'pipe'] });
+      let err = '', out = '';
+      p.stdout.on('data', (d) => { out += d; });
+      p.stderr.on('data', (d) => { err += d; });
+      p.on('close', (code) => done({ dir, code, err, out }));
+    })));
+    const name = `_threads/${path.basename(file)} ${a.slice(2).join(' ')}`, [A, B] = dirs, la = fs.readdirSync(A.dir).sort(), lb = fs.readdirSync(B.dir).sort();
+    if (A.code || B.code || !la.length) { record(false, name, A.err || B.err || 'nada foi gravado'); return; }
+    if (!/3 threads/.test(B.out)) { record(false, name, 'as threads não pintaram os quadros'); return; }
+    const bad = la.join() !== lb.join() ? 'os arquivos não são os mesmos' : la.filter((f) => !fs.readFileSync(path.join(A.dir, f)).equals(fs.readFileSync(path.join(B.dir, f)))).join(', ');
+    record(!bad, name, bad && `com -j 3 sai diferente do -j 1: ${bad}`);
+  }));
+}
+
 // --at (1.87.0): as formas num ponto ou numa caixa, com o arquivo e a linha (test/casos/ponto/: um include com def,
 // repeat, inkon=, uma camada guia, uma variante e uma animação com osso), e as mensagens de erro.
 async function atCase() {
@@ -2586,6 +2610,7 @@ const NAMED = {
   _conferencia: contactCase,
   _pacote: packCase,
   _escolha: pickCase,
+  _threads: threadsCase,
   _opcoes: optionsCase,
   _interface: uiCase,
   _simplificar: simplifyCase,

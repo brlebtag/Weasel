@@ -368,6 +368,22 @@ pintura: 2,6 s, em 582 camadas (escala 1)
 - A imagem só é gravada com `-o`. Os tempos mudam de um computador para outro, e um pouco de uma vez para outra.
 - Vale também com `-s`, `--crop`, `--layers` e `-a … --frame`.
 
+Numa folha ou numa cena do Godot, ele diz o tempo de **cada parte da exportação**:
+
+```
+node cli/weasel.js soldado.weasel -o soldado.tscn --profile
+```
+
+```
+exportação: 12,0 s
+   993 ms   8%  ler o arquivo
+    7,0 s  58%  recortar e pintar os quadros (8 threads)
+   393 ms   3%  o normal map
+    1,0 s   9%  apertar a folha (pack=tight)
+    2,0 s  17%  comprimir os PNG
+   620 ms   5%  o resto (os textos e as conferências)
+```
+
 ### O que mudou: `--diff`
 
 Você mexeu num detalhe e quer saber se só ele mudou. Guarde uma cópia do arquivo antes de mexer (ou a imagem dele) e compare depois:
@@ -832,7 +848,7 @@ Mais alguns:
 | Opção | O que faz | Valores | Padrão |
 |---|---|---|---|
 | `-s`, `--scale` | a escala; `0.5` faz uma prévia rápida, em meia resolução | de 0.05 a 16 | 1 |
-| `-j`, `--jobs` | quantos quadros são desenhados ao mesmo tempo, cada um numa thread (uma parte do processador) | de 1 a 64 | com 48 quadros ou mais, o número de núcleos do computador menos 1, até 8; com menos, 1. Num desenho com [sólidos](14-profundidade.md#peças-com-volume-de-verdade-solid), a folha, o GIF e o Godot também usam as threads |
+| `-j`, `--jobs` | quantos quadros são desenhados ao mesmo tempo, cada um numa thread (uma parte do processador) | de 1 a 64 | com 48 quadros ou mais, o número de núcleos do computador menos 1, até 8; com menos, 1. Num desenho com [sólidos](14-profundidade.md#peças-com-volume-de-verdade-solid), o GIF também usa as threads. A folha e o Godot usam as threads quando o desenho demora mais que uns 2 segundos; com o `-j` escrito, sempre |
 | `--crf` | a qualidade do `.mp4`, do `.mkv` e do `.webm`: menor = melhor e maior | de 0 a 63 | 18 no mp4 e no mkv, 30 no webm; com `--small`, 23 e 36 |
 | `--small` | um vídeo menor, para mandar por WhatsApp ou e-mail | — | desligada |
 | `--ffmpeg` | onde está o ffmpeg | o caminho do programa | a variável `WEASEL_FFMPEG`; depois, o `ffmpeg` instalado |
@@ -1234,7 +1250,7 @@ Algumas opções só fazem sentido com um formato ou com um tipo de arquivo. For
 | `--joints` | PNG, JPG, WebP, GIF e vídeo de um desenho, e o `--contact` | erro: `--joints sai em png, jpg, webp, gif ou vídeo`; num filme: `--joints vale para desenhos (num filme, confira o ator no arquivo dele)` |
 | `--contact` | PNG e JPG de um desenho com animações, ou de um filme | erro: `--contact sai em png ou jpg`; num desenho sem animação, erro, e com variantes ele sugere o `--vary variant=all` (as variantes paradas lado a lado); junto com `--trajectory`: `use --contact ou --trajectory, não os dois`; com `--frames`: `use --contact ou --frames, não os dois` |
 | `--compare` | PNG e JPG de um desenho com camadas `view=`, sem `-a` | erro: `--compare sai em png ou jpg`; junto com `--contact` ou `--trajectory`: `use --compare sozinho (sem --contact nem --trajectory)`; com `-a`: `--compare compara as vistas paradas, sem -a` |
-| `--crop`, `--layers`, `--profile` | PNG e JPG de um desenho (também com `--frames`, menos o `--profile`, que mede um quadro) | erro: `--crop sai em png ou jpg`; num filme, com `--contact`, `--compare`, `--trajectory`, `--diff`, `--sizes` ou `--vary`, erro; `--crop` com `--trim`: `use --crop ou --trim, um dos dois` |
+| `--crop`, `--layers`, `--profile` | PNG e JPG de um desenho (também com `--frames`, menos o `--profile`, que mede um quadro). O `--profile` vale também na folha e no Godot | erro: `--crop sai em png ou jpg`; num filme, com `--contact`, `--compare`, `--trajectory`, `--diff`, `--sizes` ou `--vary`, erro; `--crop` com `--trim`: `use --crop ou --trim, um dos dois` |
 | `--grid` | PNG e JPG de um desenho (também com `--frames`) | erro: `--grid sai em png ou jpg`; com `--contact`, `--compare` ou `--trajectory`: `use --grid na imagem de um quadro (sem --contact, --compare nem --trajectory)`; com `--vary`, erro; num filme: `--grid vale para desenhos (num filme, confira o ator no arquivo dele)` |
 | `--diff` | desenhos; a imagem da diferença sai em PNG ou JPG; com `--frames`, contra um `.weasel` ou um `.gif` | noutro formato, erro: `--diff grava a diferença em png ou jpg`; com `--contact`, `--compare`, `--trajectory` ou `--vary`, erro; com `--variant all` ou `--expr all`: `--diff compara uma imagem de cada vez: --variant nome e --expr nome`; um `.gif` sem `--frames`, `--frame` com `--frames` e uma imagem com `--frames`, erro; num filme, erro. Duas folhas: com `--variant`, `--expr`, `-a`, `--frame` ou `--frames`, erro; tamanhos diferentes com um JSON só, erro |
 | `--at` | desenhos (com `-a`, `--frame`, `--variant` e `--expr`) | num filme, erro: `--at vale para desenhos; num filme, confira o ator no arquivo dele`; com `--variant all` ou `--expr all`, erro |

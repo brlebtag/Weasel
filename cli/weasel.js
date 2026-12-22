@@ -110,7 +110,8 @@ Saída:
                           rápido: --crop 400,120,300,260 -s 4
       --layers <a,b,…>    png/jpg: só as formas dessas camadas (com -t, sem o fundo)
       --profile           o tempo de pintura de cada camada, da mais demorada para a mais leve; a
-                          imagem só é gravada com -o
+                          imagem só é gravada com -o. Com -f sheet, -f godot ou -o x.tscn: o tempo
+                          de cada parte da exportação
       --grid[=passo]      png/jpg: a régua por cima do desenho, uma linha a cada 10 unidades do arquivo
                           (na pixel art, a cada bloco), mais forte a cada 5, com os números em cima e
                           à esquerda, fora do desenho (as coordenadas do --at)
@@ -189,7 +190,7 @@ Filme (arquivo com a linha film):
       --time <t>          png/jpg: o quadro nesse tempo (--frame <n> também vale)
       --contact[=N]       png/jpg: folha de conferência, uma linha por plano, um quadro a cada N
                           segundos (padrão: automático, uns 120 quadros), com o tempo embaixo
-  -j, --jobs <n>          threads de render de um filme, e da folha, do GIF e do Godot de um desenho
+  -j, --jobs <n>          threads de render de um filme, da folha e do Godot, e do GIF de um desenho
                           com layer … solid (padrão: núcleos − 1, até 8)
       --crf <n>           qualidade do mp4/webm (menor = melhor; padrão 18 no mp4, 30 no webm)
       --small             vídeo menor, para mandar (WhatsApp, e-mail): H.264 mais lento e ajustado
@@ -688,7 +689,7 @@ function checkOut(out, format, film) {
 // --variant a+b (a soma das variantes, na ordem): a primeira parte que o desenho não tem, ou null
 const missingVariant = (m, v) => String(v).split('+').find((x) => !x || !m.variants.includes(x)) || null;
 
-const encodeAll = (files) => Promise.all(files.map((f) => (f.canvas ? f.canvas.encode('png') : Buffer.from(f.text))));
+const encodeAll = async (files, times) => { const t = performance.now(), r = await Promise.all(files.map((f) => (f.canvas ? f.canvas.encode('png') : Buffer.from(f.text)))); if (times) times.set('comprimir os PNG', (times.get('comprimir os PNG') || 0) + performance.now() - t); return r; };
 // saveLog: a lista onde o weasel build anota cada arquivo salvo (null fora do build)
 let saveLog = null;
 function save(file, buf, what, quiet) {
@@ -937,11 +938,91 @@ function reviewSheet(o, model, source, parse) {
   save(o.out || `${source.base}_leitura.${format}`, format === 'jpg' ? out.toBuffer('image/jpeg', o.quality) : out.toBuffer('image/png'), `${W2}×${H2}, folha de leitura: o desenho, a silhueta, os valores e o tamanho pequeno${rows.length > 1 ? `, ${rows.length} linhas` : ''}`);
 }
 
+// Os quadros da folha e do Godot em várias threads (-j): o recorte e a pintura (com o normal map) de cada quadro saem
+// adiantados, e a exportação os encontra prontos em X.READY (cli/sheet-worker.js). O resultado é o mesmo, byte a byte.
+// items: [{ variant, model, normal }]. Devolve null quando não compensa (poucos quadros, ou quadros leves): as threads
+// levam perto de meio segundo para abrir.
+function sheetPool(o, source, items, names) {
+  const list = names.flatMap((n) => { const a = n && items[0].model.animMap.get(n); return a ? Array.from({ length: a.frames }, (_, f) => [n, f]) : [[n, 0]]; });
+  const n = o.jobs || Math.max(1, Math.min(8, (os.availableParallelism ? os.availableParallelism() : os.cpus().length) - 1)), m0 = items[0].model;
+  if (n < 2 || list.length * items.length < 4 || o.key || m0.film || m0.tileset || o.guides || o.joints) return null;
+  // um quadro do meio, pintado duas vezes (a primeira inclui o que o Weasel prepara uma vez só)
+  const [an, f] = list[list.length >> 1];
+  let ms = 0;
+  for (let i = 0; i < 2; i++) { const t = performance.now(), cv = W.scene.renderImage(m0, W.scene.makePose(m0, an, f), { scale: o.scale, transparent: true, screen: false }); cv.getContext('2d').getImageData(0, 0, 1, 1); ms = performance.now() - t; }
+  const each = ms * (items.some((it) => it.normal) ? 3 : 1.5);
+  if (!o.jobs && each * list.length * items.length < 2500) return null;
+  const { Worker } = require('worker_threads'), k = Math.min(n, list.length * items.length);
+  const data = { src: source.src, name: path.basename(source.name), dir: source.dir, variants: items.map((it) => it.variant || null), sets: o.sets, artLast: !!o.art, bg: o.bg && o.bg !== 'none' ? o.bg : null };
+  const ws = Array.from({ length: k }, () => new Worker(path.join(__dirname, 'sheet-worker.js'), { workerData: data }));
+  let broken = false;
+  // cada thread pega o próximo pedido quando termina o dela; got(resposta, i) recebe na ordem em que ficam prontos
+  const share = (jobs, got) => Promise.all(ws.map((w) => new Promise((done) => {
+    let cur = -1;
+    const end = () => { w.off('message', on); w.off('error', fail); w.off('exit', fail); done(); };
+    const fail = () => { broken = true; end(); };
+    const next = () => { if (broken || !jobs.left.length) { end(); return; } cur = jobs.left.shift(); w.postMessage(jobs.all[cur]); };
+    const on = (r) => { if (r.error) { broken = true; end(); return; } got(r, cur); next(); };
+    w.on('message', on);
+    w.on('error', fail);
+    w.on('exit', fail);
+    next();
+  })));
+  const queue = (all) => ({ all, left: all.map((_, i) => i) });
+  return {
+    count: k,
+    broken: () => broken,
+    // o recorte de todos os itens juntos (com a folga), ou null se alguma thread falhou: aí a exportação faz a conta
+    async rects() {
+      const jobs = [], each = items.map(() => [Infinity, Infinity, -Infinity, -Infinity]);
+      // com muitas variantes, cada uma vai inteira para uma thread: ler o desenho em todas custaria mais que pintar
+      const parts = items.length * 2 >= k ? 1 : k;
+      items.forEach((it, v) => { for (let i = 0; i < parts; i++) { const part = list.filter((_, j) => j % parts === i); if (part.length) jobs.push({ kind: 'box', v, list: part }); } });
+      await share(queue(jobs), (r, i) => { const e = each[jobs[i].v], b = r.box; e[0] = Math.min(e[0], b[0]); e[1] = Math.min(e[1], b[1]); e[2] = Math.max(e[2], b[2]); e[3] = Math.max(e[3], b[3]); });
+      return broken ? null : each.map((b, v) => X.boxRect(items[v].model, b, o.margin));
+    },
+    // os quadros de um item, com o recorte rect0; ficam em X.READY até o drop
+    async paint(v, rect0, transparent) {
+      const it = items[v], small = W.art.small(it.model), scale = small ? W.art.smallScale(it.model, o.scale) : o.scale, rect = W.art.snapRect(it.model, rect0);
+      const ready = new Map(), size = rect.w * rect.h * scale * scale * 4 * (it.normal ? 2 : 1) * list.length;
+      if (broken || size > 1.5e9) return; // não cabe na memória: a exportação pinta um de cada vez
+      const op = { scale, rect, transparent, normal: !!it.normal, strength: it.model.godot ? it.model.godot.normal : 1 };
+      const jobs = list.map((frame) => ({ kind: 'paint', v, frame, o: op }));
+      const image = (buf, w, h) => { const im = createCanvas(1, 1).getContext('2d').createImageData(w, h); im.data.set(new Uint8ClampedArray(buf)); return im; };
+      await share(queue(jobs), (r, i) => { const [name, f] = list[i]; ready.set(X.readyKey(name, f, scale, rect, transparent), { image: image(r.buf, r.w, r.h), normal: r.normal ? image(r.normal, r.w, r.h) : null }); });
+      if (!broken) X.READY.set(it.model, ready);
+    },
+    drop(v) { X.READY.delete(items[v].model); },
+    close() { for (const w of ws) w.terminate(); },
+  };
+}
+// o mesmo para um desenho só: devolve o recorte (o.rect da exportação), ou null
+async function warmSheet(o, source, model, variant, names, op) {
+  const pool = sheetPool(o, source, [{ variant, model, normal: op.normal }], names);
+  if (!pool) return null;
+  try {
+    const t = performance.now(), rects = op.trim ? await pool.rects() : [{ x: 0, y: 0, w: model.canvas.w, h: model.canvas.h }];
+    if (!rects) return null;
+    await pool.paint(0, rects[0], op.transparent);
+    if (o.times && X.READY.has(model)) o.times.set(`recortar e pintar os quadros (${pool.count} threads)`, performance.now() - t);
+    return rects[0];
+  } finally { pool.close(); }
+}
+// --profile com a folha ou o Godot: o tempo de cada parte da exportação, na ordem em que acontecem
+function phaseReport(o, total) {
+  const secs = (ms) => (ms >= 1000 ? `${(ms / 1000).toFixed(1)} s`.replace('.', ',') : `${Math.round(ms)} ms`), rows = [...o.times];
+  const sum = rows.reduce((a, r) => a + r[1], 0);
+  rows.push(['o resto (os textos e as conferências)', Math.max(0, total - sum)]);
+  console.log(`exportação: ${secs(total)}`);
+  for (const [name, ms] of rows) console.log(`  ${secs(ms).padStart(7)} ${String(Math.round((ms / total) * 100)).padStart(3)}%  ${name}`);
+}
+
 // Exporta um modelo (uma variante). sfx vai no fim do nome dos arquivos.
 // Os sólidos (layer … solid) pesam: com muitos quadros, eles são pintados antes, em várias threads (-j), e a exportação
 // os encontra prontos. O resultado é o mesmo, byte a byte. Num estilo de arte, a pintura é outra (sem adiantar).
 async function warmSolids(model, o, source, variant, format) {
   W.solid.SEED.clear();
+  if (['tscn', 'godot', 'sheet'].includes(format)) return; // os quadros inteiros saem em threads (sheetPool)
   if (model.film || model.art || o.frame || !model.layers.some((L) => L.solid && L.items.length)) return;
   // só as animações que vão sair: numa sequência (-a "idle walk*3"), as dela; no gif e no vídeo sem -a, a primeira. Um
   // nome errado é avisado depois, na exportação
@@ -969,7 +1050,7 @@ async function warmSolids(model, o, source, variant, format) {
   })));
 }
 
-async function exportModel(model, o, format, base, sfx) {
+async function exportModel(model, o, format, base, sfx, source0, variant0) {
   const opts = { scale: o.scale, transparent: o.transparent && format !== 'jpg', trim: o.trim, margin: o.margin, quality: o.quality / 100, layout: o.layout, cols: o.cols, padding: o.padding, speed: o.speed, dither: o.dither, guides: o.guides, joints: o.joints, refs: o.refImages || null, format };
   const named = (file) => (sfx ? withSuffix(file, sfx) : file);
   // --contact: a folha de conferência, os quadros numerados, uma linha por animação, com as marcas (eventos, pés no
@@ -1177,16 +1258,18 @@ async function exportModel(model, o, format, base, sfx) {
       return;
     }
     let pkg;
+    const names = pickAnims(model, o.anim), rect = await warmSheet(o, source0, model, variant0, names, { normal, trim: true, transparent: true });
     try {
-      pkg = W.godot.packageFiles(model, { base: b, scale: o.scale, normal, mirror: o.mirror, padding: o.padding, layout: o.layout, cols: o.cols, margin: o.margin, names: pickAnims(model, o.anim) });
+      pkg = W.godot.packageFiles(model, { base: b, scale: o.scale, times: o.times, rect, normal, mirror: o.mirror, padding: o.padding, layout: o.layout, cols: o.cols, margin: o.margin, names });
     } catch (e) { usage(e.message); }
+    X.READY.delete(model);
     const what = (f) => {
       if (f.canvas) return `${f.canvas.width}×${f.canvas.height}${/_normal\.png$/.test(f.name) ? ', normal map' : pkg.sheet ? `, ${pkg.sheet.frames} quadros de ${pkg.sheet.fw}×${pkg.sheet.fh}` : ''}`;
       if (f.name.endsWith('.tscn')) return `cena do Godot 4 (${pkg.boxes} caixa${pkg.boxes === 1 ? '' : 's'}${pkg.points ? `, ${pkg.points} ponto${pkg.points === 1 ? '' : 's'}` : ''}${pkg.mirrored.length ? `, espelhadas: ${pkg.mirrored.join(', ')}` : ''})`;
       if (f.name.endsWith('.gd')) return 'ajudante do AnimationPlayer';
       return pkg.kind === 'tileset' ? `TileSet do Godot 4 (${pkg.tiles} blocos)` : 'SpriteFrames do Godot 4';
     };
-    const bufs = await encodeAll(pkg.files);
+    const bufs = await encodeAll(pkg.files, o.times);
     pkg.files.forEach((f, i) => save(path.join(dir, f.name), bufs[i], what(f), o.quiet));
     vramReport(pkg.files.filter((f) => f.canvas).map((f) => f.canvas), o);
     return;
@@ -1198,16 +1281,20 @@ async function exportModel(model, o, format, base, sfx) {
   const zip = path.extname(out).toLowerCase() === '.zip';
   const pngFile = out.replace(/\.(zip|json|png|tres)$/i, '') + '.png';
   opts.imageName = path.basename(pngFile);
+  opts.times = o.times;
+  opts.rect = await warmSheet(o, source0, model, variant0, names, { normal: !!o.normal, trim: o.trim, transparent: opts.transparent });
   const r = X.sheetCanvas(model, names, opts);
   // normal map junto (--normal): mesma arrumação da folha; no Godot, o .tres usa os dois. Ele lê a folha, então as
   // duas imagens comprimem depois, juntas
-  let nm = o.normal ? W.normal.sheet(model, r, { strength: model.godot ? model.godot.normal : 1 }) : null;
+  let nm = o.normal ? X.timed(o.times, 'o normal map', () => W.normal.sheet(model, r, { strength: model.godot ? model.godot.normal : 1 })) : null;
+  X.READY.delete(model);
   // godot pack=tight: o .tres com a folha apertada (o JSON da folha continua em grade)
-  const T = format === 'godot' && model.godot && model.godot.pack === 'tight' ? W.godot.tightPack(r, nm ? [r.canvas, nm] : [r.canvas]) : null;
+  const T = format === 'godot' && model.godot && model.godot.pack === 'tight' ? X.timed(o.times, 'apertar a folha (pack=tight)', () => W.godot.tightPack(r, nm ? [r.canvas, nm] : [r.canvas])) : null;
   const sheetImg = T ? T.canvases[0] : r.canvas;
   if (T && nm) nm = T.canvases[1];
   const what = `${sheetImg.width}×${sheetImg.height}, ${r.frames} quadros de ${r.fw}×${r.fh}${T ? `, recortados em ${T.pieces.length} pedaço${T.pieces.length === 1 ? '' : 's'} (pack=tight)` : ''}`;
-  const [png, nmBuf] = await Promise.all([sheetImg.encode('png'), nm && nm.encode('png')]);
+  const t0 = performance.now(), [png, nmBuf] = await Promise.all([sheetImg.encode('png'), nm && nm.encode('png')]);
+  if (o.times) o.times.set('comprimir os PNG', performance.now() - t0);
   const normal = nm ? { name: opts.imageName.replace(/\.png$/i, '_normal.png'), data: nmBuf } : null;
   const extra = format === 'godot'
     ? { name: opts.imageName.replace(/\.png$/i, '.tres'), data: Buffer.from(W.godot.spriteFramesText(model, r, opts.imageName, normal ? normal.name : undefined, T)), what: 'SpriteFrames do Godot 4' }
@@ -1298,7 +1385,9 @@ async function run(o) {
     if (!o.anim || X.isSeq(o.anim) || o.anim === 'all') usage('--key soma uma key a uma animação: diga qual com -a (e o quadro com --frame)');
     if (/^\d/.test(o.key)) usage(`--key "${o.key}": escreva só a pose (osso=dx,dy,rot ou osso.pitch=n); o quadro vem do --frame`);
   }
+  const tStart = performance.now();
   let model = parse(o.variant && o.variant !== 'all' ? o.variant : null);
+  const tRead = performance.now() - tStart;
   // --reach maoD=120,300: os giros do avô e do pai para a junta do osso chegar ao lugar (a conta do ik e do Alt+arrasto
   // do editor); a key vira um --key (somada ao que já houver), e o desenho sai com ela (docs/planos/pose-com-ik.md)
   if (o.reach) {
@@ -1367,13 +1456,15 @@ async function run(o) {
   if (o.crop || o.layers || o.profile) {
     const flag = o.crop ? '--crop' : o.layers ? '--layers' : '--profile';
     if (model.film) usage(`${flag} vale para desenhos (num filme, confira o ator no arquivo dele)`);
-    if (format !== 'png' && format !== 'jpg') usage(`${flag} sai em png ou jpg`);
-    if (o.contact || o.compare || o.trajectory || o.overlay || o.diff !== null) usage(`use ${flag} na imagem de um quadro (sem --contact, --compare, --trajectory, --overlay nem --diff)`);
+    const phases = o.profile && ['tscn', 'godot', 'sheet'].includes(format);
+    if (format !== 'png' && format !== 'jpg' && !phases) usage(`${flag} sai em png ou jpg${o.profile ? ', e na folha e no Godot (o tempo de cada parte da exportação)' : ''}`);
+    if (o.contact || o.compare || o.trajectory || (o.overlay && !phases) || o.diff !== null) usage(`use ${flag} na imagem de um quadro (sem --contact, --compare, --trajectory, --overlay nem --diff)`);
     if (o.crop && o.trim) usage('use --crop ou --trim, um dos dois');
     const { crop: q } = o, c = model.canvas;
     if (q && (q.x >= c.w || q.y >= c.h || q.x + q.w <= 0 || q.y + q.h <= 0)) usage(`o --crop fica fora do desenho, que vai de 0,0 a ${c.w},${c.h}`);
     for (const n of o.layers || []) if (!model.layerMap.has(n)) usage(`--layers: não há camada com o nome "${n}" (tem: ${[...model.layerMap.keys()].slice(0, 20).join(', ')}${model.layerMap.size > 20 ? '…' : ''})`);
   }
+  if (o.profile && ['tscn', 'godot', 'sheet'].includes(format)) o.times = new Map([['ler o arquivo', tRead]]);
   if (o.diff !== null) {
     await diffReport(model, o, format, source);
     return { code: 0, watched };
@@ -1397,6 +1488,7 @@ async function run(o) {
   }
   if (o.overlay) {
     await overlayExport(o, format, source, parse);
+    if (o.times) phaseReport(o, performance.now() - tStart);
     return { code: 0, watched };
   }
   if (o.variant === 'all') {
@@ -1407,12 +1499,13 @@ async function run(o) {
       return { code: 0, watched };
     }
     await warmSolids(model, o, source, null, format);
-    await exportModel(model, o, format, source.base, '');
-    for (const v of model.variants) { const mv = parse(v); await warmSolids(mv, o, source, v, format); await exportModel(mv, o, format, source.base, '_' + v); }
+    await exportModel(model, o, format, source.base, '', source, null);
+    for (const v of model.variants) { const mv = parse(v); await warmSolids(mv, o, source, v, format); await exportModel(mv, o, format, source.base, '_' + v, source, v); }
   } else {
     if (!['png', 'jpg', 'svg', 'txt'].includes(format) || o.frames || o.contact) await warmSolids(model, o, source, o.variant, format);
-    await exportModel(model, o, format, source.base, '');
+    await exportModel(model, o, format, source.base, '', source, o.variant);
   }
+  if (o.times) phaseReport(o, performance.now() - tStart);
   return { code: 0, watched };
 }
 
@@ -2117,9 +2210,15 @@ async function overlayExport(o, format, source, parse) {
   // o recorte de todas juntas (a base e as variantes), para a grade ser a mesma
   const trim = format === 'tscn' ? true : o.trim;
   let rect = null;
+  const items = [{ variant: null, model: base, normal: format === 'tscn' && o.normal !== false }, ...vs.map((v) => ({ variant: v.name, model: v.model, normal: format === 'tscn' && v.sheet && o.normal !== false }))];
+  const pool = sheetPool(o, source, items, names), clear = format === 'tscn' || o.transparent;
+  const tick = async (name, p) => { const t = performance.now(), r = await p; if (o.times) o.times.set(name, (o.times.get(name) || 0) + performance.now() - t); return r; };
+  const paintAll = async (v) => { if (pool) await tick('pintar os quadros' + (pool.broken() ? '' : ` (${pool.count} threads)`), pool.paint(v, rect || { x: 0, y: 0, w: base.canvas.w, h: base.canvas.h }, clear)); };
+  try {
   if (trim) {
-    for (const m of [base, ...vs.map((v) => v.model)]) {
-      const r = X.contentRect(m, names, o.margin);
+    const boxes = pool ? await tick('achar o recorte', pool.rects()) : null;
+    for (const [i, m] of items.map((it) => it.model).entries()) {
+      const r = boxes ? boxes[i] : X.timed(o.times, 'achar o recorte', () => X.contentRect(m, names, o.margin));
       if (!rect) { rect = r; continue; }
       const x1 = Math.max(rect.x + rect.w, r.x + r.w), y1 = Math.max(rect.y + rect.h, r.y + r.h);
       rect = { x: Math.min(rect.x, r.x), y: Math.min(rect.y, r.y) };
@@ -2205,7 +2304,7 @@ async function overlayExport(o, format, source, parse) {
   if (format === 'tscn') {
     const out = o.out || `${source.base}.tscn`, dir = path.dirname(out), b = path.basename(out).replace(/\.[^.]+$/, '');
     const normal = o.normal === null ? true : o.normal;
-    const common = { scale: o.scale, mirror: o.mirror, padding: o.padding, layout: o.layout, cols: o.cols, margin: o.margin, names, rect };
+    const common = { scale: o.scale, mirror: o.mirror, padding: o.padding, layout: o.layout, cols: o.cols, margin: o.margin, names, rect, times: o.times };
     const sceneSay = () => {
       const ad = vs.filter((v) => !v.sheet), fo = vs.filter((v) => v.sheet), parts = [];
       if (ad.length) parts.push(`${ad.length} adesivo${ad.length === 1 ? '' : 's'} (${ad.map((v) => `Adesivo_${v.name}`).join(', ')})`);
@@ -2213,22 +2312,26 @@ async function overlayExport(o, format, source, parse) {
       return `cena do Godot 4, com ${parts.join(' e ')}`;
     };
     let pkg;
+    await paintAll(0);
     try {
       pkg = W.godot.packageFiles(base, Object.assign({ base: b, normal, overlays: vs.map((v) => ({ name: v.name, framesPath: `${b}_${v.name}.tres`, sheet: v.sheet })) }, common));
     } catch (e) { usage(e.message); }
-    const bufs = await encodeAll(pkg.files);
+    if (pool) pool.drop(0);
+    const bufs = await encodeAll(pkg.files, o.times);
     const textures = pkg.files.filter((f) => f.canvas).map((f) => f.canvas);
     // pack=tight: cada folha (a base, os adesivos e as folhas inteiras) sai apertada, com os pedaços de cada quadro
     const T0 = pkg.tight, packSay = (T) => (T ? `, recortados em ${T.pieces.length} pedaço${T.pieces.length === 1 ? '' : 's'} (pack=tight)` : '');
     pkg.files.forEach((f, i) => save(path.join(dir, f.name), bufs[i], f.canvas ? `${f.canvas.width}×${f.canvas.height}${/_normal\.png$/.test(f.name) ? ', normal map' : `, ${pkg.sheet.frames} quadros de ${pkg.sheet.fw}×${pkg.sheet.fh}${packSay(T0)}`}` : f.name.endsWith('.tscn') ? sceneSay() : f.name.endsWith('.gd') ? 'ajudante do AnimationPlayer' : 'SpriteFrames do Godot 4', o.quiet));
-    for (const v of vs) {
+    for (const [i, v] of vs.entries()) {
+      await paintAll(i + 1);
       // a grade de sempre, para as contas (o adesivo, o resto e as combinações); a folha apertada sai depois
       const pv = W.godot.packageFiles(v.model, Object.assign({ base: `${b}_${v.name}`, normal: v.sheet && normal, scene: false, pack: 'grid' }, common));
-      const r = pv.sheet, ov = X.overlayCanvas(pkg.sheet.canvas, r.canvas);
-      const R = v.sheet ? null : restOfSheets(pkg.sheet.canvas, ov.canvas, r.canvas);
+      if (pool) pool.drop(i + 1);
+      const r = pv.sheet, ov = X.timed(o.times, 'separar os adesivos', () => X.overlayCanvas(pkg.sheet.canvas, r.canvas));
+      const R = v.sheet ? null : X.timed(o.times, 'conferir os adesivos', () => restOfSheets(pkg.sheet.canvas, ov.canvas, r.canvas));
       const nf = pv.files.find((f) => /_normal\.png$/.test(f.name));
       const own = v.sheet ? r.canvas : ov.canvas;
-      const T = T0 ? W.godot.tightPack(r, nf ? [own, nf.canvas] : [own]) : null;
+      const T = T0 ? X.timed(o.times, 'apertar a folha (pack=tight)', () => W.godot.tightPack(r, nf ? [own, nf.canvas] : [own])) : null;
       const png = T ? T.canvases[0] : own;
       save(path.join(dir, `${b}_${v.name}.png`), await png.encode('png'), say(r, v, ov, R).replace(/^\d+×\d+, /, `${png.width}×${png.height}${packSay(T)}, `), o.quiet);
       textures.push(png);
@@ -2239,7 +2342,7 @@ async function overlayExport(o, format, source, parse) {
       // a folha inteira leva o normal map dela, como a da base (o adesivo não tem: a luz vem do Sprite)
       if (nf) { const nc = T ? T.canvases[1] : nf.canvas; save(path.join(dir, nf.name), await nc.encode('png'), `${nc.width}×${nc.height}, normal map da folha ${v.name}`, o.quiet); textures.push(nc); }
     }
-    combos(made, pkg.sheet, pkg.sheet.canvas);
+    X.timed(o.times, 'conferir os adesivos', () => combos(made, pkg.sheet, pkg.sheet.canvas));
     vramReport(textures, o);
     return;
   }
@@ -2248,7 +2351,10 @@ async function overlayExport(o, format, source, parse) {
   const pngFile = (o.out || `${source.base}_${tag}.png`).replace(/\.(zip|json|png|tres)$/i, '') + '.png';
   if (/\.zip$/i.test(o.out || '')) usage('--overlay grava os arquivos soltos: use -o x.png');
   const opts = { scale: o.scale, transparent: o.transparent, trim, margin: o.margin, layout: o.layout, cols: o.cols, padding: o.padding, rect, imageName: path.basename(pngFile) };
+  opts.times = o.times;
+  await paintAll(0);
   const r = X.sheetCanvas(base, names, opts);
+  if (pool) pool.drop(0);
   // godot pack=tight (no -f godot): cada folha sai apertada, com o .tres dela
   const tight = format === 'godot' && base.godot && base.godot.pack === 'tight';
   const packSay = (T) => (T ? `, recortados em ${T.pieces.length} pedaço${T.pieces.length === 1 ? '' : 's'} (pack=tight)` : '');
@@ -2258,9 +2364,11 @@ async function overlayExport(o, format, source, parse) {
     ? { name: opts.imageName.replace(/\.png$/i, '.tres'), data: Buffer.from(W.godot.spriteFramesText(base, r, opts.imageName, undefined, T0)), what: 'SpriteFrames do Godot 4' }
     : { name: opts.imageName.replace(/\.png$/i, '.json'), data: Buffer.from(r.json), what: 'JSON (TexturePacker/Phaser), o mesmo para os adesivos' };
   save(path.join(path.dirname(pngFile), side.name), side.data, side.what, o.quiet);
-  for (const v of vs) {
+  for (const [i, v] of vs.entries()) {
+    await paintAll(i + 1);
     const name = opts.imageName.replace(/\.png$/i, `_${v.name}.png`);
     const rv = X.sheetCanvas(v.model, names, Object.assign({}, opts, { imageName: name }));
+    if (pool) pool.drop(i + 1);
     const ov = X.overlayCanvas(r.canvas, rv.canvas);
     const R = v.sheet ? null : restOfSheets(r.canvas, ov.canvas, rv.canvas);
     const own = v.sheet ? rv.canvas : ov.canvas, T = tight ? W.godot.tightPack(rv, [own]) : null, img = T ? T.canvases[0] : own;
@@ -2270,8 +2378,9 @@ async function overlayExport(o, format, source, parse) {
     made.push({ name: v.name, sheet: v.sheet, over: ov.canvas, full: rv.canvas });
     if (format === 'godot') save(path.join(path.dirname(pngFile), name.replace(/\.png$/i, '.tres')), Buffer.from(W.godot.spriteFramesText(v.model, rv, name, undefined, T)), `SpriteFrames ${v.sheet ? 'da folha' : 'do adesivo'} ${v.name}`, o.quiet);
   }
-  combos(made, r, r.canvas, opts.transparent);
+  X.timed(o.times, 'conferir os adesivos', () => combos(made, r, r.canvas, opts.transparent));
   vramReport(textures, o);
+  } finally { if (pool) pool.close(); }
 }
 
 // --move dx,dy: o desenho inteiro dx pixels para a direita e dy para baixo, num .weasel novo (js/move.js). O canvas não
