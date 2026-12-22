@@ -1972,6 +1972,12 @@
         case 'mix': return names(m.anims.map((x) => x.name), 'base,ação');
         case 'cloth': return names([...m.cloths.keys()], 'tecido');
         case 'inkon': return names([...m.layerMap.keys()], 'camada');
+        case 'paint': return names(els.filter((n) => { const e = m.named.get(n)[0]; return e.layer && e.layer.solid && !e.paint; }), 'a peça que leva o desenho (,back = nas costas)');
+        case 'merge': return names([...new Set(m.elements.filter((e) => e.merge).map((e) => e.merge.name))], 'fundir com as peças deste nome');
+        case 'drape': return [...names([...m.bones.keys()], 'osso que o tecido segue (separe com vírgula)'), { label: 'none', detail: 'não segue nenhum' }];
+        case 'solid': return [{ label: 'lathe', detail: 'torno: gira em volta do meio' }, { label: 'plate', detail: 'placa (padrão)' }];
+        case 'dirs': return [{ label: '5', detail: 'frente, costas, um lado e as diagonais' }, { label: '3', detail: 'frente, lado e costas' }, { label: '4', detail: 'as quatro' }, { label: '8', detail: 'todas' }];
+        case 'shade': return L.DRAWABLE.has(cmd) ? [{ label: 'flat', detail: 'quase sem sombra (rosto)' }, { label: 'full', detail: 'a sombra de sempre' }] : [];
         case 'weld': return [...names([...m.bones.keys()], 'a peça principal do osso'), ...names(els, 'forma')];
         case 'clip': case 'cut': return [...names(els, 'forma'), ...names([...m.layerMap.keys()], 'camada')];
         case 'only': return [...names(m.anims.map((a) => a.name), 'animação'), { label: 'pose', detail: 'pose parada' }];
@@ -2653,11 +2659,13 @@
   }
   const modelIds = new WeakMap();
   // o que muda o desenho pronto, fora o zoom e o lugar; '' = agora não dá para guardar (o passo a passo, o osso na mão)
+  // tocando ou arrastando, os sólidos saem com um quarto dos pontos (a borda serrilhada); parou, vêm lisos
+  const rough3 = (m) => !!(st.playing || st.drag) && m.layers.some((L) => L.solid);
   function snapKey(m, dpr, iso) {
     if (st.build || st.pose || testOn()) return '';
     if (!modelIds.has(m)) modelIds.set(m, ++snap.n);
     const s = st.show, art = !!(m.art && s.art && !(st.drag && W.art.heavy(m.art)));
-    return [modelIds.get(m), dpr, st.anim, st.frame, flipX(), s.refs, s.onion, s.guides, art, iso ? `${iso.line}-${iso.end}` : '', paperShadow()].join('|');
+    return [modelIds.get(m), dpr, st.anim, st.frame, flipX(), s.refs, s.onion, s.guides, art, rough3(m), iso ? `${iso.line}-${iso.end}` : '', paperShadow()].join('|');
   }
   // algo de fora do código mudou o desenho (uma imagem que chegou): a guardada não vale mais
   function repaint() { snap.key = ''; draw(); }
@@ -2731,7 +2739,7 @@
     const away = !!key && snap.slow && back.on && !P && !iso && flipX() === null && !(st.show.refs && m.refs.length) && !(st.show.onion && currentAnim());
     let stale = false;
     if (away && !same) {
-      const view = { R, z, dpr, x: st.view.x, y: st.view.y, cw, ch, guides: st.show.guides, art: artNow };
+      const view = { R, z, dpr, x: st.view.x, y: st.view.y, cw, ch, guides: st.show.guides, art: artNow, draft: rough3(m) };
       const job = { key, sig: [key, view.x, view.y, z, cw, ch].join('|'), rev: modelIds.get(m), file: st.current, text: editor.value, variant: st.variant, anim: st.anim, frame: st.frame, view, bg: !!c.bg };
       // no zoom e na Mão, espera o gesto parar; o resto pede já
       stale = ready && !snap.sharp ? true : backSend(job);
@@ -2788,7 +2796,7 @@
       }
       ctx.globalAlpha = 1;
     }
-    S.paintView(ctx, m, pose, { R, z, dpr, x: st.view.x, y: st.view.y, cw, ch, guides: st.show.guides, art: artOn, filter: bf && bf.filter, refs, refsUnder: true, whole: fx !== null });
+    S.paintView(ctx, m, pose, { R, z, dpr, x: st.view.x, y: st.view.y, cw, ch, guides: st.show.guides, art: artOn, filter: bf && bf.filter, refs, refsUnder: true, whole: fx !== null, draft: rough3(m) });
     if (iso) dimOutside(ctx, m, pose, iso, R);
     }
     // Testar ossos: o que segue o osso (o arrastado, o do mouse ou o da mão) fica aceso, e o resto, apagado
@@ -4457,7 +4465,7 @@
       const lp = pose.lprops.get(layer.name);
       if (lp && lp.show === 0) continue;
       let items = S.orderItems(layer.items, pose);
-      if (layer.zsort && m.has3d) items = S.zSort(m, pose, items);
+      if ((layer.zsort || layer.solid) && m.has3d) items = S.zSort(m, pose, items);
       for (const it of items) {
         const el = it.el, pr = S.propsOf(pose, el);
         if (el.use !== undefined || (el.hidden && !pr.reveal) || pr.show === 0 || el.bones || el.limb) continue;

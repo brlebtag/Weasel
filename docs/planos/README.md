@@ -19,7 +19,6 @@ Antes de fazer qualquer item, a proposta é explicada de novo, e o trabalho só 
 | [Revisão geral](revisao-geral.md) | o pacote do Godot mais rápido, o editor que avisa quando não salvou, o painel Camadas leve, a folha de leitura (`--review`), os testes em paralelo e o editor testado num navegador | proposta de 22/12/2026; esperando você |
 | [Efeitos de desenho](efeitos-de-desenho.md) | o contorno da camada inteira, dissolver, o pincel de carimbo, a distorção (água, bandeira, calor) e o estilo pontilhismo; com protótipos | proposta de 22/12/2026; esperando você |
 | [Revisão dos efeitos e dos estilos](revisao-dos-efeitos.md) | o brilho que vira disco chapado em vários estilos, as cores erradas com luz, o halo, a partícula macia, a vinheta e o grão mais suaves, e o `bloom=` mais rápido; com os consertos testados | proposta de 22/12/2026; esperando você |
-| [Sólidos](solidos.md) | peças com volume de verdade (bola, cápsula, caixa, cilindro, torno, placa): qualquer ângulo com um boneco só, peças que se atravessam, luz e sombra; com protótipo | proposta de 22/12/2026; esperando você |
 
 ### Ordem sugerida para o editor (editor visual e ferramentas de desenho)
 
@@ -99,6 +98,7 @@ Riscados em 16/11/2026 (2, 5, 8 e 12). No mesmo dia, com a interface decidida, o
 | ✅ [A pose em 2D sem sobras do 3D](pose-2d-sem-sobras.md) | o `--check` avisa da mão que estica com o braço em 2D e do quadro sem nada, e para de avisar da camada que a animação mostra; `weld=` junta o contorno de duas peças (o joelho sem linha) | 1.150.0 e 1.151.0 |
 | ✅ [O desenho pesado que trava o editor](desenho-pesado-no-editor.md) | telas do tamanho do traço, a imagem pronta no zoom e no cursor, abrir sem ficar preso, só o que aparece e a pintura por trás | 1.152.0 a 1.155.0 (o item 8 foi medido e ficou de fora) |
 | ✅ [Pintura realista](pintura-realista.md) | `--crop`, `--layers` e `--profile` na linha de comando, e o volume pronto na forma (`inshadow=`, `inlight=`) | 1.152.0, 1.154.0 e 1.156.0 |
+| ✅ [Sólidos](solidos.md) | peças com volume de verdade numa camada `solid`: qualquer ângulo com um boneco só, juntas macias, desenho na superfície, tecido, luz e sombra | 1.157.0; os moldes prontos e o relevo para o Godot ficaram fora |
 
 A fila combinada de 10/11/2026 (ajudante do Godot, contas novas, folha de conferência e transições) está toda feita.
 

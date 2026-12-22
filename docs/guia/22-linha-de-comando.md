@@ -830,7 +830,7 @@ Mais alguns:
 | Opção | O que faz | Valores | Padrão |
 |---|---|---|---|
 | `-s`, `--scale` | a escala; `0.5` faz uma prévia rápida, em meia resolução | de 0.05 a 16 | 1 |
-| `-j`, `--jobs` | quantos quadros são desenhados ao mesmo tempo, cada um numa thread (uma parte do processador) | de 1 a 64 | com 48 quadros ou mais, o número de núcleos do computador menos 1, até 8; com menos, 1 |
+| `-j`, `--jobs` | quantos quadros são desenhados ao mesmo tempo, cada um numa thread (uma parte do processador) | de 1 a 64 | com 48 quadros ou mais, o número de núcleos do computador menos 1, até 8; com menos, 1. Num desenho com [sólidos](14-profundidade.md#peças-com-volume-de-verdade-solid), a folha, o GIF e o Godot também usam as threads |
 | `--crf` | a qualidade do `.mp4`, do `.mkv` e do `.webm`: menor = melhor e maior | de 0 a 63 | 18 no mp4 e no mkv, 30 no webm; com `--small`, 23 e 36 |
 | `--small` | um vídeo menor, para mandar por WhatsApp ou e-mail | — | desligada |
 | `--ffmpeg` | onde está o ffmpeg | o caminho do programa | a variável `WEASEL_FFMPEG`; depois, o `ffmpeg` instalado |

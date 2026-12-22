@@ -1,0 +1,9 @@
+ellipse bola @0.000 +0.468
+ellipse olho @0.468 +0.210
+rect caixa @0.678 +0.545
+stroke tubo @1.223 +0.373
+shape vaso @1.596 +0.540
+shape estrela @2.136 +0.531
+rect placa @2.666 +0.432
+text nome @3.098 +0.352
+total 3.450

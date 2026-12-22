@@ -338,6 +338,170 @@ Repare:
 - Com `billboard`, a forma fica sempre de frente, e o `^` não vale (aviso).
 - Um giro grande mostra o que o desenho não tem: a 90°, o nariz é só uma linha. Para um giro grande, desenhe a outra vista (`turns`, no [capítulo 17](17-jogo-tres-vistas.md#6-o-desenho-que-vira-turns)).
 
+## Peças com volume de verdade: `solid`
+
+```
+layer nome solid [soft] [ground=altura] [dirs=quantas] [yaw=graus] [pitch=graus] [pivot=x,y]
+```
+
+Tudo o que você viu até aqui são peças chatas, arrumadas em 3D. Numa camada com `solid`, as formas de sempre ganham **volume**: elas têm frente, lado e costas, fazem sombra umas nas outras e se atravessam no lugar certo. Você desenha a frente, e o Weasel gira.
+
+<!-- gerar: img/14_solid.png -s 2 -->
+```weasel
+canvas 560 200 bg=#f4ead6
+palette ink=#1c1f2b
+
+layer pecas solid ground=160 pitch=-18 pivot=280,160
+ellipse bola 65,122 34 c=#e8542e ink=3 shine=0.6
+rect caixa 135,98 60,60 r=5 c=#3f7fc4 ink=3 yaw=30
+stroke tubo w=22,8 c=#58b368 ink=3 : 240,148 258,96 290,106 298,56
+shape vaso c=#e0a030 ink=3 solid=lathe : 340,60! 380,60! 374,82 392,116 376,158! 344,158! 328,116 346,82
+shape estrela c=#ffd84a ink=3 thick=14 yaw=-20 smooth=0 : 480,66 489,95 518,95 495,112 503,142 480,125 457,142 465,112 442,95 471,95
+```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=NY9BbuswDET3PsUU2aofJEUpcgAdRnbk2oh_bFhq2t6-cOKuhsQM8YZ9uj9SgfMEIUL3EU-D5nT1zZrmXGvGdL_FE_c8SNc0c_rJG9bcp4KyzNMVH9vyeb9G9oR1qv0Y3zlgnR5LjRLIsKcmz_O0loxumRO8MywCq-jjKQen8kJYlHG650j_fLPlvqJP03cCW2faAE_GE7bo9is7nIdej6uf9BUtNaVuyy2jfnYLvqKICXvShc76cCQvECXDGiAumNZDWjJMuwbjfFPGtGY8Ulme1SiRpb9q-6txTnXMuMDq3uYNNhx6VhMEthXD7GHP3rALb7CqxyDh5ag3QQ5QLnXLc9pZw3ANmg5WHaf-Flmfn70LofxfljpGwgW6Ez00tKZ1cBx20dYZZoEja1jlGWJxUHd-7f7lq8ozfmbTul8&nome=guia-14-profundidade-10)
+
+![Uma bola vermelha, um cubo azul, um tubo verde que afina, um vaso e uma estrela grossa, todos com luz, sombra e a sombra no chão](img/14_solid.png)
+
+Cada forma vira uma peça:
+
+| A forma | Vira | A profundidade |
+|---|---|---|
+| `ellipse` | uma bola (ou um ovo) | o menor dos dois raios, para a frente e para trás; `thick=` escolhe a grossura inteira |
+| `rect` | uma caixa, com os cantos do `r=` | o menor lado; `thick=` escolhe |
+| `stroke`, `line` | um tubo de pontas redondas; `w=22,8` dá uma grossura em cada ponta, e o `taper=` afina | a grossura do tubo; `x,y^z` leva cada ponto para a frente ou para trás |
+| `shape` | uma placa com o contorno desenhado | um décimo do menor lado; `thick=` escolhe |
+| `shape … solid=lathe` | uma peça de torno (vaso, tronco, sino): o lado direito do desenho gira em volta do meio | redonda; `thick=` achata |
+
+Repare:
+
+- **`pitch=-18` olha um pouco de cima** (negativo: a câmera sobe). `yaw=` gira a camada inteira, e o `pivot=` é o pé dela.
+- **`ground=160` é a altura do chão.** A sombra cai nele. Ela só aparece com a câmera um pouco acima, com `pitch=` negativo.
+- A luz vem do `light=` do [`canvas`](03-cores.md#contorno-que-engrossa-no-lado-da-sombra-weight), como no contorno `weight=`.
+- `ink=` é o contorno, também nos tubos. A linha é inteira na borda da peça e mais fina onde duas peças se encontram.
+- `shine=` é o brilho de coisa lisa, de 0 a 1.
+
+**Experimente:** troque `pitch=-18` por `pitch=-50`, para olhar de cima, e ponha `yaw=40` na camada.
+
+### Um personagem: `merge=`, `paint=` e `drape=`
+
+Um boneco são peças presas aos ossos, como sempre. Quatro opções deixam ele com cara de personagem, e não de boneco de encaixe:
+
+<!-- gerar: img/14_solid_gente.png -s 2 -->
+<!-- gerar: img/14_solid_anda.gif -a andar -->
+```weasel
+canvas 200 240 bg=#e9eef2
+palette ink=#1c1f2b pele=#f0b48c tunica=#3f8f6f calca=#4a5470 bota=#5a3a28 cabelo=#7a3b1e
+bone corpo pivot=100,140
+bone cabeca pivot=100,84 parent=corpo
+bone braco_e pivot=80,96 parent=corpo
+bone braco_d pivot=120,96 parent=corpo
+bone perna_e pivot=90,146 parent=corpo
+bone canela_e pivot=89,178 parent=perna_e
+bone perna_d pivot=110,146 parent=corpo
+bone canela_d pivot=111,178 parent=perna_d
+
+layer gente solid ground=214 pitch=-12 yaw=25 pivot=100,214
+# as pernas: duas peças por perna, fundidas no joelho
+stroke coxa_e w=20,16 c=calca ink=2 merge=perna bone=perna_e : 90,146 89,178
+stroke perna_e w=16,12 c=calca ink=2 merge=perna bone=canela_e : 89,178 89,202
+stroke coxa_d w=20,16 c=calca ink=2 merge=perna bone=perna_d : 110,146 111,178
+stroke perna_d w=16,12 c=calca ink=2 merge=perna bone=canela_d : 111,178 111,202
+stroke bota_e w=15,14 c=bota ink=2 bone=canela_e : 89,207^-1 88,208^11
+stroke bota_d w=15,14 c=bota ink=2 bone=canela_d : 111,207^-1 112,208^11
+# o tronco e as mangas são uma roupa só
+shape tronco c=tunica ink=2 solid=lathe thick=34 merge=roupa bone=corpo : 88,90 112,90 122,102 118,125 121,146 79,146 82,125 78,102
+stroke manga_e w=17,14 c=tunica ink=2 merge=roupa bone=braco_e : 82,98 72,126
+stroke manga_d w=17,14 c=tunica ink=2 merge=roupa bone=braco_d : 118,98 128,126
+stroke mao_e w=11 c=pele ink=2 bone=braco_e : 72,128 69,140
+stroke mao_d w=11 c=pele ink=2 bone=braco_d : 128,128 131,140
+# a saia segue as duas pernas
+shape saia c=tunica ink=2 drape=canela_e,canela_d folds=9,0.07 thick=38 bone=corpo : 81,136! 119,136! 130,176! 70,176!
+# o rosto é desenhado na cabeça
+ellipse rosto 100,58 25,27 thick=50 c=pele ink=2 shade=flat bone=cabeca
+ellipse olho_e 90,62 3.4,5 c=ink paint=rosto
+ellipse olho_d 110,62 3.4,5 c=ink paint=rosto
+stroke boca w=2 c=#a04a3a paint=rosto : 94,72 100,75 106,72
+# o cabelo: uma touca e mechas que afinam
+ellipse touca 100,50 28,26 thick=52 z=-7 c=cabelo ink=2 merge=cabelo bone=cabeca
+stroke mecha_e w=16 taper=0.1,0.8 c=cabelo ink=2 merge=cabelo bone=cabeca : 104,32^10 88,36^23 76,56^18
+stroke mecha_d w=16 taper=0.1,0.8 c=cabelo ink=2 merge=cabelo bone=cabeca : 98,32^10 112,36^23 125,56^17
+stroke rabo w=20 taper=0.2,0.8 c=cabelo ink=2 merge=cabelo bone=cabeca : 100,42^-26 100,64^-42 100,98^-38
+
+anim andar frames=16 fps=12 loop
+key 0 perna_e.pitch=-28 canela_e.pitch=0 perna_d.pitch=28 canela_d.pitch=-10 braco_e.pitch=26 braco_d.pitch=-26
+key 4 canela_d.pitch=0 canela_e.pitch=-40
+key 8 perna_e.pitch=28 canela_e.pitch=-10 perna_d.pitch=-28 canela_d.pitch=0 braco_e.pitch=-26 braco_d.pitch=26
+key 12 canela_e.pitch=0 canela_d.pitch=-40
+```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=pVZLjuM2EN3rFDXwlm6Q1I8ywKs4KJOUrVgWFUmeTuc6WQyyzhH6YgF_bss9Mz2NrChRj69efSmFw1ecgVMKvKBwOMqNaYxpeTZib5bFQDec5YYp1vIDjKY3ctPSQyEULNehUyg3eSvaqgWFvXsrsCxqCge7oNyUmCMXoPBgeis3NeYHZrKDHQwoO40Wxu6rXSSjlLCCxg94MArvvogCRpzMsEh_JqAOEyr7m4kwQUlT_RClExn_AWw004A3ssaJ-R5M4WD6N5xoCKtFwkWOe8KbXfYB4xuQvafUWdbji5ngaIbFwGz7TsNxstdBS84KGLtFneSWcXjBZ8nLu8hxVmQbwDnomXegr_7l9Ztb7BT2CbTXQXcaZxgs_G5Nf7LZvEz27LL0p3P4WXJKWAVK-iz7muBwMdPRBJXg3EkxgB3EGIYQJbL0-VmyijD-Edst3LvI4xZO-Uqb_pw2DTtI6YjRXqvTn1QXCEPa3Hqnz7VA8LYkrAAl3Uak-46DnNb7LQMhCKdiz9iKRn9Mk5REHsZ4ItqAhWWyg7JgXDVccDjiDPPr3xauF4TJXkeE-fXfbD7haBJWydDh0ZYvPNnjcjKwnDp1lnkRwxIIghjf1jvnRkO9CLdwThjlwJggjJfAOPMZqJtQJdzv1sKBktteZAhfHfxeqXlnOA2EnaNrBNSOtFqz6U-yhZAKR8e4WPPZoI2Bkm4q3ifkTYoXIaBq_Hi7O6t_ftYb9hYFsJz50xtAmLFDmM3x6vMYu9m1dsyc__7gm55wfKs1cquW1vZ6lg2hT7ROCRUPSWSE5dUXYKyJDzklrK6-QB1WX1qTnRcLr_-ANrMZTqgtDOjH-Os3zEzfd-NsIspNpVIALwlPRku6DsN8Qm1k2-OSytvdBzce259cbBtKKg75U0FKULIbzjBiNyzSm1mDte_4n6BvjabQTRNQcoO0wBzvUW6oFaTm3oW6BEYrUnMfgHC97XwvLfaqEAxcjDrhDH-4TLXdgJebpoDwgaDABeFVCgSHv-S29oPHEa5qM27dRySVk7MUpyosOJpJ0idG6JP4VSZXbLQgOd8z6ho3r_Y8h7oiZbVnYm1H_z87jYhm3GQIdhgvvaE6GZrwYP1Uv1nhn_aGkoLvt7zyj1Wx3xYhcY3Yb3ORZTh0F8BB4wTthBczO6facZaMQ2_tmJ3NC9B0Yz3FO9b_yoQ-ilsJouP7GyLtbBlNPysJU6X_khtv5e0Vj2fpo7ltQT1SPCh7L8yZXUvbvtf2qGz7TlpU5q7DR8cf_Szofw&nome=guia-14-profundidade-11)
+
+![Uma menina de túnica verde e cabelo castanho, vista de lado e um pouco de cima, com sombra no chão](img/14_solid_gente.png)
+
+![A menina andando: a saia abre com as pernas e os joelhos dobram sem linha](img/14_solid_anda.gif)
+
+- **`merge=perna`: a junta macia.** As peças com o mesmo nome se fundem, como barro. Entre dois ossos, só perto da junta (o `pivot=` do osso de baixo): o joelho dobra sem linha e sem quina, e o braço não gruda no corpo. `merge=perna,6` escolhe a maciez, em pixels; `merge=perna,0` só tira a linha.
+- **`paint=rosto`: desenhar em cima da peça.** O olho, a boca, um remendo, um texto: qualquer forma vira um desenho na superfície do `rosto` e anda com ele, sem `bone=`. `paint=tronco,back` pinta nas costas.
+- **`drape=canela_e,canela_d`: o tecido.** A `shape` é a frente da saia (ou da capa, ou da barra da túnica). Ela abre para acompanhar os ossos da lista, até a coxa. `folds=9,0.07` faz 9 pregas; o segundo número é a força. `drape=none` não segue ninguém.
+- **`shade=flat`: o rosto quase sem sombra.** A sombra do cabelo e do nariz suja um rosto pequeno; assim ele fica limpo.
+- **O cabelo é um truque de tubos:** uma touca atrás (`z=-7`) e mechas com `taper=0.1,0.8`, que terminam em ponta, tudo com o mesmo `merge=`.
+
+Para os membros girarem para a frente e para trás, use o `pitch=` do osso (positivo leva a ponta de baixo para a frente). O giro de sempre, no plano, continua valendo.
+
+### Todas as direções de uma vez: `dirs=`
+
+Com `dirs=` na camada, cada animação sai uma vez por direção. Você escreve um `andar`, e o Weasel faz `andar_down`, `andar_right`… São os nomes que o [Godot](15-jogo-personagem.md) já entende, e o lado esquerdo que faltar sai espelhado no jogo.
+
+| `dirs=` | As direções |
+|---|---|
+| 3 | frente, direita e costas |
+| 4 | as três e a esquerda |
+| 5 | frente, costas, direita e as duas diagonais dela |
+| 8 | todas |
+
+```
+layer gente solid dirs=5 ground=214 pitch=-12 pivot=100,214
+```
+
+Uma animação que já tem a direção no nome (`atacar_right`) fica como está.
+
+### A luz suave: `soft`
+
+Sem mais nada, os sólidos têm luz de desenho: três tons, com a borda marcada. Com `soft`, a luz muda aos poucos e os cantos apertados escurecem, como num brinquedo de vinil:
+
+<!-- gerar: img/14_solid_soft.png -s 2 -->
+```weasel
+canvas 420 170 bg=#e9eef2
+palette ink=#1c1f2b
+
+layer desenho solid ground=140 pitch=-20 pivot=100,140
+ellipse corpo1 100,104 40,38 c=#e8a23a ink=3 merge=pato
+ellipse cabeca1 100,60 26 z=14 c=#e8a23a ink=3 merge=pato
+ellipse bico1 100,66 12,6 z=42 c=#d8562e ink=2
+ellipse olho1a 89,54 3.4,4.4 c=ink paint=cabeca1
+ellipse olho1b 111,54 3.4,4.4 c=ink paint=cabeca1
+
+layer vinil solid soft ground=140 pitch=-20 pivot=310,140
+ellipse corpo2 310,104 40,38 c=#e8a23a merge=pato shine=0.5
+ellipse cabeca2 310,60 26 z=14 c=#e8a23a merge=pato shine=0.5
+ellipse bico2 310,66 12,6 z=42 c=#d8562e shine=0.5
+ellipse olho2a 299,54 3.4,4.4 c=ink paint=cabeca2
+ellipse olho2b 321,54 3.4,4.4 c=ink paint=cabeca2
+```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=jdDBboMwDIDhO09hiStDsQkMDnmYENwSNUsiSJG2p59o0apuqOwWWfnl5DPaL3oGSQLwXUB_Vjl3zCfKonacEoP1F5WjwRP1Web0J08w8Mx-DDAHZwc4T-HqB4VSQLTJjOqN1tMSkkIhCpQiY-dsnBlMmGJAuI2FBCmKqgWjcm41Vfq2qoIPns6sok7h0emejb6HjQBq4Euh_E_ZW7MtbBpAKtZS0loObd3Q_Xv0cz24MaCGtitqCVUpC1mua6y_QNTWJ7W95DnoARGPis1usd66TW4Op_SKr8IdPoLbeIfv8X2YR-tZibL-RXiPdwlf1ivj1u4z_k1WGdJA3YHlMz71UNGBJX0D&nome=guia-14-profundidade-12)
+
+![O mesmo patinho duas vezes: à esquerda, com contorno e três tons de luz; à direita, liso, com a luz suave e brilho](img/14_solid_soft.png)
+
+**Cuidado:**
+- **É pesado:** cada ponto da imagem é calculado. Um personagem de 200 × 240 leva perto de meio segundo por quadro. Na linha de comando, a folha e o Godot usam várias threads (`-j`); no editor, o desenho pesado é pintado por trás.
+- **Uma camada por personagem.** As peças só fazem sombra e só se atravessam dentro da mesma camada, e a finura dos detalhes acompanha o tamanho do `canvas`.
+- Os sólidos são vistos sem perspectiva e são opacos: `persp=`, `view=`, `opacity=` na forma, `clip=`, `weld=`, `bones=` e `cloth=` não valem, e o Weasel avisa o que usar no lugar. `cut=` vale: tira o volume da outra peça.
+- **No SVG**, a camada entra como imagem. No `rig=bones` do Godot, ela não vale: use os quadros prontos.
+- **Os estilos de arte** que pintam a imagem pronta ficam bem (`pixel`, `comic`, `manga`, `halftone`, `riso`, `toon`…). Os que pintam forma por forma (`watercolor`, `clay`, `neon`…) não veem o volume: cada peça sai chapada, com um aviso.
+- O rosto pintado some quando a cabeça vira de lado, e um bicho de quatro patas visto de frente é difícil de ler. Confira todas as direções antes de animar.
+
 ## Chão em perspectiva: `floor`
 
 `floor` **deita a camada** como um chão: a linha de baixo do desenho fica onde está, e quanto menor o `y`, mais longe. O que está muito longe encosta no **horizonte**:
@@ -365,7 +529,7 @@ repeat i 0..5
 end
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=dZDNbuQgEITvPEVJvkU4avw_kXiYNm5mUIixsCfKZjTvvrIzu9k9BA5Ira_oqnI8v_OKriHUHWE8WydXdc48BZk3OLkihlk4gzSBtDGEFxSDdycRFNNJxPdq4SjbJgjzqy2MM74aD5mtcc78xrbo3Vg3FXj1HLdki3baLzyHD7aFPw62nGaXbDFMLdcjfIoXtkXj2Lek1CQenN9TFgVkcduDRznosiOYTncEZx_T3cvuQQESY1hWgUsLg3R5atGQbgY4e-z4ZmWelIr8SzLchRN8TCnjknL4TLPdw3-uKW_qWO_4bUkoKyIi_fWgoa4hXVF9WDnCf8GybpknRtX9ZU31TT6KUVkW4Q0B9Pzc_8l5tHQLd9Sm0beaCCXCk-npDlPpftcfyGH_3x9aBVxXedQGM5C-7ft2eU10xxhiHBPn6X-w6X4GZZ5-Aw&nome=guia-14-profundidade-10)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=dZDNbuQgEITvPEVJvkU4avw_kXiYNm5mUIixsCfKZjTvvrIzu9k9BA5Ira_oqnI8v_OKriHUHWE8WydXdc48BZk3OLkihlk4gzSBtDGEFxSDdycRFNNJxPdq4SjbJgjzqy2MM74aD5mtcc78xrbo3Vg3FXj1HLdki3baLzyHD7aFPw62nGaXbDFMLdcjfIoXtkXj2Lek1CQenN9TFgVkcduDRznosiOYTncEZx_T3cvuQQESY1hWgUsLg3R5atGQbgY4e-z4ZmWelIr8SzLchRN8TCnjknL4TLPdw3-uKW_qWO_4bUkoKyIi_fWgoa4hXVF9WDnCf8GybpknRtX9ZU31TT6KUVkW4Q0B9Pzc_8l5tHQLd9Sm0beaCCXCk-npDlPpftcfyGH_3x9aBVxXedQGM5C-7ft2eU10xxhiHBPn6X-w6X4GZZ5-Aw&nome=guia-14-profundidade-13)
 
 ![Uma estrada reta que some no horizonte, com faixas brancas e árvores dos dois lados, cada vez menores](img/11_chao.png)
 
@@ -397,7 +561,7 @@ text t1 160,40 "sem billboard" size=22 align=center c=ink
 text t2 480,40 "billboard" size=22 align=center c=ink
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=jZLLboMwEEX3fMUkbIk0fgBJJH-McU2w4tjIWFXL11cG0xBVVbviaKS5Zy6gpHuXEzQcgSFCdxNl12vW18UorY5Rg3F3URJFetqBNU4LBqNxgxcl7RvNZFFY-akDqEF66K33AQYfzOyduCDMkw-xCFpFuAX5kHCiiIjV-gCODceKYnIrUZ47xbgspkGOGkYCSiyq5YbkhiuQGiva4mGFOgGpMzRYkQQUt0mLO2jxsEXT36JPhOXsE9nCMzXp6i0-z1p8IfY0sJ-GzljbeRne4Ao8H7RCSuAsH83PuUZNt8kFd7Crwf-WrIX496FJk-m8FUqiPLvgC6VC-fs6_9BTEfVHhEiWt8ERjpN-PJVHmMysBaUgrbk5obSL6c8Qxt3zJl20afNfW18&nome=guia-14-profundidade-11)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=jZLLboMwEEX3fMUkbIk0fgBJJH-McU2w4tjIWFXL11cG0xBVVbviaKS5Zy6gpHuXEzQcgSFCdxNl12vW18UorY5Rg3F3URJFetqBNU4LBqNxgxcl7RvNZFFY-akDqEF66K33AQYfzOyduCDMkw-xCFpFuAX5kHCiiIjV-gCODceKYnIrUZ47xbgspkGOGkYCSiyq5YbkhiuQGiva4mGFOgGpMzRYkQQUt0mLO2jxsEXT36JPhOXsE9nCMzXp6i0-z1p8IfY0sJ-GzljbeRne4Ao8H7RCSuAsH83PuUZNt8kFd7Crwf-WrIX496FJk-m8FUqiPLvgC6VC-fs6_9BTEfVHhEiWt8ERjpN-PJVHmMysBaUgrbk5obSL6c8Qxt3zJl20afNfW18&nome=guia-14-profundidade-14)
 
 ![À esquerda, dois pinheiros achatados deitados na grama, como desenhos no chão; à direita, dois pinheiros de pé, o de trás menor](img/11_billboard.png)
 
@@ -448,7 +612,7 @@ text t2 360,40 "sem pitch= (45)" size=22 align=center c=#1c1f2b
 text t3 600,40 "pitch=70" size=22 align=center c=#1c1f2b
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=ndLBatwwEAbgu57iJ76kxQkjyV5nD3qWMtaONyJa28gipAl59yB1l5ZC6Db2yaB_Rp9nPM_PvGEwBEuE8eiacRI79WrlKDkLJg4v7JqpPuBt4pgX1_SH8mKN7Nk1su8mOygV-ackHBOfWCXxGUdQq4lKg9YQwbvmYfS248tZ2XLiA2tMcVkSHpcUXpfZlcwanpfstKHW1q_sH52hX3VFY-jbO0NEhH2pbWv18_1UklU4I4Du7ztSQE1N-sdbeIfWXftmBsIdwvcdvUOb1pZ0tSqZD0piDOsmWDX0nlqCfoB3VYswPzmLMcQ4LpwOf0nMpxK7q5IzwMDqLwhMFdj-eoFBZ_9LYD8V7OjPWQwXikXff4FiK6XfX0-x2A3XUeblJJvK8pKRNcoOdYSbyw7dYAuv4owBx3CcnZc5SyrLqb2ezHgOGpSRleAmpzMat13_7cq8RflhvxsP_2z8AQ&nome=guia-14-profundidade-12)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=ndLBatwwEAbgu57iJ76kxQkjyV5nD3qWMtaONyJa28gipAl59yB1l5ZC6Db2yaB_Rp9nPM_PvGEwBEuE8eiacRI79WrlKDkLJg4v7JqpPuBt4pgX1_SH8mKN7Nk1su8mOygV-ackHBOfWCXxGUdQq4lKg9YQwbvmYfS248tZ2XLiA2tMcVkSHpcUXpfZlcwanpfstKHW1q_sH52hX3VFY-jbO0NEhH2pbWv18_1UklU4I4Du7ztSQE1N-sdbeIfWXftmBsIdwvcdvUOb1pZ0tSqZD0piDOsmWDX0nlqCfoB3VYswPzmLMcQ4LpwOf0nMpxK7q5IzwMDqLwhMFdj-eoFBZ_9LYD8V7OjPWQwXikXff4FiK6XfX0-x2A3XUeblJJvK8pKRNcoOdYSbyw7dYAuv4owBx3CcnZc5SyrLqb2ezHgOGpSRleAmpzMat13_7cq8RflhvxsP_2z8AQ&nome=guia-14-profundidade-15)
 
 </details>
 
@@ -488,7 +652,7 @@ ellipse poco 50,150 24 c=pedra ink=line thick=20
 ellipse agua 50,150 16 c=agua z=20
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=dZLBjqNADETvfIUjrn1wG9MJI_XHOMaE1jBpBMwom69fQQSKdjU3y67XVSq1yv1HZqgDAjUI11ssCYnJilEGWxaDdP-MpVff0RWGdLdYwW2SL4llo6qhBpX0kFi2Z7kEg9Haab2hsBjI7VtiyZ1W3RkWG3ppcywVq4auMMpkrcWyY-ssFMUgf2wC7SVDmnOkC7qAxWS6wJjmDOgQCNERImjcQmzp1lQvmcpXuvcZmlVa7cqybZQbOQxymmV-s4DnnKdlfyE9xAOtLDA7ZtC4LQ8rWPqkn5HxjaCVCJfVs8LfCOIXseRpMvCMjhgYHa_E1tu_hKfDZBbwFTpPCHVw9YZs_f2XKxRzL6PtdYPGfTqUz8hht2D4AE_BeR9O4Bt8G858ep3OfCpsGNI4G4xZM9TofI1A_FtywgNY_8AO-AAat8UzEv4F&nome=guia-14-profundidade-13)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=dZLBjqNADETvfIUjrn1wG9MJI_XHOMaE1jBpBMwom69fQQSKdjU3y67XVSq1yv1HZqgDAjUI11ssCYnJilEGWxaDdP-MpVff0RWGdLdYwW2SL4llo6qhBpX0kFi2Z7kEg9Haab2hsBjI7VtiyZ1W3RkWG3ppcywVq4auMMpkrcWyY-ssFMUgf2wC7SVDmnOkC7qAxWS6wJjmDOgQCNERImjcQmzp1lQvmcpXuvcZmlVa7cqybZQbOQxymmV-s4DnnKdlfyE9xAOtLDA7ZtC4LQ8rWPqkn5HxjaCVCJfVs8LfCOIXseRpMvCMjhgYHa_E1tu_hKfDZBbwFTpPCHVw9YZs_f2XKxRzL6PtdYPGfTqUz8hht2D4AE_BeR9O4Bt8G858ep3OfCpsGNI4G4xZM9TofI1A_FtywgNY_8AO-AAat8UzEv4F&nome=guia-14-profundidade-16)
 
 ![Um gramado em losango com um caminho de terra, duas caixas, uma torre alta de pedra, uma casa de telhado vermelho e um poço com água](img/11_iso.png)
 
@@ -531,7 +695,7 @@ use caixa 60,100
 text nome 40,40 "3 caixas" size=18 align=center c=#f4efe6 z=150 billboard
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=ZZCxbsMgEIZ3nuIUrwwHIa4zsKVDp1RqX-CMzwkKAcvQKvXTV3aiKEpGfuD77ztH8ZcymAZhbRDag600aqNZDBS4FAYfT7ZSTvW6heAj2zU48heyVfdGTc1wGOlMtto65-qNEB331wcCYGRXoNB5IECJYFAaBGeX6wU8A6EcvTtZg4JjJ0SgPx7BHSmBz8lqg1JtUCyowee0kFSDUjUza2m_s0ThS4EhkCPYolQ1wmr3_rn_-vjeryD7ia3WQMEfonUcy9xkfTxBm8K9e_DhSI_lMOU0FvGT-WoGGqXG5zNMs8Nr2DyGSqFcvwbPf2uUCvFqE9OZb6tb3Xafby6qeXapesM91zDZee7Wh9AmGrt_&nome=guia-14-profundidade-14)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=ZZCxbsMgEIZ3nuIUrwwHIa4zsKVDp1RqX-CMzwkKAcvQKvXTV3aiKEpGfuD77ztH8ZcymAZhbRDag600aqNZDBS4FAYfT7ZSTvW6heAj2zU48heyVfdGTc1wGOlMtto65-qNEB331wcCYGRXoNB5IECJYFAaBGeX6wU8A6EcvTtZg4JjJ0SgPx7BHSmBz8lqg1JtUCyowee0kFSDUjUza2m_s0ThS4EhkCPYolQ1wmr3_rn_-vjeryD7ia3WQMEfonUcy9xkfTxBm8K9e_DhSI_lMOU0FvGT-WoGGqXG5zNMs8Nr2DyGSqFcvwbPf2uUCvFqE9OZb6tb3Xafby6qeXapesM91zDZee7Wh9AmGrt_&nome=guia-14-profundidade-17)
 
 ![Um gramado em losango com a palavra DEPOSITO pintada no chão, na diagonal; uma pilha de três caixas, uma de duas e uma caixa sozinha; em cima da pilha alta, a legenda 3 caixas de pé](img/11_iso_pilha.png)
 
@@ -600,7 +764,7 @@ at 0.3s camera.x=480
 at 2.7s camera.x=1440
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=lZPdjpswEIXveYope9ewaPwHphLPEhkyTpAIINuttl3x7pWJiTZNK3WvPBrP8XxnbNthvIJdfMsQTt9dK3zWm-mH8dBUCEoidOf2pbMkrMqy0fwkB-M8nQlOtIRLqzMax2HxBH4eQSAWGkEq6NsXa09CnrJAbwGC3vZYhZDrHPzwi1ohwYzDeWp7mgK5KGE9s7yDbh5Pe7PrPAXyqZvM_MUsBJ6cM1GgrWn6Gr7BazxeSfxyiwQiMMSCY6TBgjcIOgI0CIzFhEZgKlUwvUt0OiVztJAJMACWJc8Abi7k8X1Y4X34WiMeGOK6qXL5f45o-uDKuXl3xZOrLRlFlTVUmb-4qnAbo-AITVzrZEIwBM5ShtcxECl4ciPvbvjuRiEeOMe1kNEN_7Sb_mLmzFEfIGwXs8FKscFiwRhGbd-YquoeUJoMYJMtsw-UYLjcR1shMBnfUxxJJ43AOzo7PlTXayE1Qs4-jW5drEgXgaV64KszgP15X-chmNRUcjwwhWuhagVMYFFvjNxWJMydEdXxqV5wyLFU_8a0kixVT5gjBUeDm8H3jmhKn4pGA43EQiLkt40_D3bD-RK26aNo7j_LBMBSeOjNlZwp31qpMSZ5WX9IMinxNw&nome=guia-14-profundidade-15)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=lZPdjpswEIXveYope9ewaPwHphLPEhkyTpAIINuttl3x7pWJiTZNK3WvPBrP8XxnbNthvIJdfMsQTt9dK3zWm-mH8dBUCEoidOf2pbMkrMqy0fwkB-M8nQlOtIRLqzMax2HxBH4eQSAWGkEq6NsXa09CnrJAbwGC3vZYhZDrHPzwi1ohwYzDeWp7mgK5KGE9s7yDbh5Pe7PrPAXyqZvM_MUsBJ6cM1GgrWn6Gr7BazxeSfxyiwQiMMSCY6TBgjcIOgI0CIzFhEZgKlUwvUt0OiVztJAJMACWJc8Abi7k8X1Y4X34WiMeGOK6qXL5f45o-uDKuXl3xZOrLRlFlTVUmb-4qnAbo-AITVzrZEIwBM5ShtcxECl4ciPvbvjuRiEeOMe1kNEN_7Sb_mLmzFEfIGwXs8FKscFiwRhGbd-YquoeUJoMYJMtsw-UYLjcR1shMBnfUxxJJ43AOzo7PlTXayE1Qs4-jW5drEgXgaV64KszgP15X-chmNRUcjwwhWuhagVMYFFvjNxWJMydEdXxqV5wyLFU_8a0kixVT5gjBUeDm8H3jmhKn4pGA43EQiLkt40_D3bD-RK26aNo7j_LBMBSeOjNlZwp31qpMSZ5WX9IMinxNw&nome=guia-14-profundidade-18)
 
 ![A câmera anda para a direita: as moitas da frente passam rápido, os postes andam, os morros andam devagar, a serra quase não se mexe, o sol fica quase parado e a palavra screen não sai do canto](img/10_paralaxe.gif)
 
@@ -651,7 +815,7 @@ at 0.3s camera.lens=1
 at 1.7s camera.lens=2
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=jZDNauQwEITvfooiuYqhJXn8s6CHaWvaa7O2ZCxtSPL0QfbMkrC7kIsERfVX1T3Oy4pxS06bynN44YS-IVxrwvDTPftRrIxVtfCb7FhjyBwmTrjJlifXVWniTQ5d4N3zdWh93-MHSFlL0B2pnmA7UqYnNESqJXREyrRUcpS251_yjveexPtL3OWRY6tdfEbeY_BRQzekDBEMKV1TyW2Gmi1VsizzlgQ-bqyhW1L6iC0WMzZi-TPIoO2-ATJo-3-Azp4bLz6eUD9xvO9dNjL6cLfM9sp_gJPscUbdnReoSTV1cUlfj7bFHH65-nHsEFfRSH4XCYhheXPvMa5VlteMoGFJNYSnojncBBoM84Q0v4s7d9Fej2bAEJfbJ6T5glwkZLkzzYO5SEjfYFZpihmlAG6_d2dSxRl0sQmeV9n5cnTTRdWX9qtq7tNH_n_Gjxp_jR-q-QA&nome=guia-14-profundidade-16)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=jZDNauQwEITvfooiuYqhJXn8s6CHaWvaa7O2ZCxtSPL0QfbMkrC7kIsERfVX1T3Oy4pxS06bynN44YS-IVxrwvDTPftRrIxVtfCb7FhjyBwmTrjJlifXVWniTQ5d4N3zdWh93-MHSFlL0B2pnmA7UqYnNESqJXREyrRUcpS251_yjveexPtL3OWRY6tdfEbeY_BRQzekDBEMKV1TyW2Gmi1VsizzlgQ-bqyhW1L6iC0WMzZi-TPIoO2-ATJo-3-Azp4bLz6eUD9xvO9dNjL6cLfM9sp_gJPscUbdnReoSTV1cUlfj7bFHH65-nHsEFfRSH4XCYhheXPvMa5VlteMoGFJNYSnojncBBoM84Q0v4s7d9Fej2bAEJfbJ6T5glwkZLkzzYO5SEjfYFZpihmlAG6_d2dSxRl0sQmeV9n5cnTTRdWX9qtq7tNH_n_Gjxp_jR-q-QA&nome=guia-14-profundidade-19)
 
 </details>
 
@@ -712,7 +876,7 @@ shot muita dur=1s
 camera fog=#dfe9f0 haze=2
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=lZRRjtsgEIbffYqR96WV0GpggHgrcRiCcRzJNpFxqt29zh6lF6swuK2jpt34AWRr_P3fMBLdeRgrZ6fvNsKLRlAS4XgyT23nXzqsqsG--RlaLqD1l6U3XFSxtxcPkQtw5olaZRuEb4CMEEFIZFwiyAaZ0AgHgYwLTGgmZN5TxLpWi39dYOFiLROIUHNRQzy_eyMl2OF8mozz0-LnFNWtDxzD0G5auljpTUrfOmkEwpytBTKi4qL-7qLXauIItX7IhIoJbSZ0YyIFAulscEBkkmcDumNC0FD-q6aHTLjaRvWsfs1K3do0CEJnvkr7IVtIujMjlcubNKNn9ZhQNXu3gOttSExUpe_fSlsIaESmSEHNSwLhPxNKxBRGjxDd7P0EYRreTPRjhk5p_uyAUEc_QhdOppAVJhh3vBPHP3UTi-9Yl3B1ttD4RuvtuzcCPwETO9gU5tEOhSZ2NA1fLradf3yEr5_A0g47Xs_L5kh7x7usKvZhgXQs7XU2POb3tdvti7Ojn-16bOVGgNJ4Ls7d3K_OVavcf5E_AQ&nome=guia-14-profundidade-17)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=lZRRjtsgEIbffYqR96WV0GpggHgrcRiCcRzJNpFxqt29zh6lF6swuK2jpt34AWRr_P3fMBLdeRgrZ6fvNsKLRlAS4XgyT23nXzqsqsG--RlaLqD1l6U3XFSxtxcPkQtw5olaZRuEb4CMEEFIZFwiyAaZ0AgHgYwLTGgmZN5TxLpWi39dYOFiLROIUHNRQzy_eyMl2OF8mozz0-LnFNWtDxzD0G5auljpTUrfOmkEwpytBTKi4qL-7qLXauIItX7IhIoJbSZ0YyIFAulscEBkkmcDumNC0FD-q6aHTLjaRvWsfs1K3do0CEJnvkr7IVtIujMjlcubNKNn9ZhQNXu3gOttSExUpe_fSlsIaESmSEHNSwLhPxNKxBRGjxDd7P0EYRreTPRjhk5p_uyAUEc_QhdOppAVJhh3vBPHP3UTi-9Yl3B1ttD4RuvtuzcCPwETO9gU5tEOhSZ2NA1fLradf3yEr5_A0g47Xs_L5kh7x7usKvZhgXQs7XU2POb3tdvti7Ojn-16bOVGgNJ4Ls7d3K_OVavcf5E_AQ&nome=guia-14-profundidade-20)
 
 </details>
 
@@ -760,7 +924,7 @@ at 0s camera.zoom=1 camera.lens=1
 at 2s camera.zoom=0.5 camera.lens=2 ease=linear
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=jZLdisMgEEbvfYqB3koZf6JmwYeZ2kkTNo1Bs4Xt0y9JtmULvdgbxfHznFHshvEK3Vyj0iLRdKMKrUNoLMLpEg-pY8OdECN9c4Frnhaaeqpw5nnpYxC1p5m3OkOKh-bkU9vCB6C0GkEFlMojmIDSBASHKFWDEBClcbiapFb7vBq38ekqJT9E5ikqJa8i2wVq3C7yCNqiNAah0Shtg-AdSqN3sLXvBVRuufDDoI5OFE4LLCVPKStQbkdqlMri6nQnSwYFj-MwV4aUZ1Kg_G5yW0R3jg39BWnw4R8gDb59A9o7nWlM-dHnDk895fXuv48YtkOeyDT05PZc8gA2oLSIYFE6u6a4tZ3xMEyf0QpR-7zAjcsyXDKcv0rUVSS6ciHo8vMDQE93jlbQAlhh3z_ec75G9ViNPNWo1oR-TeCxecloYKocx2FiKj8&nome=guia-14-profundidade-18)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=jZLdisMgEEbvfYqB3koZf6JmwYeZ2kkTNo1Bs4Xt0y9JtmULvdgbxfHznFHshvEK3Vyj0iLRdKMKrUNoLMLpEg-pY8OdECN9c4Frnhaaeqpw5nnpYxC1p5m3OkOKh-bkU9vCB6C0GkEFlMojmIDSBASHKFWDEBClcbiapFb7vBq38ekqJT9E5ikqJa8i2wVq3C7yCNqiNAah0Shtg-AdSqN3sLXvBVRuufDDoI5OFE4LLCVPKStQbkdqlMri6nQnSwYFj-MwV4aUZ1Kg_G5yW0R3jg39BWnw4R8gDb59A9o7nWlM-dHnDk895fXuv48YtkOeyDT05PZc8gA2oLSIYFE6u6a4tZ3xMEyf0QpR-7zAjcsyXDKcv0rUVSS6ciHo8vMDQE93jlbQAlhh3z_ec75G9ViNPNWo1oR-TeCxecloYKocx2FiKj8&nome=guia-14-profundidade-21)
 
 </details>
 
@@ -793,7 +957,7 @@ at 0.5s mapa.pitch=0 carta.yaw=0
 at 2.5s mapa.pitch=60 carta.yaw=180
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=dZBLauQwEIb3OsVPeiuakqxW2wHdIDCLnECWS4loxTaS0pn06YPdmQcDsyuo__FVxZTfENfqlMb0XlxXRfDz1VdYQ-gsYXxxh2g4shWrz9waI80Xd1BBRT0ip5ndSYjsP7ngza8ea7ouzamepOpJFA4Nq185w5K0BG1IakMI7sD9NPh-z9tyRG1luTBKWvDh1C4xMXTxjEcMJBURlCWpzgSl7ymaSOqBBOec1sq4puyhO5JqW-q9ZTCxO-8t5hdo8KV53OpS2jev6U9SDd-8sfDcGIZI9gR1Jqk1oThltsAYo2X6jY3Rh4u7cqnL3b2P_zNr7q0f_5hf0zTxLBr_bKhLxsah6YSH5x9PD6jpxs4QfE4vswsbVUFwab7g5hTGJU9C-AY6nur-_eOaWnh1dL_w-Ok_HG0C_Y_A_q1QPX0B&nome=guia-14-profundidade-19)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=dZBLauQwEIb3OsVPeiuakqxW2wHdIDCLnECWS4loxTaS0pn06YPdmQcDsyuo__FVxZTfENfqlMb0XlxXRfDz1VdYQ-gsYXxxh2g4shWrz9waI80Xd1BBRT0ip5ndSYjsP7ngza8ea7ouzamepOpJFA4Nq185w5K0BG1IakMI7sD9NPh-z9tyRG1luTBKWvDh1C4xMXTxjEcMJBURlCWpzgSl7ymaSOqBBOec1sq4puyhO5JqW-q9ZTCxO-8t5hdo8KV53OpS2jev6U9SDd-8sfDcGIZI9gR1Jqk1oThltsAYo2X6jY3Rh4u7cqnL3b2P_zNr7q0f_5hf0zTxLBr_bKhLxsah6YSH5x9PD6jpxs4QfE4vswsbVUFwab7g5hTGJU9C-AY6nur-_eOaWnh1dL_w-Ok_HG0C_Y_A_q1QPX0B&nome=guia-14-profundidade-22)
 
 ![Um mapa com um rio deita para trás, ficando achatado; ao lado, uma carta escrita SOL vira e mostra o verso azul](img/11_filme_giro.gif)
 
@@ -821,6 +985,8 @@ at 2.5s mapa.pitch=60 carta.yaw=180
 | `iso` | `layer` | mapa isométrico; `iso=x,y` põe o canto 0,0 em x,y | palavra, ou dois números | desligado (com `iso` sozinho, o canto fica em cima, no meio) |
 | `round=` | `bone` | as peças ficam numa bola | raio maior que 0, ou raio,x,y | desligado |
 | `^z` | o fim de um ponto (`x,y^z`) de `shape`, `stroke` e `line` | a profundidade do ponto no giro 3D | pixels (positivo: perto) | 0 |
+| `solid` | `layer` | as formas da camada ganham volume; com ele: `soft`, `ground=`, `dirs=` | palavra | desligado |
+| `merge=`, `paint=`, `shine=`, `shade=`, `solid=lathe`, `drape=`, `folds=` | formas de uma camada `solid` | [as peças com volume](#peças-com-volume-de-verdade-solid) | veja a seção | desligadas |
 | `depth=` | `layer`, `actor` (filme) | a distância no filme | de 0.05 a 1000 | 1 |
 | `screen` | `layer`, `actor` (filme) | preso na tela | palavra | desligado |
 | `lens=` | `camera` (filme) | a lente | de 0.01 a 100 | 1 |
@@ -830,7 +996,7 @@ at 2.5s mapa.pitch=60 carta.yaw=180
 Na `key`, mudam aos poucos o `z=`, o `yaw=` e o `pitch=` das formas e o `yaw=` e o `pitch=` das camadas e dos ossos. As fichas completas estão na referência: [opções de todas as formas](20-referencia.md#opções-de-todas-as-formas), [`layer`](20-referencia.md#layer), [`bone`](20-referencia.md#bone) e [`camera`](20-referencia.md#camera).
 
 **Cuidado:**
-- É ilusão de peças chatas. Uma forma girada continua chata; o volume vem da espessura, da bola e da ordem. Para um objeto que muda de forma quando gira, desenhe as vistas e troque com `.show=` ([capítulo 9](09-animacao.md#animar-formas-formapropriedadevalor)).
+- Fora de uma camada `solid`, é ilusão de peças chatas. Uma forma girada continua chata; o volume vem da espessura, da bola e da ordem. Para um objeto que muda de forma quando gira, use [`solid`](#peças-com-volume-de-verdade-solid), ou desenhe as vistas e troque com `.show=` ([capítulo 9](09-animacao.md#animar-formas-formapropriedadevalor)).
 - No Godot, o esqueleto de verdade (`rig=bones`) não gira em 3D. Com `yaw=`, `pitch=`, `z=` ou `iso`, exporte cada quadro pronto (`rig=frames`, o padrão; [capítulo 16](16-jogo-avancado.md#esqueleto-de-verdade-rigbones-experimental)).
 
 ## Juntando tudo
@@ -878,7 +1044,7 @@ key 6 pula.z=50 ease=in
 key 12 pula.z=0
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=dZNNb6MwEIbv_IpJubrVeGwcspIPe1xpz3sfjEmsEIyAVG1-_comadJu9wS88_Uwfu14eOUZdI2gFEKztyUZqlVTjNz7ZfEQhqMtpZMdNdCHwVsF-4lPbMudc85UsPhpYlu2O6d3DI7DW_racm08jL5NsR2yZg-8P7MtdedUt4WRJ996W3bad95AF_tDCjruKoRlioOLtqzbilVTFK3v1s4FwOTdAgufRgYUCAqFQnA2hzNtooTlENzRKiz80K71PL3GyX80yBPgWYtnMlALMuDsVbw1KQB834dx9uBiHvesDchakAZnM_E9N8_p-d1P4A4cIczRkkZRY5EHjmGOGZgIBVFCznu8d8hpjk9hOESQeP25NTUvuVj82wJjz45BbkkQGnj68-v3zyeYw8VbIuA-7Afr_LAkDhuGIzSxv5PFMPP8wAaXOU7LbfTMEhKdBoOiShtZT-nrWnVdzAcePSy-P3AbJThbOlQ7au6pF6vra77U8AOkEYQbqPXtUetNEmu9WecvcZo8yAqF1KC0UGnL2UFf5-_MnZjWCkKoUFT4X2ZlPjNTYiZfG_7ErMyNmRKzNkJKswFC_fCyTeQptNWb4maRMboIVRIN5DP7Fl2aj4J0HW4FUoGzWbiklHOyXDY0oZD4r5BI8UFNbSRdnXbuGSSSkBUCmdXapd_pTm2_4tDaer0bQBKzqZrQ903kqf0UxGyY72NakNQPsYKHcILX0DN0E5_8bKWBbpytpOLo3wEz5cvFInievY3nJevmplfXQBiyLumj4C8&nome=guia-14-profundidade-20)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=dZNNb6MwEIbv_IpJubrVeGwcspIPe1xpz3sfjEmsEIyAVG1-_comadJu9wS88_Uwfu14eOUZdI2gFEKztyUZqlVTjNz7ZfEQhqMtpZMdNdCHwVsF-4lPbMudc85UsPhpYlu2O6d3DI7DW_racm08jL5NsR2yZg-8P7MtdedUt4WRJ996W3bad95AF_tDCjruKoRlioOLtqzbilVTFK3v1s4FwOTdAgufRgYUCAqFQnA2hzNtooTlENzRKiz80K71PL3GyX80yBPgWYtnMlALMuDsVbw1KQB834dx9uBiHvesDchakAZnM_E9N8_p-d1P4A4cIczRkkZRY5EHjmGOGZgIBVFCznu8d8hpjk9hOESQeP25NTUvuVj82wJjz45BbkkQGnj68-v3zyeYw8VbIuA-7Afr_LAkDhuGIzSxv5PFMPP8wAaXOU7LbfTMEhKdBoOiShtZT-nrWnVdzAcePSy-P3AbJThbOlQ7au6pF6vra77U8AOkEYQbqPXtUetNEmu9WecvcZo8yAqF1KC0UGnL2UFf5-_MnZjWCkKoUFT4X2ZlPjNTYiZfG_7ErMyNmRKzNkJKswFC_fCyTeQptNWb4maRMboIVRIN5DP7Fl2aj4J0HW4FUoGzWbiklHOyXDY0oZD4r5BI8UFNbSRdnXbuGSSSkBUCmdXapd_pTm2_4tDaer0bQBKzqZrQ903kqf0UxGyY72NakNQPsYKHcILX0DN0E5_8bKWBbpytpOLo3wEz5cvFInievY3nJevmplfXQBiyLumj4C8&nome=guia-14-profundidade-23)
 
 ![Uma vila isométrica à noite: um gramado em losango com um caminho de terra e a palavra VILA pintada no chão, uma casa de telhado vermelho, uma torre alta de pedra, uma casa de telhado azul, um poço com água, caixas empilhadas e três árvores de pé; uma caixa vermelha sobe e desce no caminho](img/14_vila_iso.gif)
 
@@ -896,6 +1062,7 @@ key 12 pula.z=0
 - `yaw=` e `pitch=` giram formas, camadas e ossos em 3D. `persp=` é a distância do olho, e `shade=` escurece o que vira.
 - `thick=` dá espessura, `back=` dá um verso, e `round=` faz um rosto correr por uma bola.
 - `x,y^z` dá a cada ponto a sua profundidade: o nariz que sai do rosto, a aba do chapéu.
+- `solid` na camada dá volume de verdade às formas: `merge=` funde, `paint=` desenha na superfície, `drape=` faz tecido e `dirs=` gira para todas as direções.
 - `floor` deita a camada como um chão, com `billboard` para o que fica de pé. `iso` faz um mapa isométrico, em que `thick=` e `z=` sobem.
 - No filme, `depth=` dá a paralaxe, `lens=` é a lente e `fog=` e `haze=` são a névoa da distância.
 

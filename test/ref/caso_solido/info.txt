@@ -1,0 +1,6 @@
+canvas   220 × 110, fundo #f4ead6
+gradientes quente (linear, box)
+camadas  1
+  pecas            9 item(ns)
+formas   9 (1 ocultas)
+animações nenhuma

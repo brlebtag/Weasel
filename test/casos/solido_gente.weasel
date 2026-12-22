@@ -1,0 +1,27 @@
+# sólidos com ossos: juntas macias, saia que segue as pernas, mechas de cabelo, direções e luz suave
+canvas 80 110
+palette pele=#f0b48c tunica=#3f8f6f calca=#4a5470 cabelo=#7a3b1e
+bone corpo pivot=40,66
+bone cabeca pivot=40,38 parent=corpo
+bone braco pivot=30,46 parent=corpo
+bone perna_e pivot=35,68 parent=corpo
+bone canela_e pivot=35,84 parent=perna_e
+bone perna_d pivot=45,68 parent=corpo
+bone canela_d pivot=45,84 parent=perna_d
+layer gente solid soft dirs=3 ground=102 pitch=-12 pivot=40,102
+  stroke coxa_e w=9,8 c=calca ink=1 merge=perna bone=perna_e : 35,68 35,84
+  stroke perna_e w=8,6 c=calca ink=1 merge=perna bone=canela_e : 35,84 35,98
+  stroke coxa_d w=9,8 c=calca ink=1 merge=perna bone=perna_d : 45,68 45,84
+  stroke perna_d w=8,6 c=calca ink=1 merge=perna bone=canela_d : 45,84 45,98
+  shape tronco c=tunica ink=1 solid=lathe thick=16 merge=roupa,4 bone=corpo : 34,42 46,42 51,49 49,67 31,67 29,49
+  stroke manga w=8,7 c=tunica ink=1 merge=roupa,4 bone=braco : 31,47 26,64
+  shape saia c=tunica ink=1 drape=canela_e,canela_d folds=7,0.1 thick=18 bone=corpo : 31,64! 49,64! 55,83! 25,83!
+  ellipse rosto 40,26 12,13 thick=24 c=pele ink=1 shade=flat bone=cabeca
+  ellipse olho_e 35,28 1.6,2.4 c=#23232e paint=rosto
+  ellipse olho_d 45,28 1.6,2.4 c=#23232e paint=rosto
+  stroke costura w=1.4 c=#e8d8a0 paint=tronco,back : 40,46 40,64
+  ellipse cabelo 40,22 13.4,12.5 thick=25 z=-4 c=cabelo merge=cabelo ink=1 bone=cabeca
+  stroke mecha w=8 taper=0.1,0.8 c=cabelo merge=cabelo ink=1 bone=cabeca : 42,12^5 34,15^11 28,25^8
+anim andar frames=4 fps=8
+  key 0 perna_e.pitch=30 perna_d.pitch=-30 canela_d.pitch=-40 braco.pitch=-25
+  key 2 perna_e.pitch=-30 perna_d.pitch=30 canela_d.pitch=0 canela_e.pitch=-40 braco.pitch=25

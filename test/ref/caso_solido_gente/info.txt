@@ -1,0 +1,9 @@
+canvas   80 × 110, fundo #ffffff
+camadas  1
+  gente           13 item(ns)
+formas   13
+ossos    corpo, cabeca←corpo, braco←corpo, perna_e←corpo, canela_e←perna_e, perna_d←corpo, canela_d←perna_d
+animações 3
+  andar_down     4 quadros, 8 fps, anima perna_e.pitch perna_d.pitch canela_d.pitch braco.pitch canela_e.pitch
+  andar_right    4 quadros, 8 fps, anima perna_e.pitch perna_d.pitch canela_d.pitch braco.pitch canela_e.pitch
+  andar_up       4 quadros, 8 fps, anima perna_e.pitch perna_d.pitch canela_d.pitch braco.pitch canela_e.pitch

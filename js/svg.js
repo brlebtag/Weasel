@@ -385,6 +385,11 @@
     }
 
     function layerBody(layer, items, P, lit) {
+      // sólidos: o volume não vira curva, então a camada entra como imagem, com o dobro dos pontos
+      if (layer.solid) {
+        const cv = S.solidImage(model, P, layer, S.orderItems(items, P), rect, 2, lit ? lighting : null);
+        return cv.toDataURL ? `<image x="${n2(rect.x)}" y="${n2(rect.y)}" width="${n2(cv.width / 2)}" height="${n2(cv.height / 2)}" href="${cv.toDataURL('image/png')}"/>` : '';
+      }
       items = S.orderItems(items, P);
       if (layer.zsort && model.has3d) items = S.zSort(model, P, items);
       let attrs = '';

@@ -3,6 +3,7 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
+const os = require('os');
 const { spawn } = require('child_process');
 
 const { W, loadImage, createCanvas } = require('./runtime');
@@ -183,7 +184,8 @@ Filme (arquivo com a linha film):
       --time <t>          png/jpg: o quadro nesse tempo (--frame <n> também vale)
       --contact[=N]       png/jpg: folha de conferência, uma linha por plano, um quadro a cada N
                           segundos (padrão: automático, uns 120 quadros), com o tempo embaixo
-  -j, --jobs <n>          threads de render (padrão: núcleos − 1, até 8)
+  -j, --jobs <n>          threads de render de um filme, e da folha, do GIF e do Godot de um desenho
+                          com layer … solid (padrão: núcleos − 1, até 8)
       --crf <n>           qualidade do mp4/webm (menor = melhor; padrão 18 no mp4, 30 no webm)
       --small             vídeo menor, para mandar (WhatsApp, e-mail): H.264 mais lento e ajustado
                           para desenho, CRF 23 e som a 128k (webm: CRF 36 e som a 96k)
@@ -844,6 +846,31 @@ function sizesSheet(o, model, source) {
 }
 
 // Exporta um modelo (uma variante). sfx vai no fim do nome dos arquivos.
+// Os sólidos (layer … solid) pesam: com muitos quadros, eles são pintados antes, em várias threads (-j), e a exportação
+// os encontra prontos. O resultado é o mesmo, byte a byte. Num estilo de arte, a pintura é outra (sem adiantar).
+async function warmSolids(model, o, source, variant) {
+  W.solid.SEED.clear();
+  if (model.film || model.art || o.frame || !model.layers.some((L) => L.solid && L.items.length)) return;
+  const anims = o.anim && model.animMap.has(o.anim) ? [model.animMap.get(o.anim)] : model.anims, list = [];
+  for (const a of anims) for (let f = 0; f < a.frames; f++) list.push([a.name, f]);
+  const n = o.jobs || Math.max(1, Math.min(8, (os.availableParallelism ? os.availableParallelism() : os.cpus().length) - 1)), size = model.canvas.w * model.canvas.h * o.scale * o.scale;
+  // poucos quadros pequenos: abrir as threads demora mais que pintar. Muitos e enormes não cabem na memória
+  if (n < 2 || list.length < 4 || list.length * size < 6e5 || list.length * size > 1.5e8) return;
+  const { Worker } = require('worker_threads'), k = Math.min(n, list.length);
+  await Promise.all(Array.from({ length: k }, (_, i) => new Promise((done) => {
+    const w = new Worker(path.join(__dirname, 'solid-worker.js'), { workerData: { src: source.src, name: path.basename(source.name), dir: source.dir, variant: variant || null, sets: o.sets, scale: o.scale, list: list.filter((_, j) => j % k === i) } });
+    w.on('message', (m) => {
+      if (m.end) { w.terminate(); return; }
+      const cv = createCanvas(m.w, m.h), c = cv.getContext('2d'), im = c.createImageData(m.w, m.h);
+      im.data.set(new Uint8ClampedArray(m.buf));
+      c.putImageData(im, 0, 0);
+      W.solid.SEED.set(m.key, cv);
+    });
+    w.on('error', () => done()); // sem a thread, a exportação pinta ela mesma
+    w.on('exit', () => done());
+  })));
+}
+
 async function exportModel(model, o, format, base, sfx) {
   const opts = { scale: o.scale, transparent: o.transparent && format !== 'jpg', trim: o.trim, margin: o.margin, quality: o.quality / 100, layout: o.layout, cols: o.cols, padding: o.padding, speed: o.speed, dither: o.dither, guides: o.guides, joints: o.joints, refs: o.refImages || null, format };
   const named = (file) => (sfx ? withSuffix(file, sfx) : file);
@@ -1282,9 +1309,11 @@ async function run(o) {
       await exportModel(model, Object.assign({}, o, { variantModels: [{ name: 'normal', model }, ...model.variants.map((v) => ({ name: v, model: parse(v) }))] }), format, source.base, '');
       return { code: 0, watched };
     }
+    await warmSolids(model, o, source, null);
     await exportModel(model, o, format, source.base, '');
-    for (const v of model.variants) await exportModel(parse(v), o, format, source.base, '_' + v);
+    for (const v of model.variants) { const mv = parse(v); await warmSolids(mv, o, source, v); await exportModel(mv, o, format, source.base, '_' + v); }
   } else {
+    if (!['png', 'jpg', 'svg', 'txt'].includes(format) || o.frames || o.contact) await warmSolids(model, o, source, o.variant);
     await exportModel(model, o, format, source.base, '');
   }
   return { code: 0, watched };

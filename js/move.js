@@ -8,7 +8,7 @@
    - o include não muda: o que vem dele fica no lugar (W.move.text devolve os include, para avisar).
    O que anda: os pontos do shape, stroke e line; a posição do ellipse, rect, text, emitter, use, ref, point, box e da
    luz point e spot; os pontos do gradient sem box; o pivot= (bone, cloth e layer), o root= (godot e unity), o tip=,
-   o side=, o back= e o lat= do bone; o hip= e o foot= (stroke e ik); o espelho do mirror=; o horizon= da camada. */
+   o side=, o back= e o lat= do bone; o hip= e o foot= (stroke e ik); o espelho do mirror=; o horizon= e o ground= da camada. */
 (function (W) {
   'use strict';
   const L = W.lang;
@@ -91,15 +91,15 @@
         if (word) ed.push([word.from, word.to, `iso=${fmt(CW / 2 + dx)},${fmt(dy)}`]);
         const floor = w.some((x) => x.text === 'floor');
         const keyed = !!name && new RegExp(`(^|\\s)${name.replace(/-/g, '\\-')}\\.(yaw|pitch)=`, 'm').test(src);
-        if ((floor || opt('yaw') || opt('pitch') || keyed) && !opt('pivot') && (dx || dy)) ed.push([end, end, ` pivot=${fmt(CW / 2 + dx)},${fmt((floor ? CH : CH / 2) + dy)}`]);
+        if ((floor || opt('yaw') || opt('pitch') || opt('dirs') || keyed) && !opt('pivot') && (dx || dy)) ed.push([end, end, ` pivot=${fmt(CW / 2 + dx)},${fmt((floor ? CH : CH / 2) + dy)}`]);
         if (floor && !opt('horizon') && dy) ed.push([end, end, ` horizon=${fmt(CH * 0.3 + dy)}`]);
       }
       // numa camada iso, as formas e as cópias estão no mapa: não andam
       const onMap = iso && (POINTS.has(cmd) || FIRST_PAIR.has(cmd));
-      // os pontos depois do ":" (x,y antes do !, do ~ e do @)
+      // os pontos depois do ":" (x,y antes do !, do ~, do @ e do ^)
       if (onMap) { /* fica no mapa */ } else if (POINTS.has(cmd)) {
         for (const p of sp.points) {
-          const m = /^[^!~@]*/.exec(p.text)[0];
+          const m = /^[^!~@^]*/.exec(p.text)[0];
           if (m) shift(p.from, m, [dx, dy], `o ponto ${p.text}`);
         }
       } else if (FIRST_PAIR.has(cmd) || (cmd === 'light' && !w.some((x) => x.text === 'dir'))) {
@@ -128,6 +128,7 @@
           // foot=chão,x: o x anda; foot=x,y: os dois
           if (ps.length === 2 && /^[A-Za-z_]/.test(ps[0])) shift(at, v, [undefined, dx], 'o foot='); else shift(at, v, [dx, dy], 'o foot=');
         } else if (k === 'horizon' && cmd === 'layer') shift(at, v, [dy], 'o horizon=');
+        else if (k === 'ground' && cmd === 'layer') shift(at, v, [dy], 'o ground=');
         else if (k === 'mirror' && !onMap && (POINTS.has(cmd) || cmd === 'ellipse' || cmd === 'rect' || cmd === 'text')) {
           const m = /^([^@]+)(@(y?)(.*))?$/.exec(v);
           if (!m) continue;

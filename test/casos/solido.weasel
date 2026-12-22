@@ -1,0 +1,13 @@
+# sólidos: as peças, a fusão, o desenho colado, o corte e a sombra no chão
+canvas 220 110 bg=#f4ead6
+gradient quente linear 0,-1 0,1 box : #ffd84a #e8542e
+layer pecas solid ground=96 pitch=-18 pivot=110,96
+  ellipse bola 24,74 17 c=#e8542e ink=1.5 shine=0.6
+  ellipse olho 19,69 3,4 c=#1c1c28 paint=bola
+  rect caixa 50,60 30,30 r=3 c=#3f7fc4 ink=1.5 yaw=30 cut=furo
+  ellipse furo 65,75 7 thick=60 yaw=30 hidden
+  stroke tubo w=11,4 c=#58b368 ink=1.5 : 98,88 106,62 122,68 126,44
+  shape vaso c=quente ink=1.5 solid=lathe : 142,40! 162,40! 159,50 168,68 160,90! 144,90! 136,68 145,50
+  shape estrela c=#ffd84a ink=1.5 thick=7 yaw=-20 smooth=0 : 195,44 199,58 213,58 202,66 206,81 195,72 184,81 188,66 177,58 191,58
+  rect placa 176,84 38,12 r=5 c=#8a5a3a ink=1 thick=4
+  text nome 195,93 "OI" size=9 align=center c=#ffffff bold paint=placa

@@ -1,8 +1,8 @@
 # Sólidos: peças com volume de verdade
 
-**Situação:** proposta de 22/12/2026, com o protótipo pronto, esperando você. Veio da pergunta "como eu poderia chegar em um resultado melhor (bem próximo de um 3D real)?".
+**Situação:** feito na 1.157.0 (22/12/2026), menos os moldes prontos e o relevo para o Godot; veja [Como ficou](#como-ficou). Veio da pergunta "como eu poderia chegar em um resultado melhor (bem próximo de um 3D real)?".
 
-O protótipo é um script à parte. Nada mudou no Weasel, e os exemplos de código daqui ainda não funcionam.
+O texto abaixo é a proposta, feita com um protótipo à parte. **Os exemplos de código dela não funcionam:** os nomes mudaram. Os que valem estão no fim e no [capítulo 14 do guia](../guia/14-profundidade.md#peças-com-volume-de-verdade-solid).
 
 ## Em resumo
 
@@ -240,3 +240,54 @@ O sólido entraria como imagem dentro do arquivo, com um aviso.
 1. Se vale a pena para o seu jogo, ou só para filme e objetos (caixas, barris, armas, móveis). **Sugiro começar pelos objetos de cenário**, depois robôs, bichos e chefes, e só então personagens com a cabeça desenhada.
 2. A aparência padrão: contorno com degraus (sugestão) ou luz suave.
 3. Os nomes: `solid`, `ball`, `capsule`, `box`, `tube`, `lathe`, `plate`, `merge=` e `face`.
+
+## Como ficou
+
+Feito na **1.157.0**. As quatro melhorias testadas entraram: juntas macias, desenho na superfície, tecido e mechas de cabelo.
+
+### O que mudou em relação à proposta
+
+**Não há formas novas.** Numa camada `solid`, as formas de sempre ganham volume. Assim, um desenho que já usa o nome `face` ou `box` numa forma não quebra.
+
+| Na proposta | Como ficou |
+|---|---|
+| `ball` | `ellipse` (`thick=` é a profundidade) |
+| `box` | `rect` |
+| `capsule`, `tube` | `stroke` e `line`, com `w=começo,fim` |
+| `plate` | `shape` |
+| `lathe` | `shape … solid=lathe` |
+| `cloth` | `shape … drape=osso,osso folds=9` |
+| `face` | `shade=flat` |
+| `on=rosto` | `paint=rosto` (`on=` já existe) |
+| `merge=` | `merge=`, igual |
+| as vistas sozinhas | `dirs=3`, `4`, `5` ou `8` na camada |
+| a sombra no chão | `ground=altura` na camada |
+
+- **A aparência padrão** é a de desenho, com três tons. `soft` troca pela luz suave.
+- **O editor** escolhe e mostra as alças das peças. Tocando ou arrastando, pinta um rascunho serrilhado; parado, pinta liso.
+- **A folha, o GIF e o Godot** usam vários processadores.
+
+### Velocidade, medida
+
+- Uma personagem de 200 × 240, em 1x: de 0,3 a 0,6 s por quadro, conforme a carga do computador.
+- Uma folha de 80 quadros: 28,5 s com um processador e 11,3 s com oito. A folha sai igual, byte a byte.
+- No editor, com zoom de 108%: 1,7 s a imagem lisa e perto de 0,1 s o rascunho.
+
+### Achado no caminho
+
+O `--move` pulava os pontos com profundidade (`x,y^z`), e a peça ficava para trás. O defeito era antigo e foi consertado junto. O `--move` também passou a levar o `ground=`.
+
+### O que ficou de fora
+
+- **Os moldes prontos** de pessoa e de bicho, com as animações. Hoje cada personagem é escrito do zero.
+- **O relevo para o Godot** (normal map) tirado do sólido. O `--normal` continua adivinhando pelo contorno.
+- **A sombra numa folha à parte** e a sombra de contato do `billboard`.
+- **Os estilos que pintam forma por forma** (`watercolor`, `clay`, `cutout` e outros) mostram a peça chapada, com um aviso. `pixel`, `comic`, `riso` e `halftone` funcionam.
+- **A exportação pelo navegador** usa um processador só.
+
+### Limites
+
+- A maciez da luz e a grossura dos detalhes seguem o tamanho do `canvas`: o mesmo boneco num papel maior muda um pouco.
+- Sem perspectiva. No SVG, a camada entra como imagem. No `rig=bones`, não vale (aviso).
+- O rosto desenhado some quando a cabeça fica de lado, porque está na frente da peça. De lado, vale desenhar outro.
+- Pele e tecido realistas continuam sendo trabalho para o Blender.

@@ -178,7 +178,7 @@
       nextLays.push(lay);
       if (!lay.eye) continue;
       let items = S.orderItems(L.items, pose);
-      if (L.zsort && m.has3d) items = S.zSort(m, pose, items);
+      if ((L.zsort || L.solid) && m.has3d) items = S.zSort(m, pose, items);
       // uma peça por linha do painel Camadas, na ordem em que a camada pinta
       const groups = new Map();
       for (const it of items) {

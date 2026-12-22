@@ -19,6 +19,11 @@
   const EXPORT_FORMATS = ['png', 'jpg', 'gif', 'webp', 'svg', 'txt', 'sheet', 'godot', 'tscn', 'build', 'mp4', 'mov', 'webm', 'mkv'];
   // bocas do lip sync (padrão do Rhubarb Lip Sync): A fechada … F biquinho, G F/V, H L, X descanso
   const VISEMES = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'X'];
+  // as direções do dirs= de uma camada solid e o giro de cada uma
+  const SOLID_DIRS = { 3: ['down', 'right', 'up'], 4: ['down', 'right', 'up', 'left'], 5: ['down', 'down_right', 'right', 'up_right', 'up'], 8: ['down', 'down_right', 'right', 'up_right', 'up', 'up_left', 'left', 'down_left'] };
+  const DIR_YAW = { down: 0, down_right: 45, right: 90, up_right: 135, up: 180, up_left: -135, left: -90, down_left: -45 };
+  // os estilos que pintam forma por forma: nos sólidos, eles só veem a silhueta de cada peça
+  const FLAT_ART = new Set(['sketch', 'marker', 'pencil', 'crayon', 'chalk', 'watercolor', 'lines', 'neon', 'cutout', 'clay', 'glass', 'embroidery', 'stitch', 'mosaic', 'knit']);
   const DRAWABLE = new Set(['shape', 'stroke', 'line', 'ellipse', 'rect', 'text', 'emitter']);
   const CLOSED = new Set(['shape', 'ellipse', 'rect']);
   const COMMON = ['c', 'bone', 'bones', 'cloth', 'opacity', 'mirror', 'cut', 'clip', 'emit'];
@@ -30,12 +35,14 @@
   const ROUGH = ['rough', 'boil'];
   // o volume dentro da forma: a sombra e a luz junto da borda
   const VOL = ['inshadow', 'inlight'];
+  // numa camada solid (js/solid.js): fundir (merge=), pintar na superfície (paint=), o brilho e a sombra da peça
+  const BODY = ['merge', 'paint', 'shine', 'shade'];
   const ATTRS = {
     canvas: ['bg', 'light'],
     finish: ['inner', 'pixel', 'bloom', 'vignette', 'grain', 'posterize', 'oldfilm', 'vhs', 'crt', 'glitch'],
     art: ['size', 'palette', 'dither', 'chars', 'steps', 'shadow', 'gap', 'angle', 'tones', 'c', 'w', 'inks', 'shift', 'lead', 'grout', 'levels', 'paper', 'boil', 'seed', 'actor'],
     unity: ['unit', 'root', 'collider'],
-    layer: ['terrain', 'clip', 'cut', 'rough', 'boil', 'only', 'view', 'angle', 'opacity', 'blend', 'blur', 'glow', 'shadow', 'tint', 'brightness', 'saturate', 'contrast', 'hue', 'trail', 'cast', 'from', 'rim', 'shade', 'depth', 'yaw', 'pitch', 'persp', 'pivot', 'horizon', 'iso', 'mirror', 'hide', 'copy'],
+    layer: ['ground', 'dirs', 'terrain', 'clip', 'cut', 'rough', 'boil', 'only', 'view', 'angle', 'opacity', 'blend', 'blur', 'glow', 'shadow', 'tint', 'brightness', 'saturate', 'contrast', 'hue', 'trail', 'cast', 'from', 'rim', 'shade', 'depth', 'yaw', 'pitch', 'persp', 'pivot', 'horizon', 'iso', 'mirror', 'hide', 'copy'],
     bone: ['parent', 'pivot', 'sway', 'bob', 'jitter', 'spring', 'path', 'turn', 'yaw', 'pitch', 'persp', 'round', 'side', 'lat', 'tip', 'shorten', 'back', 'follow'],
     // três vistas (docs/planos/tres-vistas.md): tilt= é o ângulo da câmera do jogo, em graus
     views: ['tilt', 'lateral'],
@@ -46,12 +53,12 @@
     light: ['c', 'power', 'radius', 'glow', 'bone', 'flicker', 'aim', 'cone', 'rim'],
     ambient: ['c', 'power'],
     pattern: ['c', 'bg', 'gap', 'w', 'r', 'angle', 'scale', 'amount', 'seed'],
-    shape: [...COMMON, ...VOL, ...OUTLINE, 'smooth', ...ROUGH, 'join', ...DEPTH, ...SOLID],
-    ellipse: [...COMMON, ...VOL, ...OUTLINE, 'rot', ...ROUGH, ...DEPTH, ...SOLID],
-    rect: [...COMMON, ...VOL, ...OUTLINE, 'r', 'rot', 'corner', ...ROUGH, 'join', ...DEPTH, ...SOLID],
-    stroke: [...COMMON, 'w', 'taper', 'cap', 'smooth', 'limb', 'hip', 'on', 'foot', 'target', 'bend', ...ROUGH, ...DEPTH],
-    line: [...COMMON, 'w', 'dash', ...ROUGH, 'join', ...DEPTH],
-    text: [...COMMON, 'ink', 'inkc', 'size', 'font', 'align', 'rot', ...DEPTH],
+    shape: [...COMMON, ...VOL, ...OUTLINE, 'smooth', ...ROUGH, 'join', ...DEPTH, ...SOLID, ...BODY, 'solid', 'drape', 'folds'],
+    ellipse: [...COMMON, ...VOL, ...OUTLINE, 'rot', ...ROUGH, ...DEPTH, ...SOLID, ...BODY],
+    rect: [...COMMON, ...VOL, ...OUTLINE, 'r', 'rot', 'corner', ...ROUGH, 'join', ...DEPTH, ...SOLID, ...BODY],
+    stroke: [...COMMON, 'w', 'taper', 'cap', 'smooth', 'limb', 'hip', 'on', 'foot', 'target', 'bend', 'ink', 'inkc', ...ROUGH, ...DEPTH, ...BODY],
+    line: [...COMMON, 'w', 'dash', 'ink', 'inkc', ...ROUGH, 'join', ...DEPTH, ...BODY],
+    text: [...COMMON, 'ink', 'inkc', 'size', 'font', 'align', 'rot', ...DEPTH, 'paint'],
     emitter: ['c', 'bone', 'opacity', 'emit', 'rate', 'burst', 'life', 'speed', 'angle', 'spread', 'gravity', 'wind', 'drag', 'size', 'shape', 'area', 'seed', 'z'],
     film: ['fps', 'dur', 'lang', 'subs', 'subsize', 'subc'],
     audio: ['at', 'from', 'dur', 'vol', 'lips', 'cues', 'text', 'lang'],
@@ -72,7 +79,7 @@
     terrain: ['layout'],
   };
   const FLAGS = {
-    layer: ['guide', 'hidden', 'lock', 'lit', 'unlit', 'screen', 'front', 'floor', 'zsort', 'iso'], anim: ['once', 'loop', 'turn', 'ground'], gradient: ['linear', 'radial', 'box'], light: ['point', 'spot', 'dir'], pattern: ['hatch', 'dots', 'cross', 'noise', 'stain', 'speck', 'wood'],
+    layer: ['guide', 'hidden', 'lock', 'lit', 'unlit', 'screen', 'front', 'floor', 'zsort', 'iso', 'solid', 'soft'], anim: ['once', 'loop', 'turn', 'ground'], gradient: ['linear', 'radial', 'box'], light: ['point', 'spot', 'dir'], pattern: ['hatch', 'dots', 'cross', 'noise', 'stain', 'speck', 'wood'],
     shape: ['hidden', 'lock', 'billboard'], stroke: ['hidden', 'lock', 'billboard'], line: ['hidden', 'lock', 'billboard'], ellipse: ['hidden', 'lock', 'billboard'], rect: ['hidden', 'lock', 'billboard'], text: ['hidden', 'lock', 'bold', 'italic', 'billboard'], emitter: ['hidden', 'lock'],
     use: ['lock', 'billboard'],
     group: ['lock'],
@@ -906,6 +913,16 @@
       bad(st, a, p === undefined ? `espessura desconhecida "${a.text}"` : `"${a.text}" na palette é cor, não número`);
       return 0;
     }
+    // w=12,8: numa camada solid, o tubo tem uma grossura em cada ponta
+    function twoWidths(st, a, ctx, el, ws) {
+      const p = splitTop(a.text, ',');
+      if (p.length !== 2) return width(st, a, ctx);
+      const v = p.map(num);
+      if (v.some((n) => isNaN(n) || n < 0)) { bad(st, a, 'use w=grossura ou, numa camada solid, w=começo,fim (ex.: w=12,8)'); return 4; }
+      if (!el.layer || !el.layer.solid) bad(st, a, 'w= com dois números (uma grossura em cada ponta) só vale numa camada solid; fora dela, use taper=', 'warn');
+      else el.wEnd = v[1] * ws;
+      return v[0];
+    }
     function number(st, a, def, min, max) {
       const n = num(a.text);
       if (isNaN(n)) { bad(st, a, `número inválido em ${a.key}=`); return def; }
@@ -1297,7 +1314,7 @@
           // as formas antes do primeiro layer vão para uma camada "base" que o Weasel cria: um layer base escrito
           // depois delas fazia uma segunda camada com o mesmo nome
           if (name === 'base' && looseBefore) err(st.line, 'já existe a camada "base", a das formas antes do primeiro layer: ficariam duas com o mesmo nome (use outro nome, ou escreva o layer base antes das formas)', st.pos[0].from, st.pos[0].to, 'warn');
-          const Ly = { name, line: st.line, items: [], guide: false, hidden: false, lit: false, unlit: false, clip: null, cut: null, only: null, opacity: 1, blend: 'source-over', fx: null, trail: null, cast: null, rim: null, shade: 0.5, depth: 1, screen: false, front: false, yaw: 0, pitch: 0, persp: null, pivot: null, horizon: null, iso: null, floor: false, zsort: false, view: null, angle: null };
+          const Ly = { name, line: st.line, items: [], guide: false, hidden: false, lit: false, unlit: false, clip: null, cut: null, only: null, opacity: 1, blend: 'source-over', fx: null, trail: null, cast: null, rim: null, shade: 0.5, depth: 1, screen: false, front: false, yaw: 0, pitch: 0, persp: null, pivot: null, horizon: null, iso: null, floor: false, zsort: false, solid: false, soft: false, ground: null, dirs: null, view: null, angle: null };
           for (const f of st.pos.slice(1)) {
             if (FLAGS.layer.includes(f.text)) Ly[f.text] = true;
             else err(st.line, `opção desconhecida "${f.text}" (use ${FLAGS.layer.join(', ')})`, f.from, f.to, 'warn');
@@ -1350,6 +1367,25 @@
           if (A.has('iso')) Ly.iso = pair(st, A.get('iso'), null) || true;
           if (Ly.iso && (Ly.yaw || Ly.pitch || Ly.floor)) err(st.line, 'iso não junta com yaw=, pitch= nem floor (vale o iso)', st.cmdTok.from, st.cmdTok.to, 'warn');
           if (Ly.yaw || Ly.pitch || Ly.floor || Ly.iso) m.has3d = true;
+          // solid: as formas da camada ganham volume (js/solid.js); soft: luz suave em vez da de desenho; ground=y: a
+          // altura do chão, onde cai a sombra
+          if (A.has('ground')) Ly.ground = number(st, A.get('ground'), 0);
+          // dirs=5: cada animação vira uma por direção, com a camada girada (solidDirs)
+          if (A.has('dirs')) {
+            const a = A.get('dirs');
+            if (!Ly.solid) bad(st, a, 'dirs= (as direções) só vale junto com solid; para desenhos por vista, use view=', 'warn');
+            else if (!SOLID_DIRS[a.text]) bad(st, a, `dirs= aceita ${Object.keys(SOLID_DIRS).join(', ')} (3 = frente, lado e costas; 5 = com as diagonais; 4 e 8 = também o outro lado)`);
+            else Ly.dirs = SOLID_DIRS[a.text];
+          }
+          if (Ly.solid) {
+            m.has3d = true;
+            for (const [k, why] of [['persp', 'os sólidos são vistos sem perspectiva'], ['shade', 'a sombra dos sólidos sai da luz (light= do canvas)'], ['cast', 'a sombra no chão dos sólidos é ground=altura'], ['view', 'os sólidos não precisam de um desenho por vista: gire a camada com yaw='], ['rough', 'a borda dos sólidos não treme'], ['boil', 'a borda dos sólidos não treme']]) if (A.has(k)) bad(st, A.get(k), `${k}= não faz nada numa camada solid: ${why}`, 'warn');
+            for (const f of ['floor', 'iso']) if (Ly[f]) { err(st.line, `${f} não vale numa camada solid: para ver de cima, incline com pitch=-30`, st.cmdTok.from, st.cmdTok.to, 'warn'); Ly[f] = f === 'iso' ? null : false; }
+            Ly.view = null;
+          } else {
+            if (Ly.soft) err(st.line, 'soft (a luz suave) só vale junto com solid', st.cmdTok.from, st.cmdTok.to, 'warn');
+            if (A.has('ground')) bad(st, A.get('ground'), 'ground= (a sombra no chão) só vale junto com solid', 'warn');
+          }
           if (A.has('blend')) {
             const b = A.get('blend').text;
             if (BLENDS.includes(b)) Ly.blend = b === 'normal' ? 'source-over' : b;
@@ -1804,6 +1840,7 @@
     // only= aceita as animações que as vistas vão gerar (walk_down sai de anim walk)
     const knownAnim = (n) => {
       if (n === 'pose' || m.animMap.has(n)) return true;
+      if (m.layers.some((L) => L.dirs && L.dirs.some((d) => n.endsWith('_' + d) && m.animMap.has(n.slice(0, -d.length - 1))))) return true;
       const d = viewsOn && W.views.dirOf(n);
       return !!d && m.layers.some((L) => L.view === d) && m.animMap.has(n.slice(0, -d.length - 1));
     };
@@ -1890,6 +1927,58 @@
         el.inkon.items.push({ el, part: 'ink' });
       } else {
         el.layer.items.push({ el, part: 'all' });
+      }
+    }
+
+    // o que só existe numa camada solid (js/solid.js)
+    function readBody(st, el, ctx) {
+      const A = st.attrs, solid = !!(el.layer && el.layer.solid), quiet = ctx.preview;
+      const open = st.cmd === 'stroke' || st.cmd === 'line';
+      if (!solid) {
+        if (!quiet && open) for (const k of ['ink', 'inkc']) if (A.has(k)) bad(st, A.get(k), `${k}= (o contorno) num ${st.cmd} só vale numa camada solid; aqui, a cor do traço é c= e a grossura é w=`, 'warn');
+        if (!quiet) for (const k of ['merge', 'paint', 'shine', 'shade', 'solid', 'drape', 'folds']) if (A.has(k)) bad(st, A.get(k), `${k}= só vale numa camada solid (layer nome solid)`, 'warn');
+        return;
+      }
+      if (st.cmd === 'emitter') { err(st.line, 'as partículas não aparecem numa camada solid: ponha o emitter em outra camada', st.cmdTok.from, st.cmdTok.to, 'warn'); return; }
+      if (st.cmd === 'text' && !A.has('paint')) err(st.line, 'numa camada solid, o texto só aparece pintado numa forma: ponha paint=forma', st.cmdTok.from, st.cmdTok.to, 'warn');
+      const no = { weight: 'o contorno dos sólidos tem uma grossura só', weld: 'para juntar duas peças, use merge=nome nas duas', clip: 'para pintar numa forma, use paint=forma', inkon: 'o contorno fica na peça', back: 'o sólido já tem as costas: pinte nelas com paint=forma,back', thickc: 'os lados têm a cor da peça', persp: 'os sólidos são vistos sem perspectiva', rough: 'a borda dos sólidos não treme', boil: 'a borda dos sólidos não treme', inshadow: 'a sombra sai do volume', inlight: 'a luz sai do volume', opacity: 'os sólidos são opacos (para a camada inteira, use opacity= na camada)', bones: 'para a pele dobrar, faça uma peça por osso e junte as duas com merge=nome', cloth: 'para um tecido, use drape=ossos numa shape', dash: 'o tubo sai inteiro', join: 'os cantos do sólido são os da peça' };
+      const flat = ['weight', 'rough', 'boil', 'inshadow', 'inlight', 'opacity', 'dash', 'join'];
+      if (!quiet) for (const k of Object.keys(no)) if (A.has(k) && !(A.has('paint') && flat.includes(k))) bad(st, A.get(k), `${k}= não faz nada numa camada solid: ${no[k]}`, 'warn');
+      if (el.bones) { el.bone = el.bones[0]; el.bones = null; }
+      el.cloth = null; el.clipAt = null; el.back = null; el.backAt = null; el.billboard = false;
+      if (A.has('paint')) {
+        const a = A.get('paint'), p = a.text.split(',');
+        if (p.length > 2 || !p[0] || (p[1] !== undefined && p[1] !== 'back')) bad(st, a, 'use paint=forma (na frente) ou paint=forma,back (nas costas)');
+        else el.paint = { name: p[0], back: p[1] === 'back', on: null, st, a, own: A.has('bone') };
+        for (const k of ['merge', 'solid', 'drape', 'folds', 'shine', 'shade', 'thick', 'z', 'yaw', 'pitch']) if (A.has(k)) bad(st, A.get(k), `${k}= não vale junto com paint=: a forma vira só um desenho na outra`, 'warn');
+        return;
+      }
+      if (open) {
+        el.ink = (A.has('ink') ? width(st, A.get('ink'), ctx) : 0) * el.ws;
+        el.inkc = A.has('inkc') ? color(st, A.get('inkc'), ctx) : typeof pal('ink', ctx) === 'string' ? pal('ink', ctx) : '#14141c';
+      }
+      if (A.has('merge')) {
+        const a = A.get('merge'), p = a.text.split(','), k = p[1] === undefined ? null : num(p[1]);
+        if (!IDENT.test(p[0]) || p.length > 2 || (k !== null && !(k >= 0))) bad(st, a, 'use merge=nome ou merge=nome,maciez (as peças com o mesmo nome se fundem; ex.: merge=pele,6)');
+        else el.merge = { name: p[0], k: k === null ? null : k * el.ws };
+      }
+      if (A.has('shine')) el.shine = number(st, A.get('shine'), 0, 0, 1);
+      if (A.has('shade')) { const a = A.get('shade'); if (a.text === 'flat') el.face = true; else if (a.text !== 'full') bad(st, a, 'shade= aceita full (a sombra de sempre) ou flat (quase sem sombra: bom para o rosto)'); }
+      if (A.has('solid')) {
+        const a = A.get('solid');
+        if (a.text === 'lathe') el.lathe = true; else if (a.text !== 'plate') bad(st, a, 'solid= aceita plate (placa, o de sempre) ou lathe (torno: o lado direito da forma gira em volta do meio)');
+      }
+      if (A.has('drape')) {
+        const a = A.get('drape'), names = a.text === 'none' ? [] : a.text.split(',').filter(Boolean), miss = names.find((n) => !m.bones.has(n));
+        if (miss) bad(st, a, `osso "${miss}" não existe (drape= leva os ossos que o tecido segue, ou none)`);
+        else el.drape = names;
+        if (el.lathe) bad(st, a, 'drape= (tecido) não vale junto com solid=lathe: use um dos dois', 'warn');
+      }
+      if (A.has('folds')) {
+        const a = A.get('folds'), v = a.text.split(',').map(num);
+        if (!A.has('drape')) bad(st, a, 'folds= (as pregas) só vale junto com drape=', 'warn');
+        else if (v.length > 2 || v.some(isNaN) || v[0] < 0 || (v[1] !== undefined && (v[1] < 0 || v[1] > 0.5))) bad(st, a, 'use folds=quantas ou folds=quantas,força (a força vai de 0 a 0.5; ex.: folds=9,0.08)');
+        else el.folds = [Math.round(v[0]), v[1] === undefined ? 0.08 : v[1]];
       }
     }
 
@@ -2028,6 +2117,7 @@
           else el.weldAt = { st, a: A.get('weld') };
         }
       }
+      readBody(st, el, ctx, pos);
       if (st.cmd === 'shape') {
         el.smooth = A.has('smooth') ? number(st, A.get('smooth'), 1, 0, 2) : 1;
         if (st.pts.length < 3) err(st.line, 'shape precisa de pelo menos 3 pontos depois do ":"', st.cmdTok.from, st.cmdTok.to);
@@ -2099,7 +2189,7 @@
       } else if (st.cmd === 'stroke') {
         el.color = A.has('c') ? color(st, A.get('c'), ctx) : defInk;
         if (A.has('c')) patOnLine(st, A.get('c'), el.color, 'o traço');
-        el.w = (A.has('w') ? width(st, A.get('w'), ctx) : 4) * ws;
+        el.w = (A.has('w') ? twoWidths(st, A.get('w'), ctx, el, ws) : 4) * ws;
         el.taper = A.has('taper') ? pair(st, A.get('taper'), [0, 0]) : [0, 0];
         if (el.taper.some((v) => v < 0 || v > 1)) bad(st, A.get('taper'), 'os dois números do taper= devem ficar entre 0 e 1', 'warn');
         el.taper = el.taper.map((v) => Math.min(1, Math.max(0, v)));
@@ -2154,7 +2244,7 @@
       } else if (st.cmd === 'line') {
         el.color = A.has('c') ? color(st, A.get('c'), ctx) : defInk;
         if (A.has('c')) patOnLine(st, A.get('c'), el.color, 'a linha');
-        el.w = (A.has('w') ? width(st, A.get('w'), ctx) : 1) * ws;
+        el.w = (A.has('w') ? twoWidths(st, A.get('w'), ctx, el, ws) : 1) * ws;
         el.dash = A.has('dash') ? list(st, A.get('dash'), 1, 8, null) : null;
         // o canvas recusa um tracejado com número negativo ou que soma 0 (a exportação parava): um negativo avisa e
         // a linha sai cheia; só zeros (dash=0) desliga o tracejado, sem aviso. Depois da escala: um use com
@@ -2614,6 +2704,7 @@
     for (const el of m.elements) linkEl(el, m.named);
     for (const el of m.elements) linkClip(el, m.named);
     for (const el of m.elements) linkWeld(el, m.named, m.elements);
+    for (const el of m.elements) linkPaint(el, m.named);
     // cut=, back= e as pernas: dependem das outras formas já lidas (named: as da cena ou as da prévia de um def)
     // clip=base na forma: a base (uma forma fechada da mesma camada) pinta o preenchimento, depois as formas recortadas
     // nela (só por dentro, na ordem do arquivo) e o contorno por cima. Com várias formas com o nome da base (um repeat),
@@ -2660,6 +2751,38 @@
         }
         for (const c of hits) for (const [x, y] of [[el, c], [c, el]]) if (!(x.welds || (x.welds = [])).includes(y)) x.welds.push(y);
       }
+    }
+    // dirs= nas camadas solid: andar vira andar_down, andar_right…, a mesma animação com as camadas giradas. O jogo usa
+    // esses nomes para escolher a direção (js/godot.js). A que já tem direção no nome fica como está
+    function solidDirs() {
+      const list = m.layers.filter((L) => L.dirs);
+      if (!list.length) return;
+      const dirs = list.reduce((a, L) => (L.dirs.length > a.length ? L.dirs : a), []), out = [];
+      for (const an of m.anims) {
+        if (W.views.dirOf(an.name) || an.transSpec || an.mixSpec || an.blendOf) { out.push(an); continue; }
+        const made = dirs.map((d) => Object.assign({}, an, { name: `${an.name}_${d}`, spin: new Map(list.map((L) => [L.name, DIR_YAW[d]])), spinOf: an.name })).filter((a) => !m.animMap.has(a.name));
+        for (const a of made) { out.push(a); m.animMap.set(a.name, a); }
+        for (const L of m.layers) if (L.only && L.only.includes(an.name)) L.only.push(...made.map((a) => a.name));
+        if (!made.length) { out.push(an); continue; }
+        m.animMap.delete(an.name);
+        // a linha do anim e as das key dele, no editor, mostram a primeira direção
+        for (const rec of m.byLine.values()) if (rec.anim === an) { rec.anim = made[0]; rec.viewBase = an.name; }
+      }
+      m.anims.length = 0;
+      m.anims.push(...out);
+    }
+    // paint=forma: a forma de baixo (da mesma camada e, num componente, da mesma cópia) leva o desenho com ela
+    function linkPaint(el, named) {
+      if (!el.paint) return;
+      const { st, a, name } = el.paint, list = (named.get(name) || []).filter((c) => c !== el), mine = list.filter((c) => c.inst === el.inst), cs = mine.length ? mine : list;
+      const before = cs.filter((c) => c.id < el.id), b = before.length ? before[before.length - 1] : cs[0];
+      if (!b) { bad(st, a, `paint: forma "${name}" não existe`); return; }
+      if (b.layer !== el.layer) { bad(st, a, `paint: "${name}" está em outra camada; o desenho fica na mesma camada da peça`); return; }
+      if (b.paint || b.type === 'text' || b.type === 'emitter') { bad(st, a, `paint: "${name}" não é uma peça sólida (pinte numa ellipse, rect, shape, stroke ou line)`); return; }
+      if (b.limb) { bad(st, a, `paint: "${name}" é um membro (limb=) e não leva desenho; pinte numa peça presa a um osso`); return; }
+      if (el.paint.own && el.bone !== b.bone) bad(st, a, `paint: o desenho anda com "${name}" (osso ${b.bone || 'nenhum'}); tire o bone= desta linha`, 'warn');
+      el.bone = b.bone;
+      el.paint.on = b;
     }
     function linkEl(el, named) {
       if (el.cutNames) {
@@ -2905,7 +3028,8 @@
         // pack=tight: cada quadro guarda só a caixa do que tem cor, numa folha apertada (docs/planos/chefe-grande.md, item 3)
         if (A.has('pack')) { const a = A.get('pack'); if (a.text === 'tight' || a.text === 'grid') g.pack = a.text; else bad(st, a, 'pack= aceita grid (a grade de sempre) ou tight (cada quadro recortado, numa folha apertada)'); }
         if (g.rig === 'bones' && g.pack === 'tight') bad(st, A.get('pack'), 'pack=tight vale na cena por quadros; com rig=bones, as peças já saem recortadas', 'warn');
-        if (g.rig === 'bones' && m.has3d) bad(st, A.get('rig'), 'o esqueleto do Godot não gira em 3D: yaw, pitch, z e iso ficam parados (use rig=frames)', 'warn');
+        if (g.rig === 'bones' && m.layers.some((L) => L.solid)) bad(st, A.get('rig'), 'uma camada solid não vira esqueleto do Godot: as peças sairiam chapadas (use rig=frames, que grava os quadros prontos)', 'warn');
+        else if (g.rig === 'bones' && m.has3d) bad(st, A.get('rig'), 'o esqueleto do Godot não gira em 3D: yaw, pitch, z e iso ficam parados (use rig=frames)', 'warn');
         if (g.rig === 'bones' && [...m.bones.values()].some((b) => b.followAt)) bad(st, A.get('rig'), 'o esqueleto do Godot não tem o follow=: o osso que segue outro fica parado (use rig=frames)', 'warn');
         if (A.has('name')) {
           const a = A.get('name'), v = unq(a.text);
@@ -3557,6 +3681,8 @@
     else if (m.viewsSpec) err(m.viewsSpec.line, 'views não muda nada sem camadas com view= (layer frente view=down)', 0, 0, 'warn');
     if (!viewsOn || isFilm) for (const an of m.anims) if (an.viewKeys) for (const vk of an.viewKeys.values()) bad(vk.st, vk.a, 'key … view= vale num arquivo com vistas (layer … view=down): aqui, ela não faz nada', 'warn');
     if (!viewsOn || isFilm) for (const an of m.anims) if (an.ground) { const r = m.byLine.get(an.line), t = r && r.st && r.st.cmdTok; err(an.line, `ground vale nas três vistas (camadas com view=), onde o Weasel mede o pé no chão: em ${an.name}, nada muda`, t ? t.from : 0, t ? t.to : 0, 'warn'); }
+    if (!isFilm) solidDirs();
+    if (m.art && FLAT_ART.has(m.art.style)) for (const Ly of m.layers) if (Ly.solid) { const r = m.byLine.get(Ly.line), t = r && r.st && r.st.cmdTok; err(Ly.line, `o estilo ${m.art.style} pinta forma por forma e não vê o volume dos sólidos: cada peça sai chapada (com volume: pixel, comic, manga, halftone, riso, toon, engraving…)`, t ? t.from : 0, t ? t.to : 0, 'warn'); break; }
     for (const an of m.anims) if (an.mixSpec) mixAnim(an);
     if (m.anims.some((an) => an.transSpec)) transAnims();
     for (const an of m.anims) {

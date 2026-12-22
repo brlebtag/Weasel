@@ -746,7 +746,7 @@ async function overlayCase() {
 // --move dx,dy (1.98.0, js/move.js): (1) em todos os exemplos e casos de teste (menos os filmes e os com erro), o
 // desenho movido 17,40 num canvas 17,40 maior é o de antes, deslocado: a pose parada e o meio de até 6 animações, pixel
 // a pixel (só conta uma diferença de cor acima de 100; o serrilhado das bordas fica de fora). Os que mudam são os
-// presos ao papel (estilos de art, pattern, efeitos de tela, a grade da pixel art), o include que desenha e a
+// presos ao papel (estilos de art, pattern, efeitos de tela, a grade da pixel art), os sólidos (o detalhe segue o tamanho do papel), o include que desenha e a
 // perspectiva padrão, que depende do tamanho do papel; a lista fica no texto. (2) As linhas que mudam em casos
 // escolhidos (contas, iso, chão, pivô de camada, mirror=, round=) e (3) as mensagens e os erros da linha de comando.
 async function moveCase() {

@@ -277,6 +277,8 @@
           pm.set(el.id, o);
         }
       }
+      // dirs= de uma camada solid: a mesma animação, com a camada girada para a direção
+      if (anim.spin) for (const [n, deg] of anim.spin) { const o = lm.get(n) || {}, L = model.layerMap.get(n); lm.set(n, Object.assign({}, o, { yaw: (o.yaw !== undefined ? o.yaw : L.yaw || 0) + deg })); }
       props.push(pm);
       lprops.push(lm);
       liprops.push(li);
@@ -1063,7 +1065,7 @@
   // fora: o giro da própria forma, os dos ossos (do osso dela até a raiz) e o da camada. O z sai da tela (perto).
   const D2R = Math.PI / 180;
   // distância do olho (persp=; 0 = sem perspectiva). Padrão: o dobro do lado maior do desenho.
-  const eyeOf = (model, v) => (v === undefined || v === null ? 2 * Math.max(model.canvas.w, model.canvas.h) : v);
+  const eyeFor = (model, v) => (v === undefined || v === null ? 2 * Math.max(model.canvas.w, model.canvas.h) : v);
   function stage3(cx, cy, yaw, pitch, F) {
     const a = yaw * D2R, b = pitch * D2R;
     return { cx, cy, F, ca: Math.cos(a), sa: Math.sin(a), cb: Math.cos(b), sb: Math.sin(b) };
@@ -1088,7 +1090,7 @@
   function layerStage(model, pose, L) {
     const lp = pose.lprops.get(L.name) || NOPROPS;
     const yaw = lp.yaw !== undefined ? lp.yaw : L.yaw || 0;
-    let pitch = lp.pitch !== undefined ? lp.pitch : L.pitch || 0, c = L.pivot, F = eyeOf(model, L.persp);
+    let pitch = lp.pitch !== undefined ? lp.pitch : L.pitch || 0, c = L.pivot, F = L.solid ? 0 : eyeFor(model, L.persp);
     if (L.floor) {
       c = c || [model.canvas.w / 2, model.canvas.h];
       const H = L.horizon !== null && L.horizon !== undefined ? L.horizon : model.canvas.h * 0.3, hh = c[1] - H;
@@ -1113,10 +1115,11 @@
     if (!d) { d = make3(model, pose, el); pose.geo.set(key, d); }
     return d;
   }
-  const el3 = (model, pose, el) => { if (!model.has3d) return null; const d = info3(model, pose, el); return d.on ? d : null; };
+  const el3 = (model, pose, el) => { if (!model.has3d || FLAT) return null; const d = info3(model, pose, el); return d.on ? d : null; };
   function make3(model, pose, el) {
     const src = el._src || el, pr = pose.props.get(src.id) || NOPROPS;
-    const L = src.layer, iso = L && L.iso ? isoOrigin(model, L) : null;
+    const L = src.layer, eyeOf = L && L.solid ? () => 0 : eyeFor, // os sólidos não têm perspectiva
+       iso = L && L.iso ? isoOrigin(model, L) : null;
     const yaw = (pr.yaw !== undefined ? pr.yaw : src.yaw || 0) + (el._flip ? 180 : 0);
     const pitch = pr.pitch !== undefined ? pr.pitch : src.pitch || 0;
     const hasZ = pr.z !== undefined || src.z !== undefined;
@@ -1825,6 +1828,13 @@
       segs = G.polySegs(pts, el.closed);
     }
     if (el.rough && segs.length && el.type !== 'text' && el.type !== 'emitter') segs = roughen(segs, el.closed, el.rough, roughKey(el, pose));
+    // numa camada solid, a silhueta da peça girada (js/solid.js); a forma pintada numa peça gira como um cartão
+    if (el.layer && el.layer.solid && !FLAT && !el.paint && segs.length && W.solid) {
+      const o = W.solid.outline(model, pose, el);
+      g = { segs: o || segs, closed: el.closed, _path: null, _flat: null, flat2: null };
+      pose.geo.set(el.id, g);
+      return g;
+    }
     // 3D: a curva vira pontos (flat2, como desenhada) e cada ponto gira e ganha perspectiva
     const d3 = el.type !== 'emitter' ? el3(model, pose, el) : null;
     let flat2 = null;
@@ -2986,7 +2996,7 @@
       const lp = pose.lprops.get(layer.name);
       if (lp && (lp.show === 0 || lp.opacity === 0)) continue;
       let items = orderItems(layer.items, pose);
-      if (layer.zsort && model.has3d) items = zSort(model, pose, items);
+      if ((layer.zsort || layer.solid) && model.has3d) items = zSort(model, pose, items);
       // clip= na forma: as formas recortadas contam logo depois da base (onde são pintadas), e só quando ela aparece
       const shown = (el) => { const pr = propsOf(pose, el); return !((el.hidden && !pr.reveal) || pr.show === 0 || pr.opacity === 0); };
       for (const it of items) {
@@ -3189,7 +3199,7 @@
     list.forEach((it, i) => {
       const { el, g, layer, part } = it;
       if (only && !only.has(el)) return;
-      if (part === 'ink' || layer.guide || layer.fx || layer.trail || layer.zsort || layer.view || el.type === 'emitter' || el.opacity === 0) return;
+      if (part === 'ink' || layer.guide || layer.fx || layer.trail || layer.zsort || layer.solid || layer.view || el.type === 'emitter' || el.opacity === 0) return;
       const path = pathOf(g), open = el.type === 'stroke' || el.type === 'line', b = segsBox(g.segs), p = padOf(el) + 2;
       const x0 = Math.max(0, Math.floor((b.x - p) * z)), y0 = Math.max(0, Math.floor((b.y - p) * z));
       const x1 = Math.min(W0, Math.ceil((b.x + b.w + p) * z)), y1 = Math.min(H0, Math.ceil((b.y + b.h + p) * z));
@@ -3317,6 +3327,12 @@
     if (layer.clip) clipInto(ctx, R.model, pose, layer.clip);
     if (layer.cut) clipAway(ctx, R.model, pose, layer.cut);
     const L = lit ? R : null;
+    // sólidos: a camada inteira de uma vez. Os estilos que pintam forma por forma ficam com a silhueta das peças
+    if (layer.solid && !(PASS && (PASS.tex || PASS.stroke))) {
+      W.solid.drawLayer(ctx, R.model, pose, layer, items, { alpha, lighting: L && R.lighting, pass: PASS });
+      ctx.restore();
+      return;
+    }
     drawRun(ctx, items, alpha, null, 0, {
       el: (it) => it.el,
       draw: (c, it, a) => { if (!drawClipped(c, R.model, pose, it, layer, a, L, flat)) drawItem(c, R.model, pose, it.el, it.part, layer, a, L, flat); },
@@ -3625,6 +3641,35 @@
       ctx.stroke();
     }
     ctx.restore();
+  }
+  // Para os sólidos: a forma como foi desenhada (só com os ossos, sem o 3D), para virar o papel que veste a peça.
+  // pad > 0: só o preenchimento, com uma sobra em volta, para a borda não ficar clara.
+  let FLAT = false;
+  function flatly(pose, fn) {
+    const q = pose._flat || (pose._flat = Object.assign({}, pose, { geo: new Map() })), was = FLAT, pass = PASS;
+    FLAT = true;
+    PASS = null;
+    try { return fn(q); } finally { FLAT = was; PASS = pass; }
+  }
+  const flatBox = (model, pose, el) => flatly(pose, (q) => segsBox(geometry(model, q, el).segs));
+  function paintFlat(ctx, model, pose, el, part, layer, pad) {
+    const P = Object.assign(Object.create(el), { thick: 0, back: null, emit: null, grp: null, hidden: false, cuts: pad ? null : el.cuts });
+    if (pad) {
+      const pr = propsOf(pose, el), c = pr.c !== undefined ? pr.c : el.fill;
+      Object.assign(P, { vol: null, rough: null, weight: 0, ink: c.kind === 'grad' ? pad : 0, inkc: c, opacity: 1 });
+      pose = Object.assign({}, pose, { _flat: null, props: new Map(pose.props).set(el.id, Object.assign({}, pr, { ink: P.ink, inkc: c, opacity: 1 })) });
+    }
+    flatly(pose, (q) => drawItem0(ctx, model, q, P, part, layer, 1, null, false));
+  }
+  // a camada solid numa imagem à parte, na área rect: para o SVG
+  function solidImage(model, pose, layer, items, rect, k, lighting) {
+    const cv = document.createElement('canvas');
+    cv.width = Math.max(1, Math.round(rect.w * k));
+    cv.height = Math.max(1, Math.round(rect.h * k));
+    const c = cv.getContext('2d');
+    c.setTransform(k, 0, 0, k, -rect.x * k, -rect.y * k);
+    W.solid.drawLayer(c, model, pose, layer, items, { alpha: 1, lighting, pass: null });
+    return cv;
   }
   function drawItem0(ctx, model, pose, el, part, layer, base, R, flat) {
     const pr = propsOf(pose, el);
@@ -4453,6 +4498,10 @@
   // filter, refs, whole: a imagem inteira, e não só o que aparece; refsUnder: as
   // imagens guia de baixo já estão pintadas }. ctx já está na escala da vista, recortado no papel.
   function paintView(ctx, m, pose, v) {
+    if (W.solid) W.solid.draft = !!v.draft;
+    try { paintView0(ctx, m, pose, v); } finally { if (W.solid) W.solid.draft = false; }
+  }
+  function paintView0(ctx, m, pose, v) {
     const { R, guides, filter, refs, art } = v;
     if (!(m.finish.pixel > 1 || hasPost(m) || art)) {
       if (refs && !v.refsUnder) drawRefs(ctx, m, pose, refs, false);
@@ -4671,6 +4720,6 @@
     flatOf, pathOf, layerVisible, mapper, textBox, textMatrix, textFont, localBox, gradGeom, textGradGeom, clipEls, crossing, moldHoles, findNamed, limbPoints, fillBg,
     el3, info3, fullMap, textMat, proxy3, solidParts, sideColor, zSort, viewOrder, viewShift, propsOf, isoOrigin, groupUnder, inGroup,
     sceneLights, lightAt, lightWeight, litColor, layerFx, castShadows, castSources, particles, patternLines, isTexture, textureSvg, segsBox, hasPost, postFx, hasScreen, screenNote, canFilter,
-    filmFrame, plateBox, boxArea, placeCanvas, eachShown, shapesAt, shapesIn, segInRect, unseen, emptyFrames, weldInk, clipOrder,
+    paintFlat, flatBox, solidImage, filmFrame, plateBox, boxArea, placeCanvas, eachShown, shapesAt, shapesIn, segInRect, unseen, emptyFrames, weldInk, clipOrder,
   };
 })(window.Weasel = window.Weasel || {});

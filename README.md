@@ -458,6 +458,8 @@ key 36 carta.yaw=360 ease=linear
 | `layer … floor horizon= pivot=x,y` | Deita a camada como **chão**: a linha do pivô (padrão: a de baixo) fica parada e o que está mais acima vai para longe, até o horizonte (padrão: 30% da altura). |
 | `layer … iso=x,y` | **Mapa isométrico**: os quadrados viram losangos, `thick=` levanta blocos e `z=` levanta sem bloco. `x,y` é onde fica o canto (0,0) do mapa. Ponha o chão numa camada `iso` própria, embaixo das coisas. |
 | `layer … zsort` | Pinta de longe para perto a cada quadro, em vez de seguir a ordem do código. |
+| `layer … solid soft ground=y dirs=5` | As formas da camada ganham **volume de verdade**, com luz, sombra e interseção: `ellipse` vira bola, `rect` caixa, `stroke w=12,8` tubo, `shape` placa (`solid=lathe`: torno; `drape=ossos folds=9`: tecido). `ground=` é a altura do chão da sombra, `soft` a luz suave, e `dirs=` faz cada animação em todas as direções ([guia](docs/guia/14-profundidade.md#peças-com-volume-de-verdade-solid)). |
+| `forma … merge=nome paint=forma shine= shade=flat` | Numa camada `solid`: funde as peças (a junta macia), desenha na superfície de outra (`paint=forma,back`: nas costas), brilho e peça quase sem sombra. |
 
 - Tudo isso anima: `key 12 carta.yaw=180`, `forma.pitch=`, `forma.z=`, `camada.yaw=`; no filme, com `at`.
 - Sem giro, nada sai do lugar: quem não usa o 2.5D vê os desenhos exatamente como antes.
@@ -729,6 +731,7 @@ js/lang.js          leitura da linguagem: linhas → modelo, com contas, compone
 js/art.js           estilos de arte (art pixel, ascii, toon, engraving…): a imagem pronta pintada de outro jeito
 js/scene.js         ossos, molas, tecido, membros IK, morph, gradientes, luz, sombras, partículas, hachura,
                     efeitos de camada, acabamentos, desenho por camadas, pintura passo a passo
+js/solid.js         sólidos (layer … solid): as formas com volume, a luz, a sombra, as juntas e o tecido
 js/normal.js        normal maps (relevo das formas) para a luz 2D do Godot
 js/godot.js         Godot 4: SpriteFrames, cena .tscn (caixas, eventos, direções), ajudante, TileSet e a interface (StyleBoxTexture e Theme)
 js/audio.js         som: lê e escreve WAV, lip sync (automático e do Rhubarb), legendas .srt e .vtt
@@ -752,6 +755,7 @@ cli/weasel.js       linha de comando (usa os mesmos arquivos de js/)
 cli/runtime.js      carrega os arquivos de js/ no Node (para a linha de comando e os testes)
 cli/video.js        filme na linha de comando: ffmpeg, sequência, GIF, render em paralelo
 cli/film-worker.js  thread que renderiza quadros de um filme
+cli/solid-worker.js thread que pinta os sólidos de alguns quadros de um desenho
 cli/media.js        acha e lê os sons (audio) para a linha de comando
 cli/diagrama.js     o diagrama do Wombat: chama o Wombat para um actor com .wombat e guarda o SVG no cache
 cli/trilha.js       a trilha do Ferret: chama o Ferret para um audio com .ferret e guarda o WAV no cache
@@ -797,7 +801,8 @@ referencia/         capturas do vídeo e transcrição do código mostrado
 - A figurinha do WhatsApp só fica animada se entrar pelo celular, por um aplicativo de figurinhas que importa `.webp`. O WhatsApp do computador a deixa parada, tanto arrastando o arquivo quanto pelo **Criar figurinha**, e o visualizador de fotos do Windows mostra só o primeiro quadro. Para mandar a animação no chat, use o vídeo MP4.
 - A luz do filme ilumina os atores, mas a sombra projetada (`cast`) continua dentro de cada arquivo: o chão do cenário não recebe a sombra de um ator.
 - Cada camada é desenhada inteira numa profundidade: para partes de um mesmo desenho ficarem em profundidades diferentes, separe-as em camadas.
-- O 2.5D é feito de peças chatas: não há modelo 3D, sombra de uma peça sobre outra nem interseção (duas peças que se cruzam no espaço não se cortam; vale a ordem do `zsort`, pelo meio de cada uma). O esqueleto de verdade do Godot (`rig=bones`) não gira em 3D: com `yaw=`, `pitch=`, `z=` ou `iso`, exporte por quadros (`rig=frames`, o padrão).
+- Os sólidos (`layer … solid`) são pesados (perto de meio segundo por quadro num personagem de 200 × 240), não têm perspectiva, entram no SVG como imagem e não valem no `rig=bones`; os estilos de arte que pintam forma por forma os mostram chapados.
+- Fora do `solid`, o 2.5D é feito de peças chatas: não há modelo 3D, sombra de uma peça sobre outra nem interseção (duas peças que se cruzam no espaço não se cortam; vale a ordem do `zsort`, pelo meio de cada uma). O esqueleto de verdade do Godot (`rig=bones`) não gira em 3D: com `yaw=`, `pitch=`, `z=` ou `iso`, exporte por quadros (`rig=frames`, o padrão).
 - No Godot, a caixa segue a posição e a rotação do osso, mas não a escala (o formato da colisão é fixo). A cápsula deitada (`l` maior que `a`) vira uma cápsula em pé girada 90°.
 - O normal map é calculado a partir das formas (relevo arredondado), não desenhado à mão; camadas com `clip`, `unlit`, texto e partículas não fazem relevo. Força com `godot normal=`.
 - No tileset, o tamanho do bloco vezes a escala precisa dar um número inteiro de pixels (32 × 0,5 serve; 32 × 0,3 não).
