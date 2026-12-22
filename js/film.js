@@ -946,7 +946,7 @@
       const sx = small.getContext('2d');
       sx.setTransform(scale / px, 0, 0, scale / px, 0, 0);
       drawFrame(sx, model, frame, o);
-      if (!opts.noPost) S.postFx(small, post, frame, { screen: false, film: true });
+      if (!opts.noPost) S.postFx(small, post, frame, { screen: false });
       octx.imageSmoothingEnabled = false;
       octx.drawImage(small, 0, 0, W2, H2);
       if (!opts.noPost) S.postFx(out, post, frame, { base: false });
@@ -954,7 +954,7 @@
       octx.setTransform(scale, 0, 0, scale, 0, 0);
       const fs = drawFrame(octx, model, frame, o);
       octx.setTransform(1, 0, 0, 1, 0, 0);
-      if (!opts.noPost) S.postFx(out, post, frame, { film: true });
+      if (!opts.noPost) S.postFx(out, post, frame);
       if (fs && fs.artText) out.artText = fs.artText;
     }
     return out;

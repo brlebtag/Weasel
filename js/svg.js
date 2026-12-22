@@ -130,6 +130,9 @@
       return `<text ${a} ${fillA(fill, el, true, Lp)}>${esc(str)}</text>`;
     }
 
+    // uma queda de luz (S.GLOW, S.SOFT, S.EDGE) em <stop>: a cor c, com a força k
+    const fall = (list, c, k) => list.map(([t, v]) => `<stop offset="${Math.round(t * 1000) / 1000}" stop-color="${c}" stop-opacity="${Math.round(Math.min(1, v * k) * 1000) / 1000}"/>`).join('');
+    const softs = new Map();
     function particlesSvg(el, P, lit) {
       let out = '';
       for (const p of S.particles(model, P, el)) {
@@ -146,7 +149,11 @@
           let d = '';
           for (let i = 0; i < 8; i++) { const a = p.spin + (i * Math.PI) / 4, rr = i % 2 ? r * 0.35 : r * 1.2; d += `${i ? 'L' : 'M'}${n2(p.x + Math.cos(a) * rr)} ${n2(p.y + Math.sin(a) * rr)}`; }
           out += `<path d="${d}Z" fill="${ca.c}"${op}/>`;
-        } else if (el.pshape === 'soft') out += `<circle cx="${n2(p.x)}" cy="${n2(p.y)}" r="${n2(r * 1.5)}" fill="${ca.c}" opacity="${n2(ca.o * 0.6)}"/>`;
+        } else if (el.pshape === 'soft') {
+          // a bola macia: um degradê por cor
+          if (!softs.has(ca.c)) { const g = id('g'); softs.set(ca.c, g); defs.push(`<radialGradient id="${g}">${fall(S.SOFT, ca.c, 1)}</radialGradient>`); }
+          out += `<circle cx="${n2(p.x)}" cy="${n2(p.y)}" r="${n2(2 * r)}" fill="url(#${softs.get(ca.c)})"${op}/>`;
+        }
         else out += `<circle cx="${n2(p.x)}" cy="${n2(p.y)}" r="${n2(r)}" fill="${ca.c}"${op}/>`;
       }
       return out;
@@ -463,7 +470,7 @@
       for (const L of lighting.lights) {
         if (L.type === 'dir' || !(L.glow > 0)) continue;
         const gid = id('g'), ca = colorAttr(L.c).c, p = Math.min(1.3, L.power);
-        defs.push(`<radialGradient id="${gid}" gradientUnits="userSpaceOnUse" cx="${n2(L.x)}" cy="${n2(L.y)}" r="${n2(L.glow)}"><stop offset="0" stop-color="${ca}" stop-opacity="${n2(Math.min(1, 0.75 * p))}"/><stop offset="0.3" stop-color="${ca}" stop-opacity="${n2(Math.min(1, 0.28 * p))}"/><stop offset="1" stop-color="${ca}" stop-opacity="0"/></radialGradient>`);
+        defs.push(`<radialGradient id="${gid}" gradientUnits="userSpaceOnUse" cx="${n2(L.x)}" cy="${n2(L.y)}" r="${n2(L.glow)}">${fall(S.GLOW, ca, p)}</radialGradient>`);
         parts.push(`<circle cx="${n2(L.x)}" cy="${n2(L.y)}" r="${n2(L.glow)}" fill="url(#${gid})" style="mix-blend-mode:screen"/>`);
       }
     }
@@ -477,8 +484,8 @@
     }
     const over = [];
     if (f.vignette > 0) {
-      const gid = id('g');
-      defs.push(`<radialGradient id="${gid}" gradientUnits="userSpaceOnUse" cx="${n2(rect.x + rect.w / 2)}" cy="${n2(rect.y + rect.h / 2)}" r="${n2(Math.hypot(rect.w, rect.h) / 2)}"><stop offset="0.45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="${n2(Math.min(1, f.vignette))}"/></radialGradient>`);
+      const gid = id('g'), v0 = (Math.min(rect.w, rect.h) * 0.3) / (Math.hypot(rect.w, rect.h) / 2);
+      defs.push(`<radialGradient id="${gid}" gradientUnits="userSpaceOnUse" cx="${n2(rect.x + rect.w / 2)}" cy="${n2(rect.y + rect.h / 2)}" r="${n2(Math.hypot(rect.w, rect.h) / 2)}">${fall(S.EDGE.map(([t, v]) => [v0 + (1 - v0) * t, v]), '#000', Math.min(1, f.vignette))}</radialGradient>`);
       over.push(`<rect x="${n2(rect.x)}" y="${n2(rect.y)}" width="${n2(rect.w)}" height="${n2(rect.h)}" fill="url(#${gid})"/>`);
     }
     if (f.grain > 0) {

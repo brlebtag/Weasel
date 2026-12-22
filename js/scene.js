@@ -2372,14 +2372,17 @@
       ctx.restore();
     }
   }
+  // As quedas de luz sem quina (1.162.0): [posição de 0 a 1, força de 0 a 1]. GLOW: o halo da lâmpada, forte no meio e
+  // sumindo aos poucos; SOFT: a partícula soft, uma bola macia; EDGE: a vinheta, que começa devagar. O SVG usa as mesmas
+  const steps = (n, f) => Array.from({ length: n + 1 }, (_, i) => [i / n, f(i / n)]);
+  const GLOW = steps(16, (t) => 0.75 * (0.58 * Math.exp(-30 * t * t) + 0.42) * (1 - t * t) ** 2);
+  const SOFT = steps(8, (t) => (1 - t * t) ** 2), EDGE = steps(12, (t) => t * t * (3 - 2 * t));
   // halo visível das lâmpadas (glow=)
   function drawLightGlows(ctx, lighting, k = 1) {
     for (const L of lighting.lights) {
       if (L.type === 'dir' || !(L.glow > 0)) continue;
       const g = ctx.createRadialGradient(L.x, L.y, 0, L.x, L.y, L.glow);
-      g.addColorStop(0, rgbaStr(L.rgb, 0.75 * Math.min(1.3, L.power)));
-      g.addColorStop(0.3, rgbaStr(L.rgb, 0.28 * Math.min(1.3, L.power)));
-      g.addColorStop(1, rgbaStr(L.rgb, 0));
+      for (const [t, v] of GLOW) g.addColorStop(t, rgbaStr(L.rgb, v * Math.min(1.3, L.power)));
       ctx.save();
       ctx.globalCompositeOperation = 'screen';
       ctx.globalAlpha = k;
@@ -2538,7 +2541,17 @@
       setMat(ctx, M.mul(m, M.mul(c.A, inv)));
       ctx.globalAlpha = alpha * c.opacity;
       ctx.globalCompositeOperation = 'source-over';
-      if (layer.cast.blur > 0 && canFilter()) ctx.filter = `blur(${(layer.cast.blur * s).toFixed(1)}px)`;
+      if (layer.cast.blur > 0 && canFilter()) {
+        // só o pedaço da sombra, com a folga do desfoque: sem isso, o filtro borra a tela inteira
+        const a = matOf(ctx), pad = 3 * layer.cast.blur * s + 2, at = [[0, 0], [T.w, 0], [T.w, T.h], [0, T.h]].map(([x, y]) => M.apply(a, T.x + x, T.y + y));
+        const xs = at.map((p) => p[0]), ys = at.map((p) => p[1]), x0 = Math.floor(Math.min(...xs) - pad), y0 = Math.floor(Math.min(...ys) - pad);
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.beginPath();
+        ctx.rect(x0, y0, Math.ceil(Math.max(...xs) + pad) - x0, Math.ceil(Math.max(...ys) + pad) - y0);
+        ctx.clip();
+        setMat(ctx, a);
+        ctx.filter = `blur(${(layer.cast.blur * s).toFixed(1)}px)`;
+      }
       ctx.drawImage(T.canvas, T.x, T.y);
       ctx.restore();
     }
@@ -2612,8 +2625,7 @@
       switch (el.pshape) {
         case 'soft': {
           const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r * 2);
-          g.addColorStop(0, rgb);
-          g.addColorStop(1, `rgba(${c255(c[0])},${c255(c[1])},${c255(c[2])},0)`);
+          for (const [t, v] of SOFT) g.addColorStop(t, `rgba(${c255(c[0])},${c255(c[1])},${c255(c[2])},${v.toFixed(3)})`);
           ctx.fillStyle = g;
           ctx.fillRect(p.x - r * 2, p.y - r * 2, r * 4, r * 4);
           break;
@@ -4126,12 +4138,11 @@
     const k = ((seed % 8) + 8) % 8;
     if (noiseCache.has(k)) return noiseCache.get(k);
     const c = document.createElement('canvas');
-    c.width = c.height = 128;
-    const x = c.getContext('2d'), img = x.createImageData(128, 128);
-    let s = (1234567 + k * 7919) >>> 0;
+    // um quadrado grande e um sorteio por ponto: num de 128, o grão se repetia e fazia riscos em pé
+    c.width = c.height = 512;
+    const x = c.getContext('2d'), img = x.createImageData(512, 512);
     for (let i = 0; i < img.data.length; i += 4) {
-      s = (Math.imul(s, 1103515245) + 12345) >>> 0;
-      img.data[i] = img.data[i + 1] = img.data[i + 2] = (s >>> 16) & 255;
+      img.data[i] = img.data[i + 1] = img.data[i + 2] = (hsh((i >> 2) & 511, i >> 11, k) * 256) | 0;
       img.data[i + 3] = 255;
     }
     x.putImageData(img, 0, 0);
@@ -4189,41 +4200,43 @@
   }
   // bloom, vinheta, granulado e posterização, aplicados na imagem pronta, e depois os efeitos de tela. o.base ===
   // false: só os de tela (a imagem pixelada já passou pelos outros); o.screen === false: sem os de tela;
-  // o.film: o bloom do filme, desfocado numa cópia menor da imagem (bem mais rápido; a diferença não passa de 2 níveis)
   function postFx(cv, model, seed, o) {
     o = o || {};
     const f = model.finish;
-    if (o.base !== false && hasBase(f)) baseFx(cv, model, seed, !!o.film, o.win);
+    if (o.base !== false && hasBase(f)) baseFx(cv, model, seed, o.win);
     if (o.screen !== false && hasScreen(model)) screenFx(cv, f, seed || 0);
   }
   // o raio do bloom numa imagem de W×H
   const bloomR = (W, H) => Math.max(2, Math.round(Math.max(W, H) * 0.025));
   // win: cv é só um pedaço da imagem, com o canto em (x, y) dela, que tem W×H (renderImage com part)
-  function baseFx(cv, model, seed, film, win) {
+  function baseFx(cv, model, seed, win) {
     const f = model.finish, W = cv.width, H = cv.height, x = cv.getContext('2d'), I = win || { x: 0, y: 0, W, H };
     x.save();
     x.setTransform(1, 0, 0, 1, 0, 0);
     x.globalAlpha = 1;
     if (f.bloom > 0 && canFilter()) {
       const r = bloomR(I.W, I.H);
-      // q: quanto a cópia é menor (o desfoque largo apaga os detalhes que ela perde)
-      const q = film ? (r >= 24 ? 4 : r >= 12 ? 2 : 1) : 1;
+      // o bloom é desfocado numa cópia menor da imagem, q vezes (bem mais rápido; o desfoque largo apaga os detalhes que
+      // ela perde, e a diferença não passa de 4 níveis)
+      const q = r >= 24 ? 4 : r >= 12 ? 2 : 1;
       const w = Math.ceil(W / q), h = Math.ceil(H / q);
       const B = scratch(q > 1 ? 'bloomq' : 'bloom', w, h);
+      // com o lado múltiplo de q, a redução pega os mesmos pontos na imagem inteira e num pedaço dela
+      let whole = cv;
+      if (q > 1 && (W % q || H % q)) { const F = scratch('bloomw', w * q, h * q); F.ctx.drawImage(cv, 0, 0); whole = F.canvas; }
       B.ctx.filter = `brightness(0.85) contrast(2.2) blur(${r / q}px)`;
-      if (q > 1) B.ctx.drawImage(cv, 0, 0, w, h); else B.ctx.drawImage(cv, 0, 0);
+      if (q > 1) B.ctx.drawImage(whole, 0, 0, w, h); else B.ctx.drawImage(cv, 0, 0);
       B.ctx.filter = 'none';
       x.globalCompositeOperation = 'screen';
       for (let a = f.bloom; a > 0; a -= 1) {
         x.globalAlpha = Math.min(1, a);
-        // a cópia volta ao tamanho exato da imagem (a mesma escala da ida)
-        if (q > 1) x.drawImage(B.canvas, 0, 0, W, H); else x.drawImage(B.canvas, 0, 0);
+        // a cópia volta com a mesma escala da ida
+        if (q > 1) x.drawImage(B.canvas, 0, 0, w * q, h * q); else x.drawImage(B.canvas, 0, 0);
       }
     }
     if (f.vignette > 0) {
       const cx = I.W / 2 - I.x, cy = I.H / 2 - I.y, g = x.createRadialGradient(cx, cy, Math.min(I.W, I.H) * 0.3, cx, cy, Math.hypot(I.W, I.H) / 2);
-      g.addColorStop(0, 'rgba(0,0,0,0)');
-      g.addColorStop(1, `rgba(0,0,0,${Math.min(1, f.vignette)})`);
+      for (const [t, v] of EDGE) g.addColorStop(t, `rgba(0,0,0,${(Math.min(1, f.vignette) * v).toFixed(4)})`);
       x.globalAlpha = 1;
       x.globalCompositeOperation = 'source-atop';
       x.fillStyle = g;
@@ -4532,7 +4545,9 @@
     const x0 = cut(Math.floor((q.x - R.x) * scale + 1e-6), 0, FW - 1), y0 = cut(Math.floor((q.y - R.y) * scale + 1e-6), 0, FH - 1);
     const x1 = cut(Math.ceil((q.x + q.w - R.x) * scale - 1e-6), x0 + 1, FW), y1 = cut(Math.ceil((q.y + q.h - R.y) * scale - 1e-6), y0 + 1, FH);
     const pad = opts.art === false && model.art ? partPad(Object.assign({}, model, { art: null }), pose, scale, FW, FH) : partPad(model, pose, scale, FW, FH);
-    const win = pad === null ? null : { x: Math.max(0, x0 - pad), y: Math.max(0, y0 - pad), W: FW, H: FH };
+    // o canto num múltiplo de 4: o bloom é desfocado numa cópia até 4 vezes menor, e os pontos dela precisam cair no
+    // mesmo lugar dos da imagem inteira
+    const win = pad === null ? null : { x: Math.max(0, x0 - pad) & ~3, y: Math.max(0, y0 - pad) & ~3, W: FW, H: FH };
     if (win) { win.w = Math.min(FW, x1 + pad) - win.x; win.h = Math.min(FH, y1 + pad) - win.y; }
     const img = renderImage(model, pose, Object.assign({}, opts, { part: null, win }));
     const out = document.createElement('canvas');
@@ -4724,6 +4739,6 @@
     flatOf, pathOf, layerVisible, mapper, textBox, textMatrix, textFont, localBox, gradGeom, textGradGeom, clipEls, crossing, moldHoles, findNamed, limbPoints, fillBg,
     el3, info3, fullMap, textMat, proxy3, solidParts, sideColor, zSort, viewOrder, viewShift, propsOf, isoOrigin, groupUnder, inGroup,
     sceneLights, lightAt, lightWeight, litColor, layerFx, castShadows, castSources, particles, patternLines, isTexture, textureSvg, segsBox, hasPost, postFx, hasScreen, screenNote, canFilter,
-    paintFlat, flatBox, solidImage, filmFrame, plateBox, boxArea, placeCanvas, eachShown, shapesAt, shapesIn, segInRect, unseen, emptyFrames, weldInk, clipOrder,
+    GLOW, SOFT, EDGE, paintFlat, flatBox, solidImage, filmFrame, plateBox, boxArea, placeCanvas, eachShown, shapesAt, shapesIn, segInRect, unseen, emptyFrames, weldInk, clipOrder,
   };
 })(window.Weasel = window.Weasel || {});

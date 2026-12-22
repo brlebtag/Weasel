@@ -1,6 +1,6 @@
 exemplos/bicho.weasel: 1 pontos mudam (em parado_down_right)
 exemplos/menina.weasel: 11844 pontos mudam (em parado_right)
-exemplos/noite.weasel: 26568 pontos mudam (em dash)
+exemplos/noite.weasel: 26627 pontos mudam (em dash)
 exemplos/pessoa.weasel: 8 pontos mudam (em parado_up_right)
 test/casos/3d_cabeca.weasel: 255 pontos mudam (em olha)
 test/casos/3d_giro.weasel: 10 pontos mudam (em gira)
@@ -34,7 +34,7 @@ test/casos/solido.weasel: 45 pontos mudam (em pose)
 test/casos/solido_gente.weasel: 7 pontos mudam (em andar_right)
 test/casos/textura.weasel: 2091 pontos mudam (em pose)
 test/casos/textura_madeira.weasel: 4 pontos mudam (em pose)
-iguais, deslocados: 82
+iguais, deslocados: 83
 
 contas (--move 3,-0.2): 4 linha(s)
   - ellipse a {cx+5},{cx*2} 4

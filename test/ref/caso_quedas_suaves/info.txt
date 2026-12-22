@@ -1,0 +1,10 @@
+canvas   200 × 140, fundo #20243c
+ambiente #8890c0 × 0.8
+luzes    lampada (point, #ffb060 × 1.2)
+acabamento bloom=0.3 vignette=0.5 grain=0.06
+camadas  2
+  chao             1 item(ns)
+  fumaca           1 item(ns)  unlit
+formas   2
+partículas fumo (soft, 6/s)
+animações nenhuma

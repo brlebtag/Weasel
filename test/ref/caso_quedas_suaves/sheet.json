@@ -1,0 +1,67 @@
+{
+  "frames": {
+    "pose_00": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 60,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 60,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 60,
+        "h": 40
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 83
+    }
+  },
+  "animations": {
+    "pose": [
+      "pose_00"
+    ]
+  },
+  "meta": {
+    "app": "Weasel",
+    "version": "1.1",
+    "image": "caso_quedas_suaves.png",
+    "format": "RGBA8888",
+    "size": {
+      "w": 64,
+      "h": 44
+    },
+    "scale": "0.3",
+    "frameSize": {
+      "w": 60,
+      "h": 40
+    },
+    "padding": 2,
+    "frameTags": [
+      {
+        "name": "pose",
+        "from": 0,
+        "to": 0,
+        "direction": "forward",
+        "fps": 12,
+        "loop": false
+      }
+    ],
+    "events": [],
+    "sourceRect": {
+      "x": 0,
+      "y": 6,
+      "w": 200,
+      "h": 134
+    }
+  }
+}

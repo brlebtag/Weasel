@@ -1,0 +1,9 @@
+# teste: as quedas de luz sem quina (1.162.0): o halo da lâmpada, a partícula soft, a vinheta e o grão, com o bloom
+canvas 200 140 bg=#20243c
+finish vignette=0.5 grain=0.06 bloom=0.3
+ambient c=#8890c0 power=0.8
+light lampada point 60,50 c=#ffb060 power=1.2 radius=160 glow=45
+layer chao
+rect chao 0,110 200,30 c=#5a4a40
+layer fumaca unlit
+emitter fumo 140,100 rate=6 life=1.4 speed=30 angle=-90 spread=30 size=16,34 c=#dfe6ff,#dfe6ff00 shape=soft seed=3

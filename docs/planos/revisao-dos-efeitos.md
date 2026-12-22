@@ -123,3 +123,9 @@ O "pode fazer" veio em 22/12/2026, para tudo. As decisões que faltavam: a parte
 - **As cores com luz e o buraco do lampião** saíram como no teste.
 - **O vidro azulado do lampião**, no `stitch`, foi visto na etapa 4.
 - Dos 677 desenhos do repositório, mudaram só os que têm um desses estilos.
+
+### 1.162.0: mais bonito e mais rápido (partes 2 e 3)
+
+- **O halo da lâmpada, a partícula `soft`, a vinheta e o grão** mudaram para todos, como no teste. O SVG usa as mesmas quedas, e a partícula `soft` dele virou uma bola macia (era um círculo liso).
+- **`bloom=`** é desfocado numa cópia menor também fora do filme, e a sombra do **`cast=`** só no pedaço dela.
+- Dos 678 desenhos comparados, 37 mudaram, 5 deles em até 8 níveis de cor. Na sombra projetada, a diferença foi de 1 ou 2 pontos, em 1 nível.
