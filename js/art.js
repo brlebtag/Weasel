@@ -1228,6 +1228,7 @@
       ctx.restore();
     };
     return {
+      halo: false, // um brilho (isHalo, js/scene.js) não é uma peça: não vira tubo
       fill(ctx, it) { ctx.fillStyle = pp; ctx.fill(it.path); },
       ink(ctx, it) {
         const U = unitOf(it.canvas), col = one || neonOf(specRGB(it.fillSpec) || (it.inkc ? specRGB(it.inkc) : null) || [255, 64, 192]);
@@ -1345,7 +1346,10 @@
           if (!c[o + 3] || !u[o + 3]) continue;
           for (let ch = 0; ch < 3; ch++) {
             const uc = u[o + ch], lc = l[o + ch], cc = c[o + ch];
-            c[o + ch] = lc >= uc ? cc + ((lc - uc) * (255 - cc)) / Math.max(1, 255 - uc) : (cc * lc) / uc;
+            // o ponto do estilo clareia no máximo o quanto o desenho clareou: um contorno escuro sobre um desenho quase
+            // branco não vira vermelho puro por um pouco a mais de vermelho (o + 16 segura a conta perto do preto)
+            const by = ((cc + 16) * (lc + 16)) / (uc + 16) - 16;
+            c[o + ch] = lc >= uc ? Math.min(cc + ((lc - uc) * (255 - cc)) / Math.max(1, 255 - uc), by) : Math.max(0, by);
           }
         }
       }
@@ -1480,7 +1484,7 @@
             x.globalAlpha = 0.2 + R() * 0.3;
             x.beginPath();
             x.moveTo(-pw - R() * pw * 4, y + (R() - 0.5) * pw);
-            x.lineTo(g.Wd + pw - R() * pw * 4, y + (R() - 0.5) * pw);
+            x.lineTo(g.Wd + pw + R() * pw * 4, y + (R() - 0.5) * pw);
             x.stroke();
           }
         }, 1);
@@ -3600,7 +3604,7 @@
       }
     }
     for (let i = 0, o = 0; i < Wd * Hd; i++, o += 4) {
-      const q = cell[i] * 7, T = on && !on[cell[i]] ? F : S, n = T[q + 6];
+      const q = cell[i] * 7, T = on && !on[cell[i]] && F[q + 6] ? F : S, n = T[q + 6];
       if (!c[o + 3] || !n) continue;
       for (let ch = 0; ch < 3; ch++) {
         const uc = T[q + 3 + ch] / n, lc = T[q + ch] / n, cc = c[o + ch];

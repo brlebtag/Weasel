@@ -1,0 +1,7 @@
+canvas   160 × 120, fundo #1f2a55
+art      marker
+gradientes halo (radial, box)
+camadas  1
+  ceu              3 item(ns)
+formas   3
+animações nenhuma

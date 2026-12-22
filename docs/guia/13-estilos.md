@@ -758,6 +758,8 @@ Repare:
 
 ## As opções que vários estilos têm
 
+**O brilho continua brilho:** um círculo **sem contorno**, com um degradê `radial` que termina transparente (o halo da lua, a luz de uma lâmpada), não vira uma peça de papel ou de tinta. Ele entra como luz, sem borda e sem faixa de sombra. No `lines` e no `neon`, ele não aparece.
+
 | Opção | O que faz | Valores | Se não escrever |
 |---|---|---|---|
 | `paper=` | a cor do papel: o "branco" do estilo | uma cor `#hex` | creme (`#f6f2ea`) na maioria; cada estilo diferente está na seção dele |

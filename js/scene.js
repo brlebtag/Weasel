@@ -3731,7 +3731,7 @@
             const rim = layer.rim || L.lighting.rim;
             if (rim) rimShape(c, L, el, g, path, bb, rim, fa);
           }
-          if (PASS && PASS.toon && !layer.unlit && !layer.guide) toonBand(c, model, g, path, fa, PASS.toon);
+          if (PASS && PASS.toon && !layer.unlit && !layer.guide) { if (!isHalo(fill, el)) toonBand(c, model, g, path, fa, PASS.toon); }
         };
         if (((ISO && L) || (el.vol && !layer.guide)) && !tex && !SP && fill.kind !== 'pat' && fa >= 0.999) {
           // Numa tela à parte transparente (ISO: a forma, a cópia ou a camada inteira), a luz (multiply, overlay)
@@ -3759,6 +3759,7 @@
         } else {
           ctx.globalAlpha = fa;
           if (tex) texFill(ctx, model, pose, el, g, path);
+          else if (SP && isHalo(fill, el)) { if (SP.glow !== false && SP.halo !== false) { ctx.fillStyle = sinfo.fillStyle; ctx.fill(path); } }
           else if (SP) { glowOnly(ctx, SP, (x) => { x.fillStyle = sinfo.fillStyle; x.fill(path); }); SP.fill(ctx, sinfo); }
           else if (fill.kind === 'pat') drawPattern(ctx, model, pose, el, g, fill);
           else { ctx.fillStyle = paint(ctx, model, pose, el, fill); ctx.fill(path); }
@@ -3787,7 +3788,7 @@
           // weld= num estilo de arte: o estilo risca o contorno do jeito dele, só fora da outra peça
           const mates = weldMates(pose, el);
           if (mates.length) { ctx.save(); clipOutEach(ctx, model, pose, mates); }
-          SP.ink(ctx, sinfo);
+          if (!isHalo(fill, el)) SP.ink(ctx, sinfo);
           if (mates.length) ctx.restore();
         }
       } else if (withInk && !(el.welds && drawWeld(ctx, model, pose, g, el, ink, inkc, L))) drawInk(ctx, model, pose, g, el, ink, inkc);
@@ -3912,6 +3913,9 @@
 
   // Passe toon: a faixa de sombra da forma, do lado oposto ao light= do canvas (a forma menos ela mesma
   // deslocada para a luz). Formas do tamanho do canvas (o chão, o céu) ficam sem.
+  // um brilho: uma forma sem contorno, com um degradê em círculo que chega a transparente. Nos estilos de arte ele é luz,
+  // e não uma peça de papel ou de tinta: sem borda, sem papel e sem a faixa de sombra
+  const isHalo = (fill, el) => !!(fill && fill.kind === 'grad' && fill.type === 'radial' && !(el.ink > 0) && fill.stops.some((s) => { const c = G.parseHex(s.c); return c && c[3] < 0.05; }));
   function toonBand(ctx, model, g, path, alpha, T) {
     if (!(T.shadow > 0)) return;
     const bb = segsBox(g.segs);

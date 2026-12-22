@@ -1,0 +1,10 @@
+canvas   160 × 120, fundo #1f2a55
+art      mosaic size=6
+gradientes halo (radial, box)
+ambiente #28305a × 0.8
+luzes    poste (point, #ffb060 × 1.3)
+camadas  2
+  ceu              3 item(ns)  unlit
+  gente            1 item(ns)
+formas   4
+animações nenhuma

@@ -1,0 +1,4 @@
+ellipse brilho @0.000 +0.664
+ellipse lua @0.664 +0.426
+shape monte @1.090 +0.919
+total 2.009

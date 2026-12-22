@@ -1,0 +1,14 @@
+# teste: a luz num estilo de arte: um contorno escuro num desenho quase branco não vira uma cor que não existe, e o
+# brilho em volta da lua não ganha fileira de pastilhas
+canvas 160 120 bg=#1f2a55
+palette ink=#15161f
+gradient halo radial 0.5,0.5 0.5 box : #ffe9b0cc@0 #ffe9b000@1
+layer ceu unlit
+ellipse brilho 110,40 34 c=halo
+ellipse lua 110,40 14 c=#fff2c8
+shape monte ink=3 c=#6a5a80 : 0,120! 0,90! 50,62 100,96 160,84! 160,120!
+layer gente
+ellipse cara 50,60 26,30 ink=4 c=#f4f0ea
+light poste point 78,40 c=#ffb060 power=1.3
+ambient c=#28305a power=0.8
+art mosaic size=6

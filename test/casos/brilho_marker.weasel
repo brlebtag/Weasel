@@ -1,0 +1,10 @@
+# teste: num estilo de arte, o brilho (um círculo sem contorno, com um degradê que chega a transparente) é luz, e não
+# uma peça: sem disco de papel e sem borda. As passadas do fundo passam das duas bordas do papel
+canvas 160 120 bg=#1f2a55
+palette ink=#15161f
+gradient halo radial 0.5,0.5 0.5 box : #ffe9b0cc@0 #ffe9b000@1
+layer ceu
+ellipse brilho 110,40 34 c=halo
+ellipse lua 110,40 14 c=#fff2c8
+shape monte ink=3 c=#6a5a80 : 0,120! 0,90! 50,62 100,96 160,84! 160,120!
+art marker

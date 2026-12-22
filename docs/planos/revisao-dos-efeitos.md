@@ -1,6 +1,6 @@
 # Revisão dos efeitos e dos estilos que já existem
 
-**Situação:** proposta de 22/12/2026, com os consertos testados numa cópia, esperando você. Veio dos pedidos "revise os efeitos que já existem procurando melhorias (na qualidade final e performance)" e "revise os estilos também". Os efeitos **novos** estão em [Efeitos de desenho](efeitos-de-desenho.md).
+**Situação:** proposta de 22/12/2026, aprovada no mesmo dia, em andamento. Veio dos pedidos "revise os efeitos que já existem procurando melhorias (na qualidade final e performance)" e "revise os estilos também". Os efeitos **novos** estão em [Efeitos de desenho](efeitos-de-desenho.md).
 
 Olhei e medi os efeitos de camada, as partículas, o acabamento, os 4 efeitos de tela e os 26 estilos, com a coruja e a cena da noite.
 
@@ -112,3 +112,14 @@ Antes de cada etapa, o `npm run corpus` e a comparação dos desenhos mostram o 
 1. A parte 2 muda para todos, ou só com uma palavra nova?
 2. No `neon`, o brilho some (como no teste) ou vira uma luz fraca?
 3. Quais etapas fazer.
+
+## Como ficou
+
+O "pode fazer" veio em 22/12/2026, para tudo. As decisões que faltavam: a parte 2 muda para todos, e no `neon` o brilho some, como nos testes.
+
+### 1.161.0: os quatro defeitos dos estilos
+
+- **O brilho é luz:** vale para um círculo ou outra forma sem contorno, com um degradê `radial` que chega a transparente. Um degradê `linear` que some (o corpo de um fantasma) continua sendo peça.
+- **As cores com luz e o buraco do lampião** saíram como no teste.
+- **O vidro azulado do lampião**, no `stitch`, foi visto na etapa 4.
+- Dos 677 desenhos do repositório, mudaram só os que têm um desses estilos.
