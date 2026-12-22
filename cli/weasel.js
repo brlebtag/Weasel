@@ -67,6 +67,9 @@ Saída:
                           maior em cada tamanho (--sizes 512,64,32,16), no fundo claro e no
                           escuro (--bg: um fundo só, nessa cor), e os de 64 px ou menos também
                           ampliados sem suavizar, para ver os pixels (sem o fundo do canvas)
+      --review            png/jpg: a folha de leitura, para ver o desenho de longe: ele, a
+                          silhueta (tudo preto), os valores (em cinza) e pequeno (-s: na escala
+                          do jogo). -a: uma linha por animação; --variant all: uma por variante
       --vary <nome=a..b>  png/jpg: a folha de opções, o desenho uma vez por valor, com o valor
                           embaixo (a..b, a..b:passo, a,b,c ou variant=all); dois --vary: uma
                           tabela. Para outro sorteio: let seed=0 e rand(i+seed*100), --vary seed=0..5
@@ -298,7 +301,7 @@ function parseArgs(argv) {
     layout: 'grid', cols: 0, padding: 2, speed: 1, dither: false, guides: false, joints: false, watch: false, check: false, info: false, force: false, quiet: false,
     simplify: null, move: null, overlay: false, godotCheck: false, foto: false, godot: null, key: null, colors: null, tol: null, blur: null, noBg: null, outScale: null, prefix: null, bone: null, bones: null, time: null, shot: null, shots: false, from: null, to: null, jobs: null, crf: null, small: false, ffmpeg: null, minLength: null, sticker: false,
     normal: null, mirror: true, audio: true, subs: 'srt', burnSubs: false, lang: null, edl: false, fcpxml: false, ext: 'mp4',
-    bg: null, art: null, expr: null, sheet: true, sets: null, sizes: null, vary: [], at: null, grid: null, diff: null, crop: null, layers: null, profile: false,
+    bg: null, art: null, expr: null, sheet: true, sets: null, sizes: null, review: false, vary: [], at: null, grid: null, diff: null, crop: null, layers: null, profile: false,
   };
   const num = (name, v, min, max) => {
     const n = Number(v);
@@ -363,6 +366,7 @@ function parseArgs(argv) {
         (o.sets = o.sets || new Map()).set(k, n);
         break;
       }
+      case '--review': o.review = true; break;
       case '--sizes': {
         // --sizes 512,64,32,16: a folha de tamanhos (o lado maior do canvas em cada tamanho)
         const v = val(), list = v.split(',').map((x) => x.trim()).filter(Boolean).map(Number);
@@ -869,6 +873,70 @@ function sizesSheet(o, model, source) {
   save(o.out || `${source.base}_tamanhos.${format}`, format === 'jpg' ? out.toBuffer('image/jpeg', o.quality) : out.toBuffer('image/png'), `${W2}×${H2}, ${o.sizes.length} tamanhos em ${bgs.length} ${bgs.length > 1 ? 'fundos' : 'fundo'}`, o.quiet);
 }
 
+// --review: a folha de leitura. Em cada linha, o desenho, a silhueta (tudo o que aparece, em preto), os valores (em cinza)
+// e o desenho pequeno (o lado maior com 64 e com 32 px, ou, com -s, na escala do jogo). Uma linha para a pose (ou o
+// --frame), uma por animação do -a (o quadro do meio) e, com --variant all, uma por variante.
+function reviewSheet(o, model, source, parse) {
+  if (model.film) usage('--review vale para desenhos (num filme, veja um quadro com --time)');
+  const format = (o.format || formatFromOut(o.out) || 'png').replace('jpeg', 'jpg');
+  if (format !== 'png' && format !== 'jpg') usage('--review sai em png ou jpg (uma folha de leitura)');
+  for (const [on, flag] of [[o.contact, '--contact'], [o.trajectory, '--trajectory'], [o.compare, '--compare'], [o.frames, '--frames'], [o.overlay, '--overlay'], [o.sizes, '--sizes'], [o.vary.length, '--vary'], [o.grid !== null, '--grid'], [o.diff !== null, '--diff'], [o.crop, '--crop'], [o.layers, '--layers'], [o.profile, '--profile']]) if (on) usage(`use --review sem ${flag}`);
+  if (o.variant === 'all' && !model.variants.length) usage('o desenho não tem variantes (variant)');
+  if (!o.anim && o.frame) usage('--frame precisa de --anim');
+  const models = o.variant === 'all' ? [{ name: 'normal', model }, ...model.variants.map((v) => ({ name: v, model: parse(v) }))] : [{ name: '', model }];
+  const names = o.anim ? pickAnims(model, o.anim) : [null];
+  const views = [];
+  for (const v of models) for (const n of names) {
+    const a = n && v.model.animMap.get(n), f = a ? (o.frameSet ? Math.min(o.frame, a.frames - 1) : Math.floor(a.frames / 2)) : 0;
+    views.push({ model: v.model, anim: n, frame: f, title: [n ? `${n}, quadro ${f}` : v.name ? '' : 'a pose parada', v.name].filter(Boolean).join(' · ') });
+  }
+  if (views.length > 40) usage(`--review: ${views.length} linhas é demais (no máximo 40): escolha as animações (-a "idle walk") ou uma variante`);
+  // o mesmo recorte em todas as linhas, para comparar o tamanho; tudo o que passa do canvas fica de fora
+  let R = null;
+  for (const v of views) {
+    const r = X.contentRect(v.model, [v.anim], o.margin === undefined || o.margin === null ? 8 : o.margin);
+    R = R ? { x: Math.min(R.x, r.x), y: Math.min(R.y, r.y), x1: Math.max(R.x1, r.x + r.w), y1: Math.max(R.y1, r.y + r.h) } : { x: r.x, y: r.y, x1: r.x + r.w, y1: r.y + r.h };
+  }
+  const rect = { x: R.x, y: R.y, w: R.x1 - R.x, h: R.y1 - R.y }, side = Math.max(rect.w, rect.h), z = Math.min(6, 300 / side);
+  const small = o.scaleSet ? [o.scale] : [64 / side, 32 / side], expr = o.expr && o.expr !== 'all' ? o.expr : null;
+  const paintAt = (v, scale, transparent) => X.imageCanvas(v.model, v.anim, v.frame, { scale, rect, transparent, format: 'png', expr });
+  const over = (img, f) => { const c = createCanvas(img.width, img.height), x = c.getContext('2d'); x.drawImage(img, 0, 0); f(x, c); return c; };
+  const rows = views.map((v) => {
+    const full = paintAt(v, z, false);
+    const black = over(paintAt(v, z, true), (x, c) => {
+      x.globalCompositeOperation = 'source-in'; x.fillStyle = '#16161a'; x.fillRect(0, 0, c.width, c.height);
+      x.globalCompositeOperation = 'destination-over'; x.fillStyle = '#ffffff'; x.fillRect(0, 0, c.width, c.height);
+    });
+    const grey = over(full, (x, c) => {
+      const im = x.getImageData(0, 0, c.width, c.height), d = im.data;
+      for (let i = 0; i < d.length; i += 4) d[i] = d[i + 1] = d[i + 2] = Math.round(0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]);
+      x.putImageData(im, 0, 0);
+    });
+    return { v, cells: [full, black, grey, ...small.map((k) => paintAt(v, k, false))] };
+  });
+  const heads = ['o desenho', 'a silhueta', 'os valores', ...small.map((k) => `pequeno: ${Math.round(rect.w * k)}×${Math.round(rect.h * k)} px`)];
+  const PAD = 16, HEAD = 22, probe = createCanvas(1, 1).getContext('2d');
+  probe.font = '12px sans-serif';
+  const ws = heads.map((h, i) => Math.max(rows[0].cells[i].width, Math.ceil(probe.measureText(h).width)));
+  const hs = Math.max(...rows[0].cells.map((c) => c.height)), title = views.length > 1 || views[0].anim ? 18 : 0, RH = title + hs + PAD;
+  const W2 = PAD + ws.reduce((a, b) => a + b + PAD, 0), H2 = PAD + HEAD + rows.length * RH;
+  if (W2 > 16384 || H2 > 16384) usage(`a folha ficaria grande demais (${W2}×${H2}): diminua a escala do jogo (-s) ou escolha menos animações`);
+  const out = createCanvas(W2, H2), x = out.getContext('2d');
+  x.fillStyle = '#e9eaee';
+  x.fillRect(0, 0, W2, H2);
+  x.font = '12px sans-serif';
+  x.fillStyle = '#2b2a33';
+  let hx = PAD;
+  heads.forEach((h, i) => { x.fillText(h, hx, PAD + 8); hx += ws[i] + PAD; });
+  rows.forEach((r, j) => {
+    const y = PAD + HEAD + j * RH;
+    if (title) { x.fillStyle = '#5c5f6b'; x.fillText(r.v.title, PAD, y + 9); }
+    let cx = PAD;
+    r.cells.forEach((c, i) => { x.drawImage(c, cx, y + title); cx += ws[i] + PAD; });
+  });
+  save(o.out || `${source.base}_leitura.${format}`, format === 'jpg' ? out.toBuffer('image/jpeg', o.quality) : out.toBuffer('image/png'), `${W2}×${H2}, folha de leitura: o desenho, a silhueta, os valores e o tamanho pequeno${rows.length > 1 ? `, ${rows.length} linhas` : ''}`);
+}
+
 // Exporta um modelo (uma variante). sfx vai no fim do nome dos arquivos.
 // Os sólidos (layer … solid) pesam: com muitos quadros, eles são pintados antes, em várias threads (-j), e a exportação
 // os encontra prontos. O resultado é o mesmo, byte a byte. Num estilo de arte, a pintura é outra (sem adiantar).
@@ -1281,6 +1349,7 @@ async function run(o) {
   if (o.variant && o.variant !== 'all' && missingVariant(model, o.variant) !== null) usage(`variante "${missingVariant(model, o.variant)}" não existe${model.variants.length ? ` (tem: ${model.variants.join(', ')})` : ''}`);
   if (o.sizes && o.vary.length) usage('use --sizes ou --vary, um de cada vez');
   if ((o.sizes || o.vary.length) && (o.crop || o.layers || o.profile)) usage(`use ${o.crop ? '--crop' : o.layers ? '--layers' : '--profile'} sem ${o.sizes ? '--sizes' : '--vary'}`);
+  if (o.review) { reviewSheet(o, model, source, parse); return { code: 0, watched }; }
   if (o.sizes) { sizesSheet(o, model, source); return { code: 0, watched }; }
   if (o.vary.length) { await varySheet(o, model, parse, source); return { code: 0, watched }; }
 

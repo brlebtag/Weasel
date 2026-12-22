@@ -43,6 +43,7 @@ node cli/weasel.js heroi.weasel --move 0,40 -o heroi2.weasel     # o desenho 40 
 
 - Depois de renderizar, **leia o PNG** com a ferramenta Read: ela mostra a imagem. Nunca diga que uma peça está pronta sem ter olhado.
 - Olhe a peça no tamanho do jogo e ampliada (`-s 4`). Num ícone ou logo, `--sizes 64,32,16 -o tamanhos.png` mostra todos os tamanhos de uma vez, no fundo claro e no escuro, e os pequenos ampliados sem suavizar. Para ver um ícone de 48 px em 32 px, `-s 0.6667` (a escala é o tamanho que você quer dividido pelo do `canvas`). Uma peça que só fica bonita ampliada não serve.
+- **Antes de dizer que um personagem ou uma peça está pronto, rode `--review -o ler.png`** (com `-a all`, uma linha por animação) e olhe: a silhueta diz o que é? Em cinza, as peças ainda se separam? Pequeno, dá para ler? Se não, conserte antes de mostrar.
 - **A ferramenta Read mostra o transparente como branco**, e uma peça clara some. Para olhar, troque o fundo só na imagem: `node cli/weasel.js peca.weasel --bg 5a6070 -s 4 -o olhar.png` (sem o `#`, que no terminal começa um comentário; ou `--bg "#5a6070"`).
 - `--art "pixel size=2"` mostra a peça noutro estilo e `--expr feliz` (ou `all`) com uma expressão, sem mexer no arquivo.
 - **Para conferir um detalhe de perto:** `--crop x,y,largura,altura -s 4` pinta só aquela caixa (rápido também num desenho pesado); `--layers a,b` mostra só essas camadas; `--profile` diz qual camada demora.

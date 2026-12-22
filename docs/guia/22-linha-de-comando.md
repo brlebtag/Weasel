@@ -1094,6 +1094,7 @@ include "estrela.weasel"
 | `--key` | uma `key` a mais no quadro do `--frame` da animação do `-a`, por cima das do arquivo, sem mexer nele ([capítulo 17](17-jogo-tres-vistas.md#as-duas-mãos-que-se-juntam-views-lateralflat)); numa animação das vistas, vale nas vistas que ela gera. Um erro nela aponta para a linha da `anim`, com `--key:` no texto | a pose, como numa `key`: `"bracoD.pitch=100 maoD=0,0,-10"` | — |
 | `--reach` | gira o avô e o pai de um osso (o ombro e o cotovelo da mão) para a junta dele chegar ao lugar, no quadro do `--frame` da animação do `-a`, com a conta do `ik`. Diz a linha `key` pronta, e o desenho sai com ela, como um `--key`. O meio dobra para o lado de antes; longe demais, o braço estica e um aviso diz quanto faltou. Só em 2D ([capítulo 23](23-editor.md#puxar-o-braço-com-alt)) | `osso=x,y` nas coordenadas do arquivo; vários, separados por espaço: `"maoD=120,300 maoE=80,300"` | — |
 | `--sizes` | uma folha de tamanhos: o desenho com o lado maior em cada tamanho, no fundo claro e no escuro (ou só no `--bg`), sem o fundo do `canvas`; os de 64 px ou menos também ampliados sem suavizar | tamanhos em pixels, de 1 a 2048, separados por vírgula (`--sizes 512,64,32,16`); no máximo 12 | — |
+| `--review` | a folha de leitura: o desenho, a silhueta, os valores (em cinza) e pequeno | com `-s`, o pequeno sai nessa escala; `-a` dá uma linha por animação, e `--variant all`, uma por variante | desligada |
 | `--vary` | uma folha de opções: o desenho uma vez por valor, com o valor embaixo | `nome=a..b` (de 1 em 1), `nome=a..b:passo`, `nome=a,b,c` ou `variant=all` (as variantes lado a lado); no máximo dois `--vary` e 64 desenhos | — |
 
 - O `--vary` sai em PNG ou JPG. Com `-t`, os desenhos ficam sobre um fundo escuro; com `--bg`, sobre essa cor.
@@ -1131,6 +1132,30 @@ ellipse luz 86,170 10,22 rot=20 c=brilho opacity=0.7
 - Sai em PNG ou JPG, com o nome `arquivo_tamanhos.png` se você não der o `-o`. Com `-a` e `--frame`, mostra um quadro de uma animação.
 
 **Experimente:** troque `line=10` por `line=4` e rode de novo. Em 16 px, o contorno some, e o frasco se perde no fundo claro.
+
+### Ver o desenho de longe: `--review`
+
+Um desenho pode ficar bonito de perto e confuso na tela do jogo. `--review` põe quatro jeitos de olhar numa folha só:
+
+```
+node cli/weasel.js coruja.weasel --review -o ler.png
+```
+
+<!-- gerar: img/22_leitura.png --review -->
+```weasel
+include "coruja.weasel"
+```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=y8xLzilNSVVQSs4vKs1K1CtPTSxOzVECAA&nome=guia-22-linha-de-comando-5)
+
+![A coruja quatro vezes: normal, toda preta, em cinza e pequena, com 64 e com 32 pixels](img/22_leitura.png)
+
+- **A silhueta** é tudo o que aparece, em preto. Dá para saber o que é, e para onde olha, só pela forma? Se não, mude a pose, ou afaste do corpo o que está colado nele. Um brilho fica em cinza, porque é meio transparente.
+- **Os valores** são o desenho sem as cores. O que separa as peças é o claro e o escuro: aqui, o galho quase some no céu.
+- **Pequeno:** o lado maior com 64 e com 32 pixels. Com `-s 0.5`, sai um só, na escala do seu jogo.
+- Com `-a "walk jump"` (ou `-a all`), sai uma linha por animação, no quadro do meio; `--frame` escolhe outro. Com `--variant all`, uma linha por variante.
+- O recorte é o mesmo em todas as linhas, justo no desenho, com 8 pixels de folga (`--margin` muda).
+- Num cenário, a silhueta sai quase toda preta: ela serve para um personagem ou uma peça.
 
 ## Um pacote de peças: `weasel build`
 
@@ -1236,6 +1261,7 @@ Algumas opções só fazem sentido com um formato ou com um tipo de arquivo. For
 | `--bg` | qualquer formato de um desenho (no `build`, o fundo da folha) | com `-t`, erro |
 | `--no-sheet` | o `build` | ignorada |
 | `--sizes` | PNG e JPG de um desenho | noutro formato, erro: `--sizes sai em png ou jpg (uma folha com os tamanhos)`; com `--vary`, `--frames`, `--contact`, `--trajectory`, `--compare`, `--grid` ou `--diff`, erro; o `-s` não muda nada (aviso) |
+| `--review` | PNG e JPG de um desenho | noutro formato, erro: `--review sai em png ou jpg (uma folha de leitura)`; com `--sizes`, `--vary`, `--contact`, `--frames` e as outras folhas, erro: `use --review sem …` |
 | `--vary` | PNG e JPG de um desenho | noutro formato, erro: `--vary sai em png ou jpg (uma folha com as opções)`; com `--frames`, `--contact`, `--trajectory` ou `--compare`, erro |
 | `--simplify` | um `-o` terminado em `.weasel` | erro: `--simplify grava código: use -o arquivo.weasel` |
 | `--move` | desenhos (não filmes nem `tileset`), com um `-o` terminado em `.weasel` | erro: `--move grava código: use -o arquivo.weasel`; com `--simplify` junto: `use --move ou --simplify, não os dois` |

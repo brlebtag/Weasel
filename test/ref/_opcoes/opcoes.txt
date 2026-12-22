@@ -4,6 +4,10 @@ salvo 351×236, 6 opções
 salvo 196×124, 2 opções
 --sizes 64,16:
 salvo 430×344, 2 tamanhos em 2 fundos
+--review --variant all:
+salvo 1204×692, folha de leitura: o desenho, a silhueta, os valores e o tamanho pequeno, 2 linhas
+--review -s 0.5:
+salvo 1084×347, folha de leitura: o desenho, a silhueta, os valores e o tamanho pequeno
 opcoes.weasel --set pontas=7 --set nada=1 --info: saída 0
 let      pontas=7 nada=1 raio=30 seed=0
 variantes noite
@@ -14,6 +18,10 @@ opcoes.weasel --vary raio=1.5..3 -o _x.png: saída 2
 weasel: --vary raio=1.5..3: com números quebrados, diga o passo (1.5..3:0.5)
 opcoes.weasel --vary raio=10,20 -f gif: saída 2
 weasel: --vary sai em png ou jpg (uma folha com as opções)
+opcoes.weasel --review --sizes 32: saída 2
+weasel: use --review sem --sizes
+opcoes.weasel --review -f gif: saída 2
+weasel: --review sai em png ou jpg (uma folha de leitura)
 opcoes.weasel --sizes 32,0: saída 2
 weasel: --sizes aceita tamanhos em pixels, de 1 a 2048, separados por vírgula (ex.: --sizes 512,64,32,16), não "32,0"
 opcoes.weasel --sizes 32 --vary raio=1,2: saída 2
