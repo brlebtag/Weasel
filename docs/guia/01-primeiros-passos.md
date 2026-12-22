@@ -29,7 +29,7 @@ Três regras explicam quase tudo:
 3. O arquivo novo já vem com um desenho de exemplo. Apague tudo (**Ctrl+A** e **Delete**) e cole o exemplo do guia (**Ctrl+V**).
 4. O desenho aparece à direita e muda enquanto você digita.
 
-Os arquivos ficam guardados no próprio navegador. Você não perde nada ao fechar a página.
+Os arquivos ficam guardados no próprio navegador. Você não perde nada ao fechar a página. Se o navegador ficar sem espaço, uma faixa vermelha avisa no alto: baixe os arquivos antes de fechar.
 
 ### Na linha de comando
 

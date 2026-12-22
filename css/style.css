@@ -1110,3 +1110,9 @@ pre.ex u { color: var(--num); text-decoration: none; }
 .v3-ring-rot { stroke: #4c8dff; }
 .v3-ring-pitch { stroke: #e5484d; }
 .v3-ring-yaw { stroke: #2fbf71; }
+
+/* o navegador não guardou os arquivos (js/app.js, unsaved) */
+.lost-bar { display: flex; align-items: center; gap: 12px; padding: 6px 12px; font-size: 13px; color: var(--bad); background: var(--bad-bg); border-bottom: 1px solid var(--bad-line); }
+.lost-bar[hidden] { display: none; }
+body:has(> .lost-bar:not([hidden])) { grid-template-rows: 42px auto minmax(0, 1fr) auto; }
+.lost-bar span { flex: 1; }

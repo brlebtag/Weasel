@@ -6,7 +6,8 @@
   const store = {
     get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
     del(k) { try { localStorage.removeItem(k); } catch (e) { /* sem armazenamento */ } },
-    set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* sem armazenamento: segue sem salvar */ } },
+    // false: o navegador não guardou (cheio, ou sem armazenamento)
+    set(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } },
   };
 
   const st = {
@@ -1751,9 +1752,20 @@
   function saveWorkspace() {
     // no modo pasta, o arquivo vai para o disco, e os guardados no navegador ficam como estão
     if (DIR.on) { dirWrite(st.current); store.set('weasel.dir.' + DIR.name, st.current); dirRefs(); dirSounds(); dirDiagrams(); return; }
-    store.set('weasel.files', JSON.stringify(Object.fromEntries(st.files)));
+    const ok = store.set('weasel.files', JSON.stringify(Object.fromEntries(st.files)));
     store.set('weasel.current', st.current);
+    unsaved(!ok);
   }
+  // O navegador não guardou os arquivos: uma faixa que fica no alto até ele guardar (ou até baixar tudo), e a pergunta
+  // do navegador ao fechar a página.
+  const lost = { on: false };
+  function unsaved(on) {
+    if (on === lost.on) return;
+    lost.on = on;
+    $('lostBar').hidden = !on;
+  }
+  $('lostSave').addEventListener('click', () => $('fileZip').click());
+  window.addEventListener('beforeunload', (e) => { if (lost.on) { e.preventDefault(); e.returnValue = ''; } });
 
   function updateErrors() {
     const errs = st.model.errors, n = errs.filter((e) => e.level === 'error').length, w = errs.length - n;

@@ -170,3 +170,7 @@ O "pode fazer" veio em 22/12/2026, para todas as etapas, também as que tinham f
 - **A folha apertada (`pack=tight`):** copia só os pontos do quadro, e não a folha inteira a cada recorte.
 - **O recorte:** cada quadro é lido de fora para dentro, só no que ainda pode aumentar o retângulo.
 - No soldado, `-o soldado.tscn` foi de 35 para 23 s, com os arquivos iguais, byte a byte.
+
+### 1.166.0: o aviso de que não salvou (etapa 1)
+
+- Quando o navegador não guarda os arquivos, uma faixa vermelha fica no alto, com um botão que baixa todos. Ela some quando ele volta a guardar. Fechar a página nesse estado faz a pergunta do navegador.

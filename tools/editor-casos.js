@@ -28,6 +28,17 @@ module.exports = [
     await run('new Promise((r) => setTimeout(r, 500))');
     ok(await run('Weasel.app.st.files.has("guardar.weasel") && Weasel.app.st.current') === 'guardar.weasel', 'guardar', 'o arquivo sumiu ao recarregar a página');
   }],
+  // o navegador cheio: a faixa aparece, e some quando ele volta a guardar
+  ['navegador cheio', async ({ run, ok }) => {
+    await open(run, 'cheio.weasel');
+    await run('window.setItem0 = Storage.prototype.setItem; Storage.prototype.setItem = () => { throw new Error("cheio"); }');
+    await run('(async () => { const E = Weasel.app.editor; E.replaceRange(0, 0, "# a\\n"); await new Promise((r) => setTimeout(r, 700)); })()');
+    ok(await run('!document.getElementById("lostBar").hidden && document.getElementById("lostBar").offsetHeight > 10'), 'navegador cheio', 'o aviso não apareceu');
+    ok(await run('document.getElementById("main").offsetHeight > 200 && document.documentElement.scrollHeight <= innerHeight'), 'navegador cheio', 'a faixa desarrumou a página');
+    await run('Storage.prototype.setItem = window.setItem0');
+    await run('(async () => { const E = Weasel.app.editor; E.replaceRange(0, 0, "# b\\n"); await new Promise((r) => setTimeout(r, 700)); })()');
+    ok(await run('document.getElementById("lostBar").hidden'), 'navegador cheio', 'o aviso não saiu depois de guardar');
+  }],
   ['exportar', async ({ run, ok }) => {
     await open(run, 'exportar.weasel');
     await run('(async () => { Weasel.app.openExport(); await new Promise((r) => setTimeout(r, 700)); })()');
