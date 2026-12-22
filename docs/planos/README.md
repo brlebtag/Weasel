@@ -16,6 +16,10 @@ Antes de fazer qualquer item, a proposta é explicada de novo, e o trabalho só 
 |---|---|---|
 | [Bocas por texto](bocas-por-texto.md) | você digita uma frase, em português ou inglês, e o personagem fala (pedido do seu irmão, para o storyboard) | proposta de 12/11/2026, ampliada para inglês em 13/11; esperando você ler o capítulo de filme |
 | [Limpeza da linguagem](limpeza-da-linguagem.md) | tirar o `finish inner=`, trocar nomes que confundem, componentes isolados | esperando você |
+| [Revisão geral](revisao-geral.md) | o pacote do Godot mais rápido, o editor que avisa quando não salvou, o painel Camadas leve, a folha de leitura (`--review`), os testes em paralelo e o editor testado num navegador | proposta de 22/12/2026; esperando você |
+| [Efeitos de desenho](efeitos-de-desenho.md) | o contorno da camada inteira, dissolver, o pincel de carimbo, a distorção (água, bandeira, calor) e o estilo pontilhismo; com protótipos | proposta de 22/12/2026; esperando você |
+| [Revisão dos efeitos e dos estilos](revisao-dos-efeitos.md) | o brilho que vira disco chapado em vários estilos, as cores erradas com luz, o halo, a partícula macia, a vinheta e o grão mais suaves, e o `bloom=` mais rápido; com os consertos testados | proposta de 22/12/2026; esperando você |
+| [Sólidos](solidos.md) | peças com volume de verdade (bola, cápsula, caixa, cilindro, torno, placa): qualquer ângulo com um boneco só, peças que se atravessam, luz e sombra; com protótipo | proposta de 22/12/2026; esperando você |
 
 ### Ordem sugerida para o editor (editor visual e ferramentas de desenho)
 
