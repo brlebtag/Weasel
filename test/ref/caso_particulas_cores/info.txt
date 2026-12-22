@@ -1,0 +1,7 @@
+canvas   160 × 120, fundo #14182a
+camadas  1
+  fogo             2 item(ns)  unlit
+formas   2
+partículas tres (dot, 20/s), suave (dot, 20/s)
+animações 1
+  queima         12 quadros, 12 fps

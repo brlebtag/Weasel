@@ -2048,7 +2048,8 @@ emitter fogo 120,140 rate=40 life=1.2 speed=70 spread=50 size=8,2 c=#ffd34d,#ff4
 | `wind=` | puxa as partículas para a direita (negativo: para a esquerda) | qualquer número, em pixels por segundo a cada segundo | 0 | não |
 | `drag=` | um freio: as partículas perdem velocidade com o tempo | de 0 a 100 (0: sem freio) | 0 | não |
 | `size=início,fim` | o tamanho (o diâmetro) ao nascer e ao morrer | um ou dois números, em pixels (um só vale para os dois; 0 ou menos não aparece) | 4 | não |
-| `c=início,fim` | a cor ao nascer e ao morrer | uma ou duas cores `#hex` (a transparência da cor vale) | a cor `ink` da `palette` | não |
+| `c=início,fim` | a cor ao nascer e ao morrer; com mais cores, elas se repartem por igual ao longo da vida | de uma a 8 cores `#hex` (a transparência da cor vale) | a cor `ink` da `palette` | não |
+| `fadein=` | a parte da vida em que a partícula aparece aos poucos | de 0 a 1 | 0 (aparece de uma vez) | não |
 | `shape=` | o formato de cada partícula | `dot` (bolinha), `soft` (bolinha borrada, com o dobro do tamanho), `square` (quadradinho girado), `streak` (risco na direção do movimento) ou `star` (estrela) | `dot` | não |
 | `area=largura,altura` | o retângulo onde as partículas nascem, com o meio em `x,y` | um ou dois números, em pixels (um só faz um quadrado) | 0 (todas no mesmo ponto) | não |
 | `seed=` | troca o sorteio: o mesmo número dá sempre as mesmas partículas | qualquer número | 1 | não |

@@ -1,0 +1,6 @@
+# teste: o emitter com três cores e com fadein= (1.164.0); a transparência das cores vale junto
+canvas 160 120 bg=#14182a
+layer fogo unlit
+emitter tres 45,100 rate=20 life=1 speed=80 spread=30 size=14,8 c=#ffe27a,#ff6a1c,#50505a00 seed=2
+emitter suave 115,100 rate=20 life=1 speed=80 spread=30 size=14,8 c=#ffe27ac0,#ff6a1c fadein=0.5 seed=2
+anim queima frames=12 fps=12

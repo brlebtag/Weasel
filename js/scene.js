@@ -2581,6 +2581,14 @@
       }
       return bm ? M.apply(bm, x, y) : [x, y];
     };
+    // a cor num ponto u da vida (0 a 1), pelas cores do c=, e aparecendo aos poucos no começo (fadein=)
+    const cs = el.colors, last = cs.length - 1;
+    const tint = (u) => {
+      const j = Math.min(last - 1, Math.floor(u * last)), c = last > 1 ? G.lerpColor(cs[j], cs[j + 1], u * last - j) : G.lerpColor(cs[0], cs[1], u);
+      if (!(el.fadein > 0) || u >= el.fadein) return c;
+      const q = G.parseHex(c);
+      return q ? G.toHex([q[0], q[1], q[2], q[3] * (u / el.fadein)]) : c;
+    };
     const spawn = (k, ts) => {
       const age = t - ts;
       const life = el.life * (0.75 + 0.5 * hash01(el.seed, k, 1));
@@ -2594,7 +2602,7 @@
       out.push({
         x: o[0] + vx * fd + 0.5 * el.wind * age * age, y: o[1] + vy * fd + 0.5 * el.gravity * age * age,
         vx: vx * e + el.wind * age, vy: vy * e + el.gravity * age, u, size: lerp(el.size[0], el.size[1], u),
-        color: G.lerpColor(el.colors[0], el.colors[1], u), spin: hash01(el.seed, k, 6) * Math.PI,
+        color: tint(u), spin: hash01(el.seed, k, 6) * Math.PI,
       });
     };
     if (el.rate > 0) {

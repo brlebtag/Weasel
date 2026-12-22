@@ -1,6 +1,6 @@
 # Revisão dos efeitos e dos estilos que já existem
 
-**Situação:** proposta de 22/12/2026, aprovada no mesmo dia, em andamento. Veio dos pedidos "revise os efeitos que já existem procurando melhorias (na qualidade final e performance)" e "revise os estilos também". Os efeitos **novos** estão em [Efeitos de desenho](efeitos-de-desenho.md).
+**Situação:** proposta de 22/12/2026, feita da 1.161.0 à 1.164.0; veja [Como ficou](#como-ficou). Veio dos pedidos "revise os efeitos que já existem procurando melhorias (na qualidade final e performance)" e "revise os estilos também". Os efeitos **novos** estão em [Efeitos de desenho](efeitos-de-desenho.md).
 
 Olhei e medi os efeitos de camada, as partículas, o acabamento, os 4 efeitos de tela e os 26 estilos, com a coruja e a cena da noite.
 
@@ -138,3 +138,9 @@ O "pode fazer" veio em 22/12/2026, para tudo. As decisões que faltavam: a parte
 - **`chalk`:** uma forma escura com cor ganha um pouco de giz mais claro. O quase preto continua sendo o quadro.
 - **`ascii`:** ganhou `levels=`, para as cenas escuras. Sem ele, sai igual.
 - **`stitch` e `knit`:** o vidro azulado do lampião. O brilho do `emit=` agora clareia o pano em volta da lâmpada.
+
+### 1.164.0: partículas (etapa 5)
+
+- **Mais de duas cores:** o `c=` do `emitter` aceita até 8, repartidas por igual na vida da partícula. Antes, da terceira em diante eram ignoradas.
+- **Nascimento suave:** `fadein=0.3` faz a partícula aparecer nos primeiros 30% da vida.
+- **Ficaram de fora:** o `trail=` sem buracos (o teste não adiantou), o `grain=` com tamanho e a curva do `crt=` guardada de um quadro para o outro. Eram ideias sem teste, fora das etapas.

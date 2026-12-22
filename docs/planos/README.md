@@ -18,7 +18,6 @@ Antes de fazer qualquer item, a proposta é explicada de novo, e o trabalho só 
 | [Limpeza da linguagem](limpeza-da-linguagem.md) | tirar o `finish inner=`, trocar nomes que confundem, componentes isolados | esperando você |
 | [Revisão geral](revisao-geral.md) | o pacote do Godot mais rápido, o editor que avisa quando não salvou, o painel Camadas leve, a folha de leitura (`--review`), os testes em paralelo e o editor testado num navegador | proposta de 22/12/2026; esperando você |
 | [Efeitos de desenho](efeitos-de-desenho.md) | o contorno da camada inteira, dissolver, o pincel de carimbo, a distorção (água, bandeira, calor) e o estilo pontilhismo; com protótipos | proposta de 22/12/2026; esperando você |
-| [Revisão dos efeitos e dos estilos](revisao-dos-efeitos.md) | o brilho que vira disco chapado em vários estilos, as cores erradas com luz, o halo, a partícula macia, a vinheta e o grão mais suaves, e o `bloom=` mais rápido; com os consertos testados | proposta de 22/12/2026; esperando você |
 
 ### Ordem sugerida para o editor (editor visual e ferramentas de desenho)
 
@@ -100,6 +99,7 @@ Riscados em 16/11/2026 (2, 5, 8 e 12). No mesmo dia, com a interface decidida, o
 | ✅ [Pintura realista](pintura-realista.md) | `--crop`, `--layers` e `--profile` na linha de comando, e o volume pronto na forma (`inshadow=`, `inlight=`) | 1.152.0, 1.154.0 e 1.156.0 |
 | ✅ [Sólidos](solidos.md) | peças com volume de verdade numa camada `solid`: qualquer ângulo com um boneco só, juntas macias, desenho na superfície, tecido, luz e sombra | 1.157.0 e 1.158.0 (os moldes de pessoa e de bicho); o relevo para o Godot ficou fora |
 | ✅ [Folha com só algumas animações](folha-com-algumas-animacoes.md) | `-a "parado andar"` na folha de sprites e no Godot; o nome sem a direção vale por todas | 1.159.0 |
+| ✅ [Revisão dos efeitos e dos estilos](revisao-dos-efeitos.md) | o brilho que virava disco chapado, as cores erradas com luz, as quedas de luz suaves, o `bloom=` mais rápido e as partículas com mais cores | 1.161.0 a 1.164.0 |
 
 A fila combinada de 10/11/2026 (ajudante do Godot, contas novas, folha de conferência e transições) está toda feita.
 

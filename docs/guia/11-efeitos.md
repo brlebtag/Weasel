@@ -348,7 +348,7 @@ Repare:
 
 ```
 emitter [nome] x,y [rate=…] [burst=…] [life=…] [speed=…] [angle=…] [spread=…]
-        [gravity=…] [wind=…] [drag=…] [size=início,fim] [c=início,fim] [shape=…] [area=…] [seed=…]
+        [gravity=…] [wind=…] [drag=…] [size=início,fim] [c=início,fim] [fadein=…] [shape=…] [area=…] [seed=…]
 ```
 
 `emitter` solta **partículas**: fagulhas, fumaça, chuva, neve, bolhas, vaga-lumes. Cada partícula nasce no ponto do emissor, sai numa direção sorteada, vive um tempo e some, mudando de tamanho e de cor no caminho.
@@ -518,6 +518,29 @@ Repare:
 - `size=início,fim` é o **diâmetro**, em pixels, ao nascer e ao morrer (se não escrever, 4). `2,16` cresce (fumaça que se espalha); `16,2` encolhe (fagulha que apaga). Com um número só, o tamanho não muda.
 - `c=início,fim` faz a mesma coisa com a cor. O fim `#ff400000` termina em `00`, transparente: a partícula some aos poucos, em vez de sumir de uma vez. Sem `c=`, as partículas saem na cor `ink` da `palette`.
 
+### Mais de duas cores, e nascer aos poucos: `fadein=`
+
+O `c=` aceita **até 8 cores**. A vida da partícula é dividida por igual entre elas: com três, a do meio aparece na metade. O fogo de verdade é assim: amarelo, laranja e, no fim, fumaça.
+
+O `fadein=` faz a partícula **aparecer aos poucos**, em vez de surgir de uma vez. O número é a parte da vida em que ela aparece: `fadein=0.3` são os primeiros 30%.
+
+<!-- gerar: img/11_part_cores.png -->
+```weasel
+canvas 480 220 bg=#14182a
+layer fogo unlit
+emitter duas 90,190 rate=30 life=1.2 speed=100 spread=26 size=30,16 c=#ffd84a,#40404a00 shape=soft area=20,4
+emitter tres 240,190 rate=30 life=1.2 speed=100 spread=26 size=30,16 c=#ffe27a,#ff6a1c,#50505a00 shape=soft area=20,4
+emitter suave 390,190 rate=30 life=1.2 speed=100 spread=26 size=30,16 c=#ffe27a,#ff6a1c,#50505a00 shape=soft area=20,4 fadein=0.35
+layer letras
+text t1 90,214 "duas cores" size=13 c=#e8e4f4 align=center
+text t2 240,214 "três cores" size=13 c=#e8e4f4 align=center
+text t3 390,214 "fadein=0.35" size=13 c=#e8e4f4 align=center
+```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=vZBBaoRAEEX3nqIYt81Q3ZZGF32YilabBqPSXQ5JjjTXmIsFzRCyG0Ig-_94n9fzfOEM1CI4h_A8-tKSbR0XE79LgrCMC2zzFLWQ16gqCYaNM3RobIeQWMVXCFMM4u3ZQV5FBm8RIa9JePCugRw_9pGxDfS-DGFoiU1JSEi8D194FZ-XoMBJ2Ds09C3TJBkc_cEm7olNGULDtjdljTXWD61544tA1f2PFgIPEmeP56q-Z59EE-dC5U1B7V7bWYLTkb5fkuTTl9BWu01aoUDAUxxn38usku6oO9odrKbb9XdwdRQ44B8PH8Gf&nome=guia-11-efeitos-13)
+
+![Três labaredas: a de duas cores, amarela que some; a de três, amarela, laranja e fumaça; e a com fadein, que começa mais fraca embaixo](img/11_part_cores.png)
+
 ### Onde nascem: `area=`, e o sorteio: `seed=`
 
 <!-- gerar: img/08_part_area.png -->
@@ -539,7 +562,7 @@ text t4 364,188 "seed=1 (padrão)" size=13 align=center c=#d8dcef
 text t5 468,188 "seed=2" size=13 align=center c=#d8dcef
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=lZBBbsMgEEX3PsUo3rSSF4CBspnDTGEcWXLsCGjV5jo5Si9WuabBu7o7JPTefD1P8zslMEqAEgJez9hKLZ2ippnokyMMNCZPqeHLmDNHYAlGddIIiJQZtYB0ZQ5o10dkCigFeGyHIagXqpgCaexhDigyoROdqIYelBWd7P9psDuFht7qOkLuFBVM443RVsiAtu4YBGn9UL_t4pLfpiU1mT8y5C2cc3BKfPmZd9ow2QNN43lGz_N60WMbXPA8FLCkW8lHloNoabZH7VG2xNoGc0AJT1cK8eu-PB80lHIPg_qL-wY&nome=guia-11-efeitos-13)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=lZBBbsMgEEX3PsUo3rSSF4CBspnDTGEcWXLsCGjV5jo5Si9WuabBu7o7JPTefD1P8zslMEqAEgJez9hKLZ2ippnokyMMNCZPqeHLmDNHYAlGddIIiJQZtYB0ZQ5o10dkCigFeGyHIagXqpgCaexhDigyoROdqIYelBWd7P9psDuFht7qOkLuFBVM443RVsiAtu4YBGn9UL_t4pLfpiU1mT8y5C2cc3BKfPmZd9ow2QNN43lGz_N60WMbXPA8FLCkW8lHloNoabZH7VG2xNoGc0AJT1cK8eu-PB80lHIPg_qL-wY&nome=guia-11-efeitos-14)
 
 ![Cinco emissores amarelos: um solta tudo de um ponto; um de uma faixa larga; um de um retângulo; e os dois últimos, iguais no código, com as bolinhas em lugares diferentes](img/08_part_area.png)
 
@@ -569,7 +592,7 @@ text t2 240,166 "rate=0 burst=20" size=13 align=center c=#d8dcef
 anim solta frames=18 fps=12
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=hY4xbsMwDEV3nYKIVw-UHKjKwMMwEhWokO1Akos0pw_cCnWndvrk8B6e5-WDK0wGQTuE640GfdbOsFKZP6VA5FQ9VyVzam3_8_ZYweF4QSjchAxCvYsEsvtRhANNFsHTcIkBYxz7IkJNTyE7mh9Z4XcODOZ86BCuW6ntD22Mwbzx2Pe3tieXtW15rarJo0HTe6y2Fk499_QN6Ak4p9tCXpa9xdMQXPASO2e-sg7wCPtXoHhJM9Q1N4ZYeJZK2kG8V9LmBQ&nome=guia-11-efeitos-14)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=hY4xbsMwDEV3nYKIVw-UHKjKwMMwEhWokO1Akos0pw_cCnWndvrk8B6e5-WDK0wGQTuE640GfdbOsFKZP6VA5FQ9VyVzam3_8_ZYweF4QSjchAxCvYsEsvtRhANNFsHTcIkBYxz7IkJNTyE7mh9Z4XcODOZ86BCuW6ntD22Mwbzx2Pe3tieXtW15rarJo0HTe6y2Fk499_QN6Ak4p9tCXpa9xdMQXPASO2e-sg7wCPtXoHhJM9Q1N4ZYeJZK2kG8V9LmBQ&nome=guia-11-efeitos-15)
 
 ![À esquerda, bolinhas azuis saem sem parar para todos os lados; à direita, vinte bolinhas amarelas estouram juntas num anel que cresce e some, e o estouro se repete](img/08_rajada.gif)
 
@@ -603,7 +626,7 @@ key 0 voo=0,0,0 ease=linear
 key 24 voo=0,0,-360
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=PVBBbsMwDLv7FRp69QbJdtNggB6jukpmNIkD2w3QvX5I0PUmkaBIKsqySQWPCM4hXEc-UaDeiVll0tYU0nI_sEARprQoe2OueVHYcoY1bbkxndESoTGTPLXA8JglitE5taYFitRWMtClsy5AkabsEKY0KNOXg7qq3riHuhaVG_sOoaZf5c5SD5FPsY9RUdC-JkSoP7Iq1zw02JPwlvO_9yKbmoOHIY8Pbbrf0P6MQY4qe4W3Cr6BXLAufAD53lI4UtK-XjrrX7APxsiSZhhTERiKzFrZBRjWyuTMXZ-A-zcYLVoElaqHjZSDc-FNfvoO_wA&nome=guia-11-efeitos-15)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=PVBBbsMwDLv7FRp69QbJdtNggB6jukpmNIkD2w3QvX5I0PUmkaBIKsqySQWPCM4hXEc-UaDeiVll0tYU0nI_sEARprQoe2OueVHYcoY1bbkxndESoTGTPLXA8JglitE5taYFitRWMtClsy5AkabsEKY0KNOXg7qq3riHuhaVG_sOoaZf5c5SD5FPsY9RUdC-JkSoP7Iq1zw02JPwlvO_9yKbmoOHIY8Pbbrf0P6MQY4qe4W3Cr6BXLAufAD53lI4UtK-XjrrX7APxsiSZhhTERiKzFrZBRjWyuTMXZ-A-zcYLVoElaqHjZSDc-FNfvoO_wA&nome=guia-11-efeitos-16)
 
 ![Um foguetinho vermelho dá voltas num círculo e deixa uma trilha de fumaça cinza, que vai engrossando e sumindo](img/08_foguete.gif)
 
@@ -641,7 +664,8 @@ Repare:
 | `wind=` | puxa para a direita (negativo: para a esquerda) | pixels por segundo, a cada segundo | 0 |
 | `drag=` | freia com o tempo | de 0 a 100 | 0 |
 | `size=início,fim` | o diâmetro | um ou dois números, em pixels | 4 |
-| `c=início,fim` | a cor | uma ou duas cores `#hex` | a cor `ink` |
+| `c=início,fim` | a cor, do nascer ao morrer | de uma a 8 cores `#hex` | a cor `ink` |
+| `fadein=` | aparece aos poucos no começo da vida | de 0 a 1 (a parte da vida) | 0 (de uma vez) |
 | `shape=` | o formato | `dot`, `soft`, `square`, `streak` ou `star` | `dot` |
 | `area=largura,altura` | o retângulo onde nascem | um ou dois números, em pixels | 0 (um ponto) |
 | `seed=` | troca o sorteio | qualquer número | 1 |
@@ -699,7 +723,7 @@ key 24 pocao.glow=22
 key 48 pocao.hue=360 orbita=0,0,360
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=hVRLjus2ENzrFI3nLccgKYqiF1xm_R6QE7Slpk0MLSoU7cnkAjlBTvQuFpCS5UmAINroV6qu7qrWgNMDF2g1h5ZzOF_sQSghpWpmDJQzgZ_e6zMlBgh-IqvAUUrRHlpsURm44Ug-oT0Y7LAdmibgJyVw92mMsFxxJMubREOGGRONBG-CszfBoTWcSS1hsAeFqtUbarhirBjZyYrRvEAkStXqJ_sccEC4T8HnWiN-2AOvB3LWsY61K1nG8x1BSiY1CK5YayBZXfh67GSranulrSbT7xmmeCPoFeskfPvx_eefP__65ddvsPg_yAoD5xhGwOAvkx1oypQKj1OkB7N3HS9xldXQzeeKueINQZi1oYSZrOIQvCPLjxqWmWi0msMyJ8LRthwuCR8-f9o3zQEToTWcqVrLjbJHdnBO1V5XZbK8Xa44k12iy1AKF-wJFTJ-3Gc2YKhOxc0NEiCkYbKMRjFZJlOqVHdfc9mwEqT4XyyF4OeFYMaJwtYz59Ab1vH_YD7HAeGkmegMCG2YKNSnLRPY4Qv-dD4OGOESiuP96JxGZpjcSwf_292PsdYWmkMvmSlsnRvbDndTzjFccQdVU8zqiTjKzROpnp7IL560mydC1LEXAzomakRPo3MG2XYu9hSa9qn8gXNMcA73ZNtdiLvfSpKrEqVXJXpVIo_qqUR_UfLhp9EKuXu_rsdghoG45my7KtVfkahCuqeQG148_iul5-TDdRub4P_QIfaUildKn9EUHWf9FkTD5JpSp5Gz7fwSkjHt2ayIGv_C2zfNOU4EMZ19Rpj9I2ZbpXR800xLTiVT68rnhD5Yw_ixZ4fhhNy5PQG45LQ20mswqyCSPe61yw0TUCratWLT4O3saco1Kdhxw2GOH5QsP3ZdE_zlmstq38v6wBz9lLeF5it_WbXtizKthKO_L1ZKDi744b0SyabByd_K3_NB4BLeaLHKgJsXK2TzTp_A13Qfr3eyz-uadLONxnLGGQfChepSYKrfSfUVLFcyZb6wFb--ULSa_w0&nome=guia-11-efeitos-16)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=hVRLjus2ENzrFI3nLccgKYqiF1xm_R6QE7Slpk0MLSoU7cnkAjlBTvQuFpCS5UmAINroV6qu7qrWgNMDF2g1h5ZzOF_sQSghpWpmDJQzgZ_e6zMlBgh-IqvAUUrRHlpsURm44Ug-oT0Y7LAdmibgJyVw92mMsFxxJMubREOGGRONBG-CszfBoTWcSS1hsAeFqtUbarhirBjZyYrRvEAkStXqJ_sccEC4T8HnWiN-2AOvB3LWsY61K1nG8x1BSiY1CK5YayBZXfh67GSranulrSbT7xmmeCPoFeskfPvx_eefP__65ddvsPg_yAoD5xhGwOAvkx1oypQKj1OkB7N3HS9xldXQzeeKueINQZi1oYSZrOIQvCPLjxqWmWi0msMyJ8LRthwuCR8-f9o3zQEToTWcqVrLjbJHdnBO1V5XZbK8Xa44k12iy1AKF-wJFTJ-3Gc2YKhOxc0NEiCkYbKMRjFZJlOqVHdfc9mwEqT4XyyF4OeFYMaJwtYz59Ab1vH_YD7HAeGkmegMCG2YKNSnLRPY4Qv-dD4OGOESiuP96JxGZpjcSwf_292PsdYWmkMvmSlsnRvbDndTzjFccQdVU8zqiTjKzROpnp7IL560mydC1LEXAzomakRPo3MG2XYu9hSa9qn8gXNMcA73ZNtdiLvfSpKrEqVXJXpVIo_qqUR_UfLhp9EKuXu_rsdghoG45my7KtVfkahCuqeQG148_iul5-TDdRub4P_QIfaUildKn9EUHWf9FkTD5JpSp5Gz7fwSkjHt2ayIGv_C2zfNOU4EMZ19Rpj9I2ZbpXR800xLTiVT68rnhD5Yw_ixZ4fhhNy5PQG45LQ20mswqyCSPe61yw0TUCratWLT4O3saco1Kdhxw2GOH5QsP3ZdE_zlmstq38v6wBz9lLeF5it_WbXtizKthKO_L1ZKDi744b0SyabByd_K3_NB4BLeaLHKgJsXK2TzTp_A13Qfr3eyz-uadLONxnLGGQfChepSYKrfSfUVLFcyZb6wFb--ULSa_w0&nome=guia-11-efeitos-17)
 
 ![Um caldeirão de ferro sobre o fogo, num quarto escuro com uma placa escrita POÇÕES; a poção dentro dele muda de verde para azul, roxo, rosa e volta, com um brilho verde que cresce e diminui; bolhas e vapor sobem, estrelinhas piscam, e um astro amarelo dá voltas em volta do caldeirão deixando um rastro lilás](img/11_caldeirao.gif)
 

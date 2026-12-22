@@ -59,7 +59,7 @@
     stroke: [...COMMON, 'w', 'taper', 'cap', 'smooth', 'limb', 'hip', 'on', 'foot', 'target', 'bend', 'ink', 'inkc', ...ROUGH, ...DEPTH, ...BODY],
     line: [...COMMON, 'w', 'dash', 'ink', 'inkc', ...ROUGH, 'join', ...DEPTH, ...BODY],
     text: [...COMMON, 'ink', 'inkc', 'size', 'font', 'align', 'rot', ...DEPTH, 'paint'],
-    emitter: ['c', 'bone', 'opacity', 'emit', 'rate', 'burst', 'life', 'speed', 'angle', 'spread', 'gravity', 'wind', 'drag', 'size', 'shape', 'area', 'seed', 'z'],
+    emitter: ['c', 'bone', 'opacity', 'emit', 'rate', 'burst', 'life', 'speed', 'angle', 'spread', 'gravity', 'wind', 'drag', 'size', 'shape', 'area', 'seed', 'fadein', 'z'],
     film: ['fps', 'dur', 'lang', 'subs', 'subsize', 'subc'],
     audio: ['at', 'from', 'dur', 'vol', 'lips', 'cues', 'text', 'lang'],
     sub: ['dur', 'lang'],
@@ -2245,6 +2245,7 @@
         el.wind = N('wind', 0);
         el.drag = N('drag', 0, 0, 100);
         el.seed = N('seed', 1);
+        el.fadein = N('fadein', 0, 0, 1); // a parte da vida em que a partícula aparece aos poucos
         const sz = A.has('size') ? list(st, A.get('size'), 1, 2, [4]) : [4];
         el.size = [sz[0] * ws, (sz.length > 1 ? sz[1] : sz[0]) * ws];
         const ar = A.has('area') ? list(st, A.get('area'), 1, 2, [0]) : [0];
@@ -2255,7 +2256,11 @@
         if (A.has('c')) {
           const a = A.get('c'), p = splitTop(a.text, ',');
           const c0 = plainColor(st, a, p[0], ctx) || defInk;
-          el.colors = [c0, p[1] ? plainColor(st, a, p[1], ctx) || c0 : c0];
+          // de duas a oito cores, repartidas por igual ao longo da vida
+          el.colors = [c0];
+          for (const q of p.slice(1, 8)) el.colors.push((q && plainColor(st, a, q, ctx)) || el.colors[el.colors.length - 1]);
+          if (el.colors.length < 2) el.colors.push(c0);
+          if (p.length > 8) bad(st, a, 'o c= do emitter leva no máximo 8 cores: as outras ficam de fora', 'warn');
         }
         if (el.rate <= 0 && el.burst <= 0) err(st.line, 'o emissor precisa de rate= ou burst=', st.cmdTok.from, st.cmdTok.to, 'warn');
         if (pos[0] && !o.noHandles) rec.handles.push({ kind: 'center', x: el.at[0], y: el.at[1], from: pos[0].from, to: pos[0].to, fixed: pos[0].text.includes('{') });
