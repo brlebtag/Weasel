@@ -71,7 +71,9 @@
       else {
         this.stack.splice(this.i + 1);
         this.stack.push(s);
-        if (this.stack.length > 400) this.stack.shift();
+        // até 400 passos e até 100 MB (cada passo é o arquivo inteiro), sempre com alguns para trás
+        let size = this.stack.reduce((n, t) => n + t.length * 2, 0);
+        while (this.stack.length > 400 || (size > 1e8 && this.stack.length > 10)) size -= this.stack.shift().length * 2;
         this.i = this.stack.length - 1;
       }
       this.key = key; this.time = now;

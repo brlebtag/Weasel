@@ -254,7 +254,7 @@
   function rowsOf(li) {
     const tree = panel.querySelector('.lp-tree'), out = [];
     let on = false;
-    for (const r of tree.querySelectorAll('.lp-layer, .lp-el')) {
+    for (const r of tree.querySelectorAll('.lp-layer, .lp-rows')) { // as linhas ficam dentro dos blocos (.lp-rows, js/app.js)
       if (r.classList.contains('lp-layer')) { if (on) break; on = +r.dataset.li === li; }
       if (on) out.push(r);
     }
@@ -262,7 +262,7 @@
   }
   // a camada (li) de uma linha da árvore
   function liOf(row) {
-    let r = row;
+    let r = row.closest('.lp-rows') || row;
     while (r && !(r.classList && r.classList.contains('lp-layer'))) r = r.previousElementSibling;
     return r ? +r.dataset.li : -1;
   }

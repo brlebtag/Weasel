@@ -752,7 +752,8 @@
   // clique na árvore: escolhe só esta; Ctrl soma ou tira; Shift pega o trecho desde o último clique
   function pickRow(line, e) {
     if (blockInfo().locked.has(line)) { hint('Esta forma está travada (lock): clique no cadeado para destravar, ou Ctrl+Alt+2 destrava tudo.', 3000); return; }
-    const rows = [...$('layerPanel').querySelectorAll('.lp-el')].map((r) => +r.dataset.line);
+    // pela árvore, e não pelas linhas do painel: ele só cria as que aparecem
+    const rows = layerTree(st.model).filter((t) => !st.layerShut.has(t.layer.name)).flatMap((t) => t.kids.map((k) => k.line));
     if (e.shiftKey && st.selAnchor >= 0 && rows.includes(st.selAnchor)) {
       const a = rows.indexOf(st.selAnchor), b = rows.indexOf(line);
       setSel(rows.slice(Math.min(a, b), Math.max(a, b) + 1), line);
@@ -867,6 +868,38 @@
   const EYE_OFF = '<svg viewBox="0 0 16 16"><path d="M1.5 8S4 3.8 8 3.8 14.5 8 14.5 8 12 12.2 8 12.2 1.5 8 1.5 8z"/><path d="M2.5 13.5 13.5 2.5"/></svg>';
   const TRASH = '<svg viewBox="0 0 16 16"><path d="M2.5 4.5h11M6 4.5V2.8h4v1.7M4 4.5l.8 9h6.4l.8-9M6.6 7v4.5M9.4 7v4.5"/></svg>';
 
+  // As linhas entram em blocos de LP_N: um bloco longe do que se vê é só um espaço vazio da altura dele, e as linhas são
+  // criadas quando ele se aproxima (num desenho de 14 mil formas, criar todas era quase todo o tempo de uma tecla).
+  const LP_N = 40, lp = { kids: new Map(), rowH: 22 };
+  function lpRow(k) {
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.className = 'lp-el';
+    el.dataset.line = k.line;
+    el.innerHTML = `<span class="ty">${esc(k.type)}</span><span class="nm"></span>${k.els.length > 1 ? `<span class="cnt">${k.els.length} formas</span>` : ''}<span class="lno">${k.line + 1}</span><span class="lp-lock" role="button" data-line="${k.line}"></span><span class="lp-eye" role="button" data-line="${k.line}"></span>`;
+    el.querySelector('.nm').textContent = k.name;
+    return el;
+  }
+  // cria as linhas dos blocos que aparecem (e um pouco além) e esvazia os que ficaram longe; true: criou alguma
+  function fillRows() {
+    const p = $('layerPanel');
+    if (p.hidden || !lp.kids.size || !p.offsetHeight) return false;
+    const box = p.parentNode.getBoundingClientRect(), add = [], drop = [];
+    for (const [d, kids] of lp.kids) {
+      const b = d.getBoundingClientRect(), full = d.childElementCount > 0;
+      if (!b.height) continue;
+      const far = Math.max(box.top - b.bottom, b.top - box.bottom);
+      if (!full && far < 300) add.push([d, kids]);
+      else if (full && far > 2000 && !d.querySelector('.lp-ren')) drop.push([d, b.height]);
+    }
+    for (const [d, h] of drop) { d.textContent = ''; d.style.height = `${h}px`; }
+    for (const [d, kids] of add) { d.style.height = ''; d.append(...kids.map(lpRow)); }
+    if (add.length) lp.rowH = add[0][0].offsetHeight / add[0][1].length || lp.rowH;
+    return add.length > 0;
+  }
+  const lpSeen = () => { if (fillRows()) markLayerPanel(); };
+  document.addEventListener('scroll', (e) => { if (e.target.contains && e.target.contains($('layerPanel')) || e.target === $('layerPanel')) lpSeen(); }, { capture: true, passive: true });
+  if (typeof ResizeObserver !== 'undefined') { const o = new ResizeObserver(lpSeen); o.observe($('layerPanel')); o.observe($('stage')); }
   let layerSig = '';
   function fillLayerPanel() {
     const m = st.model, film = isFilm(), p = $('layerPanel');
@@ -883,6 +916,7 @@
       p.innerHTML = '<div class="rp-head"><b>Camadas</b><small class="lp-count"></small><span class="grow"></span><button type="button" class="lp-add" title="Nova camada (layer): entra logo acima da camada onde se desenha, e passa a ser ela">＋</button><button type="button" class="x" title="Fechar">✕</button></div><div class="lp-tree"></div>' +
         '<div class="lp-foot"><small>Clique escolhe; <kbd>Ctrl</kbd> soma; <kbd>Shift</kbd> pega um trecho; a camada pega tudo dela. Arraste uma linha (ou as escolhidas) para mudar a ordem ou levar para outra camada, e uma camada para mudar a ordem das camadas. Duplo clique num nome renomeia. O olho (ou <kbd>Ctrl</kbd>+<kbd>3</kbd> nas escolhidas) liga e desliga o <code>hidden</code>; o cadeado (ou <kbd>Ctrl</kbd>+<kbd>2</kbd>), o <code>lock</code>; a lixeira apaga a camada. <kbd>Esc</kbd> solta.</small></div>';
       const box = p.querySelector('.lp-tree');
+      lp.kids.clear();
       if (!tree.length) box.innerHTML = '<div class="rp-empty">Nada desenhado ainda.</div>';
       tree.forEach((t, i) => {
         const shut = st.layerShut.has(t.layer.name), name = t.layer.name;
@@ -895,16 +929,16 @@
         row.querySelector('.ln').textContent = name;
         box.appendChild(row);
         if (shut) return;
-        for (const k of t.kids) {
-          const el = document.createElement('button');
-          el.type = 'button';
-          el.className = 'lp-el';
-          el.dataset.line = k.line;
-          el.innerHTML = `<span class="ty">${esc(k.type)}</span><span class="nm"></span>${k.els.length > 1 ? `<span class="cnt">${k.els.length} formas</span>` : ''}<span class="lno">${k.line + 1}</span><span class="lp-lock" role="button" data-line="${k.line}"></span><span class="lp-eye" role="button" data-line="${k.line}"></span>`;
-          el.querySelector('.nm').textContent = k.name;
-          box.appendChild(el);
+        for (let j = 0; j < t.kids.length; j += LP_N) {
+          const d = document.createElement('div'), kids = t.kids.slice(j, j + LP_N);
+          d.className = 'lp-rows';
+          d.style.height = `${kids.length * lp.rowH}px`;
+          lp.kids.set(d, kids);
+          box.appendChild(d);
         }
       });
+      fillRows();
+      fillRows(); // de novo: com a altura certa das linhas, mais um bloco pode aparecer
     }
     markLayerPanel();
   }

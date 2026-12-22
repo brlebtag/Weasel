@@ -39,6 +39,19 @@ module.exports = [
     await run('(async () => { const E = Weasel.app.editor; E.replaceRange(0, 0, "# b\\n"); await new Promise((r) => setTimeout(r, 700)); })()');
     ok(await run('document.getElementById("lostBar").hidden'), 'navegador cheio', 'o aviso não saiu depois de guardar');
   }],
+  // um desenho grande: o painel Camadas só cria as linhas que aparecem, e continua escolhendo todas
+  ['camadas de um desenho grande', async ({ run, ok }) => {
+    await run(`(async () => { const A = Weasel.app, t = ['canvas 400 300', 'layer a'];
+      for (let i = 0; i < 3000; i++) t.push('rect r' + i + ' ' + (i % 60) * 6 + ',' + Math.floor(i / 60) * 5 + ' 5,4 c=#4060a0');
+      A.st.files.set("grande.weasel", t.join("\\n") + "\\n"); A.openFile("grande.weasel"); await WTeste.wait(6); })()`);
+    const n = await run('document.querySelectorAll("#layerPanel .lp-el").length');
+    ok(n > 10 && n < 600, 'camadas grandes', `o painel criou ${n} linhas`);
+    await run('(async () => { const d = document.getElementById("dock"); d.scrollTop = 1e6; await WTeste.wait(4); const p = [...document.querySelectorAll("#layerPanel .lp-rows")].pop(); p.scrollIntoView({ block: "end" }); await WTeste.wait(4); })()');
+    ok(await run('(() => { const r = [...document.querySelectorAll("#layerPanel .lp-el")].pop(); return !!r && r.dataset.line === "3001"; })()'), 'camadas grandes', 'rolando até o fim, a última linha não apareceu');
+    await run('(async () => { Weasel.app.setSel([2], 2); Weasel.app.st.selAnchor = 2; const r = document.querySelector("#layerPanel .lp-el[data-line=\\"3001\\"]"); r.dispatchEvent(new MouseEvent("click", { bubbles: true, shiftKey: true })); await WTeste.wait(2); })()');
+    ok(await run('Weasel.app.st.sel.size') === 3000, 'camadas grandes', 'o Shift+clique não pegou o trecho inteiro');
+    await run('Weasel.app.setSel([], -1)');
+  }],
   ['exportar', async ({ run, ok }) => {
     await open(run, 'exportar.weasel');
     await run('(async () => { Weasel.app.openExport(); await new Promise((r) => setTimeout(r, 700)); })()');

@@ -174,3 +174,9 @@ O "pode fazer" veio em 22/12/2026, para todas as etapas, também as que tinham f
 ### 1.166.0: o aviso de que não salvou (etapa 1)
 
 - Quando o navegador não guarda os arquivos, uma faixa vermelha fica no alto, com um botão que baixa todos. Ela some quando ele volta a guardar. Fechar a página nesse estado faz a pergunta do navegador.
+
+### 1.167.0: o painel Camadas e o desfazer (etapa 4)
+
+- **O painel** cria só as linhas que aparecem e um pouco além. No soldado realista, a página foi de 177 mil para 16 mil elementos, e a tecla, de cerca de 1 s para 0,5 s.
+- **O desfazer** guarda até 400 passos ou 100 MB, o que vier antes.
+- **Ficou de fora:** esperar a pausa na digitação para ler o código. O desenho ficaria atrás do texto por um instante, e um gesto nessa hora mexeria na linha errada. Do meio segundo que sobra, a leitura é 0,1 a 0,2 s; o resto é o navegador arrumando o texto e a pintura.
