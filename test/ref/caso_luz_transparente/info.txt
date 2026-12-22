@@ -1,0 +1,11 @@
+canvas   320 × 200, fundo #5a78b0
+gradientes brilho (radial), brilho2 (radial)
+padrões  listras (hatch)
+ambiente #ffffff × 0.4
+luzes    lua (point, #fff0c0 × 0.9)
+camadas  3
+  meio             5 item(ns)
+  inteira          1 item(ns)
+  perto            1 item(ns)
+formas   7
+animações nenhuma

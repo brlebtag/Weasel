@@ -264,6 +264,9 @@
             // cartão virando de lado (3D): mais escuro
             const d3 = S.el3(model, P, el);
             if (d3 && d3.dark > 0.004) body += `<path d="${d}" fill="#000000" opacity="${n2(d3.dark)}"/>`;
+            // o que deixa ver o fundo: as cores cheias, a luz num grupo à parte, e a transparência volta pela máscara
+            const see = L && fill.kind !== 'pat' && S.seeThrough(fill), plain = body;
+            if (see) body = '';
             if (L) {
               const la = S.lightAt(lighting, Lp[0], Lp[1]);
               const k = la ? layer.shade * Math.min(1, la.I) * la.dir : 0;
@@ -282,6 +285,15 @@
                 const rc = rim.c || G.toHex(la.rgb.map((v) => Math.min(255, v * 1.15 + 30)).concat(1));
                 body += `<path d="${d}" ${fillA(rc, el)} opacity="${n2(Math.min(1, la.I) * Math.min(1, la.dir * 1.3))}" mask="url(#${maskOut([shifted])})"/>`;
               }
+            }
+            if (see && !body) body = plain;
+            else if (see) {
+              body = `<path d="${d}" ${fillA(S.solidSpec(fill), el, false, Lp)}/>${body}`;
+              const white = (c) => { const p = G.parseHex(c); return p ? G.toHex([255, 255, 255, p[3]]) : '#ffffff'; }, mk = id('m');
+              const w = typeof fill === 'string' ? white(fill) : Object.assign({}, fill, { stops: fill.stops.map((s) => Object.assign({}, s, { c: white(s.c) })) });
+              const wf = fillA(w, el);
+              defs.push(`<mask id="${mk}" maskUnits="userSpaceOnUse" x="${n2(bb.x - 2)}" y="${n2(bb.y - 2)}" width="${n2(bb.w + 4)}" height="${n2(bb.h + 4)}"><path d="${d}" ${wf}/></mask>`);
+              body = `<g mask="url(#${mk})" style="isolation:isolate">${body}</g>`;
             }
             if (el.emit) body = `<g filter="url(#${glowFilter(el.emit.c, 8 * el.emit.s)})">${body}</g>`;
             if (dp) body = `<g opacity="${n2(dp.fill)}">${body}</g>`;

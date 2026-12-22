@@ -1,0 +1,8 @@
+rect chao @0.000 +1.236
+ellipse halo @1.236 +0.764
+rect vidro @2.001 +0.774
+rect meia @2.775 +0.774
+rect tela @3.549 +0.787
+ellipse halo2 @4.336 +0.721
+rect luz @5.057 +0.761
+total 5.817

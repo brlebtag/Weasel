@@ -3771,6 +3771,30 @@
     W.solid.drawLayer(c, model, pose, layer, items, { alpha: 1, lighting, pass: null });
     return cv;
   }
+  // a cor, o degradê ou a textura deixa ver o que está atrás?
+  const clearC = (c) => { const p = typeof c === 'string' ? G.parseHex(c) : null; return !!p && p[3] < 0.999; };
+  const seeThrough = (f) => (typeof f === 'string' ? clearC(f) : f.kind === 'pat' ? !f.bg || clearC(f.bg) : f.stops.some((s) => clearC(s.c)));
+  // a mesma cor, ou o mesmo degradê, sem a transparência
+  const solidC = (c) => { const p = typeof c === 'string' ? G.parseHex(c) : null; return p ? G.toHex([p[0], p[1], p[2], 1]) : c; };
+  const solidSpec = (f) => (typeof f === 'string' ? solidC(f) : f.kind === 'pat' ? solidC(f.bg || f.c) : Object.assign({}, f, { stops: f.stops.map((s) => Object.assign({}, s, { c: solidC(s.c) })) }));
+  // deixa na tela c só o que draw pinta, com a transparência dele
+  function maskBy(c, draw) {
+    const K = scratch('litmask', c.canvas.width, c.canvas.height);
+    setMat(K.ctx, matOf(c));
+    draw(K.ctx);
+    c.save();
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.globalCompositeOperation = 'destination-in';
+    c.globalAlpha = 1;
+    c.drawImage(K.canvas, 0, 0);
+    c.restore();
+  }
+  // a caixa bb do desenho, em pixels da tela de matriz m, com uma folga
+  function boxIn(m, bb) {
+    const P = [[bb.x, bb.y], [bb.x + bb.w, bb.y], [bb.x, bb.y + bb.h], [bb.x + bb.w, bb.y + bb.h]].map((p) => M.apply(m, p[0], p[1])), X = P.map((p) => p[0]), Y = P.map((p) => p[1]);
+    const x = Math.min(...X) - 3, y = Math.min(...Y) - 3;
+    return { x, y, w: Math.max(...X) + 3 - x, h: Math.max(...Y) + 3 - y };
+  }
   function drawItem0(ctx, model, pose, el, part, layer, base, R, flat) {
     const pr = propsOf(pose, el);
     // reveal: num filme, at forma.show=1 mostra uma forma com hidden
@@ -3813,7 +3837,7 @@
       if (part !== 'ink' && fill && (!dp || dp.fill > 0)) {
         const fa = dp ? alpha * dp.fill : alpha;
         // o que vai por cima do preenchimento: o escuro do cartão de lado, a luz e a faixa do toon
-        const over = (c, whole) => {
+        const over = (c, whole, fa) => {
           if (el.vol && !tex && !layer.guide) volShape(c, el, g, path, fa, !whole);
           // cartão virando de lado (3D): mais escuro
           const d3 = tex ? null : el3(model, pose, el);
@@ -3833,7 +3857,24 @@
           }
           if (PASS && PASS.toon && !layer.unlit && !layer.guide) { if (!isHalo(fill, el)) toonBand(c, model, g, path, fa, PASS.toon); }
         };
-        if (((ISO && L) || (el.vol && !layer.guide)) && !tex && !SP && fill.kind !== 'pat' && fa >= 0.999) {
+        // o que deixa ver o fundo (um brilho, um vidro, uma textura sem bg=): a luz é só da forma, e não do que está atrás
+        const halo = SP && isHalo(fill, el), see = L && !tex && (!SP || halo) && (fa < 0.999 || seeThrough(fill));
+        if (halo && (SP.glow === false || SP.halo === false)) {
+          // o estilo não pinta o brilho: nada para iluminar
+        } else if (see) {
+          // a forma vai para uma tela só dela, com as cores cheias, recebe a luz, e a transparência volta por uma máscara
+          const pat = fill.kind === 'pat';
+          paintApart(ctx, 'lit', (m) => boxIn(m, bb), fa, (c) => {
+            c.fillStyle = c.strokeStyle = paint(c, model, pose, el, solidSpec(fill));
+            c.fill(path);
+            c.lineWidth = 2 / scaleOf(matOf(c));
+            c.lineJoin = 'round';
+            c.stroke(path);
+            if (pat) drawPattern(c, model, pose, el, g, fill);
+            over(c, true, 1);
+            maskBy(c, (k) => { if (pat) drawPattern(k, model, pose, el, g, fill); else { k.fillStyle = paint(k, model, pose, el, fill); k.fill(path); } });
+          });
+        } else if (((ISO && L) || (el.vol && !layer.guide)) && !tex && !SP && fill.kind !== 'pat' && fa >= 0.999) {
           // Numa tela à parte transparente (ISO: a forma, a cópia ou a camada inteira), a luz (multiply, overlay)
           // vazaria para os pixels meio transparentes da borda e faria um fio em volta da forma. Aí o preenchimento
           // vai para uma tela só dele, um pouco mais largo (a borda toda da cor dele), recebe a luz e é cortado no
@@ -3845,16 +3886,8 @@
             c.lineWidth = 2 / scaleOf(matOf(c));
             c.lineJoin = 'round';
             c.stroke(path);
-            over(c, true);
-            const K = scratch('litmask', c.canvas.width, c.canvas.height);
-            setMat(K.ctx, matOf(c));
-            K.ctx.fill(path);
-            c.save();
-            c.setTransform(1, 0, 0, 1, 0, 0);
-            c.globalCompositeOperation = 'destination-in';
-            c.globalAlpha = 1;
-            c.drawImage(K.canvas, 0, 0);
-            c.restore();
+            over(c, true, fa);
+            maskBy(c, (k) => k.fill(path));
           });
         } else {
           ctx.globalAlpha = fa;
@@ -3864,7 +3897,7 @@
           else if (fill.kind === 'pat') drawPattern(ctx, model, pose, el, g, fill);
           else { ctx.fillStyle = paint(ctx, model, pose, el, fill); ctx.fill(path); }
           glowOff(ctx);
-          over(ctx);
+          over(ctx, false, fa);
         }
       }
       glowOff(ctx);
@@ -4834,7 +4867,7 @@
     makePose, spinPose, testPose, poseVals, alongOf, turnOf, timePose, blendPose, boneMatrices, boneLocal, matsFrom, ikVals, ik2, pinWeights, pointMap, drawRefs, refOn, refMatrix, exprPose, skinWeights, pathAt, animIn, boxState, pointState, pointPath, gait, gaitText, slipFrames, turnPlan, turnDraws, partName, morphPlan, drawMorph, feetPhase, phaseFrame, trajectories, drawTrajectory, orderItems, orderLayers, drawParts, geometry, drawScene, renderImage, paintView, volRing, buildPlan, buildState, buildFilter, drawTrace, drawPen, handlePos, ELEMENT_HANDLES,
     flatOf, pathOf, layerVisible, mapper, textBox, textMatrix, textFont, localBox, gradGeom, textGradGeom, clipEls, crossing, moldHoles, findNamed, limbPoints, fillBg,
     el3, info3, fullMap, textMat, proxy3, solidParts, sideColor, zSort, viewOrder, viewShift, propsOf, isoOrigin, groupUnder, inGroup,
-    sceneLights, lightAt, lightWeight, litColor, layerFx, castShadows, castSources, particles, patternLines, isTexture, textureSvg, segsBox, hasPost, postFx, hasScreen, screenNote, pixNote, wholeFx, canFilter,
+    sceneLights, lightAt, lightWeight, litColor, layerFx, castShadows, castSources, particles, patternLines, isTexture, textureSvg, segsBox, hasPost, postFx, hasScreen, screenNote, pixNote, wholeFx, seeThrough, solidSpec, canFilter,
     GLOW, SOFT, EDGE, paintFlat, flatBox, solidImage, filmFrame, plateBox, boxArea, placeCanvas, eachShown, shapesAt, shapesIn, segInRect, unseen, emptyFrames, weldInk, clipOrder,
   };
 })(window.Weasel = window.Weasel || {});

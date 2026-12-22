@@ -1,0 +1,21 @@
+# a luz numa forma que deixa ver o fundo (um brilho, um vidro, listras sem bg=): só a forma recebe a luz, e o fundo
+# em volta dela fica como estava
+canvas 320 200 bg=#5a78b0
+ambient power=0.4
+gradient brilho radial 60,55 45 : #ffe08a@0 #ffe08a00@1
+pattern listras hatch c=#ffffff gap=8 w=3
+
+layer meio
+rect chao 0,150 320,50 c=#4a8a50
+ellipse halo 60,55 45 c=brilho
+rect vidro 120,15 70,75 c=#a0e0ff60
+rect meia 215,15 70,75 c=#c84030 opacity=0.4
+rect tela 20,110 90,60 c=listras
+
+layer inteira opacity=0.7
+ellipse halo2 180,140 40 c=brilho2
+gradient brilho2 radial 180,140 40 : #ffe08a@0 #ffe08a00@1
+
+layer perto shade=1
+light lua point 260,130 radius=70 c=#fff0c0 power=0.9
+rect luz 220,105 80,60 c=#ffffff50

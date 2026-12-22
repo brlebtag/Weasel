@@ -612,7 +612,7 @@ A `key` muda, aos poucos, o `power`, o `radius`, a cor `c`, o `glow`, o `aim` e 
 
 ## O que recebe luz
 
-Com qualquer `light` ou `ambient` na cena, **toda camada recebe luz**, menos as `unlit`. Cada ponto do preenchimento de uma forma recebe a luz que chega ali: por isso uma parede mostra o círculo de uma lâmpada. O contorno, os traços (`stroke` e `line`) e os textos recebem a luz de um ponto só. A forma também fica mais clara do lado da luz e mais escura do outro (o `shade=`).
+Com qualquer `light` ou `ambient` na cena, **toda camada recebe luz**, menos as `unlit`. Cada ponto do preenchimento de uma forma recebe a luz que chega ali: por isso uma parede mostra o círculo de uma lâmpada. O contorno, os traços (`stroke` e `line`) e os textos recebem a luz de um ponto só. A forma também fica mais clara do lado da luz e mais escura do outro (o `shade=`). Numa forma que deixa ver o fundo, como um vidro ou um brilho que some na borda, a luz muda só a cor da forma, e não o que está atrás.
 
 A luz é 2D: uma forma não faz sombra em outra. A sombra no chão é com `cast=`, [mais abaixo](#sombra-projetada-no-chão-cast).
 

@@ -2823,6 +2823,8 @@ A luz pinta as formas com a cor e a força que chegam nelas: `light` é uma luz 
 
 Com uma `light` e sem `ambient`, vale uma luz geral branca de força 0.6. Onde nenhuma `light` chega, sobra só essa luz geral: por isso, com luz, o desenho fica mais escuro. Sem nenhuma `light` e nenhum `ambient`, as cores saem como foram escritas.
 
+Numa forma com transparência (uma cor como `#ffffff50`, um degradê que some, uma textura sem `bg=`), a luz muda só a cor da forma. Até a versão 1.178.0, ela escurecia ou clareava também o que estava atrás.
+
 ### `light`
 
 Uma luz com nome: uma lâmpada (`point`), um holofote (`spot`) ou o sol (`dir`).
