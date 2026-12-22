@@ -341,7 +341,7 @@ key 4 bola=0,0,0,1.2,0.8 sombra=0,0,0,1.1
 ## Letras: `art ascii`
 
 ```
-art ascii [size=largura,altura] [chars=…] [color]
+art ascii [size=largura,altura] [chars=…] [levels=…] [color]
 ```
 
 O desenho é dividido em retângulos pequenos, e cada um vira uma letra: quanto mais diferente do fundo, mais cheia a letra. Os exemplos usam o Cavaleiro, que está em [`exemplos/cavaleiro.weasel`](../../exemplos/cavaleiro.weasel). O `include` traz o arquivo inteiro, e a linha `art` vale para ele todo.
@@ -379,6 +379,7 @@ art ascii size=4,8 color
 |---|---|---|---|
 | `size=` | a largura e a altura de cada letra; um número só, `size=5`, vale `5,10` | de 2 a 64 cada um | `6,12` |
 | `chars=` | as letras, da mais clara para a mais escura; com espaço no meio, use aspas | pelo menos 2 letras | `" .:-=+*#%@"` |
+| `levels=` | estica os tons antes de escolher a letra: `levels=0.02,0.5` faz uma cena escura encher de letras | dois números de 0 a 1, o primeiro menor | `0,1` |
 | `color` | cada letra fica com a cor daquele pedaço, e não com a da tinta | palavra | desligado |
 
 **Experimente:** troque para `chars=" .oO@"`, ou use `size=8` para letras maiores.
@@ -763,7 +764,7 @@ Repare:
 | Opção | O que faz | Valores | Se não escrever |
 |---|---|---|---|
 | `paper=` | a cor do papel: o "branco" do estilo | uma cor `#hex` | creme (`#f6f2ea`) na maioria; cada estilo diferente está na seção dele |
-| `levels=` | estica os tons: `levels=a,b` faz o tom `a` virar preto e o tom `b` virar papel (impressão e quadrinhos) | dois números de 0 a 1, o primeiro menor | `0,1` (não muda nada) |
+| `levels=` | estica os tons: `levels=a,b` faz o tom `a` virar preto e o tom `b` virar papel (impressão, quadrinhos e `ascii`) | dois números de 0 a 1, o primeiro menor | `0,1` (não muda nada) |
 | `boil=` | como a textura se move numa animação (abaixo) | um número inteiro de 0 a 1000, ou `screen` | depende do estilo |
 | `seed=` | sorteia outra versão da textura: outro lugar para as linhas, os pontos, os cortes | um número inteiro de 0 a 1000000000 | 0 |
 

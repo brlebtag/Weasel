@@ -129,3 +129,12 @@ O "pode fazer" veio em 22/12/2026, para tudo. As decisões que faltavam: a parte
 - **O halo da lâmpada, a partícula `soft`, a vinheta e o grão** mudaram para todos, como no teste. O SVG usa as mesmas quedas, e a partícula `soft` dele virou uma bola macia (era um círculo liso).
 - **`bloom=`** é desfocado numa cópia menor também fora do filme, e a sombra do **`cast=`** só no pedaço dela.
 - Dos 678 desenhos comparados, 37 mudaram, 5 deles em até 8 níveis de cor. Na sombra projetada, a diferença foi de 1 ou 2 pontos, em 1 nível.
+
+### 1.163.0: os outros defeitos vistos (etapa 4)
+
+- **`riso`:** na borda da imagem, a tinta deslocada repete o último ponto, e a faixa some.
+- **`embroidery`:** o traço largo ganhou as pontas redondas.
+- **`glass`:** a cor fica mais forte sem mudar de cor; o laranja das janelas não vira mais verde-limão.
+- **`chalk`:** uma forma escura com cor ganha um pouco de giz mais claro. O quase preto continua sendo o quadro.
+- **`ascii`:** ganhou `levels=`, para as cenas escuras. Sem ele, sai igual.
+- **`stitch` e `knit`:** o vidro azulado do lampião. O brilho do `emit=` agora clareia o pano em volta da lâmpada.

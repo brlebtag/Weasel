@@ -594,6 +594,7 @@ ellipse bola 90,62 30 c=#e8553a ink=line
 |---|---|---|---|---|
 | `size=largura,altura` | O tamanho de cada letra. | dois números de 2 a 64 pixels (um número quebrado é arredondado); um número só, `n`, vale `n,2n` (então vai até 32) | `6,12` | não |
 | `chars=` | As letras, da mais clara para a mais escura. Com espaço, use aspas. | 2 letras ou mais | `" .:-=+*#%@"` | não |
+| `levels=` | Como em todos ([veja acima](#art)). Num papel escuro, o tom claro é que vira a letra mais cheia. | dois números de 0 a 1 | `0,1` | não |
 | `color` | Cada letra fica com a cor daquele pedaço do desenho. Sem ela, todas ficam na cor da `ink` da `palette` (num fundo escuro, quase brancas). | — | desligado | não |
 
 #### `toon`

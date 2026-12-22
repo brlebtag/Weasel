@@ -268,7 +268,7 @@
     const chars = [...art.chars], n = chars.length;
     const paper = (info.paper && rgbOf(info.paper)) || [255, 255, 255];
     const A = awayOf(paper);
-    const ink = lum(paper) < 0.5 ? '#f2f2f2' : [].concat(info.ink || [])[0] || '#14141c';
+    const night = lum(paper) < 0.5, ink = night ? '#f2f2f2' : [].concat(info.ink || [])[0] || '#14141c';
     const { gw, gh, sx, sy, Wd } = g;
     const lines = [], marks = [];
     for (let cy = 0; cy < gh; cy++) {
@@ -289,7 +289,10 @@
             cr += img[i] * w; cg += img[i + 1] * w; cb += img[i + 2] * w; cw += w;
           }
         }
-        const ch = chars[Math.min(n - 1, Math.floor((sum / total) * n))];
+        // levels=: o tom que vira o papel e o que vira a letra mais cheia (num papel escuro, o claro é a letra)
+        let v = sum / total;
+        if (art.levels) v = night ? levels(v, art.levels) : 1 - levels(1 - v, art.levels);
+        const ch = chars[Math.min(n - 1, Math.floor(v * n))];
         row += ch;
         if (ch !== ' ') marks.push({ cx, cy, ch, c: art.color && cw ? `rgb(${Math.round(cr / cw)},${Math.round(cg / cw)},${Math.round(cb / cw)})` : ink });
       }
@@ -953,8 +956,8 @@
         const x = (g.gx0 + px + 0.5) * g.cw;
         let R = pp[0], G2 = pp[1], B = pp[2], A = s0[o + 3] / 255;
         for (let i = 0; i < ni; i++) {
-          const sx = px - off[i][0], sy = py - off[i][1];
-          if (sx < 0 || sy < 0 || sx >= Wd || sy >= Hd) continue;
+          // na borda da imagem, a tinta deslocada repete o último ponto: sem isso, sobrava uma faixa sem ela
+          const sx = Math.min(Wd - 1, Math.max(0, px - off[i][0])), sy = Math.min(Hd - 1, Math.max(0, py - off[i][1]));
           const sp = sy * Wd + sx, so = sp * 4, as = s0[so + 3] / 255;
           if (!as) continue;
           if (as > A) A = as;
@@ -1994,12 +1997,21 @@
     for (let py = 0, o = 0; py < Hd; py++) {
       for (let px = 0; px < Wd; px++, o += 4) {
         if (!c[o + 3]) continue;
-        const r = c[o], gg = c[o + 1], b = c[o + 2];
-        const a = cl(((0.55 * Math.max(r, gg, b)) / 255 + 0.45 * lum3(r, gg, b) - b0) / 0.6);
+        let r = c[o], gg = c[o + 1], b = c[o + 2];
+        const w = cv[o + 3] / 255, mx = Math.max(r, gg, b);
+        let a = cl(((0.55 * mx) / 255 + 0.45 * lum3(r, gg, b) - b0) / 0.6);
+        // uma forma escura, mas com cor (madeira, uma asa marrom), ganha um pouco de giz da cor dela, mais clara: sem isso,
+        // ela sumia no quadro. O que é quase preto continua sendo o quadro
+        const least = w * Math.min(0.3, (1.7 * (mx - Math.min(r, gg, b))) / 255);
+        if (a < least) {
+          const up = mx < 150 ? 1 + ((150 / mx - 1) * (least - a)) / least : 1;
+          r *= up; gg *= up; b *= up;
+          a = least;
+        }
         // o resto de giz apagado no quadro (nuvens bem leves, paradas na tela)
         const old = OLD(px, py);
         if (a <= 0.005) { for (let ch = 0; ch < 3; ch++) c[o + ch] = pp[ch] + (CK[ch] - pp[ch]) * old; continue; }
-        const z = grainAt(px, py, gs, 47, 0.15), w = cv[o + 3] / 255;
+        const z = grainAt(px, py, gs, 47, 0.15);
         // o fundo: pó de giz esfregado, em nuvens
         let cov = old + 0.28 * a * (0.6 + 0.8 * (DUST(px, py) - 0.5)) * (0.8 + 0.2 * cl((0.6 - z) / 0.3));
         if (w > 0) {
@@ -2940,10 +2952,12 @@
     for (let q = 0; q < nq; q++) {
       const n0 = cnt[q * 2], A = n0 ? sum : all, n = n0 || cnt[q * 2 + 1] || 1;
       let r = A[q * 3] / n, gg = A[q * 3 + 1] / n, b = A[q * 3 + 2] / n;
-      const l = 0.3 * r + 0.59 * gg + 0.11 * b, f = 0.92 + 0.16 * rnd(sd[q], 5);
-      r = (l + (r - l) * 1.35) * f * (0.97 + 0.06 * rnd(sd[q], 6));
-      gg = (l + (gg - l) * 1.35) * f * (0.97 + 0.06 * rnd(sd[q], 7));
-      b = (l + (b - l) * 1.35) * f * (0.97 + 0.06 * rnd(sd[q], 8));
+      const l = 0.3 * r + 0.59 * gg + 0.11 * b, f = 0.92 + 0.16 * rnd(sd[q], 5), mx = Math.max(r, gg, b);
+      // mais forte, mas sem passar do máximo num canal só: um laranja claro viraria amarelo-limão
+      const vv = mx > l + 1 ? Math.min(1.35, Math.max(1, (255 - l) / (mx - l))) : 1.35;
+      r = (l + (r - l) * vv) * f * (0.97 + 0.06 * rnd(sd[q], 6));
+      gg = (l + (gg - l) * vv) * f * (0.97 + 0.06 * rnd(sd[q], 7));
+      b = (l + (b - l) * vv) * f * (0.97 + 0.06 * rnd(sd[q], 8));
       if (bead[rs[q]]) { r *= 1.12; gg *= 1.12; b *= 1.12; }
       col[q * 3] = r; col[q * 3 + 1] = gg; col[q * 3 + 2] = b;
     }
@@ -2978,6 +2992,8 @@
         if (q >= 0) {
           const f = back * (1 + 0.22 * (mot[i] / 255 - 0.5)) * (0.84 + 0.16 * Math.min(1, Math.max(0, near / soft)));
           r = col[q * 3] * f; gg = col[q * 3 + 1] * f; b = col[q * 3 + 2] * f;
+          const mx = Math.max(r, gg, b);
+          if (mx > 255) { r *= 255 / mx; gg *= 255 / mx; b *= 255 / mx; } // cheio, mas da mesma cor
           // as partes claras do vidro brilham (o brilho vai para gd, borrado depois)
           const l = (0.3 * r + 0.59 * gg + 0.11 * b) / 255, w = Math.max(0, (l - 0.72) / 0.28) * (1 - cov);
           if (w > 0) { gd[o] = Math.min(255, r * w); gd[o + 1] = Math.min(255, gg * w); gd[o + 2] = Math.min(255, b * w); gd[o + 3] = 255; }
@@ -3130,6 +3146,15 @@
         } else {
           // o traço largo: ponto cheio atravessado, um pouco inclinado
           const tw = Math.max(2 / pxOf(ctx), 1.1 * U), q = resample(E.pts, false, 0.85 * tw), n = q.length;
+          // as pontas redondas: mais pontos, cada vez menores, além do fim do traço
+          const cap = (at, near, h) => {
+            const dx = at[0] - near[0], dy = at[1] - near[1], d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d;
+            for (let s = 0.85 * tw; s < h - 0.3 * tw; s += 0.85 * tw) {
+              const w = Math.sqrt(h * h - s * s), sl = 0.2 * w, p = [at[0] + ux * s, at[1] + uy * s];
+              threadStitch(ctx, [p[0] - uy * w - ux * sl, p[1] + ux * w - uy * sl], [p[0] + uy * w + ux * sl, p[1] - ux * w + uy * sl], tw, rgb, it.light);
+            }
+          };
+          if (n > 1 && !it.el.dash && !it.el.closed) { cap(q[0], q[1], E.half(0, n)); cap(q[n - 1], q[n - 2], E.half(n - 1, n)); }
           for (let i = 0; i < n; i++) {
             if (!on(i * 0.85 * tw)) continue;
             const a = q[Math.max(0, i - 1)], b = q[Math.min(n - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1;
@@ -3586,10 +3611,11 @@
   // a luz por casa: a média da imagem com luz (l) e sem luz (u) em cada casa, aplicada em todos os pontos dela, como
   // um ganho (assim as sombras dos pontos ficam, e uma cor quase branca não estoura num canal só)
   // (on: as casas do estilo, marcadas pelo pós; fora delas, o tecido ou o papel, vale só a luz do fundo: a média nos
-  // pontos em que a imagem sem luz é o próprio fundo, b; sem fundo, nada)
+  // pontos em que a imagem sem luz é o próprio fundo, b; sem fundo, nada. Se nenhum ponto da casa é só o fundo, é um
+  // brilho em volta de uma lâmpada, que o pano não tem: aí vale o quanto a imagem com luz passou do fundo)
   function cellLight(c, l, u, Wd, Hd, o0, sw, shh, on, b) {
     const cx0 = Math.floor(o0[0] / sw), cy0 = Math.floor(o0[1] / shh), cw = Math.floor((o0[0] + Wd - 1) / sw) - cx0 + 1, chn = Math.floor((o0[1] + Hd - 1) / shh) - cy0 + 1;
-    const S = new Float64Array(cw * chn * 7), F = new Float64Array(cw * chn * 7), cell = new Int32Array(Wd * Hd);
+    const S = new Float64Array(cw * chn * 7), F = new Float64Array(cw * chn * 7), G2 = on && b ? new Float64Array(cw * chn * 7) : null, cell = new Int32Array(Wd * Hd);
     for (let py = 0, i = 0, o = 0; py < Hd; py++) {
       const cy = Math.floor((o0[1] + py + 0.5) / shh) - cy0;
       for (let px = 0; px < Wd; px++, i++, o += 4) {
@@ -3598,13 +3624,14 @@
         if (!u[o + 3]) continue;
         const q = ci * 7;
         S[q] += l[o]; S[q + 1] += l[o + 1]; S[q + 2] += l[o + 2]; S[q + 3] += u[o]; S[q + 4] += u[o + 1]; S[q + 5] += u[o + 2]; S[q + 6]++;
+        if (G2 && b[o + 3]) { G2[q] += l[o]; G2[q + 1] += l[o + 1]; G2[q + 2] += l[o + 2]; G2[q + 3] += b[o]; G2[q + 4] += b[o + 1]; G2[q + 5] += b[o + 2]; G2[q + 6]++; }
         if (on && b && b[o + 3] && Math.abs(u[o] - b[o]) + Math.abs(u[o + 1] - b[o + 1]) + Math.abs(u[o + 2] - b[o + 2]) <= 6) {
           F[q] += l[o]; F[q + 1] += l[o + 1]; F[q + 2] += l[o + 2]; F[q + 3] += u[o]; F[q + 4] += u[o + 1]; F[q + 5] += u[o + 2]; F[q + 6]++;
         }
       }
     }
     for (let i = 0, o = 0; i < Wd * Hd; i++, o += 4) {
-      const q = cell[i] * 7, T = on && !on[cell[i]] && F[q + 6] ? F : S, n = T[q + 6];
+      const q = cell[i] * 7, T = on && !on[cell[i]] ? (F[q + 6] ? F : G2 && G2[q + 6] ? G2 : S) : S, n = T[q + 6];
       if (!c[o + 3] || !n) continue;
       for (let ch = 0; ch < 3; ch++) {
         const uc = T[q + 3 + ch] / n, lc = T[q + ch] / n, cc = c[o + ch];

@@ -152,7 +152,7 @@
   // boil= e seed= só aparecem (no autocompletar) nos estilos com textura
   const ART_OPTS = {
     pixel: { attrs: ['size', 'palette', 'dither'], flags: ['outline', 'small'] },
-    ascii: { attrs: ['size', 'chars'], flags: ['color'] },
+    ascii: { attrs: ['size', 'chars', 'levels'], flags: ['color'] },
     toon: { attrs: ['steps', 'shadow'], flags: [] },
     engraving: { attrs: ['gap', 'levels', 'paper', 'boil', 'seed'], flags: [] },
     woodcut: { attrs: ['gap', 'levels', 'paper', 'boil', 'seed'], flags: [] },
