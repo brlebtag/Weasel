@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="64x64" href="docs/icone.png">
 <!-- o tema (Exibir › Tema) antes de pintar, para não piscar; a troca fica em js/ui-theme.js -->
 <script>try{var p=localStorage.getItem('weasel.theme');document.documentElement.dataset.theme=p==='dark'||(p==='system'&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'}catch(e){document.documentElement.dataset.theme='light'}</script>
-<link rel="stylesheet" href="css/style.css?v=1.157.0">
+<link rel="stylesheet" href="css/style.css?v=1.158.0">
 </head>
 <body>
 <header class="top">
@@ -233,6 +233,7 @@
       <tr><td><code>layer … zsort</code></td><td>Pinta de longe para perto a cada quadro.</td></tr>
       <tr><td><code>layer … solid soft ground=y dirs=5</code></td><td>As formas ganham volume: <code>ellipse</code> = bola, <code>rect</code> = caixa, <code>stroke w=12,8</code> = tubo, <code>shape</code> = placa (<code>solid=lathe</code> = torno, <code>drape=ossos folds=9</code> = tecido). <code>ground=</code> = a sombra no chão, <code>soft</code> = luz suave, <code>dirs=</code> = cada animação em todas as direções.</td></tr>
       <tr><td><code>forma … merge=nome paint=forma shine= shade=flat</code></td><td>Numa camada <code>solid</code>: funde as peças (junta macia), desenha na superfície de outra, brilho e rosto sem sombra.</td></tr>
+      <tr><td><code>include "pessoa.weasel"</code></td><td>Molde de pessoa (ou <code>bicho.weasel</code>), em Arquivo › Exemplos: já tem corpo, direções e animações. Embaixo, troque as medidas (<code>let perna=26 saia=15</code>; 0 tira a peça) e as cores (<code>palette</code>).</td></tr>
     </table>
     <p>Animam com <code>key</code>: <code>forma.yaw</code>, <code>.pitch</code>, <code>.z</code>, <code>osso.yaw</code>, <code>.pitch</code>, <code>camada.yaw</code>, <code>.pitch</code>. No filme, a câmera tem <code>lens=</code> (lente), <code>fog=cor</code> e <code>haze=</code> (névoa da distância).</p>
 
@@ -445,56 +446,56 @@ at 3s heroi.pos=1400,900 camera.pos=1300,540 ease=out</pre>
   </div>
 </dialog>
 
-<script src="js/geom.js?v=1.157.0"></script>
-<script src="js/lang.js?v=1.157.0"></script>
-<script src="js/views.js?v=1.157.0"></script>
-<script src="js/simplify.js?v=1.157.0"></script>
-<script src="js/trace.js?v=1.157.0"></script>
-<script src="js/pathops.js?v=1.157.0"></script>
-<script src="js/art.js?v=1.157.0"></script>
-<script src="js/scene.js?v=1.157.0"></script>
-<script src="js/solid.js?v=1.157.0"></script>
-<script src="js/film.js?v=1.157.0"></script>
-<script src="js/audio.js?v=1.157.0"></script>
-<script src="js/nle.js?v=1.157.0"></script>
-<script src="js/webm.js?v=1.157.0"></script>
-<script src="js/svg.js?v=1.157.0"></script>
-<script src="js/gif.js?v=1.157.0"></script>
-<script src="js/webp.js?v=1.157.0"></script>
-<script src="js/mp4.js?v=1.157.0"></script>
-<script src="js/zip.js?v=1.157.0"></script>
-<script src="js/normal.js?v=1.157.0"></script>
-<script src="js/export.js?v=1.157.0"></script>
-<script src="js/godot.js?v=1.157.0"></script>
-<script src="js/rig.js?v=1.157.0"></script>
-<script src="js/editor.js?v=1.157.0"></script>
-<script src="js/examples.js?v=1.157.0"></script>
-<script src="js/ui-theme.js?v=1.157.0"></script>
-<script src="js/timeline.js?v=1.157.0"></script>
-<script src="js/keys.js?v=1.157.0"></script>
-<script src="js/guia-link.js?v=1.157.0"></script>
-<script src="js/app.js?v=1.157.0"></script>
-<script src="js/icones.js?v=1.157.0"></script>
-<script src="js/ui-menu.js?v=1.157.0"></script>
-<script src="js/ui-shell.js?v=1.157.0"></script>
-<script src="js/ui-3d.js?v=1.157.0"></script>
-<script src="js/ui-compare.js?v=1.157.0"></script>
-<script src="js/ui-strip.js?v=1.157.0"></script>
-<script src="js/ui-props.js?v=1.157.0"></script>
-<script src="js/ui-select.js?v=1.157.0"></script>
-<script src="js/ui-draw.js?v=1.157.0"></script>
-<script src="js/ui-pen.js?v=1.157.0"></script>
-<script src="js/ui-pencil.js?v=1.157.0"></script>
-<script src="js/ui-trace.js?v=1.157.0"></script>
-<script src="js/ui-paths.js?v=1.157.0"></script>
-<script src="js/ui-cut.js?v=1.157.0"></script>
-<script src="js/ui-layers.js?v=1.157.0"></script>
-<script src="js/ui-symbols.js?v=1.157.0"></script>
-<script src="js/ui-bones.js?v=1.157.0"></script>
-<script src="js/ui-pose.js?v=1.157.0"></script>
-<script src="js/ui-anim.js?v=1.157.0"></script>
-<script src="js/ui-film.js?v=1.157.0"></script>
-<script src="js/ui-style.js?v=1.157.0"></script>
-<script src="js/ui-keys.js?v=1.157.0"></script>
+<script src="js/geom.js?v=1.158.0"></script>
+<script src="js/lang.js?v=1.158.0"></script>
+<script src="js/views.js?v=1.158.0"></script>
+<script src="js/simplify.js?v=1.158.0"></script>
+<script src="js/trace.js?v=1.158.0"></script>
+<script src="js/pathops.js?v=1.158.0"></script>
+<script src="js/art.js?v=1.158.0"></script>
+<script src="js/scene.js?v=1.158.0"></script>
+<script src="js/solid.js?v=1.158.0"></script>
+<script src="js/film.js?v=1.158.0"></script>
+<script src="js/audio.js?v=1.158.0"></script>
+<script src="js/nle.js?v=1.158.0"></script>
+<script src="js/webm.js?v=1.158.0"></script>
+<script src="js/svg.js?v=1.158.0"></script>
+<script src="js/gif.js?v=1.158.0"></script>
+<script src="js/webp.js?v=1.158.0"></script>
+<script src="js/mp4.js?v=1.158.0"></script>
+<script src="js/zip.js?v=1.158.0"></script>
+<script src="js/normal.js?v=1.158.0"></script>
+<script src="js/export.js?v=1.158.0"></script>
+<script src="js/godot.js?v=1.158.0"></script>
+<script src="js/rig.js?v=1.158.0"></script>
+<script src="js/editor.js?v=1.158.0"></script>
+<script src="js/examples.js?v=1.158.0"></script>
+<script src="js/ui-theme.js?v=1.158.0"></script>
+<script src="js/timeline.js?v=1.158.0"></script>
+<script src="js/keys.js?v=1.158.0"></script>
+<script src="js/guia-link.js?v=1.158.0"></script>
+<script src="js/app.js?v=1.158.0"></script>
+<script src="js/icones.js?v=1.158.0"></script>
+<script src="js/ui-menu.js?v=1.158.0"></script>
+<script src="js/ui-shell.js?v=1.158.0"></script>
+<script src="js/ui-3d.js?v=1.158.0"></script>
+<script src="js/ui-compare.js?v=1.158.0"></script>
+<script src="js/ui-strip.js?v=1.158.0"></script>
+<script src="js/ui-props.js?v=1.158.0"></script>
+<script src="js/ui-select.js?v=1.158.0"></script>
+<script src="js/ui-draw.js?v=1.158.0"></script>
+<script src="js/ui-pen.js?v=1.158.0"></script>
+<script src="js/ui-pencil.js?v=1.158.0"></script>
+<script src="js/ui-trace.js?v=1.158.0"></script>
+<script src="js/ui-paths.js?v=1.158.0"></script>
+<script src="js/ui-cut.js?v=1.158.0"></script>
+<script src="js/ui-layers.js?v=1.158.0"></script>
+<script src="js/ui-symbols.js?v=1.158.0"></script>
+<script src="js/ui-bones.js?v=1.158.0"></script>
+<script src="js/ui-pose.js?v=1.158.0"></script>
+<script src="js/ui-anim.js?v=1.158.0"></script>
+<script src="js/ui-film.js?v=1.158.0"></script>
+<script src="js/ui-style.js?v=1.158.0"></script>
+<script src="js/ui-keys.js?v=1.158.0"></script>
 </body>
 </html>

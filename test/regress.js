@@ -155,6 +155,16 @@ async function drawingCases(file, prefix, svg) {
     }
   }
 
+  // um molde com volume (exemplos/pessoa.weasel) tem centenas de quadros pesados: em vez da folha inteira (1min30), a
+  // tira do quadro do meio de cada animação, na diagonal, e do andar em todas as direções
+  if (model.layers.some((l) => l.dirs) && model.anims.reduce((n, a) => n + a.frames, 0) > 150) {
+    const L = model.anims.filter((a) => a.name.endsWith('_down_right') || a.name.startsWith('andar_')), w = Math.round(model.canvas.w * 0.6), h = Math.round(model.canvas.h * 0.6);
+    const c = createCanvas(w * L.length, h), x = c.getContext('2d');
+    L.forEach((a, i) => x.drawImage(X.imageCanvas(model, a.name, Math.floor(a.frames / 2), { scale: 0.6, transparent: true }), i * w, 0));
+    await check(group, 'tira.png', 'png', c);
+    return;
+  }
+
   // cada quadro de cada animação, numa sprite sheet pequena, com o JSON e o .tres do Godot
   // (escala pelo total de pixels, para as referências não pesarem no repositório)
   const names = model.anims.length ? model.anims.map((a) => a.name) : [null];

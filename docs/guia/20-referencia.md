@@ -1254,6 +1254,7 @@ ellipse brilho {cx - r/3},{75 - r/3} {r/4} c=#fff6c0
 - Um `let` que depende de outro que depende dele (`let a=b` e `let b=a`) é erro: `variável desconhecida`.
 - `pi` não muda: `let pi=3` dá aviso, e as contas continuam usando 3,14159…
 - Um nome com `-` dá aviso: ele não dá para usar, porque numa conta `{a-b}` é "a menos b".
+- Um `let` escrito depois de um [`include`](#include) troca o valor do outro arquivo, e as contas de lá acompanham: se ele tem `let topo=alto*2`, o seu `let alto=10` faz o `topo` virar 20. Um `let` que parte do valor antigo (`let alto=alto*2`) muda só o `alto`.
 - O `let` só guarda números. As cores com nome vão na [`palette`](#palette).
 - O `let` não pode ficar dentro de um `def` (erro). As variáveis do arquivo já valem dentro do componente.
 

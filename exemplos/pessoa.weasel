@@ -1,0 +1,129 @@
+# Molde de pessoa: um boneco com volume (layer … solid), feito de medidas e de cores.
+# Para fazer o seu, num arquivo novo:
+#   include "pessoa.weasel"
+#   let perna=26 cabeca=17 saia=16
+#   palette roupa=#c0563f
+# O que você escreve depois do include vale no lugar do que está aqui. Uma medida 0 tira a peça.
+
+canvas 160 150 bg=none
+
+# --- o corpo, em pixels
+let x=70 chao=138
+let perna=34 tronco=30 cabeca=15
+let ombro=12 quadril=9 cintura=9 barriga=0
+let gperna=10 gbraco=8 braco=30 mao=4 pe=8
+# --- o rosto
+let olho=2 boca=1.4 nariz=2 orelha=3 pontuda=0
+# --- o cabelo: a touca, a franja, o comprimento atrás, o rabo e o coque
+let cabelo=1 franja=8 comprido=0 rabo=0 coque=0 barba=0
+# --- a roupa: a manga e a calça vão de 0 (curta) a 1 (comprida); a saia, o cinto e o chapéu são em pixels
+let manga=1 calca=1 saia=0 cinto=0 chapeu=0
+# --- o traço e o passo (1 = normal; 0.5 = passo curto)
+let traco=1.4 passo=1
+
+palette pele=#f0b48c cabelo=#5a3422 olho=#23232e boca=#a04a3a
+palette roupa=#3f7fae calca=#4a5470 sapato=#5a3a28 saia=#b8503c
+palette cinto=#5a3a28 chapeu=#8a5a34 barba=#5a3422
+
+# --- as alturas, a partir do chão (não precisa mexer)
+let yq=chao-perna yo=yq-tronco yc=yo-cabeca-1 yj=yq+perna*0.48 yp=chao-gperna*0.4
+let lp=quadril*0.55 lb=ombro-gbraco*0.15 ye=yo+braco*0.45+3 ym=yo+braco*0.9+3 r=cabeca
+let lc=max(quadril,cintura)+1.4+barriga*0.6 cb=min(chapeu,1) mg=min(manga*9,1) cl=min(calca*9,1)
+
+bone quadril pivot={x},{yq}
+bone tronco pivot={x},{yq} parent=quadril
+bone cabeca pivot={x},{yo} parent=tronco
+bone braco_e pivot={x-lb},{yo+4} parent=tronco
+bone mao_e pivot={x-lb-2},{ye} parent=braco_e
+bone braco_d pivot={x+lb},{yo+4} parent=tronco
+bone mao_d pivot={x+lb+2},{ye} parent=braco_d
+bone perna_e pivot={x-lp},{yq} parent=quadril
+bone canela_e pivot={x-lp},{yj} parent=perna_e
+bone perna_d pivot={x+lp},{yq} parent=quadril
+bone canela_d pivot={x+lp},{yj} parent=perna_d
+
+# onde prender uma espada, um escudo, um balde
+point mao_direita {x-lb-4},{ym+mao*0.5} bone=mao_e
+point mao_esquerda {x+lb+4},{ym+mao*0.5} bone=mao_d
+
+layer pessoa solid dirs=5 ground={chao} pitch=-12 pivot={x},{chao}
+  # as pernas
+  stroke coxa_e w={gperna*1.15},{gperna*0.95} c=calca ink={traco} merge=perna bone=perna_e : {x-lp},{yq} {x-lp},{yj}
+  stroke perna_e w={gperna*(0.95-0.22*calca)},{gperna*0.72} c=pele ink={traco} merge=perna bone=canela_e : {x-lp},{yj+(yp-2-yj)*calca*0.7} {x-lp},{yp-2}
+  stroke calca_e w={gperna*1.02*cl},{gperna*(1.02-0.1*calca)*cl} c=calca ink={traco} merge=perna,1 bone=canela_e : {x-lp},{yj} {x-lp},{yj+(yp-1-yj)*calca}
+  stroke coxa_d w={gperna*1.15},{gperna*0.95} c=calca ink={traco} merge=perna bone=perna_d : {x+lp},{yq} {x+lp},{yj}
+  stroke perna_d w={gperna*(0.95-0.22*calca)},{gperna*0.72} c=pele ink={traco} merge=perna bone=canela_d : {x+lp},{yj+(yp-2-yj)*calca*0.7} {x+lp},{yp-2}
+  stroke calca_d w={gperna*1.02*cl},{gperna*(1.02-0.1*calca)*cl} c=calca ink={traco} merge=perna,1 bone=canela_d : {x+lp},{yj} {x+lp},{yj+(yp-1-yj)*calca}
+  stroke pe_e w={pe},{pe*0.9} c=sapato ink={traco} bone=canela_e : {x-lp},{chao-pe*0.5}^-1 {x-lp-1},{chao-pe*0.45}^{pe*0.8}
+  stroke pe_d w={pe},{pe*0.9} c=sapato ink={traco} bone=canela_d : {x+lp},{chao-pe*0.5}^-1 {x+lp+1},{chao-pe*0.45}^{pe*0.8}
+  # o tronco, a saia e o cinto
+  shape tronco c=roupa ink={traco} solid=lathe thick={ombro*1.35+barriga} merge=roupa bone=tronco : {x-ombro*0.6},{yo-1} {x+ombro*0.6},{yo-1} {x+ombro},{yo+5} {x+cintura+barriga*0.6},{yo+tronco*0.6} {x+quadril+1+barriga*0.4},{yq+2} {x-quadril-1-barriga*0.4},{yq+2} {x-cintura-barriga*0.6},{yo+tronco*0.6} {x-ombro},{yo+5}
+  shape saia c=saia ink={traco} drape=canela_e,canela_d folds=9,0.07 thick={lc*2} bone=quadril : {x-lc},{yq-4}! {x+lc},{yq-4}! {x+lc+1+saia*0.3},{yq-4+saia*1.2}! {x-lc-1-saia*0.3},{yq-4+saia*1.2}!
+  shape cinto c=cinto ink={traco*0.6} solid=lathe thick={(lc+0.4)*1.8} bone=tronco : {x-lc-0.4},{yq-4-cinto}! {x+lc+0.4},{yq-4-cinto}! {x+lc+0.4},{yq-4}! {x-lc-0.4},{yq-4}!
+  # os braços
+  stroke manga_e w={gbraco*1.1},{gbraco*0.9} c=roupa ink={traco} merge=roupa bone=braco_e : {x-lb},{yo+4} {x-lb-2},{ye}
+  stroke ante_e w={gbraco*0.9},{gbraco*0.75} c=pele ink={traco} merge=roupa,1 bone=mao_e : {x-lb-2},{ye} {x-lb-4},{ym-2}
+  stroke punho_e w={gbraco*0.98*mg},{gbraco*(0.98-0.12*manga)*mg} c=roupa ink={traco} merge=roupa,1 bone=mao_e : {x-lb-2},{ye} {x-lb-(2+2*manga)},{ye+(ym-2-ye)*manga}
+  stroke manga_d w={gbraco*1.1},{gbraco*0.9} c=roupa ink={traco} merge=roupa bone=braco_d : {x+lb},{yo+4} {x+lb+2},{ye}
+  stroke ante_d w={gbraco*0.9},{gbraco*0.75} c=pele ink={traco} merge=roupa,1 bone=mao_d : {x+lb+2},{ye} {x+lb+4},{ym-2}
+  stroke punho_d w={gbraco*0.98*mg},{gbraco*(0.98-0.12*manga)*mg} c=roupa ink={traco} merge=roupa,1 bone=mao_d : {x+lb+2},{ye} {x+lb+(2+2*manga)},{ye+(ym-2-ye)*manga}
+  ellipse mao_e {x-lb-4},{ym+mao*0.5} {mao} c=pele ink={traco} bone=mao_e
+  ellipse mao_d {x+lb+4},{ym+mao*0.5} {mao} c=pele ink={traco} bone=mao_d
+  # a cabeça
+  stroke pescoco w={r*0.5} c=pele ink={traco} bone=cabeca : {x},{yo+2} {x},{yo-4}
+  ellipse rosto {x},{yc} {r*0.95},{r*1.02} thick={r*1.95} c=pele ink={traco} shade=flat merge=rosto bone=cabeca
+  ellipse nariz {x},{yc+r*0.3} {nariz},{nariz*0.9} z={r*0.95} c=pele shade=flat merge=rosto,2 bone=cabeca
+  ellipse orelha_e {x-r*0.93},{yc+r*0.18} {orelha*0.6},{orelha} c=pele ink={traco*0.7} shade=flat bone=cabeca
+  ellipse orelha_d {x+r*0.93},{yc+r*0.18} {orelha*0.6},{orelha} c=pele ink={traco*0.7} shade=flat bone=cabeca
+  stroke ponta_e w={min(pontuda,6)},{min(pontuda,1)} c=pele ink={traco*0.7} shade=flat bone=cabeca : {x-r*0.85},{yc+r*0.15} {x-r*0.95-pontuda},{yc-r*0.25}^-4
+  stroke ponta_d w={min(pontuda,6)},{min(pontuda,1)} c=pele ink={traco*0.7} shade=flat bone=cabeca : {x+r*0.85},{yc+r*0.15} {x+r*0.95+pontuda},{yc-r*0.25}^-4
+  ellipse olho_e {x-r*0.38},{yc+r*0.12} {olho},{olho*1.5} c=olho paint=rosto
+  ellipse olho_d {x+r*0.38},{yc+r*0.12} {olho},{olho*1.5} c=olho paint=rosto
+  stroke boca w={boca} c=boca paint=rosto : {x-r*0.24},{yc+r*0.56} {x},{yc+r*0.66} {x+r*0.24},{yc+r*0.56}
+  stroke barba w={barba*0.9} taper=0.3,0.3 c=barba ink={traco} merge=barba bone=cabeca : {x-r*0.72},{yc+r*0.35}^{r*0.45} {x-r*0.4},{yc+r*0.8}^{r*0.62} {x+r*0.4},{yc+r*0.8}^{r*0.62} {x+r*0.72},{yc+r*0.35}^{r*0.45}
+  # o cabelo
+  ellipse touca {x},{yc-r*0.24} {r*1.06*cabelo},{r*0.96*cabelo} thick={r*2.06} z={-r*0.26} c=cabelo ink={traco} merge=cabelo bone=cabeca
+  ellipse topo {x},{yc-r*0.6} {min(franja,1)*r*0.62},{min(franja,1)*r*0.46} thick={r*1.3} z={r*0.2} c=cabelo ink={traco} merge=cabelo bone=cabeca
+  stroke franja_e w={franja} taper=0.05,0.8 c=cabelo ink={traco} merge=cabelo bone=cabeca : {x+r*0.2},{yc-r*0.9}^{r*0.2} {x-r*0.42},{yc-r*0.68}^{r*0.86} {x-r*0.95},{yc-r*0.04}^{r*0.62}
+  stroke franja_d w={franja} taper=0.05,0.8 c=cabelo ink={traco} merge=cabelo bone=cabeca : {x-r*0.12},{yc-r*0.9}^{r*0.2} {x+r*0.42},{yc-r*0.68}^{r*0.84} {x+r*0.97},{yc-r*0.04}^{r*0.6}
+  stroke longo_e w={min(comprido,1)*r*0.8},{min(comprido,1)*r*0.45} c=cabelo ink={traco} merge=cabelo bone=cabeca : {x-r*0.62},{yc-r*0.1}^{-r*0.6} {x-r*0.72},{yc+r*0.5+comprido}^{-r*0.62}
+  stroke longo_m w={min(comprido,1)*r},{min(comprido,1)*r*0.6} c=cabelo ink={traco} merge=cabelo bone=cabeca : {x},{yc-r*0.1}^{-r*0.75} {x},{yc+r*0.6+comprido}^{-r*0.85}
+  stroke longo_d w={min(comprido,1)*r*0.8},{min(comprido,1)*r*0.45} c=cabelo ink={traco} merge=cabelo bone=cabeca : {x+r*0.62},{yc-r*0.1}^{-r*0.6} {x+r*0.72},{yc+r*0.5+comprido}^{-r*0.62}
+  stroke rabo w={rabo} taper=0.2,0.7 c=cabelo ink={traco} merge=cabelo bone=cabeca : {x},{yc-r*0.3}^{-r*0.95} {x},{yc+r*0.4}^{-r*1.6} {x},{yc+r*1.7}^{-r*1.45}
+  ellipse coque {x},{yc-r*1.12} {coque} z={-r*0.5} c=cabelo ink={traco} bone=cabeca
+  # o chapéu
+  ellipse aba {x},{yc-r*0.6} {cb*r*1.75},{cb*r*0.16} thick={r*3.5} c=chapeu ink={traco} bone=cabeca
+  shape copa c=chapeu ink={traco} solid=lathe bone=cabeca : {x-r*1.18*cb},{yc-r*0.55}! {x-r*1.12*cb},{yc-r*(0.55+0.5*cb)-chapeu*0.4} {x-r*0.6*cb},{yc-r*(0.55+0.75*cb)-chapeu*0.8} {x+r*0.6*cb},{yc-r*(0.55+0.75*cb)-chapeu*0.8} {x+r*1.12*cb},{yc-r*(0.55+0.5*cb)-chapeu*0.4} {x+r*1.18*cb},{yc-r*0.55}!
+
+# --- as animações: ângulos, que servem para qualquer medida
+# pitch positivo leva a ponta de baixo para a frente
+anim parado frames=16 fps=8
+  key 0 tronco=0,0 braco_e.pitch=2 braco_d.pitch=2 mao_e.pitch=8 mao_d.pitch=8
+  key 8 tronco=0,0.8 braco_e.pitch=-2 braco_d.pitch=-2 mao_e.pitch=12 mao_d.pitch=12
+anim andar frames=8 fps=10
+  key 0 quadril=0,1 perna_e.pitch={26*passo} perna_d.pitch={-26*passo} canela_e.pitch=-4 canela_d.pitch={-14*passo} braco_e.pitch=-24 braco_d.pitch=24 mao_e.pitch=10 mao_d.pitch=20 tronco.yaw=4 cabeca.yaw=-4
+  key 2 quadril=0,-0.5 perna_e.pitch=0 perna_d.pitch={4*passo} canela_e.pitch=-4 canela_d.pitch={-44*passo} braco_e.pitch=0 braco_d.pitch=0 tronco.yaw=0 cabeca.yaw=0
+  key 4 quadril=0,1 perna_e.pitch={-26*passo} perna_d.pitch={26*passo} canela_e.pitch={-14*passo} canela_d.pitch=-4 braco_e.pitch=24 braco_d.pitch=-24 mao_e.pitch=20 mao_d.pitch=10 tronco.yaw=-4 cabeca.yaw=4
+  key 6 quadril=0,-0.5 perna_e.pitch={4*passo} perna_d.pitch=0 canela_e.pitch={-44*passo} canela_d.pitch=-4 braco_e.pitch=0 braco_d.pitch=0 tronco.yaw=0 cabeca.yaw=0
+anim correr frames=8 fps=14
+  key 0 quadril=0,1 tronco.pitch=-12 cabeca.pitch=10 perna_e.pitch={48*passo} perna_d.pitch={-34*passo} canela_e.pitch={-26*passo} canela_d.pitch={-50*passo} braco_e.pitch=-44 braco_d.pitch=44 mao_e.pitch=80 mao_d.pitch=80
+  key 2 quadril=0,-3 perna_e.pitch={6*passo} perna_d.pitch={16*passo} canela_e.pitch={-14*passo} canela_d.pitch={-88*passo} braco_e.pitch=0 braco_d.pitch=0
+  key 4 quadril=0,1 tronco.pitch=-12 cabeca.pitch=10 perna_e.pitch={-34*passo} perna_d.pitch={48*passo} canela_e.pitch={-50*passo} canela_d.pitch={-26*passo} braco_e.pitch=44 braco_d.pitch=-44 mao_e.pitch=80 mao_d.pitch=80
+  key 6 quadril=0,-3 perna_e.pitch={16*passo} perna_d.pitch={6*passo} canela_e.pitch={-88*passo} canela_d.pitch={-14*passo} braco_e.pitch=0 braco_d.pitch=0
+anim pular frames=10 fps=12 once
+  key 0 quadril=0,0
+  key 2 quadril=0,{perna*0.12} perna_e.pitch=34 perna_d.pitch=34 canela_e.pitch=-66 canela_d.pitch=-66 braco_e.pitch=-40 braco_d.pitch=-40
+  key 5 quadril=0,{-perna*0.5} perna_e.pitch=44 perna_d.pitch=-8 canela_e.pitch=-66 canela_d.pitch=-30 braco_e.pitch=140 braco_d.pitch=120
+  key 8 quadril=0,{perna*0.1} perna_e.pitch=30 perna_d.pitch=30 canela_e.pitch=-58 canela_d.pitch=-58 braco_e.pitch=20 braco_d.pitch=20
+  key 9 quadril=0,0 perna_e.pitch=0 perna_d.pitch=0 canela_e.pitch=0 canela_d.pitch=0 braco_e.pitch=0 braco_d.pitch=0
+anim acenar frames=8 fps=8
+  key 0 braco_d=0,0,-125 mao_d=0,0,-10 cabeca=0,0,4
+  key 4 braco_d=0,0,-125 mao_d=0,0,-50 cabeca=0,0,4
+anim socar frames=8 fps=14 once
+  key 0 braco_e.pitch=30 mao_e.pitch=80 braco_d.pitch=30 mao_d.pitch=90
+  key 2 tronco.yaw=-24 braco_e.pitch=-30 mao_e.pitch=110 braco_d.pitch=40 mao_d.pitch=100 perna_e.pitch=-16 perna_d.pitch=16
+  key 4 tronco.yaw=26 tronco.pitch=-8 braco_e.pitch=88 mao_e.pitch=4 braco_d.pitch=20 mao_d.pitch=110 perna_e.pitch=-22 perna_d.pitch=22 canela_d.pitch=-14
+  key 7 tronco.yaw=0 tronco.pitch=0 braco_e.pitch=30 mao_e.pitch=80 braco_d.pitch=30 mao_d.pitch=90 perna_e.pitch=0 perna_d.pitch=0 canela_d.pitch=0
+anim sentar frames=6 fps=10 once
+  key 0 quadril=0,0
+  key 5 quadril=0,{perna*0.42} perna_e.pitch=86 perna_d.pitch=86 canela_e.pitch=-86 canela_d.pitch=-86 braco_e.pitch=26 braco_d.pitch=26 mao_e.pitch=44 mao_d.pitch=44

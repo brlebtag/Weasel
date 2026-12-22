@@ -1,0 +1,9 @@
+# Uma menina feita com o molde de pessoa: só as medidas e as cores mudam.
+# O molde traz o corpo, as cinco direções e as animações (parado, andar, correr, pular, acenar, socar, sentar).
+
+include "pessoa.weasel"
+
+let perna=26 tronco=24 cabeca=17 ombro=10 quadril=8 cintura=7 gperna=8 gbraco=7 braco=24 mao=3.6 pe=7
+let manga=0 calca=0 saia=15 cinto=2 rabo=11 franja=10 olho=2.3 passo=0.8
+
+palette roupa=#c0563f saia=#c0563f calca=#f0b48c cabelo=#c98a3a sapato=#4a3040 cinto=#f3e3c8

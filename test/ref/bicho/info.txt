@@ -1,0 +1,27 @@
+canvas   160 × 130, fundo transparente
+let      x=70 chao=116 perna=20 corpo=10 comprimento=34 barriga=0 gpata=7 casco=0 pescoco=11 avanco=6 gpescoco=11 cabeca=10 focinho=8 gfocinho=9 nariz=2 olho=1.7 empe=0 caida=8 comprida=0 chifre=0 rabo=16 grabo=5 tufo=0 crina=0 juba=0 clara=0 meia=0 traco=1.4 passo=1 r=10 h=10 c2=17 yb=90 yp=94 yj=106 lp=5.2 xf=84.45 xt=55.55 xn=90.45 yn=75 xc=92.95 yc=73
+camadas  1
+  bicho           42 item(ns)
+formas   42
+ossos    bicho, corpo←bicho, pescoco←corpo, cabeca←pescoco, rabo←corpo, frente_e←corpo, canela_fe←frente_e, frente_d←corpo, canela_fd←frente_d, tras_e←corpo, canela_te←tras_e, tras_d←corpo, canela_td←tras_d
+animações 20
+  parado_down    16 quadros, 8 fps
+  parado_down_right 16 quadros, 8 fps
+  parado_right   16 quadros, 8 fps
+  parado_up_right 16 quadros, 8 fps
+  parado_up      16 quadros, 8 fps
+  andar_down     8 quadros, 10 fps
+  andar_down_right 8 quadros, 10 fps
+  andar_right    8 quadros, 10 fps
+  andar_up_right 8 quadros, 10 fps
+  andar_up       8 quadros, 10 fps
+  correr_down    8 quadros, 16 fps
+  correr_down_right 8 quadros, 16 fps
+  correr_right   8 quadros, 16 fps
+  correr_up_right 8 quadros, 16 fps
+  correr_up      8 quadros, 16 fps
+  comer_down     12 quadros, 8 fps
+  comer_down_right 12 quadros, 8 fps
+  comer_right    12 quadros, 8 fps
+  comer_up_right 12 quadros, 8 fps
+  comer_up       12 quadros, 8 fps

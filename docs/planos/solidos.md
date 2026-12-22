@@ -1,6 +1,6 @@
 # Sólidos: peças com volume de verdade
 
-**Situação:** feito na 1.157.0 (22/12/2026), menos os moldes prontos e o relevo para o Godot; veja [Como ficou](#como-ficou). Veio da pergunta "como eu poderia chegar em um resultado melhor (bem próximo de um 3D real)?".
+**Situação:** feito na 1.157.0 e, os moldes, na 1.158.0 (22/12/2026), menos o relevo para o Godot; veja [Como ficou](#como-ficou). Veio da pergunta "como eu poderia chegar em um resultado melhor (bem próximo de um 3D real)?".
 
 O texto abaixo é a proposta, feita com um protótipo à parte. **Os exemplos de código dela não funcionam:** os nomes mudaram. Os que valem estão no fim e no [capítulo 14 do guia](../guia/14-profundidade.md#peças-com-volume-de-verdade-solid).
 
@@ -279,11 +279,21 @@ O `--move` pulava os pontos com profundidade (`x,y^z`), e a peça ficava para tr
 
 ### O que ficou de fora
 
-- **Os moldes prontos** de pessoa e de bicho, com as animações. Hoje cada personagem é escrito do zero.
 - **O relevo para o Godot** (normal map) tirado do sólido. O `--normal` continua adivinhando pelo contorno.
 - **A sombra numa folha à parte** e a sombra de contato do `billboard`.
 - **Os estilos que pintam forma por forma** (`watercolor`, `clay`, `cutout` e outros) mostram a peça chapada, com um aviso. `pixel`, `comic`, `riso` e `halftone` funcionam.
 - **A exportação pelo navegador** usa um processador só.
+
+### Os moldes (1.158.0)
+
+São dois arquivos, em `exemplos/`: `pessoa.weasel` e `bicho.weasel`. Quem usa escreve `include "pessoa.weasel"` e, embaixo, só as medidas e as cores que mudam. Não há palavra nova.
+
+- **Testados com** menina, velho, duende, fazendeira, guarda, cachorro, gato, cavalo, vaca, coelho e leão.
+- **Uma medida 0 tira a peça.** Vale em toda camada `solid`.
+- **Conserto no `let`:** trocar uma medida depois do `include` não mudava as contas do outro arquivo (`yq=chao-perna` ficava com a perna antiga). Agora elas acompanham.
+- **O bicho é desenhado de lado**, porque o osso não tem profundidade, e um osso raiz vira ele de frente.
+- **Fica ruim:** `sentar` com saia comprida, que vira uma tábua.
+- **Do protótipo, ficaram de fora:** óculos, capa, gravata, cauda na pessoa, montar no cavalo, e a galinha, a coruja e o polvo.
 
 ### Limites
 

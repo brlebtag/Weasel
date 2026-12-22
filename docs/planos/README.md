@@ -98,7 +98,7 @@ Riscados em 16/11/2026 (2, 5, 8 e 12). No mesmo dia, com a interface decidida, o
 | ✅ [A pose em 2D sem sobras do 3D](pose-2d-sem-sobras.md) | o `--check` avisa da mão que estica com o braço em 2D e do quadro sem nada, e para de avisar da camada que a animação mostra; `weld=` junta o contorno de duas peças (o joelho sem linha) | 1.150.0 e 1.151.0 |
 | ✅ [O desenho pesado que trava o editor](desenho-pesado-no-editor.md) | telas do tamanho do traço, a imagem pronta no zoom e no cursor, abrir sem ficar preso, só o que aparece e a pintura por trás | 1.152.0 a 1.155.0 (o item 8 foi medido e ficou de fora) |
 | ✅ [Pintura realista](pintura-realista.md) | `--crop`, `--layers` e `--profile` na linha de comando, e o volume pronto na forma (`inshadow=`, `inlight=`) | 1.152.0, 1.154.0 e 1.156.0 |
-| ✅ [Sólidos](solidos.md) | peças com volume de verdade numa camada `solid`: qualquer ângulo com um boneco só, juntas macias, desenho na superfície, tecido, luz e sombra | 1.157.0; os moldes prontos e o relevo para o Godot ficaram fora |
+| ✅ [Sólidos](solidos.md) | peças com volume de verdade numa camada `solid`: qualquer ângulo com um boneco só, juntas macias, desenho na superfície, tecido, luz e sombra | 1.157.0 e 1.158.0 (os moldes de pessoa e de bicho); o relevo para o Godot ficou fora |
 
 A fila combinada de 10/11/2026 (ajudante do Godot, contas novas, folha de conferência e transições) está toda feita.
 

@@ -1,0 +1,46 @@
+canvas   160 × 150, fundo transparente
+include  pessoa.weasel
+let      x=70 chao=138 barriga=0 boca=1.4 nariz=2 orelha=3 pontuda=0 cabelo=1 comprido=0 coque=0 barba=0 chapeu=0 traco=1.4 cb=0 perna=26 tronco=24 cabeca=17 ombro=10 quadril=8 cintura=7 gperna=8 gbraco=7 braco=24 mao=3.6 pe=7 manga=0 calca=0 saia=15 cinto=2 rabo=11 franja=10 olho=2.3 passo=0.8 yq=112 yo=88 yc=70 yj=124.48 yp=134.8 lp=4.4 lb=8.95 ye=101.8 ym=112.6 r=17 lc=9.4 mg=0 cl=0
+camadas  1
+  pessoa          41 item(ns)
+formas   41
+ossos    quadril, tronco←quadril, cabeca←tronco, braco_e←tronco, mao_e←braco_e, braco_d←tronco, mao_d←braco_d, perna_e←quadril, canela_e←perna_e, perna_d←quadril, canela_d←perna_d
+animações 35
+  parado_down    16 quadros, 8 fps, anima braco_e.pitch braco_d.pitch mao_e.pitch mao_d.pitch
+  parado_down_right 16 quadros, 8 fps, anima braco_e.pitch braco_d.pitch mao_e.pitch mao_d.pitch
+  parado_right   16 quadros, 8 fps, anima braco_e.pitch braco_d.pitch mao_e.pitch mao_d.pitch
+  parado_up_right 16 quadros, 8 fps, anima braco_e.pitch braco_d.pitch mao_e.pitch mao_d.pitch
+  parado_up      16 quadros, 8 fps, anima braco_e.pitch braco_d.pitch mao_e.pitch mao_d.pitch
+  andar_down     8 quadros, 10 fps, anima perna_e.pitch perna_d.pitch canela_e.pitch canela_d.pitch braco_e.pitch braco_d.pitch mao_e.pitch mao_d.pitch tronco.yaw cabeca.yaw
+  andar_down_right 8 quadros, 10 fps, anima perna_e.pitch perna_d.pitch canela_e.pitch canela_d.pitch braco_e.pitch braco_d.pitch mao_e.pitch mao_d.pitch tronco.yaw cabeca.yaw
+  andar_right    8 quadros, 10 fps, anima perna_e.pitch perna_d.pitch canela_e.pitch canela_d.pitch braco_e.pitch braco_d.pitch mao_e.pitch mao_d.pitch tronco.yaw cabeca.yaw
+  andar_up_right 8 quadros, 10 fps, anima perna_e.pitch perna_d.pitch canela_e.pitch canela_d.pitch braco_e.pitch braco_d.pitch mao_e.pitch mao_d.pitch tronco.yaw cabeca.yaw
+  andar_up       8 quadros, 10 fps, anima perna_e.pitch perna_d.pitch canela_e.pitch canela_d.pitch braco_e.pitch braco_d.pitch mao_e.pitch mao_d.pitch tronco.yaw cabeca.yaw
+  correr_down    8 quadros, 14 fps, anima tronco.pitch cabeca.pitch perna_e.pitch perna_d.pitch canela_e.pitch canela_d.pitch braco_e.pitch braco_d.pitch mao_e.pitch mao_d.pitch
+  correr_down_right 8 quadros, 14 fps, anima tronco.pitch cabeca.pitch perna_e.pitch perna_d.pitch canela_e.pitch canela_d.pitch braco_e.pitch braco_d.pitch mao_e.pitch mao_d.pitch
+  correr_right   8 quadros, 14 fps, anima tronco.pitch cabeca.pitch perna_e.pitch perna_d.pitch canela_e.pitch canela_d.pitch braco_e.pitch braco_d.pitch mao_e.pitch mao_d.pitch
+  correr_up_right 8 quadros, 14 fps, anima tronco.pitch cabeca.pitch perna_e.pitch perna_d.pitch canela_e.pitch canela_d.pitch braco_e.pitch braco_d.pitch mao_e.pitch mao_d.pitch
+  correr_up      8 quadros, 14 fps, anima tronco.pitch cabeca.pitch perna_e.pitch perna_d.pitch canela_e.pitch canela_d.pitch braco_e.pitch braco_d.pitch mao_e.pitch mao_d.pitch
+  pular_down     10 quadros, 12 fps, once, anima perna_e.pitch perna_d.pitch canela_e.pitch canela_d.pitch braco_e.pitch braco_d.pitch
+  pular_down_right 10 quadros, 12 fps, once, anima perna_e.pitch perna_d.pitch canela_e.pitch canela_d.pitch braco_e.pitch braco_d.pitch
+  pular_right    10 quadros, 12 fps, once, anima perna_e.pitch perna_d.pitch canela_e.pitch canela_d.pitch braco_e.pitch braco_d.pitch
+  pular_up_right 10 quadros, 12 fps, once, anima perna_e.pitch perna_d.pitch canela_e.pitch canela_d.pitch braco_e.pitch braco_d.pitch
+  pular_up       10 quadros, 12 fps, once, anima perna_e.pitch perna_d.pitch canela_e.pitch canela_d.pitch braco_e.pitch braco_d.pitch
+  acenar_down    8 quadros, 8 fps
+  acenar_down_right 8 quadros, 8 fps
+  acenar_right   8 quadros, 8 fps
+  acenar_up_right 8 quadros, 8 fps
+  acenar_up      8 quadros, 8 fps
+  socar_down     8 quadros, 14 fps, once, anima braco_e.pitch mao_e.pitch braco_d.pitch mao_d.pitch tronco.yaw perna_e.pitch perna_d.pitch tronco.pitch canela_d.pitch
+  socar_down_right 8 quadros, 14 fps, once, anima braco_e.pitch mao_e.pitch braco_d.pitch mao_d.pitch tronco.yaw perna_e.pitch perna_d.pitch tronco.pitch canela_d.pitch
+  socar_right    8 quadros, 14 fps, once, anima braco_e.pitch mao_e.pitch braco_d.pitch mao_d.pitch tronco.yaw perna_e.pitch perna_d.pitch tronco.pitch canela_d.pitch
+  socar_up_right 8 quadros, 14 fps, once, anima braco_e.pitch mao_e.pitch braco_d.pitch mao_d.pitch tronco.yaw perna_e.pitch perna_d.pitch tronco.pitch canela_d.pitch
+  socar_up       8 quadros, 14 fps, once, anima braco_e.pitch mao_e.pitch braco_d.pitch mao_d.pitch tronco.yaw perna_e.pitch perna_d.pitch tronco.pitch canela_d.pitch
+  sentar_down    6 quadros, 10 fps, once, anima perna_e.pitch perna_d.pitch canela_e.pitch canela_d.pitch braco_e.pitch braco_d.pitch mao_e.pitch mao_d.pitch
+  sentar_down_right 6 quadros, 10 fps, once, anima perna_e.pitch perna_d.pitch canela_e.pitch canela_d.pitch braco_e.pitch braco_d.pitch mao_e.pitch mao_d.pitch
+  sentar_right   6 quadros, 10 fps, once, anima perna_e.pitch perna_d.pitch canela_e.pitch canela_d.pitch braco_e.pitch braco_d.pitch mao_e.pitch mao_d.pitch
+  sentar_up_right 6 quadros, 10 fps, once, anima perna_e.pitch perna_d.pitch canela_e.pitch canela_d.pitch braco_e.pitch braco_d.pitch mao_e.pitch mao_d.pitch
+  sentar_up      6 quadros, 10 fps, once, anima perna_e.pitch perna_d.pitch canela_e.pitch canela_d.pitch braco_e.pitch braco_d.pitch mao_e.pitch mao_d.pitch
+pontos   2
+  mao_direita    57.05,114.39999999999999 osso mao_e
+  mao_esquerda   82.95,114.39999999999999 osso mao_d

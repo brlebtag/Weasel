@@ -747,8 +747,25 @@
     // pararem de mudar (o que veio antes no arquivo vale; o de baixo, só se ainda não há outro).
     const globals = new Map();
     m.vars = globals;
+    // um let depois do include troca o valor do outro arquivo: as contas de lá (let topo=alt*2) já usam o valor novo.
+    // Quem parte do valor antigo (let alt=alt*2) continua lendo os dois, um depois do outro
+    const swapped = () => {
+      const last = new Map(), out = new Set();
+      L.forEach((ln, i) => {
+        const sp = splitLine(ln.text);
+        if (!sp.words.length || sp.words[0].text !== 'let') return;
+        for (const w of sp.words.slice(1)) {
+          const eq = w.text.indexOf('=');
+          if (eq < 1) continue;
+          const key = w.text.slice(0, eq), prev = last.get(key);
+          if (prev && prev.file !== ln.file && !new RegExp(`(^|[^\\w.])${key.replace(/[^\w]/g, '\\$&')}(?!\\w)`).test(w.text.slice(eq + 1))) for (const p of prev.all) out.add(p);
+          last.set(key, { file: ln.file, all: [...(prev ? prev.all : []), `${i}:${key}`] });
+        }
+      });
+      return out;
+    };
     const readLets = (report) => {
-      const where = new Map();
+      const where = new Map(), old = swapped();
       L.forEach((ln, i) => {
         const sp = splitLine(ln.text);
         if (!sp.words.length || sp.words[0].text !== 'let') return;
@@ -772,6 +789,7 @@
           }
           let v = w.text.slice(eq + 1);
           if (v[0] === '{' && v[v.length - 1] === '}') v = v.slice(1, -1);
+          if (old.has(`${i}:${key}`)) continue;
           try { globals.set(key, report ? withNotes(() => evalExpr(v, globals), (n) => e(i, `let ${key}: ${n}`, w.from + eq + 1, w.to, 'warn')) : evalExpr(v, globals)); } catch (x) { e(i, `let ${key}: ${x.message}`, w.from + eq + 1, w.to); }
         }
       });

@@ -325,8 +325,20 @@
   }
 
   // a peça de uma forma, ou null (texto, partículas)
+  // uma medida 0 tira a peça (nos moldes: let saia=0 é sem saia): sem largura ou sem altura, ela não existe
+  const NIL = 0.01;
+  function nothing(pose, el, sh) {
+    if (el.type === 'ellipse') return Math.min(...sh.radius.map(Math.abs)) < NIL;
+    if (el.type === 'rect') return Math.min(Math.abs(sh.size[0]), Math.abs(sh.size[1])) < NIL;
+    if (el.type === 'stroke' || el.type === 'line') { const pr = propsOf(pose, el); return !((pr.w !== undefined ? pr.w : el.w) >= NIL) && !(el.wEnd >= NIL); }
+    if (el.type !== 'shape' || !sh.pts.length) return false;
+    const X = sh.pts.map((p) => p.x), Y = sh.pts.map((p) => p.y);
+    return Math.max(...X) - Math.min(...X) < NIL || Math.max(...Y) - Math.min(...Y) < NIL;
+  }
   function partOf(model, pose, el) {
-    const sh = restShape(pose, el), F = matOfEl(model, pose, el), ws = el.ws || 1, th = el.thick ? el.thick / ws : 0;
+    const sh = restShape(pose, el);
+    if (nothing(pose, el, sh)) return null;
+    const F = matOfEl(model, pose, el), ws = el.ws || 1, th = el.thick ? el.thick / ws : 0;
     let q = null;
     if (el.type === 'ellipse') {
       const [a, b] = sh.radius.map((v) => Math.max(1e-3, Math.abs(v)));
@@ -424,7 +436,7 @@
     }
     for (const it of items) {
       const p = it.el.paint;
-      if (!p || !p.on || !shown(pose, it.el) || it.part === 'ink') continue;
+      if (!p || !p.on || !shown(pose, it.el) || it.part === 'ink' || nothing(pose, it.el, restShape(pose, it.el))) continue;
       const q = parts.find((o) => o.el === p.on);
       if (q) add(q.id, q.F, p.back ? -1 : 1, it.el, it.part);
     }

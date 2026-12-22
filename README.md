@@ -703,6 +703,7 @@ Tudo foi conferido dentro do Godot 4.7.2: a cena carrega, as animações (inclus
 - **Cenário**: o cenário do filme, um desenho comum em camadas com `depth` (lua, serra, morros, chão, poste, vaga-lumes e moitas na frente).
 - **Furão**: personagem top-down para o Godot, com três vistas (frente, costas, lado), parado, andando e atacando com espada; caixas de corpo, dano e golpe (que liga só nos quadros do ataque), eventos `passo` e `golpe`; o lado esquerdo sai espelhado.
 - **Três vistas**: o furão, o herói, o guarda e o homem desenhados de frente, de lado e de costas com um esqueleto só, cada animação escrita uma vez, e o herói de plataforma, com a vista principal de lado (`lat=`). O herói tem as diagonais e o lado esquerdo; o guarda, a lança, a capa e a cabeça que vira (`turns`); o homem, joelho e cotovelo, andando e correndo. São os personagens do [capítulo 17 do guia](docs/guia/17-jogo-tres-vistas.md).
+- **Moldes**: uma pessoa (`pessoa.weasel`) e um bicho de quatro patas (`bicho.weasel`) com volume (`layer … solid`), em cinco direções, com as animações prontas (parado, andar, correr, pular, acenar, socar, sentar; e o bicho come). Você faz o seu com `include` e troca só as medidas e as cores, como a **Menina** ([guia](docs/guia/14-profundidade.md#moldes-prontos-uma-pessoa-e-um-bicho)).
 - **Blocos**: tileset de plataforma — grama, terra, pedra em hachura, plataforma de uma via, rampa com colisão no formato da forma, espinhos, caixa, moeda que brilha, flor e uma nuvem que o `auto` vira três blocos.
 
 | Noite | Gravura |
