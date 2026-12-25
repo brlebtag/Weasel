@@ -64,3 +64,8 @@ O "pode fazer" veio em 25/12/2026, para os quatro itens. Cada um é uma versão.
 ### 1.184.0: os mapas na janela Exportar
 
 - Num desenho com sólidos, o PNG, a Sprite sheet e o Godot ganharam a caixa **Mapas do volume**: Normal, Altura, Grossura, quanto vale o branco e qual imagem aparece na prévia.
+
+### Conferido no Godot 4.7.2
+
+- **A normal:** uma esfera branca com uma luz da esquerda, da direita, de cima e de baixo, e também espelhada (`flip_h`). A foto do Godot difere da conta exata em até 1 tom de 255. Com a normal deduzida do desenho, a diferença média é de uns 50 tons.
+- **A altura e a grossura:** num shader, o Godot lê os três mapas do barril iguais ao arquivo, ponto por ponto. Com eles, um shader de teste fez a tocha iluminar o barril e a sombra dele cair no chão, para o lado oposto da luz.
