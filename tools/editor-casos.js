@@ -157,6 +157,39 @@ module.exports = [
     ok(await run('/120|100/.test(document.getElementById("expInfo").textContent)'), 'exportar', 'a janela não mostrou o tamanho da imagem');
     await run('document.getElementById("exportDlg").close()');
   }],
+  // os mapas do volume (layer … solid) na janela Exportar: aparecem só com sólidos, saem num .zip e trocam a prévia
+  ['exportar os mapas', async ({ run, ok }) => {
+    const open2 = (name, src) => run(`(async () => { const A = Weasel.app; A.st.files.set("${name}", "${src}"); A.openFile("${name}"); await WTeste.wait(4); A.openExport(); await new Promise((r) => setTimeout(r, 400)); })()`);
+    const ready = 'for (let i = 0; i < 100 && (document.getElementById("expDownload").disabled || /Gerando/.test(document.getElementById("expInfo").textContent)); i++) await new Promise((r) => setTimeout(r, 50));';
+    const click = (sel) => run(`(async () => { document.querySelector("${sel}").click(); await new Promise((r) => setTimeout(r, 60)); ${ready} })()`);
+    const info = () => run('document.getElementById("expInfo").textContent'), hidden = (id) => run(`document.getElementById("${id}").hidden`);
+    await open2('chato.weasel', SRC);
+    ok(await hidden('expMapsWrap'), 'mapas sem sólidos', 'as caixas aparecem num desenho sem volume');
+    await run('document.getElementById("exportDlg").close()');
+    await open2('volume.weasel', 'canvas 60 60\\nlayer a solid ground=50 pitch=-20 pivot=30,50\\nellipse b 30,34 14 c=#c04030 ink=1\\nanim gira frames=2 fps=4\\nkey 0 b.yaw=0\\nkey 1 b.yaw=40\\n');
+    await click('#exportDlg [data-kind=png]');
+    ok(!await hidden('expMapsWrap') && await hidden('expMapViewWrap'), 'mapas com sólidos', 'as caixas não apareceram');
+    await click('#expMapNormal');
+    ok(/2 arquivos no \.zip/.test(await info()) && await hidden('expMapRangeWrap'), 'mapa normal', await info());
+    await click('#expMapHeight');
+    ok(/branco = 60 unidades/.test(await info()) && /3 arquivos/.test(await info()), 'mapa da altura', await info());
+    await run(`(async () => { const r = document.getElementById("expMapRange"); r.value = "40"; r.dispatchEvent(new Event("change")); await new Promise((r) => setTimeout(r, 60)); ${ready} })()`);
+    ok(/branco = 40 unidades/.test(await info()), 'branco vale', await info());
+    const seen = await run('(() => { const s = document.getElementById("expMapView"), i = document.getElementById("expImg"), cor = i.src; s.value = "height"; s.dispatchEvent(new Event("change")); const map = i.src; s.value = ""; s.dispatchEvent(new Event("change")); return s.options.length === 3 && map !== cor && i.src === cor; })()');
+    ok(seen, 'prévia dos mapas', 'a prévia não trocou, ou não voltou para a cor');
+    await click('#exportDlg [data-kind=sheet]');
+    ok(/4 arquivos/.test(await info()), 'mapas na folha', await info());
+    await click('#exportDlg [data-kind=godot]');
+    ok(/branco = 40/.test(await info()) && /arquivos/.test(await info()), 'mapas no Godot', await info());
+    await click('#expRig');
+    ok(await hidden('expMapsWrap') && !/branco/.test(await info()), 'mapas com esqueleto', await info());
+    await click('#expRig');
+    const names = await run('(async () => { const A = Weasel.app, r = await Weasel.exporter.exportJob("godot", { anim: "gira", baseName: "v", scale: 1, transparent: true, trim: true, margin: 8, layout: "grid", cols: 0, padding: 2, normal: false, scene: true, mirror: true, maps: { want: ["normal", "depth"], range: null } }, (v) => A.parseFor(v), [""], false); return r.names.join(" "); })()');
+    ok(/v_normal\.png/.test(names) && /v_depth\.png/.test(names) && /v\.tscn/.test(names), 'arquivos do Godot', names);
+    await click('#exportDlg [data-kind=jpg]');
+    ok(await hidden('expMapsWrap') && !/arquivos/.test(await info()), 'mapas no JPG', await info());
+    await run('for (const i of ["expMapNormal", "expMapHeight"]) document.getElementById(i).checked = false; document.getElementById("expMapRange").value = ""; document.getElementById("exportDlg").close()');
+  }],
   ['as vistas do editor', async ({ run, ok }) => {
     for (const l of ['code', 'design', 'split']) { await run(`(async () => { Weasel.app.setLayout("${l}"); await WTeste.wait(3); })()`); ok(await run('Weasel.app.st.layout') === l, `vista ${l}`, 'não trocou'); }
     await run('(async () => { Weasel.app.set3d(true); await WTeste.wait(4); Weasel.app.set3d(false); await WTeste.wait(2); })()');

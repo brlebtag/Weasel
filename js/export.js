@@ -1137,9 +1137,12 @@
       const secs = x.seconds.toFixed(1).replace('.', ',');
       return { files: [{ name: `${o.baseName}${suffix}_${x.tag}.mp4`, blob: r.blob }], preview: r.blob, video: true, info: `${x.width} × ${x.height} px · ${x.count} quadros a ${x.fps} fps · ${secs} s${x.cycles > 1 ? ` (${x.cycles} voltas)` : ''} · ${kb(r.blob.size)}` };
     }
+    // o.maps (os mapas dos sólidos): qual mapa é o arquivo, para a prévia da janela
+    const mapOf = (name) => (o.maps ? o.maps.want.find((k) => name.endsWith(`_${k}.png`)) : null) || null;
+    const white = o.maps && o.maps.want.some((k) => k !== 'normal') ? ` · nos mapas, branco = ${o.maps.range || W.normal.mapRange(model)} unidades` : '';
     const names = v === ALL ? model.anims.map((a) => a.name) : [v || null];
     const tag = (v === ALL ? 'todas' : v || 'pose') + suffix;
-    const png = async (f) => ({ name: f.name, blob: f.canvas ? await toBlob(f.canvas, 'image/png') : new Blob([f.text], { type: 'text/plain' }), png: !!f.canvas && !/_normal\.png$/.test(f.name) });
+    const png = async (f) => ({ name: f.name, blob: f.canvas ? await toBlob(f.canvas, 'image/png') : new Blob([f.text], { type: 'text/plain' }), png: !!f.canvas && !/_normal\.png$/.test(f.name), map: f.canvas ? mapOf(f.name) : null });
     // Godot com esqueleto de verdade (Bone2D): a folha de peças, o normal map, a cena e o ajudante
     const rig = !model.tileset && (o.rig || (model.godot && model.godot.rig === 'bones'));
     if (kind === 'godot' && rig) {
@@ -1150,21 +1153,27 @@
       return { files, preview: files[0].blob, info: screen(`${main.width} × ${main.height} px · ${what}${pkg.notes.length ? ` · ${pkg.notes.join('; ')}` : ''}`) };
     }
     // Godot completo: cena, normal map, ajudante; ou o TileSet; ou a folha apertada (godot pack=tight)
-    if (kind === 'godot' && (model.tileset || o.scene || o.normal || (model.godot && model.godot.pack === 'tight'))) {
-      const pkg = W.godot.packageFiles(model, { base: model.tileset || o.scene ? o.baseName + suffix : `${o.baseName}_${tag}`, scale: o.scale, normal: o.normal, scene: o.scene, mirror: o.mirror, padding: o.padding, layout: o.layout, cols: o.cols, margin: o.margin, trim: o.trim || o.scene, names: model.tileset ? null : names, progress: o.progress });
+    if (kind === 'godot' && (model.tileset || o.scene || o.normal || o.maps || (model.godot && model.godot.pack === 'tight'))) {
+      const pkg = W.godot.packageFiles(model, { base: model.tileset || o.scene ? o.baseName + suffix : `${o.baseName}_${tag}`, scale: o.scale, normal: o.normal, maps: model.tileset ? null : o.maps, scene: o.scene, mirror: o.mirror, padding: o.padding, layout: o.layout, cols: o.cols, margin: o.margin, trim: o.trim || o.scene, names: model.tileset ? null : names, progress: o.progress });
       const files = await Promise.all(pkg.files.map(png));
       const main = pkg.files[0].canvas;
       const what = pkg.kind === 'tileset' ? `TileSet com ${pkg.tiles} blocos` : `${pkg.sheet.frames} quadros de ${pkg.sheet.fw} × ${pkg.sheet.fh}${o.scene ? ` · ${pkg.boxes} caixa${pkg.boxes === 1 ? '' : 's'}${pkg.points ? ` · ${pkg.points} ponto${pkg.points === 1 ? '' : 's'}` : ''}` : ''}${pkg.mirrored.length ? ` · espelhadas: ${pkg.mirrored.join(', ')}` : ''}`;
-      return { files, preview: files[0].blob, info: screen(`${main.width} × ${main.height} px · ${what}`) };
+      return { files, preview: files[0].blob, info: screen(`${main.width} × ${main.height} px · ${what}${white}`) };
     }
     o.imageName = `${o.baseName}_${tag}.png`;
     const x = await sheet(model, names, o);
     const files = [{ name: o.imageName, blob: x.png, png: true }];
+    if (o.maps) {
+      const M = W.normal.mapSheets(model, x, Object.assign({ strength: model.godot ? model.godot.normal : 1, progress: o.progress }, o.maps));
+      for (const k of o.maps.want) files.push({ name: `${o.baseName}_${tag}_${k}.png`, blob: await toBlob(M[k], 'image/png'), map: k });
+    }
     if (kind === 'sheet') files.push({ name: `${o.baseName}_${tag}.json`, blob: new Blob([x.json], { type: 'application/json' }) });
     else files.push({ name: `${o.baseName}_${tag}.tres`, blob: new Blob([godotText(model, x, o.imageName)], { type: 'text/plain' }) });
-    return { files, preview: x.png, info: screen(`${x.canvas.width} × ${x.canvas.height} px · ${x.frames} quadros de ${x.fw} × ${x.fh} · PNG ${kb(x.png.size)}`) };
+    return { files, preview: x.png, info: screen(`${x.canvas.width} × ${x.canvas.height} px · ${x.frames} quadros de ${x.fw} × ${x.fh} · PNG ${kb(x.png.size)}${white}`) };
   }
 
+  // os mapas entre os arquivos, para a prévia: [{ k, blob }]
+  const mapFiles = (files) => files.filter((f) => f.map).map((f) => ({ k: f.map, blob: f.blob }));
   // Uma exportação da janela (folha, Godot, GIF, WebP ou vídeo): cada variante (parse(v) lê o desenho dela), num .zip quando sai
   // mais de um arquivo. all: todas as variantes (o "Só o PNG" não vale).
   async function exportJob(kind, o, parse, variants, all) {
@@ -1187,7 +1196,7 @@
       name = `${o.baseName}_${kind}${all ? '_variantes' : ''}.zip`;
     }
     const png = files.find((f) => f.png);
-    return { blob, name, png: png && !all ? { blob: png.blob, name: png.name } : null, preview: first.preview, video: !!first.video, info: first.info, count: files.length, names: files.map((f) => f.name) };
+    return { blob, name, png: png && !all ? { blob: png.blob, name: png.name } : null, preview: first.preview, maps: mapFiles(first.files), video: !!first.video, info: first.info, count: files.length, names: files.map((f) => f.name) };
   }
 
   // A peça de interface (godot ui=) para o Godot: a imagem e o StyleBoxTexture de cada estado, num .zip
@@ -1208,7 +1217,7 @@
     let kind = 'png', result = null, busy = 0;
 
     dlg.querySelectorAll('[data-kind]').forEach((b) => b.addEventListener('click', () => { kind = b.dataset.kind; sync(); }));
-    for (const id of ['expAnim', 'expVariant', 'expScale', 'expTransparent', 'expTrim', 'expMargin', 'expQuality', 'expLayout', 'expCols', 'expPad', 'expSpeed', 'expDither', 'expGodotScene', 'expNormal', 'expMirror', 'expRig', 'expBurn', 'expNleSplit', 'expNleExt', 'expNleDir', 'expSeq', 'expMinLen', 'expSticker', 'expVidFmt']) {
+    for (const id of ['expAnim', 'expVariant', 'expScale', 'expTransparent', 'expTrim', 'expMargin', 'expQuality', 'expLayout', 'expCols', 'expPad', 'expSpeed', 'expDither', 'expGodotScene', 'expNormal', 'expMirror', 'expRig', 'expBurn', 'expNleSplit', 'expNleExt', 'expNleDir', 'expSeq', 'expMinLen', 'expSticker', 'expVidFmt', 'expMapNormal', 'expMapHeight', 'expMapDepth', 'expMapRange']) {
       $(id).addEventListener('change', () => refresh());
     }
     // "Acrescentar": põe a animação escolhida no fim da sequência, sem precisar digitar
@@ -1232,6 +1241,30 @@
     const isJob = () => !isFilm() && (isSheet() || isAnim());
     const isFrame = () => kind === 'png' || kind === 'jpg' || kind === 'svg' || kind === 'txt';
     const isFilm = () => !!app.model().film;
+    // os mapas dos sólidos: só com uma camada solid, no PNG, na folha e no Godot por quadros
+    const MAPS = [['normal', 'expMapNormal', 'a normal'], ['height', 'expMapHeight', 'a altura'], ['depth', 'expMapDepth', 'a grossura']];
+    const canMap = () => {
+      const m = app.model();
+      if (m.film || !(kind === 'png' || isSheet()) || !m.layers.some((l) => l.solid && l.items.length)) return false;
+      return kind !== 'godot' || !(m.tileset || (m.godot && (m.godot.ui || m.godot.rig === 'bones')) || $('expRig').checked);
+    };
+    const mapsOf = () => {
+      const want = canMap() ? MAPS.filter(([, id]) => $(id).checked).map(([k]) => k) : [], n = parseFloat($('expMapRange').value);
+      return want.length ? { want, range: n > 0 ? n : null } : null;
+    };
+    // a prévia: a imagem de cor ou um dos mapas que saíram
+    let views = new Map();
+    function setViews(preview, maps) {
+      for (const u of views.values()) URL.revokeObjectURL(u);
+      views = new Map((maps || []).map((m) => [m.k, URL.createObjectURL(m.blob)]));
+      const s = $('expMapView'), was = s.value;
+      s.innerHTML = '';
+      for (const [k, t] of [['', 'a cor'], ...MAPS.filter(([k]) => views.has(k)).map(([k, , t]) => [k, t])]) { const o = document.createElement('option'); o.value = k; o.textContent = t; s.appendChild(o); }
+      s.value = views.has(was) ? was : '';
+      $('expImg').dataset.cor = preview;
+      if (s.value) $('expImg').src = views.get(s.value);
+    }
+    $('expMapView').addEventListener('change', () => { const img = $('expImg'); img.src = views.get($('expMapView').value) || img.dataset.cor; });
     // o .txt sai do art ascii (num filme, de um quadro todo em ascii)
     const ascii = (m) => (m.film ? W.art.has(m) : !!(m.art && m.art.style === 'ascii'));
     // filme: GIF, vídeo e sequência só são gerados quando a pessoa pede (podem ser muitos quadros)
@@ -1285,7 +1318,6 @@
       if (variants.length) add(vs, ALL, 'todas (num .zip)');
       vs.value = [vprev, app.variant()].find((v) => v !== undefined && [...vs.options].some((o) => o.value === v)) || '';
       $('expVariantWrap').hidden = !variants.length;
-      $('expDownloadPng').hidden = !isSheet();
       refresh();
     }
 
@@ -1357,7 +1389,14 @@
       }
       if (kind === 'png' || kind === 'jpg') {
         const x = await image(model, st.anim, st.frame, o);
-        return { files: [{ name: `${base}.${kind}`, blob: x.blob }], preview: x.canvas.toDataURL(), info: `${x.canvas.width} × ${x.canvas.height} px · ${kb(x.blob.size)}` };
+        const files = [{ name: `${base}.${kind}`, blob: x.blob, png: kind === 'png' }];
+        let white = '';
+        if (o.maps) {
+          const M = mapCanvases(model, st.anim, st.frame, o);
+          for (const k of o.maps.want) files.push({ name: `${base}_${k}.png`, blob: await toBlob(M[k], 'image/png'), map: k });
+          if (o.maps.want.some((k) => k !== 'normal')) white = ` · nos mapas, branco = ${o.maps.range || W.normal.mapRange(model)} unidades`;
+        }
+        return { files, preview: x.canvas.toDataURL(), info: `${x.canvas.width} × ${x.canvas.height} px · ${kb(x.blob.size)}${white}` };
       }
       if (kind === 'svg') {
         const s = svgText(model, st.anim, st.frame, o);
@@ -1374,7 +1413,7 @@
     let useWorker = !!workerUrl && typeof Worker !== 'undefined' && typeof OffscreenCanvas !== 'undefined';
     let stopJob = null;
     const cancelJob = () => { if (stopJob) stopJob(); };
-    const PHASES = { recorte: 'Medindo o recorte', quadros: 'Desenhando', normal: 'Normal map', video: 'Gravando o vídeo' };
+    const PHASES = { recorte: 'Medindo o recorte', quadros: 'Desenhando', normal: 'Normal map', mapas: 'Mapas do volume', video: 'Gravando o vídeo' };
     function progress(phase, i, n) {
       const p = $('expProg');
       p.hidden = false;
@@ -1417,7 +1456,7 @@
       img.dataset.url = r.previewUrl || '';
       // o vídeo aparece num <video>, tocando sem parar; o resto (o GIF e o WebP animados também) numa imagem
       showVideo(r.video ? r.previewUrl : null);
-      if (!r.video) img.src = r.previewUrl || r.preview;
+      if (!r.video) { img.src = r.previewUrl || r.preview; setViews(img.src, r.maps); }
       img.classList.toggle('checker', transparent);
       $('expInfo').textContent = r.info + (r.count > 1 ? ` · ${r.count} arquivos no .zip` : '');
       $('expDownload').textContent = r.count > 1 ? 'Baixar .zip' : `Baixar .${r.name.split('.').pop()}`;
@@ -1433,7 +1472,12 @@
     }
 
     async function refresh() {
-      const film = isFilm(), src = $('expAnim').value;
+      const film = isFilm(), src = $('expAnim').value, maps = mapsOf();
+      $('expMapsWrap').hidden = !canMap();
+      $('expMapRangeWrap').hidden = !maps || !maps.want.some((k) => k !== 'normal');
+      $('expMapViewWrap').hidden = !maps;
+      $('expMapRange').placeholder = String(W.normal.mapRange(app.model()));
+      $('expDownloadPng').hidden = !isSheet() && !maps;
       $('expSpeedWrap').hidden = !(isAnim() && src === BUILD);
       // a sequência: o campo e o "Acrescentar"; começa com a animação do editor
       const seq = !film && isAnim() && src === SEQ;
@@ -1456,7 +1500,7 @@
         trim: $('expTrim').checked, margin: parseInt($('expMargin').value, 10) || 0, quality: parseInt($('expQuality').value, 10) / 100,
         layout: $('expLayout').value, cols: parseInt($('expCols').value, 10) || 0, padding: parseInt($('expPad').value, 10) || 0,
         speed: parseFloat($('expSpeed').value) || 1, baseName: app.baseName(), format: kind, dither: $('expDither').checked, burn: $('expBurn').checked,
-        seq: $('expSeq').value, minLength: parseFloat($('expMinLen').value) || 0, sticker, vfmt: $('expVidFmt').value,
+        seq: $('expSeq').value, minLength: parseFloat($('expMinLen').value) || 0, sticker, vfmt: $('expVidFmt').value, maps,
       };
       if (heavy()) {
         // prévia do primeiro quadro; o resto só quando clicar
@@ -1504,7 +1548,7 @@
         }
         if (my !== busy) return;
         const png = all.find((f) => f.png);
-        show({ blob, name, png: png && vsel !== ALL ? png : null, info: first.info, count: all.length, previewUrl: first.previewUrl, preview: first.preview }, o.transparent);
+        show({ blob, name, png: png && vsel !== ALL ? png : null, info: first.info, maps: mapFiles(first.files), count: all.length, previewUrl: first.previewUrl, preview: first.preview }, o.transparent);
       } catch (e) {
         if (my !== busy) return;
         $('expProg').hidden = true;

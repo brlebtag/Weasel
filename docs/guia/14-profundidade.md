@@ -532,6 +532,7 @@ shape aro2 c=ferro ink=2 solid=lathe : 32,94! 88,94! 86,102! 34,102!
 
 No `height` e no `depth`, o branco vale o lado maior do `canvas` (aqui, 130 unidades), e a linha de comando escreve quanto é. Para o mesmo número em todas as peças do jogo, use `--maps-range 200`.
 
+- No editor, eles ficam na janela **Exportar**, em **Mapas do volume** ([capítulo 23](23-editor.md#jogo)).
 - Os mapas saem também na sprite sheet, no `-f godot` e na cena (`.tscn`), na mesma arrumação da folha. No Godot, a `normal` já entra ligada. A `height` e a `depth` pedem um shader seu, de sombra ou de luz.
 - A sombra do `ground=` não entra nos mapas, e o contorno (`ink=`) leva o valor do ponto da peça mais perto.
 - Com `art pixel`, cada bloco leva um valor só, com a silhueta da imagem de cor.

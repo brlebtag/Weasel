@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="64x64" href="docs/icone.png">
 <!-- o tema (Exibir › Tema) antes de pintar, para não piscar; a troca fica em js/ui-theme.js -->
 <script>try{var p=localStorage.getItem('weasel.theme');document.documentElement.dataset.theme=p==='dark'||(p==='system'&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'}catch(e){document.documentElement.dataset.theme='light'}</script>
-<link rel="stylesheet" href="css/style.css?v=1.183.0">
+<link rel="stylesheet" href="css/style.css?v=1.184.0">
 </head>
 <body>
 <header class="top">
@@ -242,7 +242,7 @@
       <tr><td><code>layer … floor horizon= pivot=x,y</code></td><td>Deita a camada como chão até o horizonte. Desenhe o chão comprido (até <code>y=-20000</code>).</td></tr>
       <tr><td><code>layer … iso=x,y</code></td><td>Mapa isométrico: <code>thick=</code> levanta blocos, <code>z=</code> levanta sem bloco. O chão vai numa camada <code>iso</code> própria. <code>tileset … iso</code> faz o TileSet isométrico do Godot.</td></tr>
       <tr><td><code>layer … zsort</code></td><td>Pinta de longe para perto a cada quadro.</td></tr>
-      <tr><td><code>layer … solid soft ground=y dirs=5</code></td><td>As formas ganham volume (e a linha de comando grava os mapas de luz: <code>--maps normal,height,depth</code>): <code>ellipse</code> = bola, <code>rect</code> = caixa, <code>stroke w=12,8</code> = tubo, <code>shape</code> = placa (<code>solid=lathe</code> = torno, <code>drape=ossos folds=9</code> = tecido). <code>ground=</code> = a sombra no chão, <code>soft</code> = luz suave, <code>dirs=</code> = cada animação em todas as direções.</td></tr>
+      <tr><td><code>layer … solid soft ground=y dirs=5</code></td><td>As formas ganham volume (e a janela Exportar grava os mapas de luz: normal, altura e grossura; na linha de comando, <code>--maps normal,height,depth</code>): <code>ellipse</code> = bola, <code>rect</code> = caixa, <code>stroke w=12,8</code> = tubo, <code>shape</code> = placa (<code>solid=lathe</code> = torno, <code>drape=ossos folds=9</code> = tecido). <code>ground=</code> = a sombra no chão, <code>soft</code> = luz suave, <code>dirs=</code> = cada animação em todas as direções.</td></tr>
       <tr><td><code>forma … merge=nome paint=forma shine= shade=flat</code></td><td>Numa camada <code>solid</code>: funde as peças (junta macia), desenha na superfície de outra, brilho e rosto sem sombra.</td></tr>
       <tr><td><code>include "pessoa.weasel"</code></td><td>Molde de pessoa (ou <code>bicho.weasel</code>), em Arquivo › Exemplos: já tem corpo, direções e animações. Embaixo, troque as medidas (<code>let perna=26 saia=15</code>; 0 tira a peça) e as cores (<code>palette</code>).</td></tr>
     </table>
@@ -446,6 +446,14 @@ at 3s heroi.pos=1400,900 camera.pos=1300,540 ease=out</pre>
       <label data-show="godot" class="chk" title="Relevo das formas para a luz 2D do Godot (PointLight2D)"><input type="checkbox" id="expNormal" checked> Normal map (luz 2D)</label>
       <label data-show="godot" class="chk" title="Animações terminadas em _right ganham a _left espelhada (e vice-versa) no AnimationPlayer"><input type="checkbox" id="expMirror" checked> Espelhar direções</label>
       <label data-show="godot" class="chk" title="Experimental: cada osso vira um Bone2D e cada peça uma imagem presa a ele (movimento liso, mistura de animações); o que muda de forma continua quadro a quadro. Com godot rig=bones no arquivo, fica sempre ligado"><input type="checkbox" id="expRig"> Esqueleto (Bone2D)</label>
+      <fieldset id="expMapsWrap" class="exp-maps" hidden title="Os mapas exatos do volume (layer … solid), ao lado da imagem, num .zip: servem para a luz do jogo">
+        <legend>Mapas do volume (solid)</legend>
+        <label class="chk" title="Para onde cada ponto olha, no jeito do Godot. No Godot, entra no lugar do normal map deduzido do desenho"><input type="checkbox" id="expMapNormal"> Normal</label>
+        <label class="chk" title="A altura de cada ponto acima do chão (o ground= da camada): preto é o chão"><input type="checkbox" id="expMapHeight"> Altura</label>
+        <label class="chk" title="O quanto a peça vai para trás a partir de cada ponto: preto é fino"><input type="checkbox" id="expMapDepth"> Grossura</label>
+        <label id="expMapRangeWrap" title="Quantas unidades do desenho dão branco na altura e na grossura. Vazio: o lado maior do canvas. Use o mesmo número em todas as peças do jogo">Branco vale (unidades) <input type="number" id="expMapRange" min="0.01" step="any"></label>
+        <label id="expMapViewWrap">Ver na prévia <select id="expMapView"></select></label>
+      </fieldset>
       <label data-show="nle">Vídeos
         <select id="expNleSplit"><option value="one">um arquivo do trecho</option><option value="shots">um arquivo por plano (--shots)</option></select>
       </label>
@@ -473,62 +481,62 @@ at 3s heroi.pos=1400,900 camera.pos=1300,540 ease=out</pre>
   </div>
 </dialog>
 
-<script src="js/geom.js?v=1.183.0"></script>
-<script src="js/lang.js?v=1.183.0"></script>
-<script src="js/views.js?v=1.183.0"></script>
-<script src="js/simplify.js?v=1.183.0"></script>
-<script src="js/trace.js?v=1.183.0"></script>
-<script src="js/pathops.js?v=1.183.0"></script>
-<script src="js/art.js?v=1.183.0"></script>
-<script src="js/pixfx.js?v=1.183.0"></script>
-<script src="js/scene.js?v=1.183.0"></script>
-<script src="js/solid.js?v=1.183.0"></script>
-<script src="js/film.js?v=1.183.0"></script>
-<script src="js/audio.js?v=1.183.0"></script>
-<script src="js/nle.js?v=1.183.0"></script>
-<script src="js/webm.js?v=1.183.0"></script>
-<script src="js/svg.js?v=1.183.0"></script>
-<script src="js/gif.js?v=1.183.0"></script>
-<script src="js/webp.js?v=1.183.0"></script>
-<script src="js/mp4.js?v=1.183.0"></script>
-<script src="js/zip.js?v=1.183.0"></script>
-<script src="js/normal.js?v=1.183.0"></script>
-<script src="js/export.js?v=1.183.0"></script>
-<script src="js/godot.js?v=1.183.0"></script>
-<script src="js/rig.js?v=1.183.0"></script>
-<script src="js/avisos.js?v=1.183.0"></script>
-<script src="js/editor.js?v=1.183.0"></script>
-<script src="js/examples.js?v=1.183.0"></script>
-<script src="js/ui-theme.js?v=1.183.0"></script>
-<script src="js/timeline.js?v=1.183.0"></script>
-<script src="js/keys.js?v=1.183.0"></script>
-<script src="js/guia-link.js?v=1.183.0"></script>
-<script src="js/store.js?v=1.183.0"></script>
-<script src="js/app.js?v=1.183.0"></script>
-<script src="js/icones.js?v=1.183.0"></script>
-<script src="js/ui-menu.js?v=1.183.0"></script>
-<script src="js/ui-versions.js?v=1.183.0"></script>
-<script src="js/ui-shell.js?v=1.183.0"></script>
-<script src="js/ui-find.js?v=1.183.0"></script>
-<script src="js/ui-sym.js?v=1.183.0"></script>
-<script src="js/ui-3d.js?v=1.183.0"></script>
-<script src="js/ui-compare.js?v=1.183.0"></script>
-<script src="js/ui-strip.js?v=1.183.0"></script>
-<script src="js/ui-props.js?v=1.183.0"></script>
-<script src="js/ui-select.js?v=1.183.0"></script>
-<script src="js/ui-draw.js?v=1.183.0"></script>
-<script src="js/ui-pen.js?v=1.183.0"></script>
-<script src="js/ui-pencil.js?v=1.183.0"></script>
-<script src="js/ui-trace.js?v=1.183.0"></script>
-<script src="js/ui-paths.js?v=1.183.0"></script>
-<script src="js/ui-cut.js?v=1.183.0"></script>
-<script src="js/ui-layers.js?v=1.183.0"></script>
-<script src="js/ui-symbols.js?v=1.183.0"></script>
-<script src="js/ui-bones.js?v=1.183.0"></script>
-<script src="js/ui-pose.js?v=1.183.0"></script>
-<script src="js/ui-anim.js?v=1.183.0"></script>
-<script src="js/ui-film.js?v=1.183.0"></script>
-<script src="js/ui-style.js?v=1.183.0"></script>
-<script src="js/ui-keys.js?v=1.183.0"></script>
+<script src="js/geom.js?v=1.184.0"></script>
+<script src="js/lang.js?v=1.184.0"></script>
+<script src="js/views.js?v=1.184.0"></script>
+<script src="js/simplify.js?v=1.184.0"></script>
+<script src="js/trace.js?v=1.184.0"></script>
+<script src="js/pathops.js?v=1.184.0"></script>
+<script src="js/art.js?v=1.184.0"></script>
+<script src="js/pixfx.js?v=1.184.0"></script>
+<script src="js/scene.js?v=1.184.0"></script>
+<script src="js/solid.js?v=1.184.0"></script>
+<script src="js/film.js?v=1.184.0"></script>
+<script src="js/audio.js?v=1.184.0"></script>
+<script src="js/nle.js?v=1.184.0"></script>
+<script src="js/webm.js?v=1.184.0"></script>
+<script src="js/svg.js?v=1.184.0"></script>
+<script src="js/gif.js?v=1.184.0"></script>
+<script src="js/webp.js?v=1.184.0"></script>
+<script src="js/mp4.js?v=1.184.0"></script>
+<script src="js/zip.js?v=1.184.0"></script>
+<script src="js/normal.js?v=1.184.0"></script>
+<script src="js/export.js?v=1.184.0"></script>
+<script src="js/godot.js?v=1.184.0"></script>
+<script src="js/rig.js?v=1.184.0"></script>
+<script src="js/avisos.js?v=1.184.0"></script>
+<script src="js/editor.js?v=1.184.0"></script>
+<script src="js/examples.js?v=1.184.0"></script>
+<script src="js/ui-theme.js?v=1.184.0"></script>
+<script src="js/timeline.js?v=1.184.0"></script>
+<script src="js/keys.js?v=1.184.0"></script>
+<script src="js/guia-link.js?v=1.184.0"></script>
+<script src="js/store.js?v=1.184.0"></script>
+<script src="js/app.js?v=1.184.0"></script>
+<script src="js/icones.js?v=1.184.0"></script>
+<script src="js/ui-menu.js?v=1.184.0"></script>
+<script src="js/ui-versions.js?v=1.184.0"></script>
+<script src="js/ui-shell.js?v=1.184.0"></script>
+<script src="js/ui-find.js?v=1.184.0"></script>
+<script src="js/ui-sym.js?v=1.184.0"></script>
+<script src="js/ui-3d.js?v=1.184.0"></script>
+<script src="js/ui-compare.js?v=1.184.0"></script>
+<script src="js/ui-strip.js?v=1.184.0"></script>
+<script src="js/ui-props.js?v=1.184.0"></script>
+<script src="js/ui-select.js?v=1.184.0"></script>
+<script src="js/ui-draw.js?v=1.184.0"></script>
+<script src="js/ui-pen.js?v=1.184.0"></script>
+<script src="js/ui-pencil.js?v=1.184.0"></script>
+<script src="js/ui-trace.js?v=1.184.0"></script>
+<script src="js/ui-paths.js?v=1.184.0"></script>
+<script src="js/ui-cut.js?v=1.184.0"></script>
+<script src="js/ui-layers.js?v=1.184.0"></script>
+<script src="js/ui-symbols.js?v=1.184.0"></script>
+<script src="js/ui-bones.js?v=1.184.0"></script>
+<script src="js/ui-pose.js?v=1.184.0"></script>
+<script src="js/ui-anim.js?v=1.184.0"></script>
+<script src="js/ui-film.js?v=1.184.0"></script>
+<script src="js/ui-style.js?v=1.184.0"></script>
+<script src="js/ui-keys.js?v=1.184.0"></script>
 </body>
 </html>

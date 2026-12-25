@@ -858,7 +858,7 @@ func _weasel_eventos(nomes: Array) -> void:
     // pack=tight (ou o.pack): a folha apertada; a grade r continua sendo a do pacote (pkg.sheet), para as contas
     const tight = (o.pack || (model.godot && model.godot.pack)) === 'tight';
     // o.maps (--maps): os mapas exatos dos sólidos; a normal deles entra no lugar da deduzida, e os outros vão ao lado
-    const maps = o.maps ? X.timed(o.times, 'os mapas dos sólidos', () => W.normal.mapSheets(model, r, Object.assign({ strength }, o.maps))) : {}, side = Object.keys(maps).filter((k) => k !== 'normal');
+    const maps = o.maps ? X.timed(o.times, 'os mapas dos sólidos', () => W.normal.mapSheets(model, r, Object.assign({ strength, progress: o.progress }, o.maps))) : {}, side = Object.keys(maps).filter((k) => k !== 'normal');
     const nmap = maps.normal || o.normal ? maps.normal || X.timed(o.times, 'o normal map', () => W.normal.sheet(model, r, { strength, progress: o.progress })) : null;
     const T = tight ? X.timed(o.times, 'apertar a folha (pack=tight)', () => tightPack(r, [r.canvas, ...(nmap ? [nmap] : []), ...side.map((k) => maps[k])])) : null;
     files.push({ name: `${base}.png`, canvas: T ? T.canvases[0] : r.canvas });

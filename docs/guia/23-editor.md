@@ -914,6 +914,13 @@ As dicas dos capítulos [15](15-jogo-personagem.md) e [16](16-jogo-avancado.md).
 | **Espelhar direções** | as animações `_right` ganham a `_left` espelhada (e vice-versa) | desligado: `--no-mirror` |
 | **Esqueleto (Bone2D)** | os ossos e as peças, em vez dos quadros ([capítulo 16](16-jogo-avancado.md#esqueleto-de-verdade-rigbones-experimental)); com `godot rig=bones` no arquivo, fica sempre ligado | `--rig` |
 
+Num desenho com [`layer … solid`](14-profundidade.md#os-mapas-para-a-luz-do-jogo---maps), aparecem os **Mapas do volume** no **PNG**, na **Sprite sheet** e no **Godot**. São os do `--maps` da linha de comando:
+
+- marque **Normal**, **Altura** ou **Grossura** (`normal`, `height`, `depth`): cada mapa sai ao lado da imagem, num `.zip`;
+- **Branco vale** é quantas unidades do desenho dão branco na altura e na grossura (o `--maps-range`). Vazio, vale o lado maior do `canvas`;
+- **Ver na prévia** troca a imagem de cor por um dos mapas;
+- no Godot, a normal do volume entra no lugar da deduzida. Com o **Esqueleto (Bone2D)**, os mapas não saem.
+
 Num arquivo com `tileset`, o botão **Godot** salva o TileSet. Numa peça de interface (`godot ui=`), ele salva um `.zip` com a imagem e o `StyleBoxTexture` de cada estado (a pose parada e as variantes `hover`, `pressed`…), como o `-o botao.tres` da linha de comando ([capítulo 16](16-jogo-avancado.md#a-interface-do-jogo-botões-e-painéis-que-esticam)); o tema de um pacote inteiro sai do `weasel build`. O botão **Sprite sheet** salva a folha e o JSON para outros motores; **Arranjo**, **Colunas** e **Espaço entre quadros** são o `--layout`, o `--cols` e o `--padding`, e **Recortar ao desenho**, com a **Margem do recorte**, é o `--trim` ([capítulo 16](16-jogo-avancado.md#para-outros-motores-sprite-sheet-e-unity)).
 
 ## Filme

@@ -374,7 +374,7 @@
     const out = {}, color = r.canvas.getContext('2d');
     for (const k of o.want) { out[k] = document.createElement('canvas'); out[k].width = r.canvas.width; out[k].height = r.canvas.height; }
     r.cells.forEach((c, i) => {
-      if (o.progress) o.progress('normal', i + 1, r.cells.length);
+      if (o.progress) o.progress('mapas', i + 1, r.cells.length);
       const m = solidMaps(model, S.makePose(model, c.name, c.f), Object.assign({}, o, { rect: r.rect, scale: r.scale, alpha: color.getImageData(c.x, c.y, r.fw, r.fh).data }));
       for (const k of o.want) out[k].getContext('2d').drawImage(m[k], c.x, c.y);
     });

@@ -1,6 +1,6 @@
 # Mapas de luz: altura, fundo e normal por peça
 
-**Situação:** ✅ feito, nas versões 1.180.0 a 1.183.0 (veja [Como ficou](#como-ficou)). Proposta de 25/12/2026, vinda do projeto GameTests (`luz-pixel/`, pixel art com luz e sombra 3D, Weasel 1.178.1).
+**Situação:** ✅ feito, nas versões 1.180.0 a 1.184.0 (veja [Como ficou](#como-ficou)). Proposta de 25/12/2026, vinda do projeto GameTests (`luz-pixel/`, pixel art com luz e sombra 3D, Weasel 1.178.1).
 
 ## O que aconteceu
 
@@ -59,4 +59,8 @@ O "pode fazer" veio em 25/12/2026, para os quatro itens. Cada um é uma versão.
 - **O `depth` é medido deitado**, como o chão, e não na direção do olhar: é a conta do GameTests. Com a câmera reta, dá no mesmo.
 - **Conferido com a conta exata** de uma esfera e de um cilindro visto a 45 graus, num canvas de 100 unidades: a normal erra até 0,5 tom, a altura até 0,45 unidade e a grossura até 0,83. O teste `_mapas` guarda essa conferência.
 - **Diferença para o GameTests:** a `normal` sai no jeito do Godot, vista da tela (x para a direita, y para cima, z para quem olha). O GameTests usa a normal do mundo; o shader dele precisa girar a nossa pelo ângulo da câmera, ou continuar com a camada desenhada.
-- **Não vale** para tileset, `--rig` e a janela Exportar do editor.
+- **Não vale** para tileset nem `--rig`.
+
+### 1.184.0: os mapas na janela Exportar
+
+- Num desenho com sólidos, o PNG, a Sprite sheet e o Godot ganharam a caixa **Mapas do volume**: Normal, Altura, Grossura, quanto vale o branco e qual imagem aparece na prévia.
