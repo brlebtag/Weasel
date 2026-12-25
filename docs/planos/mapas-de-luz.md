@@ -45,3 +45,8 @@ O "pode fazer" veio em 25/12/2026, para os quatro itens. Cada um é uma versão.
 - **`--split`**: com `--layers cor,nrm,alt`, saem `x_cor.png`, `x_nrm.png` e `x_alt.png`, do mesmo tamanho. Na linha `export` do pacote: `layers=cor,nrm,alt split`.
 - **A camada com `hidden` sai quando está na lista.** Assim o desenho mostra só a cor, e os mapas ficam guardados no mesmo arquivo.
 - **Conferido com o GameTests:** `art pixel size=4 palette=free`, `--split` e `-s 0.25` (1 ponto por bloco) deram, no pilar e na parede, os mesmos quatro mapas do script com o ffmpeg, ponto a ponto. O script de 42 chamadas vira uma chamada por peça.
+
+### 1.182.0: o degradê preso ao canvas (item 4)
+
+- **`gradient … canvas`**, uma palavra solta como o `box`, em vez de `space=canvas`. Os pontos são os do canvas para todas as cópias do componente, e o degradê não anda com o osso. Vale também no SVG e no texto.
+- No painel do gradiente do editor, uma caixa `canvas` ao lado do `box`: ligar e desligar refaz os pontos, e a forma continua igual.

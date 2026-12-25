@@ -739,11 +739,41 @@ A ficha completa está na [referência do `gradient`](20-referencia.md#gradient)
 
 No editor, a ferramenta **Degradê** (G) cria um gradiente quando você arrasta por cima de uma forma, e um painel muda as cores e as posições com o mouse ([capítulo 23](23-editor.md#degradê)).
 
+### Um gradiente só para várias cópias: `canvas`
+
+Numa forma de um componente ([capítulo 6](06-componentes.md)), os pontos do gradiente são medidos no componente, e cada cópia repete as mesmas cores. Com `canvas`, eles são os do `canvas` para todas: o gradiente fica parado, e cada cópia mostra o pedaço que cai nela.
+
+<!-- gerar: img/03_gradiente_canvas.png -->
+```weasel
+canvas 440 220 bg=#f4efe6
+palette ink=#2b2a33
+gradient solto linear 0,30 0,190 : #ffd9a0 #c2505a #20264a
+gradient preso linear 0,30 0,190 canvas : #ffd9a0 #c2505a #20264a
+def tijolo cor=solto
+  rect p 0,0 52,28 r=4 c=cor ink=3
+end
+repeat j 0..4
+  repeat i 0..2
+    use tijolo {20+i*56},{30+j*32}
+    use tijolo {250+i*56},{30+j*32} cor=preso
+  end
+end
+```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=dY_BasMwEETv-ooB3xITtivZNAV9jCKtglwjGVntJeTfS1RKD2mPA_Nm33qXP90OYwjMhMvVDtFIlFltbpXWBCm_24Ev7LRW1-pCktywl7UVrCmLq6BRE2h8ORPeMMQYzo4weJ5ochiYeDbuF92q7H-h_tvk_4UgES0tZS3wpdquoIAqvmEDjYSJR35FtQbe-lK7ulaSg6qyiWtYQKeT6VDP6ZFZAcDHLj_rN6ZjOkzzfbxpOi4HzffnyvTU6Vb9OwU8jkoOXw&nome=guia-03-cores-22)
+
+![Dois muros de tijolos: no da esquerda todos os tijolos são iguais, cor de areia; no da direita o muro inteiro vai da areia ao vermelho e ao azul-escuro](img/03_gradiente_canvas.png)
+
+Os dois muros usam o mesmo tijolo. No da esquerda, cada um pega só o começo do gradiente. No da direita, o gradiente é um só, do alto ao pé do muro. Serve para um pôr do sol num muro, para a sombra do chão que sobe por várias peças e para um mapa de altura ([capítulo 22](22-linha-de-comando.md)).
+
+- A forma presa a um osso anda, e o gradiente com `canvas` fica parado, como a luz de uma janela.
+- `box` e `canvas` são contrários: com os dois, vale o `box`, com um aviso.
+
 **Cuidado:**
 - Posições fora de 0 a 1, ou fora de ordem, são corrigidas, com um aviso: `#fff@1.5` vale 1.
 - Um gradiente não vale onde só cabe o código `#` (a textura, as luzes, os efeitos das camadas): dá o erro `aqui só vale cor simples`.
 - Um gradiente com o mesmo nome de uma cor da `palette` dá aviso, e vale a cor.
-- Num componente ([capítulo 6](06-componentes.md)), os pontos sem `box` são medidos no componente, e o gradiente anda junto com cada cópia.
+- Num componente ([capítulo 6](06-componentes.md)), os pontos sem `box` são medidos no componente, e o gradiente anda junto com cada cópia (com `canvas`, ele fica parado).
 
 ## Textura: `pattern`
 
@@ -773,7 +803,7 @@ text t3 275,136 "dots" size=13 align=center
 text t4 380,136 "c= e bg=" size=13 align=center
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=fdBNbsIwEAXgfU7xBFuKPLaTwMKHcc0QokZOZE-h6umr_JQmUsX-mzfzJvh49xnWKlCp8N64_dXylW0x-I5FGG38cHvyVJMuBi_CKaLjO-PmJdzgY9OxsyUaP7gTHo6einP4TH7j3oyaoB3hUSOkPufnwNBH6TMuveRJ1UiOjvZvbZsl-bxJPM-BpPFwJYLbB2tLU81NrqwvVVEkDoJE0OqgFc7qcFYIbioxttML0CBdrsVSYG0MtNmkLDevjYUxm5zfu2ck_CUQQlUeyFTYTW12yO03OzLwXdtEFzgKp8VqUK1WeH7byxEDXS_54ztfWgtzWuKDA4-v-9__AA&nome=guia-03-cores-22)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=fdBNbsIwEAXgfU7xBFuKPLaTwMKHcc0QokZOZE-h6umr_JQmUsX-mzfzJvh49xnWKlCp8N64_dXylW0x-I5FGG38cHvyVJMuBi_CKaLjO-PmJdzgY9OxsyUaP7gTHo6einP4TH7j3oyaoB3hUSOkPufnwNBH6TMuveRJ1UiOjvZvbZsl-bxJPM-BpPFwJYLbB2tLU81NrqwvVVEkDoJE0OqgFc7qcFYIbioxttML0CBdrsVSYG0MtNmkLDevjYUxm5zfu2ck_CUQQlUeyFTYTW12yO03OzLwXdtEFzgKp8VqUK1WeH7byxEDXS_54ztfWgtzWuKDA4-v-9__AA&nome=guia-03-cores-23)
 
 ![Quatro quadrados: hachura simples, hachura cruzada mais escura, pontos e listras vermelhas sobre um fundo rosa](img/03_padroes.png)
 
@@ -807,7 +837,7 @@ text t3 275,136 "angle=90" size=14 align=center
 text t4 380,136 "angle=-45" size=14 align=center
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=fY9BasMwEEX3PsUn2TqgkUZ2tdBhpmLimDoiOEMoPX0gmCYqNOv3_hupSL3JFcwOFB0-p7w_sh516C6yqJlirl95T0Ij-e4iZrpWiMNJrJwgdVo0uyfg2BCOT5TaUXpZnf_MDhy7VYthJXjXe4fk-uRQsrjHg_yGPcjHhnNshAAf2kBqC4wQ2sL5N2H6bTDCEHsKA3bbb3e4zj-aiSHLPNVctJqum-1Bo3vVOb71A_zY5NP7PiN8NP3Dfwfu&nome=guia-03-cores-23)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=fY9BasMwEEX3PsUn2TqgkUZ2tdBhpmLimDoiOEMoPX0gmCYqNOv3_hupSL3JFcwOFB0-p7w_sh516C6yqJlirl95T0Ij-e4iZrpWiMNJrJwgdVo0uyfg2BCOT5TaUXpZnf_MDhy7VYthJXjXe4fk-uRQsrjHg_yGPcjHhnNshAAf2kBqC4wQ2sL5N2H6bTDCEHsKA3bbb3e4zj-aiSHLPNVctJqum-1Bo3vVOb71A_zY5NP7PiN8NP3Dfwfu&nome=guia-03-cores-24)
 
 ![Quatro quadrados hachurados: com linhas deitadas, descendo para a direita, em pé e subindo para a direita](img/03_hachura_angulo.png)
 
@@ -845,7 +875,7 @@ text te 170,269 "w=2" size=14 align=center
 text tf 275,269 "w=5" size=14 align=center
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=fZFBboQwDEX3nMJitqiKTRLCIocJGcOgjiLEREPV01ekdAityva_5y878S483QNqKYCMgG6wl15yz7qY3J1jZBjDu72gwwapmFyMPAcYJNxc9DcY3GTlHpssNnuMOstRv8AiVA4ELFa8qR3Tb7pvsPyZVMXMPoIDEhUJaEXVCvB2kOkC-qYdIKkDNjn2QPVxGnXOr2s5KvXi6wUZ51R_ECjnfeo_8J_5yB8RogOtKqwllOllS3iMn2xRgruPQ7CeQ-R5czvARuyyOZU9UJM1oz61r-sapFso04-cupzW2GQ6Vfu0xKb-0_oF&nome=guia-03-cores-24)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=fZFBboQwDEX3nMJitqiKTRLCIocJGcOgjiLEREPV01ekdAityva_5y878S483QNqKYCMgG6wl15yz7qY3J1jZBjDu72gwwapmFyMPAcYJNxc9DcY3GTlHpssNnuMOstRv8AiVA4ELFa8qR3Tb7pvsPyZVMXMPoIDEhUJaEXVCvB2kOkC-qYdIKkDNjn2QPVxGnXOr2s5KvXi6wUZ51R_ECjnfeo_8J_5yB8RogOtKqwllOllS3iMn2xRgruPQ7CeQ-R5czvARuyyOZU9UJM1oz61r-sapFso04-cupzW2GQ6Vfu0xKb-0_oF&nome=guia-03-cores-25)
 
 ![Seis quadrados hachurados: em cima, as linhas ficam cada vez mais separadas; embaixo, com a mesma distância, ficam cada vez mais grossas](img/03_hachura_gap_w.png)
 
@@ -883,7 +913,7 @@ text te 170,269 "gap=9" size=14 align=center
 text tf 275,269 "gap=16" size=14 align=center
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=fdHBaoUwEIXh_X2KwbsVyYxJbBZ5mBhHkV6sxFBKn76YWo1SXH-_hwl6N326BWopgN4EtIN99pJ71o_ZvThGhnF6t0902CA9ZhcjhwkCQvcRFxjcbFFAsHgQXYgqdaC8oNxpUAepdbHKzBxmroY629SbBvYRHJAoSYARpRHgbcD0GPrVFpDUiSlnD1Sfv5Y5d-s2KrXzoHLmNH5yk3uf1k-Oegsif0WIDrQqsZZQBIsFLOM3W5TgXuMwWc9T5LCVLWAj_lKq1G3sgZp9V96m3XoBaQNF-ie3Lacb9tjcxn26YY9R_1__AA&nome=guia-03-cores-25)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=fdHBaoUwEIXh_X2KwbsVyYxJbBZ5mBhHkV6sxFBKn76YWo1SXH-_hwl6N326BWopgN4EtIN99pJ71o_ZvThGhnF6t0902CA9ZhcjhwkCQvcRFxjcbFFAsHgQXYgqdaC8oNxpUAepdbHKzBxmroY629SbBvYRHJAoSYARpRHgbcD0GPrVFpDUiSlnD1Sfv5Y5d-s2KrXzoHLmNH5yk3uf1k-Oegsif0WIDrQqsZZQBIsFLOM3W5TgXuMwWc9T5LCVLWAj_lKq1G3sgZp9V96m3XoBaQNF-ie3Lacb9tjcxn26YY9R_1__AA&nome=guia-03-cores-26)
 
 ![Seis quadrados pontilhados: em cima, pontos cada vez maiores; embaixo, pontos do mesmo tamanho cada vez mais espalhados](img/03_pontos.png)
 
@@ -926,7 +956,7 @@ text t3 275,136 "speck" size=13 align=center
 text t4 380,136 "as três juntas" size=13 align=center
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=fZJNbuMwDEb3PsWHehsU-rOdFPBhaJlx3cZSIMlFMdeZ3VyjFxvEVuKkKLrm90jikZbcB0UYIyArgW5oy6PhI9fFmU6cEmN0720pSTZSgULv40htKTullC3OlBIHBzd_8ATnx8iwbak7Q3W3NLOHXnONaOnErRKgyc8uteK5ucETOftKETHR6C54Q4aUXXDe28OBrrjZcF3d-CGQRzyzfb_AedMFPnLdqyu8sWpj4_zGY6BtttDCiJpEprS4xxCZ-3ajz94lH7fZ_b5X1mRUPlcbK1VRBLYJQUKJnRI4iN1BwLaruotklRMKUlX3kaug-5CG0g99FgtrokQKX_8iEn-mOVDE2-wSxRcQrA_gqaPx0-9A8eae4TGEr78eZx9gx4l2iDxdNOaBBlo_bJV_4WErM31PZcHX-vC9viosLqsiSdTVTuoaT8srPSGOf7iVGnQaB9dadolDzirIRqzh5Xi_hjVUkzsvx_o1bKD3uTPFrHI1-DP2Hw&nome=guia-03-cores-26)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=fZJNbuMwDEb3PsWHehsU-rOdFPBhaJlx3cZSIMlFMdeZ3VyjFxvEVuKkKLrm90jikZbcB0UYIyArgW5oy6PhI9fFmU6cEmN0720pSTZSgULv40htKTullC3OlBIHBzd_8ATnx8iwbak7Q3W3NLOHXnONaOnErRKgyc8uteK5ucETOftKETHR6C54Q4aUXXDe28OBrrjZcF3d-CGQRzyzfb_AedMFPnLdqyu8sWpj4_zGY6BtttDCiJpEprS4xxCZ-3ajz94lH7fZ_b5X1mRUPlcbK1VRBLYJQUKJnRI4iN1BwLaruotklRMKUlX3kaug-5CG0g99FgtrokQKX_8iEn-mOVDE2-wSxRcQrA_gqaPx0-9A8eae4TGEr78eZx9gx4l2iDxdNOaBBlo_bJV_4WErM31PZcHX-vC9viosLqsiSdTVTuoaT8srPSGOf7iVGnQaB9dadolDzirIRqzh5Xi_hjVUkzsvx_o1bKD3uTPFrHI1-DP2Hw&nome=guia-03-cores-27)
 
 ![Quatro quadrados: nuvens azuis num fundo azul-claro, manchas marrons num fundo bege, pontinhos pretos num papel claro, e um quadrado escuro com manchas pretas e grão claro por cima](img/03_texturas.png)
 
@@ -952,7 +982,7 @@ rect a 20,15 120,100 c=tabua ink=3
 rect b 160,15 120,100 c=tabua2 ink=3
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=hc7BCsIwEIThe59ioFeRTWIDPezDbNakiDWRNq2vL5qDCIKnuXw_jEreZYUjgnGEMHGfTjFF392l1rhkVAmb4FHKGcq9Dy5Z-3Y6juIFq8oc2VjIrWy5Mh2H79b-j_0ndpA8zZFH6paoFQJLBzPAvIYIyu3QJV_ZNRJg_C9jG3oC&nome=guia-03-cores-27)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=hc7BCsIwEIThe59ioFeRTWIDPezDbNakiDWRNq2vL5qDCIKnuXw_jEreZYUjgnGEMHGfTjFF392l1rhkVAmb4FHKGcq9Dy5Z-3Y6juIFq8oc2VjIrWy5Mh2H79b-j_0ndpA8zZFH6paoFQJLBzPAvIYIyu3QJV_ZNRJg_C9jG3oC&nome=guia-03-cores-28)
 
 ![Duas tábuas: uma com veios deitados e ondulados, outra com veios em pé, mais fracos](img/03_madeira.png)
 
@@ -1005,7 +1035,7 @@ text t2 240,152 "inshadow=" size=13 align=center
 text t3 400,152 "com inlight=" size=13 align=center
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=jc5BbsMgEIXhvU8xirdEGjA0zoLDjPHgIAGODE5an76KW3nTqup2Rp_e7yg_qIDuEeQFYZhsy1dWY9fcKXKtDGVOw0K2NSS9cleEuG629d53I_bYRPrgBfy8JCoNxxjuhYGgR3ExoHtwtnVo0ODxHEDpH18IudxonJ_2a09IFFIL-XYwBxr_zyDkGKZbtXHdxFmiOL_Ouqn8XqHKV580Ck6FEzzmuCY-QQkbW9kBxTBl6zhXXr6B2pt3cSz-Cbq9dgduTkfN7-YT&nome=guia-03-cores-28)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=jc5BbsMgEIXhvU8xirdEGjA0zoLDjPHgIAGODE5an76KW3nTqup2Rp_e7yg_qIDuEeQFYZhsy1dWY9fcKXKtDGVOw0K2NSS9cleEuG629d53I_bYRPrgBfy8JCoNxxjuhYGgR3ExoHtwtnVo0ODxHEDpH18IudxonJ_2a09IFFIL-XYwBxr_zyDkGKZbtXHdxFmiOL_Ouqn8XqHKV580Ck6FEzzmuCY-QQkbW9kBxTBl6zhXXr6B2pt3cSz-Cbq9dgduTkfN7-YT&nome=guia-03-cores-29)
 
 ![Três bolas vermelhas: a primeira é um disco liso; a segunda escurece embaixo, à direita; a terceira também clareia em cima, à esquerda](img/03_volume.png)
 
@@ -1076,7 +1106,7 @@ ellipse cereja1 372,296 20 c=fruta ink=4 weight=0.8
 ellipse cereja2 412,300 20 c=fruta ink=4 weight=0.8
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=fVRbjusoEP3PKiryL9eCAhMSCenupFUmuOO5jrGMu9OznvmYhdyNjQDb6W5p7k9iHudQ59QBR-M7RVCGg9Qc2lc70eyvHob-9bbYH7w-sfRzOFRAEVyYfQSfPl_nEOPbTPEw0eCXxUM__rKVbFEKDUM_etvsS4X0hYaFbNV1nby6ba6l_iNNolPmCne6-n4mWzk8kWq28YuPzlaG1BX1TnonRy9uoDlzOiSTp2zluVTYlvUC9EIJBY7aYKuGJCHuLF0YbmQr07muacqogLA7ERK8-57sPp18CEk8XXs_Lj5egFYlDAIsdJ8CXAnuPhJLNnXz20LZssJ92KCwGz16moEzDpyh5nD57NYXl57Ycs4OTTDOZAavjn127onL1UAa0QC8bhivG-C1Bl5LZLxGA234yCybt_nzJ69zM9w3vnc_f5UgmFgZslr4YhxFWPzHkkJzSS6--z7E7FaplQFBDPd2JvAQYKIxHCZaFj-P694bLe4GNL4O3nJ4pcme4WFF3YCzlW4lCbcjVqYCcSmtK_CHLNAmQROwZHYHtmHoxxtFuIYlfjlMaJitLKd1Xac9pRtTubNqZVGYG3-B8EwIeAZTmMH1d2JP1XffB1hmGmPqcErSYfZuyfi1o8pwJjgHZ3O71_W1rYXl-8YyGyZy_fK35bXMec1OlltbTEmmb9E8xBtNvmxxdteeLrOEC5w5Q4NHUJwzPPEjqIYzKc0R0r8yx4Mfhn6KfqV-SSEB1Mgk5yC4YpgKW5vxrOz0Hef87P-iCPKMTAoEpZj4H2Qxmn7_-_uftfp8qLMl3qn0FEl4-PyI8drABVBxJhQCmoYJRJCSMyENyEYxYRRIpRkqDlJohkYBnnSWkHB4RkCuiiSt8rqQKu8XqDNeNIVPnDP_Lq-d--EWQBjFxEmDkAwVzGGxuMWo67rz-RCXOfzy-Y2Chz2Bs_lzK1wDSp0LR6XZ2azCyy1LjU8XsTRtl91ktGJCqCOg1izJFJwZfgQ0hglutmPTKwcPiyVDlIGGCYEguWYGt_d_bdJbpDuEFNb756hfn215qonwsPIpR54w-ymNZig1qBwR_QeEEqkDukRQ8R2xOVyKEiuzhhy4ZxTUpxx8wyAoUYL6B8x_&nome=guia-03-cores-29)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=fVRbjusoEP3PKiryL9eCAhMSCenupFUmuOO5jrGMu9OznvmYhdyNjQDb6W5p7k9iHudQ59QBR-M7RVCGg9Qc2lc70eyvHob-9bbYH7w-sfRzOFRAEVyYfQSfPl_nEOPbTPEw0eCXxUM__rKVbFEKDUM_etvsS4X0hYaFbNV1nby6ba6l_iNNolPmCne6-n4mWzk8kWq28YuPzlaG1BX1TnonRy9uoDlzOiSTp2zluVTYlvUC9EIJBY7aYKuGJCHuLF0YbmQr07muacqogLA7ERK8-57sPp18CEk8XXs_Lj5egFYlDAIsdJ8CXAnuPhJLNnXz20LZssJ92KCwGz16moEzDpyh5nD57NYXl57Ycs4OTTDOZAavjn127onL1UAa0QC8bhivG-C1Bl5LZLxGA234yCybt_nzJ69zM9w3vnc_f5UgmFgZslr4YhxFWPzHkkJzSS6--z7E7FaplQFBDPd2JvAQYKIxHCZaFj-P694bLe4GNL4O3nJ4pcme4WFF3YCzlW4lCbcjVqYCcSmtK_CHLNAmQROwZHYHtmHoxxtFuIYlfjlMaJitLKd1Xac9pRtTubNqZVGYG3-B8EwIeAZTmMH1d2JP1XffB1hmGmPqcErSYfZuyfi1o8pwJjgHZ3O71_W1rYXl-8YyGyZy_fK35bXMec1OlltbTEmmb9E8xBtNvmxxdteeLrOEC5w5Q4NHUJwzPPEjqIYzKc0R0r8yx4Mfhn6KfqV-SSEB1Mgk5yC4YpgKW5vxrOz0Hef87P-iCPKMTAoEpZj4H2Qxmn7_-_uftfp8qLMl3qn0FEl4-PyI8drABVBxJhQCmoYJRJCSMyENyEYxYRRIpRkqDlJohkYBnnSWkHB4RkCuiiSt8rqQKu8XqDNeNIVPnDP_Lq-d--EWQBjFxEmDkAwVzGGxuMWo67rz-RCXOfzy-Y2Chz2Bs_lzK1wDSp0LR6XZ2azCyy1LjU8XsTRtl91ktGJCqCOg1izJFJwZfgQ0hglutmPTKwcPiyVDlIGGCYEguWYGt_d_bdJbpDuEFNb756hfn215qonwsPIpR54w-ymNZig1qBwR_QeEEqkDukRQ8R2xOVyKEiuzhhy4ZxTUpxx8wyAoUYL6B8x_&nome=guia-03-cores-30)
 
 ![Uma maçã vermelha brilhante com cabo e folha verde, ao lado de duas cerejas, num pano vermelho de bolinhas brancas, sobre uma mesa de madeira com veios, diante de uma parede creme](img/03_natureza_morta.png)
 
@@ -1095,7 +1125,7 @@ ellipse cereja2 412,300 20 c=fruta ink=4 weight=0.8
 - `ink=` é a grossura do contorno, metade para dentro e metade para fora da borda; `inkc=` é a cor dele. Com `ink=` e sem `c=`, a forma fica vazia. O `weight=` engrossa o contorno do lado oposto ao `light=` do `canvas`.
 - `opacity=` deixa a forma inteira transparente, de 0 a 1. A transparência na cor vale só para aquela cor.
 - A `palette` dá nome às cores e às grossuras. Na `palette`, `ink` é a cor da tinta; numa forma, `ink=` é a grossura do contorno.
-- `gradient` faz cores que mudam aos poucos, ao longo de uma linha (`linear`) ou do centro para fora (`radial`); com `box`, ele se ajusta a cada forma.
+- `gradient` faz cores que mudam aos poucos, ao longo de uma linha (`linear`) ou do centro para fora (`radial`); com `box`, ele se ajusta a cada forma, e com `canvas`, um só vale para todas as cópias.
 - `pattern` faz texturas de linhas (`hatch`) ou de pontos (`dots`) para preencher as formas fechadas.
 - `inshadow=` e `inlight=` põem uma sombra e uma luz dentro da forma, junto da borda: o volume.
 

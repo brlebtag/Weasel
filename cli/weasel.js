@@ -544,7 +544,7 @@ function info(m, scale) {
   if (m.art) out.push(`art      ${W.art.describe(m.art)}`);
   if (m.files.length) out.push(`include  ${m.files.join(', ')}`);
   if (m.vars.size) out.push(`let      ${[...m.vars].map(([k, v]) => `${k}=${Math.round(v * 1000) / 1000}`).join(' ')}`);
-  if (m.gradients.size) out.push(`gradientes ${[...m.gradients.values()].map((g) => `${g.name} (${g.type}${g.box ? ', box' : ''})`).join(', ')}`);
+  if (m.gradients.size) out.push(`gradientes ${[...m.gradients.values()].map((g) => `${g.name} (${g.type}${g.box ? ', box' : g.fixed ? ', canvas' : ''})`).join(', ')}`);
   if (m.variants.length) out.push(`variantes ${m.variants.join(', ')}`);
   if (m.patterns.size) out.push(`padrões  ${[...m.patterns.values()].map((p) => `${p.name} (${p.type}${p.cross ? ', cross' : ''})`).join(', ')}`);
   if (m.defs.size) out.push(`componentes ${[...m.defs.values()].map((d) => `${d.name} (${d.uses}×)`).join(', ')}`);

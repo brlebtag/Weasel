@@ -1297,8 +1297,8 @@ ellipse brilho {cx - r/3},{75 - r/3} {r/4} c=#fff6c0
 Um degradê com nome: as cores mudam aos poucos ao longo de uma linha (`linear`) ou do centro para fora (`radial`). Depois, use o nome no lugar de uma cor: `c=ceu`.
 
 ```
-gradient nome linear x1,y1 x2,y2 [box] : cor cor …
-gradient nome radial cx,cy raio [fx,fy] [box] : cor cor …
+gradient nome linear x1,y1 x2,y2 [box | canvas] : cor cor …
+gradient nome radial cx,cy raio [fx,fy] [box | canvas] : cor cor …
 ```
 
 Cada cor pode levar a posição dela no fim: `#ffffff@0.3`.
@@ -1320,6 +1320,7 @@ ellipse astro 150,75 40 c=sol
 | `linear` | as cores mudam ao longo da linha de `x1,y1` até `x2,y2`; antes do primeiro ponto fica a primeira cor, e depois do segundo, a última | dois pontos `x,y` | ou `linear` ou `radial`: um dos dois é obrigatório | não |
 | `radial` | as cores mudam do centro `cx,cy` até um círculo com esse raio; o foco `fx,fy` é onde fica a primeira cor | o centro `x,y`, um raio maior que 0 e, se quiser, o foco `x,y` | o foco fica no centro | não |
 | `box` | as medidas passam a ir de 0 a 1 dentro de cada forma: `0,0` é o canto de cima à esquerda da forma, `1,1` o de baixo à direita; no `radial`, o raio 1 é a média da largura e da altura da forma | — | sem `box`, as medidas são em pixels, no lugar da forma | não |
+| `canvas` | os pontos são os do `canvas` também numa forma de um componente ou presa a um osso: o degradê fica parado, e cada cópia mostra o pedaço que cai nela | — | sem `canvas`, o degradê anda com a forma | não |
 | as cores, depois do `:` | as cores do degradê, em ordem | uma cor ou mais; `none` é transparente; outro `gradient` é erro | obrigatório | não |
 | `@posição`, em cada cor | onde a cor fica no caminho | de 0 a 1, crescendo (fora disso, corta, com um aviso) | a primeira em 0, a última em 1, as do meio espalhadas por igual | não |
 
@@ -1327,7 +1328,8 @@ ellipse astro 150,75 40 c=sol
 - O tipo vem logo depois do nome: `gradient g box linear …` é erro.
 - Um ponto a mais (`linear 0,0 100,0 50,50`) ou uma palavra a mais não dá aviso: o Weasel não liga para eles.
 - Posições fora de 0 a 1, ou fora de ordem, são corrigidas, com um aviso: `#fff@1.5` vale 1.
-- Sem `box`, as medidas são as do lugar da forma: as do `canvas` ou, numa forma de um componente, as do `def`. Uma forma presa a um osso leva o degradê junto.
+- Sem `box`, as medidas são as do lugar da forma: as do `canvas` ou, numa forma de um componente, as do `def`. Uma forma presa a um osso leva o degradê junto. Com `canvas`, ele não anda.
+- Com `box` e `canvas` na mesma linha, vale o `box`, com um aviso.
 - O gradiente vale no `c=` das formas, do `stroke`, da `line` e do `text`, no `inkc=` e no `bg=` do `canvas`. Onde só cabe cor `#hex`, ele é erro.
 - O nome de outro `gradient` ou `pattern` é erro. O nome de uma cor da `palette` dá aviso, e vale a cor.
 - A `variant` troca as cores com nome do gradiente: elas são lidas depois da variante.

@@ -40,7 +40,7 @@
       if (!spec) return { v: 'none', o: 1 };
       if (typeof spec === 'string') { const ca = colorAttr(Lp ? S.litColor(spec, lighting, Lp[0], Lp[1], noAdd) : spec); return { v: ca.c, o: ca.o }; }
       if (spec.kind === 'pat') return paintRef(spec.c, el, inText, Lp, noAdd);
-      const q = inText ? S.textGradGeom(el, spec) : S.gradGeom(model, pose, el, spec);
+      const q = inText ? S.textGradGeom(el, spec, pose) : S.gradGeom(model, pose, el, spec);
       const gid = id('g');
       const stops = spec.stops.map((s) => { const ca = colorAttr(Lp ? S.litColor(s.c, lighting, Lp[0], Lp[1]) : s.c); return `<stop offset="${n2(s.at)}" stop-color="${ca.c}"${ca.o < 1 ? ` stop-opacity="${n2(ca.o)}"` : ''}/>`; }).join('');
       if (q.type === 'linear') defs.push(`<linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="${n2(q.x1)}" y1="${n2(q.y1)}" x2="${n2(q.x2)}" y2="${n2(q.y2)}">${stops}</linearGradient>`);

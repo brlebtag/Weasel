@@ -1,0 +1,10 @@
+canvas   320 × 200, fundo #f4efe6
+gradientes noite (linear, canvas), solto (linear), halo (radial, canvas)
+componentes tijolo (21×)
+camadas  2
+  muro            21 item(ns)
+  giro            10 item(ns)
+formas   31
+ossos    gira
+animações 1
+  v              8 quadros, 8 fps

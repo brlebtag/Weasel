@@ -82,7 +82,7 @@
     terrain: ['layout'],
   };
   const FLAGS = {
-    layer: ['guide', 'hidden', 'lock', 'lit', 'unlit', 'screen', 'front', 'floor', 'zsort', 'iso', 'solid', 'soft'], anim: ['once', 'loop', 'turn', 'ground'], gradient: ['linear', 'radial', 'box'], light: ['point', 'spot', 'dir'], pattern: ['hatch', 'dots', 'cross', 'noise', 'stain', 'speck', 'wood'],
+    layer: ['guide', 'hidden', 'lock', 'lit', 'unlit', 'screen', 'front', 'floor', 'zsort', 'iso', 'solid', 'soft'], anim: ['once', 'loop', 'turn', 'ground'], gradient: ['linear', 'radial', 'box', 'canvas'], light: ['point', 'spot', 'dir'], pattern: ['hatch', 'dots', 'cross', 'noise', 'stain', 'speck', 'wood'],
     shape: ['hidden', 'lock', 'billboard'], stroke: ['hidden', 'lock', 'billboard'], line: ['hidden', 'lock', 'billboard'], ellipse: ['hidden', 'lock', 'billboard'], rect: ['hidden', 'lock', 'billboard'], text: ['hidden', 'lock', 'bold', 'italic', 'billboard'], emitter: ['hidden', 'lock'],
     use: ['lock', 'billboard'],
     stamp: ['alt', 'closed', 'lock'],
@@ -1676,7 +1676,10 @@
       if (!type) { err(st.line, 'use: gradient nome linear x1,y1 x2,y2 : cores   ou   gradient nome radial cx,cy raio : cores', typeTok ? typeTok.from : st.cmdTok.from, typeTok ? typeTok.to : st.cmdTok.to); continue; }
       const rest = st.pos.slice(2);
       const box = rest.some((t) => t.text === 'box');
-      const vals = rest.filter((t) => t.text !== 'box');
+      // canvas: os pontos são os do canvas também numa forma de um componente (um degradê só para o muro inteiro)
+      const fixTok = rest.find((t) => t.text === 'canvas'), fixed = !!fixTok && !box;
+      if (fixTok && box) err(st.line, 'use box ou canvas, um dos dois: box mede dentro de cada forma, canvas mede no canvas (vale box)', fixTok.from, fixTok.to, 'warn');
+      const vals = rest.filter((t) => t.text !== 'box' && t.text !== 'canvas');
       let p = null;
       if (type === 'linear') {
         const a = posPair(st, vals[0], 'o ponto inicial', null), b = posPair(st, vals[1], 'o ponto final', null);
@@ -1723,12 +1726,13 @@
       if (m.gradients.has(name)) err(st.line, `gradiente "${name}" já existe`, st.pos[0].from, st.pos[0].to);
       if (m.palette.has(name)) err(st.line, `"${name}" já é um nome da palette`, st.pos[0].from, st.pos[0].to, 'warn');
       const g = { kind: 'grad', name, type, p, box, stops };
+      if (fixed) g.fixed = true;
       m.gradients.set(name, g);
       const rec = info(st, { grad: g });
       // o editor de gradiente: onde está cada pedaço da linha (colunas) e as alças no desenho
       const tok = (t) => t && { from: t.from, to: t.to, text: t.text };
       const boxTok = rest.find((t) => t.text === 'box');
-      rec.gradSrc = { type: tok(typeTok), vals: vals.map(tok), box: tok(boxTok), stops: st.raw.map(tok), ok: stops.length === st.raw.length };
+      rec.gradSrc = { type: tok(typeTok), vals: vals.map(tok), box: tok(boxTok), canvas: tok(fixTok), stops: st.raw.map(tok), ok: stops.length === st.raw.length };
       const gh = (kind, t, x, y, extra) => rec.handles.push(Object.assign({ kind, grad: name, x, y, from: t.from, to: t.to, fixed: t.text.includes('{') }, extra));
       if (type === 'linear') { gh('g1', vals[0], p[0], p[1]); gh('g2', vals[1], p[2], p[3]); } else {
         gh('gc', vals[0], p[0], p[1]);

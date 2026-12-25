@@ -102,7 +102,7 @@ line meio c=ouro w=1 : 100,28 140,28                 # linha reta
 | brilho e sombra | `layer … glow=ouro,10` (cor, raio, força) e `layer … shadow=#000000a0,3,4,6` (cor, dx, dy, desfoque) |
 | textura de linhas ou pontos | `pattern trama hatch c=ouro gap=5 angle=45` (ou `dots`, `cross`) e `c=trama` |
 | pedra, parede velha, papel, sujeira, grão | `pattern pedra noise c=… bg=… scale=24 amount=0.6`, `pattern sujeira stain c=#030406a0 scale=40 amount=0.3`, `pattern grao speck c=#d8d2c4 scale=1.5 amount=0.1`; várias juntas: formas iguais umas em cima das outras (a de baixo com a cor, as de cima com a textura, sem `bg=`), ou uma camada com `clip=` |
-| degradê | `gradient luz linear 0,0 0,1 box : ouro #7a5a20` e `c=luz` |
+| degradê | `gradient luz linear 0,0 0,1 box : ouro #7a5a20` e `c=luz` (`canvas` no lugar de `box`: um só, parado, para todas as cópias de um componente) |
 | pixel art | `art pixel size=4` (com `palette=pico8\|nes\|gameboy\|mono`, `dither=bayer` ou `full`, `outline`); `palette=free` guarda todos os tons do degradê, para mapas de altura e de normal |
 | cel shading | `art toon steps=3 shadow=0.3` |
 | outros estilos | `art engraving`, `woodcut`, `halftone`, `stipple`, `comic`, `sketch`… (capítulo 13) |

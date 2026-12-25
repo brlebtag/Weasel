@@ -123,6 +123,20 @@ module.exports = [
     await run('(async () => { const E = Weasel.app.editor; E.replaceRange(0, 0, "# b\\n"); await new Promise((r) => setTimeout(r, 700)); })()');
     ok(await run('document.getElementById("lostBar").hidden'), 'navegador cheio', 'o aviso não saiu depois de guardar');
   }],
+  // o painel do gradiente: ligar canvas numa forma de um componente refaz os pontos, e o desenho não muda; desligar volta
+  ['degradê preso ao canvas', async ({ run, ok }) => {
+    await open(run, 'degrade.weasel', 'canvas 200 160 bg=#ffffff\\ngradient g linear 0,0 40,30 : #ff0000 #0000ff\\ngradient h radial 0.5,0.5 0.5 box : #ffffff #00aa00\\ndef caixa\\n  rect r 0,0 40,30 c=g\\nend\\nuse caixa 60,50\\nellipse e 150,90 30 c=h\\n');
+    const line = (n) => run(`Weasel.app.editor.value.split("\\n")[${n}]`), tog = (n, c) => run(`(async () => { Weasel.app.editor.goto(${n}, 0); await WTeste.wait(4); document.querySelector("#gradPanel .${c}").click(); await WTeste.wait(4); })()`);
+    await tog(1, 'gp-canvas');
+    ok(await line(1) === 'gradient g linear 60,50 100,80 canvas : #ff0000 #0000ff', 'ligar canvas', await line(1));
+    await tog(1, 'gp-canvas');
+    ok(await line(1) === 'gradient g linear 0,0 40,30 : #ff0000 #0000ff', 'desligar canvas', await line(1));
+    await tog(2, 'gp-canvas');
+    ok(await line(2) === 'gradient h radial 150,90 30 canvas : #ffffff #00aa00', 'do box para o canvas', await line(2));
+    await tog(2, 'gp-box');
+    ok(await line(2) === 'gradient h radial 0.5,0.5 0.5 box : #ffffff #00aa00', 'do canvas para o box', await line(2));
+    ok(await run('(() => { const p = document.getElementById("gradPanel"), r = p.querySelector(".gp-row"); return !p.hidden && r.scrollWidth <= r.clientWidth + 1; })()'), 'painel do gradiente', 'as opções não cabem na linha');
+  }],
   // um desenho grande: o painel Camadas só cria as linhas que aparecem, e continua escolhendo todas
   ['camadas de um desenho grande', async ({ run, ok }) => {
     await run(`(async () => { const A = Weasel.app, t = ['canvas 400 300', 'layer a'];

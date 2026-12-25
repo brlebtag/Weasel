@@ -1,0 +1,31 @@
+# teste: gradient … canvas: um degradê só para o muro inteiro, sem andar com cada tijolo (use), com o osso nem com o
+# texto; ao lado, o mesmo sem a palavra: cada tijolo repete o degradê
+canvas 320 200 bg=#f4efe6
+palette ink=#2b2a33
+gradient noite linear 0,20 0,180 canvas : #ffd9a0 #c2505a@0.5 #20264a
+gradient solto linear 0,20 0,180 : #ffd9a0 #c2505a@0.5 #20264a
+gradient halo radial 230,100 70 230,80 canvas : #ffffff #3a78c2
+def tijolo cor=noite
+  rect p 0,0 36,18 r=3 c=cor ink=2
+end
+bone gira pivot=230,40
+layer muro
+repeat j 0..6
+  repeat i 0..1
+    use tijolo {10+i*40+(j%2)*10},{24+j*22}
+  end
+end
+repeat j 0..6
+  use tijolo 112,{24+j*22} cor=solto
+end
+layer giro
+repeat k 0..5
+  ellipse b 230,40 16 c=halo ink=2 rot={k*60}
+end
+rect g1 200,60 60,24 c=halo ink=2 bone=gira
+rect g2 200,100 60,24 c=halo ink=2 rot=30
+rect g3 200,140 60,30 c=noite ink=2
+text t 285,110 "ABC" size=30 c=noite rot=90 bone=gira
+anim v frames=8 fps=8
+key 0 gira=0
+key 4 gira=30

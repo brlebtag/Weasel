@@ -460,24 +460,24 @@
       const tail = sp.colon >= 0 ? ls[gl].slice(sp.colon) : stopsFor(d.lines[0]);
       const re = new RegExp(`=${esc(name0)}(?![\\w.@])`);
       const users = ls.map((t, i) => (i !== gl && re.test(t) ? i : -1)).filter((i) => i >= 0);
-      if (users.every((l) => d.lines.includes(l))) return { name: name0, gline: gl, type0: g.type, box: g.box, tail, indent: /^\s*/.exec(ls[gl])[0] };
+      if (users.every((l) => d.lines.includes(l))) return { name: name0, gline: gl, type0: g.type, box: g.box, fixed: g.fixed, tail, indent: /^\s*/.exec(ls[gl])[0] };
       // o gradient é de outras formas também: um novo com as mesmas cores, só para estas
-      return newGrad(d, tail, g.type, g.box);
+      return newGrad(d, tail, g.type, g.box, g.fixed);
     }
     return newGrad(d, stopsFor(d.lines[0]), 'linear', false);
   }
-  function newGrad(d, tail, type, box) {
+  function newGrad(d, tail, type, box, fixed) {
     const ls = A.editor.value.split('\n'), name = A.freeName('gradient');
     // depois da última linha palette, gradient ou pattern; sem elas, depois do canvas
     let at = -1;
     ls.forEach((t, i) => { if (/^\s*(palette|gradient|pattern)\b/.test(t)) at = i; });
     if (at < 0) at = ls.findIndex((t) => /^\s*canvas\b/.test(t));
     const gline = at + 1;
-    A.insertLine(gline, `gradient ${name} ${type}${box ? ' box' : ''} 0,0 1,0 ${tail.trim()}`, d.key);
+    A.insertLine(gline, `gradient ${name} ${type}${box ? ' box' : fixed ? ' canvas' : ''} 0,0 1,0 ${tail.trim()}`, d.key);
     d.lines = d.lines.map((l) => (l >= gline ? l + 1 : l));
     A.setAttrs(d.lines, { c: name }, null, d.key);
     A.setSel(d.lines);
-    return { name, gline, type0: type, box, tail: tail.trim(), indent: '', fresh: true };
+    return { name, gline, type0: type, box, fixed, tail: tail.trim(), indent: '', fresh: true };
   }
   function writeGrad(d) {
     if (!d.lines.length || !d.b) return;
@@ -486,7 +486,7 @@
     let [ax, ay] = d.a, [bx, by] = d.b;
     if (d.shift) { const len = Math.hypot(bx - ax, by - ay), t = Math.round(Math.atan2(by - ay, bx - ax) / (Math.PI / 4)) * (Math.PI / 4); bx = ax + Math.cos(t) * len; by = ay + Math.sin(t) * len; }
     const type = d.alt ? (G.type0 === 'radial' ? 'linear' : 'radial') : G.type0;
-    const q = A.gradCoords(d.lines[0], G.box, [[ax, ay], [bx, by]]);
+    const q = A.gradCoords(d.lines[0], G.box, [[ax, ay], [bx, by]], G.fixed);
     const dec = G.box ? 2 : st.view.z > 3 ? 1 : 0, f = (v) => String(Number(v.toFixed(dec)));
     let coords;
     if (type === 'linear') coords = `${f(q.pts[0][0])},${f(q.pts[0][1])} ${f(q.pts[1][0])},${f(q.pts[1][1])}`;
@@ -494,7 +494,7 @@
       const r = Math.hypot(q.px[1][0] - q.px[0][0], q.px[1][1] - q.px[0][1]) / q.rs;
       coords = `${f(q.pts[0][0])},${f(q.pts[0][1])} ${f(Math.max(G.box ? 0.01 : 1, r))}`;
     }
-    A.setLines(new Map([[G.gline, `${G.indent}gradient ${G.name} ${type}${G.box ? ' box' : ''} ${coords} ${G.tail}`]]), d.key);
+    A.setLines(new Map([[G.gline, `${G.indent}gradient ${G.name} ${type}${G.box ? ' box' : G.fixed ? ' canvas' : ''} ${coords} ${G.tail}`]]), d.key);
     d.type = type;
   }
   A.addTool('gradient', {

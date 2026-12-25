@@ -1908,7 +1908,8 @@
 
   // ---------- tinta: cor ou gradiente ----------
   function gradGeom(model, pose, el, g) {
-    const f = el ? fullMap(model, pose, el) : (x, y) => [x, y];
+    // canvas no gradient: os pontos são os do canvas, sem seguir o componente, o osso nem a câmera da forma
+    const f = el && !g.fixed ? fullMap(model, pose, el) : (x, y) => [x, y];
     let lx = (u) => u, ly = (v) => v, rs = 1;
     if (g.box) {
       const b = el ? localBox(el) : { x: 0, y: 0, w: model.canvas.w, h: model.canvas.h };
@@ -1936,10 +1937,10 @@
     return makeGradient(ctx, gradGeom(model, pose, el, spec), spec.stops);
   }
   // dentro do texto o contexto já está transformado: o gradiente vai para as coordenadas locais do texto
-  function textGradGeom(el, spec) {
+  function textGradGeom(el, spec, pose) {
     let f;
     if (spec.box) { const b = textBox(el); f = (u, v) => [b.x + u * b.w, b.y + v * b.h]; } else {
-      const inv = M.invert(M.mul(M.translate(el.at[0], el.at[1]), M.rotate(el.rot)));
+      const inv = M.invert(spec.fixed && pose ? textMatrix(pose, el) : M.mul(M.translate(el.at[0], el.at[1]), M.rotate(el.rot)));
       f = (x, y) => M.apply(inv, x, y);
     }
     const p = spec.p;
@@ -1948,10 +1949,10 @@
     const fo = p.length >= 5 ? f(p[3], p[4]) : c;
     return { type: 'radial', cx: c[0], cy: c[1], r: Math.hypot(e[0] - c[0], e[1] - c[1]), fx: fo[0], fy: fo[1] };
   }
-  function paintText(ctx, el, spec) {
+  function paintText(ctx, el, spec, pose) {
     if (!spec || typeof spec === 'string') return spec;
     if (spec.kind === 'pat') return spec.c;
-    return makeGradient(ctx, textGradGeom(el, spec), spec.stops);
+    return makeGradient(ctx, textGradGeom(el, spec, pose), spec.stops);
   }
 
   function fillBg(ctx, model, pose, rect, override) {
@@ -4244,10 +4245,10 @@
     if (ink > 0 && inkc && model.finish.style !== 'flat') {
       ctx.lineWidth = ink * 2;
       ctx.lineJoin = 'round';
-      ctx.strokeStyle = paintText(ctx, el, inkc);
+      ctx.strokeStyle = paintText(ctx, el, inkc, pose);
       ctx.strokeText(str, x, 0);
     }
-    if (fill) { ctx.fillStyle = paintText(ctx, el, fill); ctx.fillText(str, x, 0); }
+    if (fill) { ctx.fillStyle = paintText(ctx, el, fill, pose); ctx.fillText(str, x, 0); }
     ctx.restore();
   }
 

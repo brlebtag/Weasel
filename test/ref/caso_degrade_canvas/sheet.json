@@ -1,0 +1,249 @@
+{
+  "frames": {
+    "v_00": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 95,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 95,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 95,
+        "h": 48
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 125
+    },
+    "v_01": {
+      "frame": {
+        "x": 99,
+        "y": 2,
+        "w": 95,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 95,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 95,
+        "h": 48
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 125
+    },
+    "v_02": {
+      "frame": {
+        "x": 196,
+        "y": 2,
+        "w": 95,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 95,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 95,
+        "h": 48
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 125
+    },
+    "v_03": {
+      "frame": {
+        "x": 293,
+        "y": 2,
+        "w": 95,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 95,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 95,
+        "h": 48
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 125
+    },
+    "v_04": {
+      "frame": {
+        "x": 390,
+        "y": 2,
+        "w": 95,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 95,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 95,
+        "h": 48
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 125
+    },
+    "v_05": {
+      "frame": {
+        "x": 487,
+        "y": 2,
+        "w": 95,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 95,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 95,
+        "h": 48
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 125
+    },
+    "v_06": {
+      "frame": {
+        "x": 584,
+        "y": 2,
+        "w": 95,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 95,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 95,
+        "h": 48
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 125
+    },
+    "v_07": {
+      "frame": {
+        "x": 681,
+        "y": 2,
+        "w": 95,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 95,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 95,
+        "h": 48
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 1
+      },
+      "duration": 125
+    }
+  },
+  "animations": {
+    "v": [
+      "v_00",
+      "v_01",
+      "v_02",
+      "v_03",
+      "v_04",
+      "v_05",
+      "v_06",
+      "v_07"
+    ]
+  },
+  "meta": {
+    "app": "Weasel",
+    "version": "1.1",
+    "image": "caso_degrade_canvas.png",
+    "format": "RGBA8888",
+    "size": {
+      "w": 778,
+      "h": 52
+    },
+    "scale": "0.3",
+    "frameSize": {
+      "w": 95,
+      "h": 48
+    },
+    "padding": 2,
+    "frameTags": [
+      {
+        "name": "v",
+        "from": 0,
+        "to": 7,
+        "direction": "forward",
+        "fps": 8,
+        "loop": true
+      }
+    ],
+    "events": [],
+    "sourceRect": {
+      "x": 5,
+      "y": 19,
+      "w": 315,
+      "h": 160
+    }
+  }
+}

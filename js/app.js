@@ -1434,7 +1434,7 @@
   const gradUsers = (m, g) => m.elements.filter((e) => e.fill === g || e.inkc === g || e.color === g);
   function gradFrame(m, pose, g, el) {
     el = el || gradUsers(m, g)[0] || null;
-    const f = el && el.type !== 'text' ? S.fullMap(m, pose, el) : (x, y) => [x, y];
+    const f = el && el.type !== 'text' && !g.fixed ? S.fullMap(m, pose, el) : (x, y) => [x, y];
     const b = el ? S.localBox(el) : { x: 0, y: 0, w: m.canvas.w, h: m.canvas.h };
     return { el, f, b, rs: (b.w + b.h) / 2, box: !!g.box };
   }
@@ -1484,12 +1484,13 @@
     list.sort((p, q) => p.at - q.at);
     return moved ? list.indexOf(moved) : -1;
   }
-  // tipo (linear/radial) e box: reescreve do tipo até o último número, com o box no fim
-  function writeGeom(t, type, p, box, key) {
+  // tipo (linear/radial) e box: reescreve do tipo até o último número, com o box (ou o canvas) no fim
+  function writeGeom(t, type, p, box, key, fixed) {
+    if (fixed === undefined) fixed = !box && t.g.fixed;
     const dec = box ? 3 : 1, f = (v) => fmtN(v, dec);
     const nums = type === 'linear' ? `${f(p[0])},${f(p[1])} ${f(p[2])},${f(p[3])}` : `${f(p[0])},${f(p[1])} ${f(Math.max(box ? 0.001 : 0.5, p[2]))}${p.length >= 5 ? ` ${f(p[3])},${f(p[4])}` : ''}`;
-    const toks = [t.src.type, ...t.src.vals, t.src.box].filter(Boolean), off = editor.lineStart(t.line);
-    writeKeep(off + t.src.type.from, off + Math.max(...toks.map((q) => q.to)), `${type} ${nums}${box ? ' box' : ''}`, key);
+    const toks = [t.src.type, ...t.src.vals, t.src.box, t.src.canvas].filter(Boolean), off = editor.lineStart(t.line);
+    writeKeep(off + t.src.type.from, off + Math.max(...toks.map((q) => q.to)), `${type} ${nums}${box ? ' box' : fixed ? ' canvas' : ''}`, key);
   }
   // cor de qualquer jeito (#hex, nome do CSS, rgba) → [r, g, b, a]
   const colorCtx = document.createElement('canvas').getContext('2d');
@@ -1526,7 +1527,8 @@
       gp.sig = sig;
       p.innerHTML = `<div class="rp-head"><b>Gradiente</b><button type="button" class="gp-name" title="Ir para a linha do gradient"></button><span class="gp-via"></span><span class="grow"></span><button type="button" class="x" title="Fechar">✕</button></div>
         <div class="gp-row"><span class="gp-seg"><button type="button" data-type="linear" title="De um ponto a outro">linear</button><button type="button" data-type="radial" title="Do centro para fora">radial</button></span>
-          <label class="tog" title="Com box, as coordenadas vão de 0 a 1 dentro de cada forma que usa o gradiente"><input type="checkbox" class="gp-box"> box</label><small class="gp-on"></small></div>
+          <label class="tog" title="Com box, as coordenadas vão de 0 a 1 dentro de cada forma que usa o gradiente"><input type="checkbox" class="gp-box"> box</label>
+          <label class="tog" title="Com canvas, os pontos são os do canvas também numa forma de um componente ou presa a um osso: o degradê não anda com ela"><input type="checkbox" class="gp-canvas"> canvas</label><small class="gp-on"></small></div>
         <div class="gp-bar" title="Clique para pôr uma cor aqui"><div class="gp-fill"></div></div>
         <div class="gp-marks"></div>
         <div class="gp-stop">
@@ -1547,11 +1549,28 @@
         const q = c.g.p, r = c.g.type === 'linear' ? [(q[0] + q[2]) / 2, (q[1] + q[3]) / 2, Math.hypot(q[2] - q[0], q[3] - q[1]) / 2] : [q[0] - q[2], q[1], q[0] + q[2], q[1]];
         writeGeom(c, b.dataset.type, r, c.g.box, 'gradtype' + Date.now());
       }));
+      // os pontos de um degradê com canvas nas medidas da forma de referência (os outros já estão nelas)
+      const inShape = (c) => gradFrame(c.m, currentPose(), {}, (c.via && c.via.el) || gradUsers(c.m, c.g)[0]);
+      const reach = (F, x, y, r) => { const a = F.f(x, y), b = F.f(x + r, y); return Math.hypot(b[0] - a[0], b[1] - a[1]); };
+      const turnP = (c, map, rad) => { const q = c.g.p, a = map(q[0], q[1]); if (c.g.type === 'linear') return [...a, ...map(q[2], q[3])]; return [...a, rad(q, a), ...(q.length >= 5 ? map(q[3], q[4]) : [])]; };
+      const localP = (c) => { if (!c.g.fixed) return c.g.p; const F = inShape(c); return turnP(c, (x, y) => unmap(F.f, x, y, x, y), (q, a) => q[2] / (reach(F, a[0], a[1], 1) || 1)); };
+      p.querySelector('.gp-canvas').addEventListener('change', (e) => {
+        const c = cur();
+        if (!c || lockGeom) return;
+        // do lugar da forma de referência para o canvas, e de volta: ela não muda
+        const F = inShape(c), on = e.target.checked;
+        let r = localP(c);
+        if (on) {
+          const g = c.g, loc = (u, v) => (g.box ? [F.b.x + u * F.b.w, F.b.y + v * F.b.h] : [u, v]);
+          r = turnP(c, (x, y) => F.f(...loc(x, y)), (q) => { const l = loc(q[0], q[1]); return reach(F, l[0], l[1], q[2] * (g.box ? F.rs : 1)); });
+        }
+        writeGeom(c, c.g.type, r, false, 'gradcanvas' + Date.now(), on);
+      });
       p.querySelector('.gp-box').addEventListener('change', (e) => {
         const c = cur();
         if (!c || lockGeom) return;
         // as mesmas coordenadas, de pixel para 0 a 1 (ou de volta) dentro da figura de referência: o desenho não muda
-        const F = gradFrame(c.m, currentPose(), c.g, c.via && c.via.el), on = e.target.checked, q = c.g.p, b = F.b;
+        const F = gradFrame(c.m, currentPose(), c.g, c.via && c.via.el), on = e.target.checked, q = localP(c), b = F.b;
         const px = on ? (v) => (v - b.x) / b.w : (v) => b.x + v * b.w, py = on ? (v) => (v - b.y) / b.h : (v) => b.y + v * b.h;
         const r = c.g.type === 'linear' ? [px(q[0]), py(q[1]), px(q[2]), py(q[3])] : [px(q[0]), py(q[1]), on ? q[2] / F.rs : q[2] * F.rs, ...(q.length >= 5 ? [px(q[3]), py(q[4])] : [])];
         writeGeom(c, c.g.type, r, on, 'gradbox' + Date.now());
@@ -1609,6 +1628,7 @@
     p.querySelector('.gp-via').textContent = t.via ? `${t.via.attr}= de ${t.via.el.name}` : `linha ${t.line + 1}`;
     p.querySelectorAll('.gp-seg button').forEach((b) => b.classList.toggle('on', b.dataset.type === t.g.type));
     p.querySelector('.gp-box').checked = t.g.box;
+    p.querySelector('.gp-canvas').checked = !!t.g.fixed;
     const users = [...new Set(gradUsers(t.m, t.g).map((e) => e.name))];
     if (t.m.canvas.bg === t.g) users.unshift('fundo');
     p.querySelector('.gp-on').textContent = users.length ? `em ${users.slice(0, 3).join(', ')}${users.length > 3 ? ` e mais ${users.length - 3}` : ''}` : `sem uso: escreva c=${t.g.name} numa forma`;
@@ -7433,8 +7453,8 @@
     pointsOn: () => pointsOn(),
     // o ponto do desenho nas coordenadas do gradiente de uma forma (com box, de 0 a 1 na caixa dela); rs: o tanto
     // que o raio do box vale
-    gradCoords: (line, box, pts) => {
-      const m = st.model, rec = m.byLine.get(line), F = gradFrame(m, currentPose(), { box }, (rec && rec.el) || null);
+    gradCoords: (line, box, pts, fixed) => {
+      const m = st.model, rec = m.byLine.get(line), F = gradFrame(m, currentPose(), { box, fixed }, (rec && rec.el) || null);
       const px = pts.map(([x, y]) => unmap(F.f, x, y, x, y));
       return { px, pts: px.map((l) => (F.box ? [(l[0] - F.b.x) / F.b.w, (l[1] - F.b.y) / F.b.h] : l)), rs: F.box ? F.rs : 1 };
     },
