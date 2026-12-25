@@ -75,7 +75,7 @@
     point: ['bone'],
     ref: ['scale', 'rot', 'opacity', 'only', 'frames'],
     godot: ['body', 'root', 'normal', 'name', 'rig', 'ui', 'slice', 'pad', 'fontc', 'stretch', 'pack'],
-    export: ['scale', 'format', 'anim', 'frame', 'variant', 'expr', 'bg', 'art'],
+    export: ['scale', 'format', 'anim', 'frame', 'variant', 'expr', 'bg', 'art', 'layers'],
     repeat: ['if'],
     tileset: ['size'],
     tile: ['collision', 'terrain', 'match'],
@@ -95,7 +95,7 @@
     tile: ['solid', 'oneway'],
     terrain: ['solid', 'oneway'],
     ref: ['lock', 'hidden', 'front'],
-    export: ['trim', 'frames'],
+    export: ['trim', 'frames', 'split'],
     palette: ['strict'],
     godot: ['default'],
     art: ['outline', 'small', 'color', 'old', 'bw', 'frame'],
@@ -3413,14 +3413,14 @@
       if (!ft || ft.text[0] !== '"') { err(st.line, 'use: export "arquivo.png" scale=2 (o arquivo entre aspas, na pasta da peça)', ft ? ft.from : st.cmdTok.from, ft ? ft.to : st.cmdTok.to); return; }
       const file = unq(ft.text);
       if (!file || /^[\\/]|^[A-Za-z]:|(^|[\\/])\.\.([\\/]|$)/.test(file)) { err(st.line, 'o arquivo do export fica na pasta da peça: sem caminho absoluto e sem ..', ft.from, ft.to); return; }
-      const e = { file, line: L[st.line].line, scale: 1, format: null, anim: null, frame: null, variant: null, expr: null, bg: null, art: null, trim: false, frames: false };
+      const e = { file, line: L[st.line].line, scale: 1, format: null, anim: null, frame: null, variant: null, expr: null, bg: null, art: null, layers: null, trim: false, frames: false, split: false };
       for (const t of st.pos.slice(1)) {
         if (FLAGS.export.includes(t.text)) e[t.text] = true;
         else err(st.line, `opção desconhecida "${t.text}" (use ${FLAGS.export.join(', ')})`, t.from, t.to, 'warn');
       }
       if (A.has('scale')) e.scale = number(st, A.get('scale'), 1, 0.05, 16);
       if (A.has('frame')) e.frame = Math.round(number(st, A.get('frame'), 0, 0, 1e7));
-      for (const k of ['format', 'anim', 'variant', 'expr', 'bg', 'art']) if (A.has(k)) e[k] = unq(A.get(k).text);
+      for (const k of ['format', 'anim', 'variant', 'expr', 'bg', 'art', 'layers']) if (A.has(k)) e[k] = unq(A.get(k).text);
       if (e.format && !EXPORT_FORMATS.includes(e.format)) bad(st, A.get('format'), `format= aceita ${EXPORT_FORMATS.join(', ')}`);
       if (e.bg && e.bg !== 'none' && !HEX.test(e.bg)) bad(st, A.get('bg'), 'bg= aceita uma cor #hex ou none');
       if (e.frame !== null && !e.anim) bad(st, A.get('frame'), 'frame= precisa de anim=', 'warn');

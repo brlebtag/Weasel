@@ -5,6 +5,25 @@ pedaço 300.3,200.7,500,500: 200×199 em 600,401; igual ao da imagem inteira
 salvo 189×138
 --layers frente,longe -t: saída 0
 salvo 400×300
+--split: saída 0
+salvo 64×64
+x_cor.png
+--split --layers cor,nrm,alt --trim -t --variant all: saída 0
+salvo 60×64
+salvo 60×64
+salvo 60×64
+salvo 60×64
+salvo 60×64
+salvo 60×64
+x_alt.png
+x_cor.png
+x_neve_alt.png
+x_neve_cor.png
+x_neve_nrm.png
+x_nrm.png
+build com split: saída 0
+mapa_cor.png
+mapa_nrm.png
 --profile: saída 0
  … frente 2 formas (1 com taper=)
  … fundo 1 forma (blur=, shadow=)
@@ -23,5 +42,7 @@ weasel: --layers: não há camada com o nome "nada" (tem: fundo, longe, frente)
 weasel: --crop sai em png ou jpg
 --profile --sizes 32: saída 2
 weasel: use --profile sem --sizes
+--split --profile: saída 2
+weasel: use --split ou --profile, um dos dois
 --layers frente --contact -o _x.png: saída 2
 weasel: use --layers na imagem de um quadro (sem --contact, --compare, --trajectory, --overlay nem --diff)

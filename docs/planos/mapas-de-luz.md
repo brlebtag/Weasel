@@ -39,3 +39,9 @@ O "pode fazer" veio em 25/12/2026, para os quatro itens. Cada um é uma versão.
 
 - **`art pixel palette=free`**, em vez de uma opção nova `colors=`: a `palette=` já dizia de onde vêm as cores. Cada bloco leva a cor do ponto do meio dele.
 - **O aviso do `--check`** só sai quando o degradê ganha a cor de **outra peça**, o caso que ninguém espera. Um degradê que vira faixas das cores dele é o normal da pixel art. Conferido em 223 desenhos: nenhum aviso à toa.
+
+### 1.181.0: um arquivo por camada (item 2)
+
+- **`--split`**: com `--layers cor,nrm,alt`, saem `x_cor.png`, `x_nrm.png` e `x_alt.png`, do mesmo tamanho. Na linha `export` do pacote: `layers=cor,nrm,alt split`.
+- **A camada com `hidden` sai quando está na lista.** Assim o desenho mostra só a cor, e os mapas ficam guardados no mesmo arquivo.
+- **Conferido com o GameTests:** `art pixel size=4 palette=free`, `--split` e `-s 0.25` (1 ponto por bloco) deram, no pilar e na parede, os mesmos quatro mapas do script com o ffmpeg, ponto a ponto. O script de 42 chamadas vira uma chamada por peça.

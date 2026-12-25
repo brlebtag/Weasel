@@ -109,6 +109,8 @@ Saída:
                           unidades do desenho). Pinta só ali, então um desenho pesado ampliado sai
                           rápido: --crop 400,120,300,260 -s 4
       --layers <a,b,…>    png/jpg: só as formas dessas camadas (com -t, sem o fundo)
+      --split             png/jpg: um arquivo por camada, com o nome dela no fim (x_cor.png,
+                          x_nrm.png); com --layers, só essas, e a camada com hidden também sai
       --profile           o tempo de pintura de cada camada, da mais demorada para a mais leve; a
                           imagem só é gravada com -o. Com -f sheet, -f godot ou -o x.tscn: o tempo
                           de cada parte da exportação
@@ -302,7 +304,7 @@ function parseArgs(argv) {
     layout: 'grid', cols: 0, padding: 2, speed: 1, dither: false, guides: false, joints: false, watch: false, check: false, info: false, force: false, quiet: false,
     simplify: null, move: null, overlay: false, godotCheck: false, foto: false, godot: null, key: null, colors: null, tol: null, blur: null, noBg: null, outScale: null, prefix: null, bone: null, bones: null, time: null, shot: null, shots: false, from: null, to: null, jobs: null, crf: null, small: false, ffmpeg: null, minLength: null, sticker: false,
     normal: null, mirror: true, audio: true, subs: 'srt', burnSubs: false, lang: null, edl: false, fcpxml: false, ext: 'mp4',
-    bg: null, art: null, expr: null, sheet: true, sets: null, sizes: null, review: false, vary: [], at: null, grid: null, diff: null, crop: null, layers: null, profile: false,
+    bg: null, art: null, expr: null, sheet: true, sets: null, sizes: null, review: false, vary: [], at: null, grid: null, diff: null, crop: null, layers: null, split: false, profile: false,
   };
   const num = (name, v, min, max) => {
     const n = Number(v);
@@ -469,6 +471,7 @@ function parseArgs(argv) {
         o.crop = { x: v[0], y: v[1], w: v[2], h: v[3] };
         break;
       }
+      case '--split': o.split = true; break;
       case '--layers': o.layers = val().split(',').map((s) => s.trim()).filter(Boolean); if (!o.layers.length) usage('use --layers camada1,camada2'); break;
       case '--profile': o.profile = true; break;
       case '--grid': o.grid = inline !== undefined ? num('--grid', inline, 0.01, 100000) : true; break;
@@ -1051,6 +1054,19 @@ async function warmSolids(model, o, source, variant, format) {
 }
 
 async function exportModel(model, o, format, base, sfx, source0, variant0) {
+  // --split: uma exportação por camada, todas com o mesmo recorte (o --trim é o do desenho inteiro). A camada escrita no
+  // --layers sai também com hidden: um mapa de altura fica escondido no desenho e sai aqui
+  if (o.split) {
+    const list = o.layers ? [...new Set(o.layers)] : model.layers.filter((l) => !l.guide && !l.hidden && l.items.length).map((l) => l.name);
+    if (!list.length) usage('--split: o desenho não tem nenhuma camada com formas à mostra');
+    const was = new Map(list.map((n) => [n, model.layerMap.get(n).hidden]));
+    // o recorte é calculado com todas elas à mostra
+    for (const n of list) if (o.layers) model.layerMap.get(n).hidden = false;
+    try {
+      for (const n of list) await exportModel(model, Object.assign({}, o, { split: false, layers: [n] }), format, base, sfx + '_' + n, source0, variant0);
+    } finally { for (const [n, h] of was) model.layerMap.get(n).hidden = h; }
+    return;
+  }
   const opts = { scale: o.scale, transparent: o.transparent && format !== 'jpg', trim: o.trim, margin: o.margin, quality: o.quality / 100, layout: o.layout, cols: o.cols, padding: o.padding, speed: o.speed, dither: o.dither, guides: o.guides, joints: o.joints, refs: o.refImages || null, format };
   const named = (file) => (sfx ? withSuffix(file, sfx) : file);
   // --contact: a folha de conferência, os quadros numerados, uma linha por animação, com as marcas (eventos, pés no
@@ -1438,7 +1454,7 @@ async function run(o) {
   }
   if (o.variant && o.variant !== 'all' && missingVariant(model, o.variant) !== null) usage(`variante "${missingVariant(model, o.variant)}" não existe${model.variants.length ? ` (tem: ${model.variants.join(', ')})` : ''}`);
   if (o.sizes && o.vary.length) usage('use --sizes ou --vary, um de cada vez');
-  if ((o.sizes || o.vary.length) && (o.crop || o.layers || o.profile)) usage(`use ${o.crop ? '--crop' : o.layers ? '--layers' : '--profile'} sem ${o.sizes ? '--sizes' : '--vary'}`);
+  if ((o.sizes || o.vary.length) && (o.crop || o.layers || o.split || o.profile)) usage(`use ${o.crop ? '--crop' : o.split ? '--split' : o.layers ? '--layers' : '--profile'} sem ${o.sizes ? '--sizes' : '--vary'}`);
   if (o.review) { reviewSheet(o, model, source, parse); return { code: 0, watched }; }
   if (o.sizes) { sizesSheet(o, model, source); return { code: 0, watched }; }
   if (o.vary.length) { await varySheet(o, model, parse, source); return { code: 0, watched }; }
@@ -1454,13 +1470,14 @@ async function run(o) {
     if (format !== 'png' && format !== 'jpg') usage('--grid sai em png ou jpg');
     if (o.contact || o.compare || o.trajectory) usage('use --grid na imagem de um quadro (sem --contact, --compare nem --trajectory)');
   }
-  if (o.crop || o.layers || o.profile) {
-    const flag = o.crop ? '--crop' : o.layers ? '--layers' : '--profile';
+  if (o.crop || o.layers || o.split || o.profile) {
+    const flag = o.crop ? '--crop' : o.split ? '--split' : o.layers ? '--layers' : '--profile';
     if (model.film) usage(`${flag} vale para desenhos (num filme, confira o ator no arquivo dele)`);
     const phases = o.profile && ['tscn', 'godot', 'sheet'].includes(format);
     if (format !== 'png' && format !== 'jpg' && !phases) usage(`${flag} sai em png ou jpg${o.profile ? ', e na folha e no Godot (o tempo de cada parte da exportação)' : ''}`);
     if (o.contact || o.compare || o.trajectory || (o.overlay && !phases) || o.diff !== null) usage(`use ${flag} na imagem de um quadro (sem --contact, --compare, --trajectory, --overlay nem --diff)`);
     if (o.crop && o.trim) usage('use --crop ou --trim, um dos dois');
+    if (o.split && o.profile) usage('use --split ou --profile, um dos dois');
     const { crop: q } = o, c = model.canvas;
     if (q && (q.x >= c.w || q.y >= c.h || q.x + q.w <= 0 || q.y + q.h <= 0)) usage(`o --crop fica fora do desenho, que vai de 0,0 a ${c.w},${c.h}`);
     for (const n of o.layers || []) if (!model.layerMap.has(n)) usage(`--layers: não há camada com o nome "${n}" (tem: ${[...model.layerMap.keys()].slice(0, 20).join(', ')}${model.layerMap.size > 20 ? '…' : ''})`);
@@ -2576,6 +2593,8 @@ function buildPlan(b, src, out) {
         if (e.expr) a.push('--expr', e.expr);
         if (e.trim) a.push('--trim');
         if (e.frames) a.push('--frames');
+        if (e.layers) a.push('--layers', e.layers);
+        if (e.split) a.push('--split');
         if (e.art) a.push('--art', e.art); else a.push(...art);
         if (e.bg) a.push('--bg', e.bg);
         else if (['png', 'webp', 'gif', 'svg', 'sheet', 'godot', 'tscn'].includes(fmt)) a.push('-t');

@@ -106,7 +106,7 @@ O formato sai da extensão de `-o` (`.png`, `.jpg`, `.gif`, `.webp`, `.svg`, `.t
 | Só verificar o código (e o que não aparece: fora do `canvas`, escondido, menor que o bloco da pixel art, um quadro de animação sem nada, texto sem contraste) | `node cli/weasel.js meu.weasel --check` |
 | Ver camadas, componentes, ossos, animações e eventos | `node cli/weasel.js meu.weasel --info` |
 | Achar a linha que pinta um ponto da imagem (ou as formas numa caixa) | `node cli/weasel.js meu.weasel --at 120,48` (ou `--at 100,40..140,60`) |
-| Só um pedaço, ampliado (rápido num desenho pesado) | `node cli/weasel.js meu.weasel --crop 400,120,300,260 -s 4 -o rosto.png` (`--layers a,b`: só essas camadas; `--profile`: o tempo de cada camada) |
+| Só um pedaço, ampliado (rápido num desenho pesado) | `node cli/weasel.js meu.weasel --crop 400,120,300,260 -s 4 -o rosto.png` (`--layers a,b`: só essas camadas; `--split`: um arquivo por camada; `--profile`: o tempo de cada camada) |
 | A imagem com a régua do arquivo (as coordenadas do `--at`) | `node cli/weasel.js meu.weasel --grid -s 4 -o regua.png` |
 | O que mudou desde outra versão (outro `.weasel` ou uma imagem) | `node cli/weasel.js meu.weasel --diff antes.weasel -o mudou.png` |
 | Os quadros de uma animação que mudaram (contra outro `.weasel` ou um GIF) | `node cli/weasel.js meu.weasel --diff antes.gif -a walk --frames` |

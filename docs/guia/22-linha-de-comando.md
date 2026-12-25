@@ -346,10 +346,25 @@ node cli/weasel.js retrato.weasel --layers rosto,olhos -t -o rosto.png
 - Um desenho com estilo (`art`), `finish pixel=`, efeito de tela (`vhs=`, `crt=`…), sombra projetada (`cast`) ou rastro (`trail`) é pintado inteiro e recortado depois: sai certo, mas não mais rápido.
 - Com `-t`, o `--layers` sai sem o fundo.
 
+Com `--split`, cada camada sai num arquivo, com o nome dela no fim:
+
+```
+node cli/weasel.js pilar.weasel --layers cor,nrm,alt --split -t -o pilar.png
+```
+
+Saem `pilar_cor.png`, `pilar_nrm.png` e `pilar_alt.png`. Serve para uma peça com mapas (a cor, a normal, a altura), cada um numa camada:
+
+- Todos saem do mesmo tamanho: com `--trim`, o recorte é um só, o do desenho com essas camadas.
+- Uma camada com `hidden` sai quando está no `--layers`. Deixe os mapas com `hidden`: o desenho mostra só a cor, e a exportação pega todos.
+- Sem o `--layers`, sai um arquivo para cada camada à mostra.
+- Na pixel art, use [`palette=free`](13-estilos.md) no `art`, para os degradês dos mapas guardarem todos os tons. Com `size=4`, `-s 0.25` dá 1 ponto por bloco.
+- Vale com `--variant` (`pilar_neve_cor.png`) e com `--frames` (`pilar_cor_000.png`).
+
 | Opção | O que faz | Valores | Padrão |
 |---|---|---|---|
 | `--crop` | só um pedaço do desenho | `x,y,largura,altura`, nas unidades do desenho | o desenho inteiro |
 | `--layers` | só as formas dessas camadas | nomes de camadas, com vírgula | todas |
+| `--split` | um arquivo por camada, com o nome dela no fim | — | desligada |
 
 ### O que demora: `--profile`
 
@@ -1212,6 +1227,7 @@ export "cruz.png"
 export "cruz@4x.png" scale=4
 export "cruz_fundo.jpg" bg=#3a3f4b
 export "fogo.png" format=sheet anim=all trim
+export "pilar.png" layers=cor,nrm,alt split
 ```
 
 Com uma linha `export`, a saída padrão não sai: só as linhas.
@@ -1251,7 +1267,7 @@ Algumas opções só fazem sentido com um formato ou com um tipo de arquivo. For
 | `--joints` | PNG, JPG, WebP, GIF e vídeo de um desenho, e o `--contact` | erro: `--joints sai em png, jpg, webp, gif ou vídeo`; num filme: `--joints vale para desenhos (num filme, confira o ator no arquivo dele)` |
 | `--contact` | PNG e JPG de um desenho com animações, ou de um filme | erro: `--contact sai em png ou jpg`; num desenho sem animação, erro, e com variantes ele sugere o `--vary variant=all` (as variantes paradas lado a lado); junto com `--trajectory`: `use --contact ou --trajectory, não os dois`; com `--frames`: `use --contact ou --frames, não os dois` |
 | `--compare` | PNG e JPG de um desenho com camadas `view=`, sem `-a` | erro: `--compare sai em png ou jpg`; junto com `--contact` ou `--trajectory`: `use --compare sozinho (sem --contact nem --trajectory)`; com `-a`: `--compare compara as vistas paradas, sem -a` |
-| `--crop`, `--layers`, `--profile` | PNG e JPG de um desenho (também com `--frames`, menos o `--profile`, que mede um quadro). O `--profile` vale também na folha e no Godot | erro: `--crop sai em png ou jpg`; num filme, com `--contact`, `--compare`, `--trajectory`, `--diff`, `--sizes` ou `--vary`, erro; `--crop` com `--trim`: `use --crop ou --trim, um dos dois` |
+| `--crop`, `--layers`, `--split`, `--profile` | PNG e JPG de um desenho (também com `--frames`, menos o `--profile`, que mede um quadro). O `--profile` vale também na folha e no Godot | erro: `--crop sai em png ou jpg`; num filme, com `--contact`, `--compare`, `--trajectory`, `--diff`, `--sizes` ou `--vary`, erro; `--crop` com `--trim`: `use --crop ou --trim, um dos dois` |
 | `--grid` | PNG e JPG de um desenho (também com `--frames`) | erro: `--grid sai em png ou jpg`; com `--contact`, `--compare` ou `--trajectory`: `use --grid na imagem de um quadro (sem --contact, --compare nem --trajectory)`; com `--vary`, erro; num filme: `--grid vale para desenhos (num filme, confira o ator no arquivo dele)` |
 | `--diff` | desenhos; a imagem da diferença sai em PNG ou JPG; com `--frames`, contra um `.weasel` ou um `.gif` | noutro formato, erro: `--diff grava a diferença em png ou jpg`; com `--contact`, `--compare`, `--trajectory` ou `--vary`, erro; com `--variant all` ou `--expr all`: `--diff compara uma imagem de cada vez: --variant nome e --expr nome`; um `.gif` sem `--frames`, `--frame` com `--frames` e uma imagem com `--frames`, erro; num filme, erro. Duas folhas: com `--variant`, `--expr`, `-a`, `--frame` ou `--frames`, erro; tamanhos diferentes com um JSON só, erro |
 | `--at` | desenhos (com `-a`, `--frame`, `--variant` e `--expr`) | num filme, erro: `--at vale para desenhos; num filme, confira o ator no arquivo dele`; com `--variant all` ou `--expr all`, erro |
@@ -1292,7 +1308,7 @@ Algumas opções só fazem sentido com um formato ou com um tipo de arquivo. For
 - `-a` escolhe a animação, `-s` a escala, `-t` o fundo transparente e `--trim` o recorte.
 - Vídeo precisa do ffmpeg; num filme, `--shot`, `--from` e `--to` escolhem o pedaço.
 - `--check` e `--info` conferem sem salvar, e `--watch` salva de novo a cada mudança.
-- `--crop x,y,l,a` pinta só um pedaço, `--layers` só algumas camadas, e `--profile` diz qual camada demora.
+- `--crop x,y,l,a` pinta só um pedaço, `--layers` só algumas camadas (com `--split`, cada uma num arquivo), e `--profile` diz qual camada demora.
 - `--at x,y` diz quais formas pintam um ponto, com o arquivo e a linha de cada uma, `--grid` põe a régua do arquivo na imagem, e `--diff antes.weasel` mostra o que mudou e onde (com `--frames`, em cada quadro da animação).
 - `--bg` troca o fundo, `--art` o estilo e `--expr` a expressão, sem mexer no arquivo; `--set` troca um `let`, e `--vary` faz uma folha de opções.
 - `weasel build pasta` exporta um pacote de peças (`src/` → `assets/`), com as linhas `export`, o relatório e a folha.

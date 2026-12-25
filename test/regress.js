@@ -1468,11 +1468,30 @@ async function cropCase() {
     c.getContext('2d').drawImage(img, 0, 0);
     await check('_pedaco', name, 'png', c);
   }
+  // 1.181.0 (mapas-de-luz.md, item 2): --split, um arquivo por camada, com o mesmo recorte; a camada com hidden sai
+  // quando está no --layers. E a linha export com layers= e split, no build
+  const pk = path.join(OUT, '_split'), src = path.join(pk, 'src'), peca = path.join(src, 'peca.weasel');
+  fs.rmSync(pk, { recursive: true, force: true });
+  fs.mkdirSync(src, { recursive: true });
+  fs.writeFileSync(peca, 'canvas 64 64 bg=#ffffff\npalette pedra=#7d7466\nlayer cor\nrect c 8,8 40,48 c=pedra\nlayer nrm hidden\nrect n 8,8 40,48 c=#8080ff\nlayer alt hidden\nellipse a 40,32 12 c=#909090\nvariant neve pedra=#dde6ee\nexport "mapa.png" layers=cor,nrm split\n');
+  for (const args of [['--split'], ['--split', '--layers', 'cor,nrm,alt', '--trim', '-t', '--variant', 'all']]) {
+    const r = spawnSync(process.execPath, [CLI, peca, ...args, '-o', path.join(pk, 'x.png')], { encoding: 'utf8', env });
+    lines.push(`${args.join(' ')}: saída ${r.status}`, ...say(r).map((l) => l.replace(/^salvo /, 'salvo ')), ...fs.readdirSync(pk).filter((f) => f.endsWith('.png')).sort());
+  }
+  const pb = spawnSync(process.execPath, [CLI, 'build', pk, '--no-sheet'], { encoding: 'utf8', env });
+  lines.push(`build com split: saída ${pb.status}`, ...fs.readdirSync(path.join(pk, 'assets')).sort());
+  for (const n of ['cor', 'nrm', 'alt']) {
+    const f = path.join(pk, `x_${n}.png`);
+    if (!fs.existsSync(f)) { record(false, `_pedaco/x_${n}.png`, 'não saiu'); continue; }
+    const img = await loadImage(fs.readFileSync(f)), c = createCanvas(img.width, img.height);
+    c.getContext('2d').drawImage(img, 0, 0);
+    await check('_pedaco', `split_${n}.png`, 'png', c);
+  }
   // os tempos mudam a cada vez: ficam só os nomes, em ordem alfabética
   const prof = spawnSync(process.execPath, [CLI, file, '--profile'], { encoding: 'utf8', env });
   lines.push(`--profile: saída ${prof.status}`, ...say(prof).map((l) => l.replace(/\d+(,\d)? m?s\b/, '…').replace(/ +\d+%/, '').replace(/ +/g, ' ')).sort());
   const x = path.join(OUT, '_x.png');
-  for (const args of [['--crop', '1,2,3'], ['--crop', '900,0,10,10', '-o', x], ['--crop', '0,0,9,9', '--trim', '-o', x], ['--layers', 'nada', '-o', x], ['--crop', '0,0,9,9', '-o', path.join(OUT, '_x.svg')], ['--profile', '--sizes', '32'], ['--layers', 'frente', '--contact', '-o', x]]) {
+  for (const args of [['--crop', '1,2,3'], ['--crop', '900,0,10,10', '-o', x], ['--crop', '0,0,9,9', '--trim', '-o', x], ['--layers', 'nada', '-o', x], ['--crop', '0,0,9,9', '-o', path.join(OUT, '_x.svg')], ['--profile', '--sizes', '32'], ['--split', '--profile'], ['--layers', 'frente', '--contact', '-o', x]]) {
     const r = spawnSync(process.execPath, [CLI, file, ...args], { encoding: 'utf8', env });
     lines.push(`${args.map((a) => path.basename(a)).join(' ')}: saída ${r.status}`, ...say(r));
   }
