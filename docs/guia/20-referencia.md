@@ -2149,7 +2149,7 @@ use flor 260,135 folha=#2e7d32 alto=80
 
 - as formas: `shape`, `stroke`, `line`, `ellipse`, `rect`, `text` e `emitter`;
 - o `use` de outro componente (até 8 componentes um dentro do outro);
-- o `repeat` (os limites dele usam números ou variáveis do `let`, não os parâmetros do `def`);
+- o `repeat` (os limites e o `if=` dele também aceitam os parâmetros do `def`);
 - o `group`;
 - o `mirror=` de uma forma, espelhando outra forma do mesmo `def`;
 - o `include` de um arquivo que só tenha formas e `use`.
@@ -2310,15 +2310,15 @@ end
 |---|---|---|---|---|
 | a variável | o nome que muda a cada volta | um nome sem acento | obrigatório | não |
 | o intervalo `início..fim` | o primeiro e o último valor da variável, de 1 em 1 | dois números ou contas (`0..9`, `1..{n}`, `0..n-1`), arredondados | obrigatório | não |
-| `if={conta}` | só as cópias em que a conta não dá 0: `repeat i 0..35 if={abs(i*10-270)>25}` pula as que caem atrás de um enfeite. Dentro de um `def`, a conta usa a variável do `repeat` e as do `let`, não os parâmetros do `def` | uma conta entre chaves | todas as cópias | não |
+| `if={conta}` | só as cópias em que a conta não dá 0: `repeat i 0..35 if={abs(i*10-270)>25}` pula as que caem atrás de um enfeite. Dentro de um `def`, a conta também usa os parâmetros dele | uma conta entre chaves | todas as cópias | não |
 
 **Os limites:**
 
 - Até 1000 voltas num `repeat` (`0..999`). Mais que isso dá erro.
-- O arquivo inteiro, com todas as voltas, pode ter até 20000 linhas. Mais que isso dá erro.
+- O arquivo inteiro, com todas as voltas, pode ter até 20000 linhas. Mais que isso dá erro. As voltas que dependem de um parâmetro são contadas à parte, até 20000 em cada `use`.
 - Com `início` maior que `fim`, conta para trás: `repeat n 5..1` dá 5, 4, 3, 2, 1.
 - Um `repeat` pode ficar dentro de outro, e os limites do de dentro podem usar a variável do de fora (`repeat col 0..lin`).
-- Os limites podem usar as variáveis do `let`. Dentro de um `def`, não podem usar os parâmetros dele (dá erro).
+- Os limites podem usar as variáveis do `let`. Dentro de um `def`, podem usar também os parâmetros dele, e cada `use` faz o seu número de cópias ([capítulo 6](06-componentes.md#o-número-de-cópias-como-parâmetro)). Um parâmetro ganha de um `let` com o mesmo nome; até a 1.178.1, ali valia o `let`.
 
 **Cuidado:**
 - Um `{i}` num nome vira número com zeros à esquerda, do tamanho da conta: `ellipse p{i}` dá `p000`, `p001`, `p002`… É por esse nome que a `key` acha a forma (`key 0 p001.opacity=0`).

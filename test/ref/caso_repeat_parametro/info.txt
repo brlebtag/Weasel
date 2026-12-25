@@ -1,0 +1,6 @@
+canvas   240 × 160, fundo #f4efe6
+componentes flor (6×), escada (2×)
+camadas  1
+  base           115 item(ns)
+formas   115
+animações nenhuma

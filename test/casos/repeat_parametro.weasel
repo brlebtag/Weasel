@@ -1,0 +1,29 @@
+# teste: o parâmetro do def nos limites e no if= do repeat: cada use com o seu número de cópias
+canvas 240 160 bg=#f4efe6
+palette ink=#1a1712 ouro=#c9a75a
+def flor n=6 r=16 pula=0 cor=#e8553a
+  repeat i 0..n-1 if={i>=pula}
+    ellipse {cos(i*360/n)*r},{sin(i*360/n)*r} {r*0.4} c=cor
+  end
+  ellipse miolo 0,0 {r*0.4} c=ouro ink=2
+end
+# um repeat dentro do outro: o de dentro depende do de fora, e um deles é fixo
+def escada n=3
+  repeat k 1..n
+    repeat j 1..k
+      rect {j*9},{-k*9} 8,8 c=ouro
+      ellipse p {j*9+4},{4-k*9} 3 c=ink
+    end
+    repeat q 0..1
+      line w=2 c=ink : {k*9+q*4},4 {k*9+q*4},10
+    end
+  end
+end
+use flor 40,40
+use flor 100,40 n=9 cor=#4a90d9
+use flor 160,40 n=12 r=22 pula=5
+use escada 20,110
+use escada 80,120 n=6
+repeat i 1..3
+  use flor {150+i*22},120 n={i*2+1} r=7
+end

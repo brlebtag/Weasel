@@ -603,21 +603,31 @@
   const REPEAT_MAX = 20000;
   function expandRepeats(lines, vars) {
     if (!lines.some((ln) => /^\s*repeat(\s|$)/.test(ln.text))) return null;
-    const errs = [], pairs = new Map(), stack = [], inDef = new Set();
+    const errs = [], pairs = new Map(), stack = [], inDef = new Map();
     lines.forEach((ln, i) => {
       const w = splitLine(ln.text).words[0];
       if (!w) return;
       if (w.text === 'repeat' || w.text === 'def' || w.text === 'group') stack.push({ kind: w.text, i });
       else if (w.text === 'end' && stack.length) { const b = stack.pop(); if (b.kind === 'repeat') pairs.set(b.i, i); }
-      if (w.text === 'repeat' && stack.some((b) => b.kind === 'def')) inDef.add(i);
+      // dentro de um def, os parâmetros dele (com o valor padrão, quando é um número)
+      const d = w.text === 'repeat' && stack.find((b) => b.kind === 'def');
+      if (d) {
+        if (!d.pars) {
+          d.pars = new Map();
+          for (const t of splitLine(lines[d.i].text).words.slice(2)) { const eq = t.text.indexOf('='); if (eq > 0) { const v = t.text.slice(eq + 1); d.pars.set(t.text.slice(0, eq), !isNaN(num(v)) ? num(v) : vars.get(v)); } }
+        }
+        inDef.set(i, d.pars);
+      }
     });
+    const asks = (s, names) => (s.match(/[A-Za-z_][\w]*(?!\w|\s*\()/g) || []).some((n) => names.has(n));
     for (const b of stack) if (b.kind === 'repeat') pairs.set(b.i, -1);
     const out = [];
     const blank = (ln) => out.push(Object.assign({}, ln, { text: '', vars: null }));
-    function emit(from, to, scope) {
+    // dyn: os repeat de fora que dependem de um parâmetro do def (as cópias deles são feitas a cada use: runBody)
+    function emit(from, to, scope, dyn) {
       for (let i = from; i < to; i++) {
         const ln = lines[i];
-        if (!pairs.has(i)) { out.push(scope.size ? Object.assign({}, ln, { vars: scope }) : ln); continue; }
+        if (!pairs.has(i)) { out.push(scope.size ? Object.assign({}, ln, { vars: scope }, dyn ? { dyn } : null) : ln); continue; }
         const end = pairs.get(i), sp = splitLine(ln.text), ws = sp.words, at = out.length;
         blank(ln);
         const fail = (msg, t) => { errs.push({ at, msg, from: t ? t.from : ws[0].from, to: t ? t.to : ws[0].to }); };
@@ -625,19 +635,32 @@
         const name = ws[1], range = ws[2];
         const m = range ? /^(.+?)\.\.(.+)$/.exec(range.text) : null;
         let a = NaN, b = NaN, why = null;
+        const pars = inDef.get(i), ifTok = ws.slice(3).find((t) => t.text.startsWith('if='));
+        if (pars && m && name && IDENT.test(name.text)) {
+          const names = new Set([...pars.keys(), ...(dyn || []).map((d) => d.name)]), bare = (s) => (s[0] === '{' && s[s.length - 1] === '}' ? s.slice(1, -1) : s);
+          const cond = ifTok ? bare(ifTok.text.slice(3)) : null;
+          if (asks(m[1], names) || asks(m[2], names) || (cond && asks(cond, names))) {
+            // as linhas de dentro ficam uma vez só, com a variável no começo do padrão; cada use faz as cópias dele
+            const d = { at, name: name.text, a: bare(m[1]), b: bare(m[2]), cond, range, ifTok };
+            let v0 = 0;
+            try { v0 = Math.round(evalExpr(d.a, new Map([...vars, ...[...pars].filter((p) => typeof p[1] === 'number'), ...scope]))) || 0; } catch (e) { /* o use dá o erro */ }
+            emit(i + 1, end, new Map([...scope, [name.text, v0]]), [...(dyn || []), d]);
+            blank(lines[end]);
+            i = end;
+            continue;
+          }
+        }
         if (m) {
           const all = new Map([...vars, ...scope]);
           const val = (s) => { try { return evalExpr(s[0] === '{' && s[s.length - 1] === '}' ? s.slice(1, -1) : s, all); } catch (e) { why = why || e.message; return NaN; } };
           a = Math.round(val(m[1]));
           b = Math.round(val(m[2]));
         }
-        // os limites são lidos uma vez só, antes dos usos: num def, os parâmetros dele ainda não valem ali
-        if (name && IDENT.test(name.text) && m && inDef.has(i) && why && why.startsWith('variável desconhecida')) fail(`${why}: dentro de def, os limites do repeat usam números ou variáveis do let (os parâmetros do def só valem nas contas das linhas de dentro)`, range);
+        if (name && IDENT.test(name.text) && m && inDef.has(i) && why && why.startsWith('variável desconhecida')) fail(`${why}: os limites do repeat usam números, variáveis do let e, dentro de um def, os parâmetros dele (def nome n=8)`, range);
         else if (!name || !IDENT.test(name.text) || !m || isNaN(a) || isNaN(b)) fail('use: repeat i 0..9  (as linhas até o end se repetem, com i = 0, 1, … 9)', name && !IDENT.test(name.text) ? name : range);
         else if (Math.abs(b - a) >= 1000) fail('repeat de no máximo 1000 vezes', range);
         else {
           // if={conta}: só as cópias em que a conta não dá 0 (repeat i 0..35 if={abs(i*10-270)>25})
-          const ifTok = ws.slice(3).find((t) => t.text.startsWith('if='));
           let cond = null;
           if (ifTok) { cond = ifTok.text.slice(3); if (cond[0] === '{' && cond[cond.length - 1] === '}') cond = cond.slice(1, -1); if (!cond) { fail('use if={conta}: as cópias em que a conta dá 0 ficam de fora', ifTok); cond = null; } }
           const step = b >= a ? 1 : -1;
@@ -647,17 +670,17 @@
             const sc = new Map([...scope, [name.text, v]]);
             if (cond !== null && !bad) {
               let k;
-              try { k = evalExpr(cond, new Map([...vars, ...sc])); } catch (e) { fail(`if=: ${e.message}${inDef.has(i) ? ' (dentro de def, o if= usa a variável do repeat e as do let, não os parâmetros do def)' : ''}`, ifTok); bad = true; }
+              try { k = evalExpr(cond, new Map([...vars, ...sc])); } catch (e) { fail(`if=: ${e.message}${inDef.has(i) ? ' (dentro de def, o if= usa a variável do repeat, as do let e os parâmetros do def)' : ''}`, ifTok); bad = true; }
               if (!bad && !k) continue;
             }
-            emit(i + 1, end, sc);
+            emit(i + 1, end, sc, dyn);
           }
         }
         blank(lines[end]);
         i = end;
       }
     }
-    emit(0, lines.length, new Map());
+    emit(0, lines.length, new Map(), null);
     return { lines: out, errs };
   }
 
@@ -2443,18 +2466,51 @@
       const outer = scope;
       scope = new Map(scope);
       for (const [k, v] of ln.vars) scope.set(k, v);
+      // a volta de agora dos repeat que dependem de um parâmetro (runBody)
+      if (ln.dyn) for (const d of ln.dyn) if (turns.has(d)) scope.set(d.name, turns.get(d));
       const st = readStatement(bakeExprs(ln.text, scope, ln.vars.keys()), li, e);
       scope = outer;
       if (st) st.repeated = true;
       return st;
     }
 
+    // repeat com um parâmetro do def nos limites ou no if=: as linhas de dentro, uma vez por volta, com os valores deste
+    // use. turns: a volta de agora de cada um deles
+    const turns = new Map();
+    let copies = 0;
+    function runBody(body, level, ctx, each) {
+      if (!level) copies = 0; // o limite de linhas vale para cada use
+      for (let i = 0; i < body.length;) {
+        const dyn = L[body[i].line].dyn, d = dyn && dyn[level];
+        if (!d) { each(body[i]); i++; continue; }
+        let j = i + 1;
+        while (j < body.length && (L[body[j].line].dyn || [])[level] === d) j++;
+        const inner = body.slice(i, j), vars = new Map([...ctx.vars, ...(L[body[i].line].vars || [])]);
+        i = j;
+        for (const o of dyn.slice(0, level)) vars.set(o.name, turns.get(o));
+        const val = (s, tok) => {
+          try { return evalExpr(s, vars); } catch (e) { err(d.at, `repeat: ${e.message}${/desconhecida/.test(e.message) ? ' (o parâmetro do def precisa ter um número: def nome n=8)' : ''}`, tok.from, tok.to); return NaN; }
+        };
+        const a = Math.round(val(d.a, d.range)), b = Math.round(val(d.b, d.range));
+        if (isNaN(a) || isNaN(b)) continue;
+        if (Math.abs(b - a) >= 1000) { err(d.at, `repeat de no máximo 1000 vezes (neste use, ${a}..${b})`, d.range.from, d.range.to); continue; }
+        const was = turns.get(d);
+        for (let v = a, step = b >= a ? 1 : -1; step > 0 ? v <= b : v >= b; v += step) {
+          vars.set(d.name, v);
+          if (d.cond) { const k = val(d.cond, d.ifTok); if (isNaN(k)) break; if (!k) continue; }
+          if ((copies += inner.length) > REPEAT_MAX) { err(d.at, 'repeat demais: as cópias deste use passaram de 20000 linhas', d.range.from, d.range.to); break; }
+          turns.set(d, v);
+          runBody(inner, level + 1, ctx, each);
+        }
+        if (was === undefined) turns.delete(d); else turns.set(d, was);
+      }
+    }
     function instantiate(def, layer, ctx, depth, dry) {
       const saved = scope;
-      for (const bst of def.body) {
+      runBody(def.body, 0, ctx, (bst) => {
         scope = ctx.vars;
         const st = reread(bst.line, err);
-        if (!st) continue;
+        if (!st) return;
         st.inDef = def;
         if (st.cmd === 'use') buildUse(st, layer, ctx, depth + 1, dry);
         else if (st.cmd === 'stamp') buildStamp(st, layer, ctx, depth + 1, dry);
@@ -2464,7 +2520,7 @@
           const el = buildElement(st, layer, ctx);
           if (!dry) addElement(el);
         }
-      }
+      });
       scope = saved;
     }
 

@@ -1105,13 +1105,13 @@ erro: {alto}: variável desconhecida "alto"
 
 **Como resolver:** declare o parâmetro com um número: `def arvore alto=60 cor=#4caf50`, ou crie a variável com `let alto=60`.
 
-Os limites de um `repeat` dentro de um `def` dão outra mensagem:
+Os limites de um `repeat` dão outra mensagem:
 
 ```
-erro: variável desconhecida "n": dentro de def, os limites do repeat usam números ou variáveis do let (os parâmetros do def só valem nas contas das linhas de dentro)
+erro: variável desconhecida "n": os limites do repeat usam números, variáveis do let e, dentro de um def, os parâmetros dele (def nome n=8)
 ```
 
-Os números do `repeat` (o `0..n`) não podem usar os parâmetros do `def`. Use um número (`repeat i 0..7`) ou uma variável do `let`. Nas contas das linhas de dentro do `repeat`, os parâmetros valem normalmente ([capítulo 6](06-componentes.md#repeat-dentro-do-componente)).
+Os números do `repeat` (o `0..n`) podem ser um número, uma variável do `let` ou, dentro de um `def`, um parâmetro dele com um número na linha `def`: `def flor n=8` ([capítulo 6](06-componentes.md#o-número-de-cópias-como-parâmetro)).
 
 ### "parâmetro desconhecido"
 

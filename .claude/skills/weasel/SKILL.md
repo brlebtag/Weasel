@@ -80,7 +80,7 @@ line meio c=ouro w=1 : 100,28 140,28                 # linha reta
 | uma peça que se repete (canto, rebite, ornamento) | `def canto cor=ouro` … `end`, e `use canto x,y rot= scale= flip=x\|y\|xy cor=…` |
 | a outra metade, espelhada | `shape asaD mirror=asaE@80` (reflete na linha x=80) |
 | cópias ao longo de uma curva (costura, corrente, folhas, pelos) | `stamp peça gap=16 [alt] [vary=0.2] [turn=12] [taper=0.5] : pontos`; a peça aponta para a direita |
-| fileiras, grades | `repeat i 0..7` … `end`, com `{i*12}` nas contas; `if={conta}` pula as cópias em que a conta dá 0 (`repeat k 0..35 if={abs(k*10-90)>30}`) |
+| fileiras, grades | `repeat i 0..7` … `end`, com `{i*12}` nas contas; `if={conta}` pula as cópias em que a conta dá 0 (`repeat k 0..35 if={abs(k*10-90)>30}`). Num `def`, a quantidade pode ser um parâmetro: `def nuvem n=24`, `repeat i 0..n-1`, `use nuvem 0,0 n=40` |
 | cantos de moldura (mordidos ou cortados) | `rect m 0,0 96,48 r=8 corner=notch` (ou `chamfer`) |
 | canto vivo no contorno | `join=miter` (ou `bevel`, cortado); o padrão é redondo |
 | traço de desenho à mão | `rough=força,tamanho` na forma (`rough=2,14`) ou na `layer`; `boil=2` faz o traço ferver numa animação |

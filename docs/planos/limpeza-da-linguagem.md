@@ -1,6 +1,6 @@
 # Limpeza da linguagem
 
-**Situação:** esperando você. As três partes foram estudadas, mas nada foi decidido.
+**Situação:** 🔒 **bloqueado em 25/12/2026.** Só implementar quando o usuário pedir este plano pelo nome; "implemente todos os planos abertos" não vale para ele. Antes disso: esperando você. As três partes foram estudadas, mas nada foi decidido.
 
 **A regra que vale para tudo aqui:** nunca mudar o sentido de uma sintaxe que já existe sem migrar os arquivos e avisar no editor.
 

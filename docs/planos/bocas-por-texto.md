@@ -1,6 +1,6 @@
 # Bocas por texto: o personagem fala o que você digitar
 
-**Situação:** proposta feita em 12/11/2026 e ampliada em 13/11/2026 para português e inglês. Nada foi implementado. Ela espera você ler o capítulo de filme e responder as perguntas do fim.
+**Situação:** 🔒 **bloqueado em 25/12/2026.** Só implementar quando o usuário pedir este plano pelo nome; "implemente todos os planos abertos" não vale para ele. Antes disso: proposta feita em 12/11/2026 e ampliada em 13/11/2026 para português e inglês. Nada foi implementado. Ela espera você ler o capítulo de filme e responder as perguntas do fim.
 
 **Origem:** o pedido do seu irmão, que usa o Weasel no storyboard do livro dele:
 
