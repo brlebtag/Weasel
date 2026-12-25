@@ -231,6 +231,8 @@ art pixel size=5 palette=mono dither=bayer
 
 - Cada bloco fica com a cor mais parecida da paleta, do jeito que o olho vê.
 - `dither=bayer` é o **pontilhado**: nos degradês, duas cores se misturam em pontinhos alternados, em vez de faixas. Onde a cor é lisa, fica lisa. Com só 2 cores (o `mono`), pontilha tudo.
+- `palette=free` não troca cor nenhuma: cada bloco leva a cor do ponto do meio dele, e um degradê fica com todos os tons. Serve para um **mapa** (de altura, de normal), em que cada tom é um número. Num desenho comum, prefira o `own`: ele escolhe a cor que mais aparece no bloco e protege as linhas finas.
+- **Um degradê com a cor errada:** com o `own`, o meio de um degradê pode ficar com a cor de outra peça, se ela for a mais parecida (um cinza que vira o bege da pedra). O `--check` avisa e diz a cor.
 - `dither=full` pontilha **todo** bloco que não é uma cor exata da paleta. O `bayer` só pontilha onde a cor muda de um bloco para o vizinho; num degradê muito suave (uma sombra escura nas bordas) ou numa textura sorteada fraca ([capítulo 3](03-cores.md#texturas-sorteadas-noise-stain-e-speck)), ele não acha a mudança, e a cor vira degraus duros. Com `full`, vira pontilhado. Uma cor lisa do desenho continua lisa; a borda entre duas cores pode ganhar alguns pontinhos.
 
 <details>
@@ -333,7 +335,7 @@ key 4 bola=0,0,0,1.2,0.8 sombra=0,0,0,1.1
 | Opção | O que faz | Valores | Se não escrever |
 |---|---|---|---|
 | `size=` | o lado de cada bloco | de 1 a 64 (um número quebrado é arredondado) | 8 |
-| `palette=` | troca cada cor pela mais parecida de uma paleta | `own` (as cores do desenho), `gameboy` (4 verdes), `nes` (55 cores), `pico8` (16 cores) ou `mono` (preto e branco) | `own` |
+| `palette=` | troca cada cor pela mais parecida de uma paleta | `own` (as cores do desenho), `free` (não troca: todos os tons), `gameboy` (4 verdes), `nes` (55 cores), `pico8` (16 cores) ou `mono` (preto e branco) | `own` |
 | `dither=` | o pontilhado: nos degradês (`bayer`) ou em tudo o que não é uma cor exata da paleta (`full`) | `bayer`, `full` ou `none` | `none` |
 | `outline` | contorno de 1 bloco por fora | palavra | desligado |
 | `small` | folha de sprites e Godot com 1 pixel por bloco | palavra | desligado |

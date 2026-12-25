@@ -73,7 +73,7 @@ if (before) {
   antes.compare(todo, before, __filename, args, quiet).then((r) => { if (r.fail) fail(r.fail); });
   return;
 }
-const count = { erro: 0, linguagem: 0, fora: 0, escondida: 0, pequena: 0, contraste: 0, ordem: 0, vazio: 0 }, sums = new Map(), groups = new Map();
+const count = { erro: 0, linguagem: 0, fora: 0, escondida: 0, pequena: 0, contraste: 0, ordem: 0, vazio: 0, degrade: 0 }, sums = new Map(), groups = new Map();
 let total = 0, slow = { ms: -1, name: '' };
 for (const d of todo) {
   groups.set(d.group, (groups.get(d.group) || 0) + 1);
@@ -99,8 +99,8 @@ for (const d of todo) {
   }
 }
 const n = (k, s, p) => `${count[k]} ${count[k] === 1 ? s : p}`;
-const avisos = count.linguagem + count.fora + count.escondida + count.pequena + count.contraste + count.ordem + count.vazio;
+const avisos = count.linguagem + count.fora + count.escondida + count.pequena + count.contraste + count.ordem + count.vazio + count.degrade;
 if (!quiet) console.log('');
 console.log(`${todo.length} desenho${todo.length === 1 ? '' : 's'} (${[...groups].map(([g, k]) => `${k} ${g}`).join(', ')})${noTime ? '' : `, ${(total / 1000).toFixed(1).replace('.', ',')} s; o mais lento: ${slow.name}, ${slow.ms} ms`}`);
-console.log(`${n('erro', 'erro', 'erros')}; ${avisos} aviso${avisos === 1 ? '' : 's'}: ${count.linguagem} da linguagem, ${count.fora} fora do canvas, ${count.escondida} escondida${count.escondida === 1 ? '' : 's'}, ${count.pequena} menor${count.pequena === 1 ? '' : 'es'} que o bloco, ${count.contraste} de texto sem contraste, ${count.ordem} da ordem do clip=, ${count.vazio} de quadro${count.vazio === 1 ? '' : 's'} sem nada`);
+console.log(`${n('erro', 'erro', 'erros')}; ${avisos} aviso${avisos === 1 ? '' : 's'}: ${count.linguagem} da linguagem, ${count.fora} fora do canvas, ${count.escondida} escondida${count.escondida === 1 ? '' : 's'}, ${count.pequena} menor${count.pequena === 1 ? '' : 'es'} que o bloco, ${count.contraste} de texto sem contraste, ${count.degrade} de degradê na pixel art, ${count.ordem} da ordem do clip=, ${count.vazio} de quadro${count.vazio === 1 ? '' : 's'} sem nada`);
 if (sums.size) console.log(`a medida: ${[...sums].map(([k, v]) => `${k} ${Math.round(v * 1000) / 1000}`).join(' · ')}`);

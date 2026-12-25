@@ -2,7 +2,7 @@
    conferidor do guia): uma forma fora do canvas, escondida inteira atrás de outras, menor que o bloco da pixel art, um quadro de
    animação sem nada, e o texto da interface (godot ui=) sem contraste. As contas são do W.scene (unseen, emptyFrames) e
    do W.godot.uiContrast; aqui elas viram avisos no formato dos erros do parse, com o tipo (kind: fora, escondida,
-   pequena, vazio, contraste). */
+   pequena, degrade, vazio, contraste). */
 (function (W) {
 'use strict';
 
@@ -36,6 +36,11 @@ function lookWarnings(model, src, parse) {
     else if (u.kind === 'escondida') msg = `${who}${copies} fica escondida inteira atrás de "${u.by.name || u.by.type}" (${lineOf(u.by)})${anims}: não aparece. Escreva a forma depois dela (a linha de baixo pinta por cima), ou numa camada de cima`;
     else msg = `${who}${copies} é menor que o bloco da pixel art (${model.art.size}×${model.art.size}): pode sumir ou virar um ponto só. Aumente a forma, ou use um size= menor no art`;
     out.push({ line: p.line, from: p.from, to: p.to, msg: p.pre + msg, level: 'warn', kind: u.kind });
+  }
+  // art pixel: um degradê que sai com a cor de outra peça
+  for (const g of W.art.strayGradients(model)) {
+    const p = at(g.el);
+    out.push({ line: p.line, from: p.from, to: p.to, msg: `${p.pre}o degradê "${g.name}" perde os tons na pixel art: uns ${Math.round(g.part * 10) * 10}% dele saem com a cor ${g.c}, que é de outra peça. Para pontilhar, use dither=bayer no art; para manter todos os tons (um mapa de altura, por exemplo), palette=free`, level: 'warn', kind: 'degrade' });
   }
   // os quadros de uma animação em que nada aparece. As vistas da mesma animação com os mesmos quadros: um aviso só
   const empties = new Map();

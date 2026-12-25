@@ -234,8 +234,8 @@ Outros:
   -w, --watch             exporta de novo sempre que o arquivo (ou um include) mudar
       --check             só verifica o código e mostra erros; sem erros, avisa também do que não
                           aparece (fora do canvas, escondido atrás de outras formas, menor que o bloco
-                          da pixel art, um quadro de animação sem nada, texto da interface sem
-                          contraste); o --info também
+                          da pixel art, um degradê com a cor de outra peça na pixel art, um quadro
+                          de animação sem nada, texto da interface sem contraste); o --info também
       --info              mostra canvas, camadas, componentes, ossos, animações e eventos
       --at <x,y>          as formas que pintam esse ponto, da de cima para a de baixo, com o arquivo e
                           a linha de cada uma (o clique do editor); x1,y1..x2,y2 = as que têm um pedaço

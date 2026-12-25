@@ -1573,6 +1573,8 @@ async function unseenCase() {
     ['com camadas, a forma fora avisa (o depth= de toda camada é 1)', [C + 'layer fundo;rect ceu 0,0 120,80 c=#8fc9ee;layer frente;ellipse lua 400,30 10 c=#ffffff', '--check']],
     ['zsort e cenário de filme', [C + 'layer cabeca zsort;ellipse orelha 60,40 5 c=#000000;ellipse cranio 60,40 20 c=#f0c090;layer longe depth=3;rect morro 200,40 50,40 c=#447744', '--check']],
     ['pixel art: menores que o bloco', [C + 'art pixel size=8;rect corpo 8,8 48,48 c=#333355;ellipse olho 30,30 2 c=#ffffff;repeat i 0..3;ellipse ponto {10+i*12},50 1.5 c=#ffffff;end', '--check']],
+    ['pixel art: o degradê com a cor de outra peça', ['canvas 120 80;art pixel size=4;gradient alt linear 0,0 120,0 : #000000@0 #ffffff@1;rect mapa 0,0 120,40 c=alt;rect pedra 0,40 120,40 c=#7d7466', '--check']],
+    ['o mesmo com palette=free', ['canvas 120 80;art pixel size=4 palette=free;gradient alt linear 0,0 120,0 : #000000@0 #ffffff@1;rect mapa 0,0 120,40 c=alt;rect pedra 0,40 120,40 c=#7d7466', '--check']],
     ['pixel art pelo --art', [C + 'rect corpo 8,8 48,48 c=#333355;ellipse olho 30,30 2 c=#ffffff', '--check', '--art', 'pixel size=6']],
     ['o texto da interface', [C + 'palette ink=#555555 fundo=#444444;variant hover fundo=#f0f0f0;godot ui=button slice=8 fontc=ink;rect r 0,0 120,80 c=fundo', '--check']],
     ['com erro no código, só o erro', [C + 'ellipse lua 400,30 10 c=#ffffff;rect x', '--check']],

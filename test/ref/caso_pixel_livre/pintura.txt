@@ -1,0 +1,6 @@
+rect mapa @0.000 +0.813
+rect a @0.813 +0.575
+ellipse b @1.388 +0.558
+rect vidro @1.946 +0.560
+rect fino @2.507 +0.485
+total 2.992

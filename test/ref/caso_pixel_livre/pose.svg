@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="64" height="48" viewBox="0 0 128 96">
+<defs><linearGradient id="g1" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="128" y2="0"><stop offset="0" stop-color="#000000"/><stop offset="1" stop-color="#ffffff"/></linearGradient>
+<radialGradient id="g2" gradientUnits="userSpaceOnUse" cx="60.8" cy="54.4" r="33.6" fx="60.8" fy="54.4"><stop offset="0" stop-color="#ff8080"/><stop offset="1" stop-color="#8080ff"/></radialGradient>
+<g id="L3"><g><path d="M0 0C42.67 0 85.33 0 128 0C128 10.67 128 21.33 128 32C85.33 32 42.67 32 0 32C0 21.33 0 10.67 0 0Z" fill="url(#g1)"/><path d="M8 40C18.67 40 29.33 40 40 40C40 56 40 72 40 88C29.33 88 18.67 88 8 88C8 72 8 56 8 40Z" fill="#7d7466"/><path d="M8 40C18.67 40 29.33 40 40 40C40 56 40 72 40 88C29.33 88 18.67 88 8 88C8 72 8 56 8 40Z" fill="none" stroke="#1a1712" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M92 64C92 77.25 81.25 88 68 88C54.75 88 44 77.25 44 64C44 50.75 54.75 40 68 40C81.25 40 92 50.75 92 64Z" fill="url(#g2)"/><path d="M88 44C100 44 112 44 124 44C124 57.33 124 70.67 124 84C112 84 100 84 88 84C88 70.67 88 57.33 88 44Z" fill="#80c0ff" fill-opacity="0.56"/><path d="M100 36C100.33 36 100.67 36 101 36C101 54.67 101 73.33 101 92C100.67 92 100.33 92 100 92C100 73.33 100 54.67 100 36Z" fill="#c0b49a"/></g></g></defs>
+<rect x="0" y="0" width="128" height="96" fill="#ffffff"/>
+<g data-layer="base"><use href="#L3" xlink:href="#L3"/></g>
+</svg>

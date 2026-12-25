@@ -30,3 +30,12 @@ O `--normal` de hoje deduz o relevo do desenho. Para esta luz, a normal precisa 
 
 1. A escala da altura no cinza (aqui: 2 tons por unidade, e a câmera a 45 graus).
 2. Se o `solid` consegue dar o fundo (a distância até a parte de trás) sem ficar bem mais lento.
+
+## Como ficou
+
+O "pode fazer" veio em 25/12/2026, para os quatro itens. Cada um é uma versão.
+
+### 1.180.0: o `art pixel` que guarda os tons (item 1)
+
+- **`art pixel palette=free`**, em vez de uma opção nova `colors=`: a `palette=` já dizia de onde vêm as cores. Cada bloco leva a cor do ponto do meio dele.
+- **O aviso do `--check`** só sai quando o degradê ganha a cor de **outra peça**, o caso que ninguém espera. Um degradê que vira faixas das cores dele é o normal da pixel art. Conferido em 223 desenhos: nenhum aviso à toa.

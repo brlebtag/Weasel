@@ -149,8 +149,10 @@
   // Cada bloco size×size fica com a cor que mais aparece nele (depois de trocar cada ponto pela cor mais
   // parecida da palette); o contorno ganha quando cobre um quarto do bloco, para não sumir.
   function pixelPaint(ctx, base, g, img, mask, art, info) {
+    // palette=free: cada bloco leva a cor do ponto do meio dele, sem voto nem redução (os mapas de altura e de normal)
+    const free = art.palette === 'free';
     const own = art.palette === 'own';
-    const P = palOf(own ? info.colors() : PALETTES[art.palette].map(rgbOf));
+    const P = free ? null : palOf(own ? info.colors() : PALETTES[art.palette].map(rgbOf));
     // info.ink: a tinta, ou a lista das tintas (no filme, a de cada arquivo); a primeira pinta o outline
     const inks = [].concat(info.ink || []).map(rgbOf).filter(Boolean);
     const inkRGB = inks[0] || [20, 20, 28];
@@ -168,7 +170,24 @@
     // por bloco: 0 vazio, 1 contorno, 2 cor; a cor que ganhou, a média dos pontos dela e a opacidade dela
     const kind = new Uint8Array(cells), win = new Int32Array(cells), mean = new Float32Array(cells * 3), alp = new Uint8Array(cells);
     const put = (o, c, a) => { out[o] = c[0]; out[o + 1] = c[1]; out[o + 2] = c[2]; out[o + 3] = a === undefined ? 255 : a; };
-    for (let by = 0; by < gh; by++) {
+    if (free) {
+      for (let by = 0; by < gh; by++) {
+        for (let bx = 0; bx < gw; bx++) {
+          // na borda do canvas, o bloco pode passar dela: o meio da parte de dentro
+          const xA = Math.max(bx * sx, g.ix0), xB = Math.min(bx * sx + sx, g.ix1), yA = Math.max(by * sy, g.iy0), yB = Math.min(by * sy + sy, g.iy1);
+          const x = Math.min(xB - 1, (xA + xB) >> 1), y = Math.min(yB - 1, (yA + yB) >> 1), c = by * gw + bx;
+          if (x < xA || y < yA) continue;
+          let i = (y * Wd + x) * 4;
+          // o meio caiu na borda suavizada de uma forma: o vizinho mais cheio, dentro do bloco (num vidro, são todos iguais)
+          if (img[i + 3] >= 128 && img[i + 3] < 250) {
+            for (let v = Math.max(yA, y - 1); v <= Math.min(yB - 1, y + 1); v++) for (let u = Math.max(xA, x - 1); u <= Math.min(xB - 1, x + 1); u++) { const q = (v * Wd + u) * 4; if (img[q + 3] > img[i + 3] + 3) i = q; }
+          }
+          if (img[i + 3] >= 128) { put(c * 4, [img[i], img[i + 1], img[i + 2]], img[i + 3] >= 250 ? 255 : img[i + 3]); inside[c] = 1; }
+          if (mask) inside[c] = mask[i + 3] >= 128 ? 1 : 0;
+        }
+      }
+    }
+    for (let by = 0; by < (free ? 0 : gh); by++) {
       for (let bx = 0; bx < gw; bx++) {
         let tN = 0, inkN = 0, inN = 0;
         used.length = 0;
@@ -4083,5 +4102,35 @@
     return p.join(' ');
   }
 
-  W.art = { has, paint, colorsOf, paperOf, heavy, small, smallScale, snapRect, crisp, describe, PALETTES, STYLES };
+  // art pixel: os degradês que saem com cores que não são deles. Cada bloco leva a cor mais parecida entre todas as do
+  // desenho, então o meio de um degradê pode virar a cor de outra peça (um cinza que vira o bege da pedra). Devolve
+  // [{ el, name, c }]: uma forma de cada degradê e a cor de fora que mais aparece
+  function strayGradients(model) {
+    const A = model.art;
+    if (!A || A.style !== 'pixel' || A.palette !== 'own' || A.dither) return [];
+    const P = palOf(colorsOf([model])), seen = new Set(), out = [];
+    if (!P) return out;
+    for (const el of model.elements) {
+      const f = el.fill;
+      if (!f || f.kind !== 'grad' || seen.has(f.name) || el.hidden || el.layer.guide) continue;
+      seen.add(f.name);
+      const st = f.stops.map((s) => rgbOf(s.c));
+      if (st.some((c) => !c)) continue;
+      const near = (c) => nearest(P, Math.round(c[0]), Math.round(c[1]), Math.round(c[2])), own = new Set(st.map(near)), cnt = new Map();
+      let n = 0;
+      for (let i = 0; i + 1 < st.length; i++) {
+        const w = f.stops[i + 1].at - f.stops[i].at;
+        for (let t = 0; t < 16; t++) {
+          const u = (t + 0.5) / 16, k = near([0, 1, 2].map((j) => st[i][j] + (st[i + 1][j] - st[i][j]) * u));
+          n += w;
+          if (!own.has(k)) cnt.set(k, (cnt.get(k) || 0) + w);
+        }
+      }
+      const [k, v] = [...cnt].sort((a, b) => b[1] - a[1])[0] || [];
+      if (v > 0.15 * n) out.push({ el, name: f.name, c: G.toHex([...P.rgb[k].slice(0, 3), 1]), part: v / n });
+    }
+    return out;
+  }
+
+  W.art = { strayGradients, has, paint, colorsOf, paperOf, heavy, small, smallScale, snapRect, crisp, describe, PALETTES, STYLES };
 })(window.Weasel = window.Weasel || {});

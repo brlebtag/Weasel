@@ -198,7 +198,7 @@
   const artBoil = (a) => (a.style === 'comic' && a.bw ? 0 : ART_BOIL[a.style] || 0);
   const RISO_INKS = ['#ff48b0', '#00838a', '#ffe800'];
   const ART_COMMON = ['boil', 'seed', 'actor'];
-  const ART_PALETTES = ['own', 'gameboy', 'nes', 'pico8', 'mono'];
+  const ART_PALETTES = ['own', 'free', 'gameboy', 'nes', 'pico8', 'mono'];
   const BLENDS = ['normal', 'multiply', 'screen', 'overlay', 'darken', 'lighten', 'color-dodge', 'color-burn', 'hard-light', 'soft-light', 'difference', 'exclusion', 'hue', 'saturation', 'color', 'luminosity'];
   const DEFAULT_PALETTE = { ink: '#14141c', line: 8, inner: 5, edge: 3 };
 
@@ -1155,6 +1155,7 @@
           const d = A.get('dither');
           if (d.text === 'bayer' || d.text === 'full') a.dither = d.text;
           else if (d.text !== 'none') bad(st, d, 'dither= aceita bayer (pontilhado nos degradês e na luz), full (pontilhado em tudo o que não é uma cor exata da paleta) ou none', 'warn');
+          if (a.dither && a.palette === 'free') { bad(st, d, 'dither= não vale com palette=free: ela mantém todos os tons, e não há o que pontilhar', 'warn'); a.dither = null; }
         }
       } else if (style === 'ascii') {
         a.cell = [6, 12];

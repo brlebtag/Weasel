@@ -20,6 +20,11 @@ pixel art: menores que o bloco: saída 0
 <-e>:4:9: aviso: a forma "olho" é menor que o bloco da pixel art (8×8): pode sumir ou virar um ponto só. Aumente a forma, ou use um size= menor no art
 <-e>:6:9: aviso: a forma "ponto" (as 4 cópias) é menor que o bloco da pixel art (8×8): pode sumir ou virar um ponto só. Aumente a forma, ou use um size= menor no art
 sem erros (só avisos).
+pixel art: o degradê com a cor de outra peça: saída 0
+<-e>:4:6: aviso: o degradê "alt" perde os tons na pixel art: uns 40% dele saem com a cor #7d7466, que é de outra peça. Para pontilhar, use dither=bayer no art; para manter todos os tons (um mapa de altura, por exemplo), palette=free
+sem erros (só avisos).
+o mesmo com palette=free: saída 0
+sem erros.
 pixel art pelo --art: saída 0
 <-e>:3:9: aviso: a forma "olho" é menor que o bloco da pixel art (6×6): pode sumir ou virar um ponto só. Aumente a forma, ou use um size= menor no art
 sem erros (só avisos).

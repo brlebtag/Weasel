@@ -571,7 +571,7 @@ ellipse bola 90,62 30 c=#e8553a ink=line
 | Opção | O que faz | Valores | Padrão | Anima? |
 |---|---|---|---|---|
 | `size=` | O lado de cada bloco. | de 1 a 64 pixels (um número quebrado é arredondado) | 8 | não |
-| `palette=` | Troca cada cor pela mais parecida de uma paleta. Não é a linha `palette`. | `own` (as cores do próprio desenho, até 256), `gameboy` (4 verdes), `nes` (55 cores), `pico8` (16 cores) ou `mono` (preto e branco) | `own` | não |
+| `palette=` | Troca cada cor pela mais parecida de uma paleta. Não é a linha `palette`. | `own` (as cores do próprio desenho, até 256), `free` (não troca: cada bloco leva a cor do ponto do meio dele, com todos os tons; o `dither=` não vale), `gameboy` (4 verdes), `nes` (55 cores), `pico8` (16 cores) ou `mono` (preto e branco) | `own` | não |
 | `dither=` | `bayer` é o pontilhado: nos degradês, duas cores se misturam em pontinhos alternados, em vez de faixas. Onde a cor é lisa, fica lisa. Com só 2 cores (o `mono`), pontilha tudo. `full` pontilha todo bloco que não é uma cor exata da paleta, também um degradê suave demais para o `bayer` e as texturas sorteadas. | `bayer`, `full` ou `none` | `none` | não |
 | `outline` | Um contorno de 1 bloco por fora das formas, na cor da `ink` da `palette` (ou a mais parecida da paleta). A figura cresce 1 bloco de cada lado. | — | desligado | não |
 | `small` | A folha de sprites e o Godot saem com 1 pixel por bloco, e a escala (`-s`) passa a contar pixels por bloco (arredondada para um inteiro). O PNG, o GIF e o vídeo não mudam. | — | desligado | não |

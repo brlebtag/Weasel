@@ -195,6 +195,7 @@ Sem erros no código, o `--check` (e o `--info`) também confere **o que não ap
 - uma forma **fora do `canvas`**, na pose parada e em todos os quadros das animações;
 - uma forma **escondida inteira** atrás de formas opacas de cima, também em todos os quadros (a que a animação mostra não avisa);
 - com `art pixel size=N`, uma forma **menor que o bloco**, que pode sumir ou virar um ponto só;
+- com `art pixel`, um **degradê que sai com a cor de outra peça** ([capítulo 13](13-estilos.md));
 - numa animação, os **quadros sem nada**, em que nenhuma forma aparece (os do fim de uma `once` não avisam: é o jeito de um efeito sumir);
 - numa peça com `godot ui=`, o **texto sem contraste** com o meio do desenho, em algum estado ([capítulo 16](16-jogo-avancado.md#a-interface-do-jogo-botões-e-painéis-que-esticam)).
 

@@ -1,0 +1,7 @@
+canvas   128 × 96, fundo #ffffff
+art      pixel size=4 palette=free
+gradientes altura (linear), bola (radial, box)
+camadas  1
+  base             5 item(ns)
+formas   5
+animações nenhuma

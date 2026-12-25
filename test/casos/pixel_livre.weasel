@@ -1,0 +1,12 @@
+# teste: art pixel palette=free: cada bloco leva a cor do meio dele, com todos os tons do degradê (o cinza não vira o
+# bege da pedra), e a transparência do vidro continua
+canvas 128 96
+art pixel size=4 palette=free
+palette pedra=#7d7466 clara=#c0b49a ink=#1a1712
+gradient altura linear 0,0 128,0 : #000000@0 #ffffff@1
+gradient bola radial 0.35,0.3 0.7 box : #ff8080@0 #8080ff@1
+rect mapa 0,0 128,32 c=altura
+rect a 8,40 32,48 c=pedra ink=4
+ellipse b 68,64 24 c=bola
+rect vidro 88,44 36,40 c=#80c0ff90
+rect fino 100,36 1,56 c=clara
