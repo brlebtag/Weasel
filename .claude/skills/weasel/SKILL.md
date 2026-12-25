@@ -241,4 +241,5 @@ Quando o pedido é "me dá opções", "brainstorm" ou o estilo ainda não está 
 | a linha de comando | `docs/guia/22-linha-de-comando.md` |
 | uma mensagem de erro | `docs/guia/25-problemas.md` |
 | arquivos completos | `exemplos/*.weasel` |
-| um pacote de interface inteiro, em vetor e em pixel art | `docs/planos/pacote-de-assets/vitoriano/` (o `estilo.md`, o tema com cantos mordidos e ornamentos, as peças, o `exportar.sh` e as folhas), e o `diario.md` ao lado, com o que deu trabalho. A textura do pacote foi feita à mão, antes do `pattern stain`/`speck`; o mesmo painel com as texturas está em `docs/planos/pacote-de-assets/etapa2/painel_textura.weasel`: faça assim |
+| um pacote de interface inteiro, em vetor e em pixel art | `docs/planos/pacote-de-assets/vitoriano/` (o `estilo.md`, o tema com cantos mordidos e ornamentos, as peças, o `exportar.sh` e as folhas), e o `diario.md` ao lado, com o que deu trabalho. A textura do pacote foi feita à mão, antes do `pattern stain`/`speck`; o mesmo painel com as texturas está em `docs/planos/pacote-de-assets/etapa2/painel_textura.weasel`: faça assim |- `--maps normal,height,depth` grava, de um desenho com `layer … solid`, os mapas exatos para a luz do jogo (PNG, folha e Godot); `--maps-range n` diz quantas unidades são branco. Sem sólidos, desenhe cada mapa numa camada `hidden` e use `--layers cor,nrm,alt --split`.
+

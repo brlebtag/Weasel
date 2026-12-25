@@ -99,6 +99,7 @@ O formato sai da extensão de `-o` (`.png`, `.jpg`, `.gif`, `.webp`, `.svg`, `.t
 | Sprite sheet (PNG + JSON) | `node cli/weasel.js exemplos/cavaleiro.weasel -f sheet -a all -s 0.5 --trim -t -o sprites.png` |
 | Cena pronta do Godot (folha, normal map, .tres, .tscn e ajudante) | `node cli/weasel.js exemplos/furao.weasel -o godot/furao.tscn` |
 | SpriteFrames do Godot (PNG + .tres) | `node cli/weasel.js exemplos/coruja.weasel -f godot -a all --trim -t -o godot/coruja.tres` |
+| Os mapas de normal, altura e grossura de um desenho com `layer … solid`, para a luz do jogo | `node cli/weasel.js barril.weasel -t --maps normal,height,depth -o barril.png` |
 | TileSet do Godot (com normal map) | `node cli/weasel.js exemplos/blocos.weasel -f godot -o godot/blocos.tres --normal` |
 | Só algumas animações, em todas as direções (folha e Godot) | `node cli/weasel.js exemplos/furao.weasel -a "idle walk" -o godot/furao.tscn` |
 | Todas as variantes de cor | `node cli/weasel.js exemplos/coruja.weasel -o coruja.png --variant all` |

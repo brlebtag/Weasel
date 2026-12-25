@@ -1,6 +1,6 @@
 # Mapas de luz: altura, fundo e normal por peça
 
-**Situação:** proposta de 25/12/2026, vinda do projeto GameTests (`luz-pixel/`, pixel art com luz e sombra 3D, Weasel 1.178.1).
+**Situação:** ✅ feito, nas versões 1.180.0 a 1.183.0 (veja [Como ficou](#como-ficou)). Proposta de 25/12/2026, vinda do projeto GameTests (`luz-pixel/`, pixel art com luz e sombra 3D, Weasel 1.178.1).
 
 ## O que aconteceu
 
@@ -50,3 +50,13 @@ O "pode fazer" veio em 25/12/2026, para os quatro itens. Cada um é uma versão.
 
 - **`gradient … canvas`**, uma palavra solta como o `box`, em vez de `space=canvas`. Os pontos são os do canvas para todas as cópias do componente, e o degradê não anda com o osso. Vale também no SVG e no texto.
 - No painel do gradiente do editor, uma caixa `canvas` ao lado do `box`: ligar e desligar refaz os pontos, e a forma continua igual.
+
+### 1.183.0: os mapas exatos dos sólidos (item 3)
+
+- **`--maps normal,height,depth`**, num desenho com `layer … solid`, no PNG, na sprite sheet, no `-f godot` e na cena. Na linha `export`: `maps=` e `range=`.
+- **A escala do cinza** (faltava decidir): o branco vale o lado maior do canvas, e a linha de comando escreve quanto é. O `--maps-range` escolhe outro número, igual para todas as peças do jogo. Os 2 tons por unidade do GameTests são `--maps-range 127.5`, em unidades do desenho.
+- **O fundo não ficou lento** (faltava decidir). O protótipo mediu, numa pose de personagem com 4 vezes o tamanho: a cor leva 2,6 s, e os três mapas juntos, 1,2 s, porque eles não calculam a sombra.
+- **O `depth` é medido deitado**, como o chão, e não na direção do olhar: é a conta do GameTests. Com a câmera reta, dá no mesmo.
+- **Conferido com a conta exata** de uma esfera e de um cilindro visto a 45 graus, num canvas de 100 unidades: a normal erra até 0,5 tom, a altura até 0,45 unidade e a grossura até 0,83. O teste `_mapas` guarda essa conferência.
+- **Diferença para o GameTests:** a `normal` sai no jeito do Godot, vista da tela (x para a direita, y para cima, z para quem olha). O GameTests usa a normal do mundo; o shader dele precisa girar a nossa pelo ângulo da câmera, ou continuar com a camada desenhada.
+- **Não vale** para tileset, `--rig` e a janela Exportar do editor.

@@ -170,6 +170,12 @@ Godot:
                           --overlay) sai apertada: cada quadro recortado, e os iguais num pedaço só
       --normal            gera o normal map também no -f godot (no .tscn já vem)
       --no-normal         .tscn sem normal map
+      --maps <a,b,…>      desenho com layer … solid: os mapas exatos do volume, ao lado da imagem, da
+                          folha ou da cena: normal (para onde a peça olha; no Godot, entra no lugar da
+                          deduzida), height (a altura acima do chão, o ground=) e depth (o quanto a
+                          peça vai para trás): x_normal.png, x_height.png, x_depth.png
+      --maps-range <n>    quantas unidades do desenho dão branco no height e no depth (padrão: o lado
+                          maior do canvas)
       --no-mirror         .tscn sem gerar o lado espelhado (walk_right → walk_left)
       --rig               .tscn com esqueleto de verdade (Bone2D e peças; experimental)
       --no-rig            .tscn por quadros, mesmo com godot rig=bones no arquivo
@@ -304,7 +310,7 @@ function parseArgs(argv) {
     layout: 'grid', cols: 0, padding: 2, speed: 1, dither: false, guides: false, joints: false, watch: false, check: false, info: false, force: false, quiet: false,
     simplify: null, move: null, overlay: false, godotCheck: false, foto: false, godot: null, key: null, colors: null, tol: null, blur: null, noBg: null, outScale: null, prefix: null, bone: null, bones: null, time: null, shot: null, shots: false, from: null, to: null, jobs: null, crf: null, small: false, ffmpeg: null, minLength: null, sticker: false,
     normal: null, mirror: true, audio: true, subs: 'srt', burnSubs: false, lang: null, edl: false, fcpxml: false, ext: 'mp4',
-    bg: null, art: null, expr: null, sheet: true, sets: null, sizes: null, review: false, vary: [], at: null, grid: null, diff: null, crop: null, layers: null, split: false, profile: false,
+    bg: null, art: null, expr: null, sheet: true, sets: null, sizes: null, review: false, vary: [], at: null, grid: null, diff: null, crop: null, layers: null, split: false, maps: null, mapsRange: null, profile: false,
   };
   const num = (name, v, min, max) => {
     const n = Number(v);
@@ -472,6 +478,13 @@ function parseArgs(argv) {
         break;
       }
       case '--split': o.split = true; break;
+      case '--maps': {
+        const list = val().split(',').map((s) => s.trim()).filter(Boolean), have = ['normal', 'height', 'depth'], odd = list.find((n) => !have.includes(n));
+        if (!list.length || odd !== undefined) usage(`${odd !== undefined ? `mapa desconhecido "${odd}": ` : ''}use --maps normal,height,depth (um, dois ou os três)`);
+        o.maps = { want: have.filter((n) => list.includes(n)), range: null };
+        break;
+      }
+      case '--maps-range': o.mapsRange = Number(val()); if (!(o.mapsRange > 0)) usage('use --maps-range com um número maior que 0: quantas unidades do desenho dão branco'); break;
       case '--layers': o.layers = val().split(',').map((s) => s.trim()).filter(Boolean); if (!o.layers.length) usage('use --layers camada1,camada2'); break;
       case '--profile': o.profile = true; break;
       case '--grid': o.grid = inline !== undefined ? num('--grid', inline, 0.01, 100000) : true; break;
@@ -1177,6 +1190,12 @@ async function exportModel(model, o, format, base, sfx, source0, variant0) {
       profileReport(model, anim, o, opts);
       if (!o.out) return;
     }
+    // --maps: os mapas da mesma imagem, com o nome do mapa no fim
+    const maps = async (file, f) => {
+      if (!o.maps) return;
+      const m = X.mapCanvases(model, anim, f, Object.assign({}, opts, { maps: o.maps }));
+      for (const k of o.maps.want) save(withSuffix(file, '_' + k), await m[k].encode('png'), `${m[k].width}×${m[k].height}, mapa ${k}`, o.quiet);
+    };
     const one = (f) => {
       if (format === 'svg') { const s = X.svgText(model, anim, f, opts); return { buf: Buffer.from(s), what: 'SVG' }; }
       if (format === 'txt') { const t = X.imageCanvas(model, anim, f, opts).artText; const ls = t.split('\n').length - 1; return { buf: Buffer.from(t), what: `${ls} linhas de letras` }; }
@@ -1200,9 +1219,9 @@ async function exportModel(model, o, format, base, sfx, source0, variant0) {
       const pattern = named(o.out || `${base}_${anim}.${format}`);
       // os próximos quadros são desenhados enquanto os anteriores comprimem (até V.ENCODES por vez), salvos na ordem
       const busy = [];
-      const next = async () => { const [file, r] = busy.shift(); save(file, await r.buf, r.what, o.quiet); };
+      const next = async () => { const [file, r, f] = busy.shift(); save(file, await r.buf, r.what, o.quiet); await maps(file, f); };
       for (let f = 0; f < a.frames; f++) {
-        busy.push([withSuffix(pattern, '_' + String(f).padStart(3, '0')), one(f)]);
+        busy.push([withSuffix(pattern, '_' + String(f).padStart(3, '0')), one(f), f]);
         if (busy.length >= V.ENCODES) await next();
       }
       while (busy.length) await next();
@@ -1217,7 +1236,9 @@ async function exportModel(model, o, format, base, sfx, source0, variant0) {
       opts.expr = ex;
       const r = one(o.frame);
       const file = named(o.out || (anim ? `${base}_${anim}_${o.frame}.${format}` : `${base}.${format}`));
-      save(ex && (o.expr === 'all' || !o.out) ? withSuffix(file, '_' + ex) : file, await r.buf, r.what, o.quiet);
+      const to = ex && (o.expr === 'all' || !o.out) ? withSuffix(file, '_' + ex) : file;
+      save(to, await r.buf, r.what, o.quiet);
+      await maps(to, o.frame);
     }
     return;
   }
@@ -1275,13 +1296,13 @@ async function exportModel(model, o, format, base, sfx, source0, variant0) {
       return;
     }
     let pkg;
-    const names = pickAnims(model, o.anim), rect = await warmSheet(o, source0, model, variant0, names, { normal, trim: true, transparent: true });
+    const names = pickAnims(model, o.anim), rect = await warmSheet(o, source0, model, variant0, names, { normal: normal && !(o.maps && o.maps.want.includes('normal')), trim: true, transparent: true });
     try {
-      pkg = W.godot.packageFiles(model, { base: b, scale: o.scale, times: o.times, rect, normal, mirror: o.mirror, padding: o.padding, layout: o.layout, cols: o.cols, margin: o.margin, names });
+      pkg = W.godot.packageFiles(model, { base: b, scale: o.scale, times: o.times, rect, normal, maps: o.maps, mirror: o.mirror, padding: o.padding, layout: o.layout, cols: o.cols, margin: o.margin, names });
     } catch (e) { usage(e.message); }
     X.READY.delete(model);
     const what = (f) => {
-      if (f.canvas) return `${f.canvas.width}×${f.canvas.height}${/_normal\.png$/.test(f.name) ? ', normal map' : pkg.sheet ? `, ${pkg.sheet.frames} quadros de ${pkg.sheet.fw}×${pkg.sheet.fh}` : ''}`;
+      if (f.canvas) return `${f.canvas.width}×${f.canvas.height}${/_normal\.png$/.test(f.name) ? ', normal map' : o.maps && /_(height|depth)\.png$/.test(f.name) ? ', mapa' : pkg.sheet ? `, ${pkg.sheet.frames} quadros de ${pkg.sheet.fw}×${pkg.sheet.fh}` : ''}`;
       if (f.name.endsWith('.tscn')) return `cena do Godot 4 (${pkg.boxes} caixa${pkg.boxes === 1 ? '' : 's'}${pkg.points ? `, ${pkg.points} ponto${pkg.points === 1 ? '' : 's'}` : ''}${pkg.mirrored.length ? `, espelhadas: ${pkg.mirrored.join(', ')}` : ''})`;
       if (f.name.endsWith('.gd')) return 'ajudante do AnimationPlayer';
       return pkg.kind === 'tileset' ? `TileSet do Godot 4 (${pkg.tiles} blocos)` : 'SpriteFrames do Godot 4';
@@ -1299,16 +1320,20 @@ async function exportModel(model, o, format, base, sfx, source0, variant0) {
   const pngFile = out.replace(/\.(zip|json|png|tres)$/i, '') + '.png';
   opts.imageName = path.basename(pngFile);
   opts.times = o.times;
-  opts.rect = await warmSheet(o, source0, model, variant0, names, { normal: !!o.normal, trim: o.trim, transparent: opts.transparent });
+  opts.rect = await warmSheet(o, source0, model, variant0, names, { normal: !!o.normal && !(o.maps && o.maps.want.includes('normal')), trim: o.trim, transparent: opts.transparent });
   const r = X.sheetCanvas(model, names, opts);
   // normal map junto (--normal): mesma arrumação da folha; no Godot, o .tres usa os dois. Ele lê a folha, então as
   // duas imagens comprimem depois, juntas
-  let nm = o.normal ? X.timed(o.times, 'o normal map', () => W.normal.sheet(model, r, { strength: model.godot ? model.godot.normal : 1 })) : null;
+  const M = o.maps ? X.timed(o.times, 'os mapas dos sólidos', () => W.normal.mapSheets(model, r, Object.assign({ strength: model.godot ? model.godot.normal : 1 }, o.maps))) : {};
+  const side = Object.keys(M).filter((k) => k !== 'normal');
+  let nm = M.normal || o.normal ? M.normal || X.timed(o.times, 'o normal map', () => W.normal.sheet(model, r, { strength: model.godot ? model.godot.normal : 1 })) : null;
   X.READY.delete(model);
   // godot pack=tight: o .tres com a folha apertada (o JSON da folha continua em grade)
-  const T = format === 'godot' && model.godot && model.godot.pack === 'tight' ? X.timed(o.times, 'apertar a folha (pack=tight)', () => W.godot.tightPack(r, nm ? [r.canvas, nm] : [r.canvas])) : null;
+  const T = format === 'godot' && model.godot && model.godot.pack === 'tight' ? X.timed(o.times, 'apertar a folha (pack=tight)', () => W.godot.tightPack(r, [r.canvas, ...(nm ? [nm] : []), ...side.map((k) => M[k])])) : null;
   const sheetImg = T ? T.canvases[0] : r.canvas;
   if (T && nm) nm = T.canvases[1];
+  const more = [];
+  for (const [i, k] of side.entries()) more.push({ name: opts.imageName.replace(/\.png$/i, `_${k}.png`), data: await (T ? T.canvases[(nm ? 2 : 1) + i] : M[k]).encode('png'), what: `mapa ${k}` });
   const what = `${sheetImg.width}×${sheetImg.height}, ${r.frames} quadros de ${r.fw}×${r.fh}${T ? `, recortados em ${T.pieces.length} pedaço${T.pieces.length === 1 ? '' : 's'} (pack=tight)` : ''}`;
   const t0 = performance.now(), [png, nmBuf] = await Promise.all([sheetImg.encode('png'), nm && nm.encode('png')]);
   if (o.times) o.times.set('comprimir os PNG', performance.now() - t0);
@@ -1319,14 +1344,16 @@ async function exportModel(model, o, format, base, sfx, source0, variant0) {
   if (zip) {
     const parts = [{ name: opts.imageName, data: new Uint8Array(png) }, { name: extra.name, data: new Uint8Array(extra.data) }];
     if (normal) parts.push({ name: normal.name, data: new Uint8Array(normal.data) });
+    for (const m of more) parts.push({ name: m.name, data: new Uint8Array(m.data) });
     const blob = W.zip(parts);
     save(out, Buffer.from(await blob.arrayBuffer()), what, o.quiet);
   } else {
     save(pngFile, png, what, o.quiet);
     if (normal) save(path.join(path.dirname(pngFile), normal.name), normal.data, 'normal map', o.quiet);
+    for (const m of more) save(path.join(path.dirname(pngFile), m.name), m.data, m.what, o.quiet);
     save(path.join(path.dirname(pngFile), extra.name), extra.data, extra.what, o.quiet);
   }
-  vramReport(nm ? [sheetImg, nm] : [sheetImg], o);
+  vramReport([sheetImg, ...(nm ? [nm] : []), ...side.map((k, i) => (T ? T.canvases[(nm ? 2 : 1) + i] : M[k]))], o);
 }
 
 // A memória de vídeo das texturas que o jogo carrega (docs/planos/chefe-grande.md, item 2): cada imagem vira uma
@@ -1481,6 +1508,17 @@ async function run(o) {
     const { crop: q } = o, c = model.canvas;
     if (q && (q.x >= c.w || q.y >= c.h || q.x + q.w <= 0 || q.y + q.h <= 0)) usage(`o --crop fica fora do desenho, que vai de 0,0 a ${c.w},${c.h}`);
     for (const n of o.layers || []) if (!model.layerMap.has(n)) usage(`--layers: não há camada com o nome "${n}" (tem: ${[...model.layerMap.keys()].slice(0, 20).join(', ')}${model.layerMap.size > 20 ? '…' : ''})`);
+  }
+  if (o.mapsRange && !o.maps) usage('--maps-range vale junto com --maps height ou depth');
+  if (o.maps) {
+    if (model.film) usage('--maps vale para desenhos (num filme, exporte o ator no arquivo dele)');
+    if (!['png', 'sheet', 'godot', 'tscn'].includes(format)) usage('--maps sai com o png, a sprite sheet e o Godot');
+    if (!model.layers.some((l) => l.solid && l.items.length)) usage('--maps precisa de uma camada com volume (layer nome solid): sem ela, use --normal, que deduz o relevo do desenho');
+    if (model.tileset || o.rig === true || (o.rig !== false && format === 'tscn' && model.godot && model.godot.rig === 'bones') || (model.godot && model.godot.ui && format !== 'png' && format !== 'sheet')) usage('--maps não vale para tileset, esqueleto (--rig) nem peça de interface');
+    for (const [on, flag] of [[o.split, '--split'], [o.layers, '--layers'], [o.overlay, '--overlay'], [o.contact, '--contact'], [o.compare, '--compare'], [o.trajectory, '--trajectory'], [o.grid !== null, '--grid'], [o.sizes, '--sizes'], [o.vary.length, '--vary'], [o.review, '--review'], [o.diff !== null, '--diff']]) if (on) usage(`use --maps sem ${flag}`);
+    o.maps.range = o.mapsRange || W.normal.mapRange(model);
+    const n = o.maps.want.filter((k) => k !== 'normal');
+    if (n.length && !o.quiet) console.log(`mapas: em ${n.join(' e ')}, branco = ${o.maps.range} unidades do desenho (--maps-range muda)`);
   }
   if (o.profile && ['tscn', 'godot', 'sheet'].includes(format)) o.times = new Map([['ler o arquivo', tRead]]);
   if (o.diff !== null) {
@@ -2595,6 +2633,8 @@ function buildPlan(b, src, out) {
         if (e.frames) a.push('--frames');
         if (e.layers) a.push('--layers', e.layers);
         if (e.split) a.push('--split');
+        if (e.maps) a.push('--maps', e.maps);
+        if (e.range !== null) a.push('--maps-range', String(e.range));
         if (e.art) a.push('--art', e.art); else a.push(...art);
         if (e.bg) a.push('--bg', e.bg);
         else if (['png', 'webp', 'gif', 'svg', 'sheet', 'godot', 'tscn'].includes(fmt)) a.push('-t');

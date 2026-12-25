@@ -1,0 +1,40 @@
+esfera, normal: bate com a conta
+esfera, altura: bate com a conta
+esfera, grossura: bate com a conta
+cilindro a 45 graus, altura: bate com a conta
+cilindro a 45 graus, grossura: bate com a conta
+-t --maps normal,height,depth -o peca.png: saída 0
+mapas: em height e depth, branco = 220 unidades do desenho (--maps-range muda)
+salvo peca.png  220×110
+salvo peca_normal.png  220×110, mapa normal
+salvo peca_height.png  220×110, mapa height
+salvo peca_depth.png  220×110, mapa depth
+-t --art pixel size=2 outline --maps normal,height -o pixel.png: saída 0
+mapas: em height, branco = 220 unidades do desenho (--maps-range muda)
+salvo pixel.png  220×110
+salvo pixel_normal.png  220×110, mapa normal
+salvo pixel_height.png  220×110, mapa height
+-f sheet -a andar -t --maps normal,height --maps-range 120 -o folha.png: saída 0
+mapas: em height, branco = 120 unidades do desenho (--maps-range muda)
+salvo folha.png  330×338, 12 quadros de 80×110
+salvo folha_normal.png  normal map
+salvo folha_height.png  mapa height
+salvo folha.json  JSON (TexturePacker/Phaser)
+-a andar --maps depth,normal -o cena.tscn: saída 0
+mapas: em depth, branco = 110 unidades do desenho (--maps-range muda)
+salvo cena.png  302×338, 12 quadros de 73×110
+salvo cena_normal.png  302×338, normal map
+salvo cena_depth.png  302×338, mapa
+salvo cena.tres  SpriteFrames do Godot 4
+salvo cena.tscn  cena do Godot 4 (0 caixas, espelhadas: andar_left)
+salvo weasel_anim.gd  ajudante do AnimationPlayer
+--maps fundo -o x.png: saída 2
+weasel: mapa desconhecido "fundo": use --maps normal,height,depth (um, dois ou os três)
+--maps height -o x.svg: saída 2
+weasel: --maps sai com o png, a sprite sheet e o Godot
+--maps height --split -o x.png: saída 2
+weasel: use --maps sem --split
+--maps-range 9 -o x.png: saída 2
+weasel: --maps-range vale junto com --maps height ou depth
+--maps normal -o x.png: saída 2
+weasel: --maps precisa de uma camada com volume (layer nome solid): sem ela, use --normal, que deduz o relevo do desenho

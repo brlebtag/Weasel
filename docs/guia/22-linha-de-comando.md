@@ -623,6 +623,8 @@ Uma linha por animação.
 | `-t`, `--transparent` | fundo transparente | — | desligada |
 | `-s`, `--scale` | a escala | de 0.05 a 16 | 1 |
 | `--normal` | salva também o normal map, na mesma arrumação (`sprites_normal.png`) | — | desligada |
+| `--maps` | num desenho com `layer … solid`, os mapas exatos do volume, ao lado da imagem ([capítulo 14](14-profundidade.md#os-mapas-para-a-luz-do-jogo---maps)); vale também no PNG e no Godot | `normal`, `height` e `depth`, com vírgula | desligada |
+| `--maps-range` | quantas unidades do desenho dão branco no `height` e no `depth` | um número maior que 0 | o lado maior do `canvas` |
 | `--variant` | uma variante; `all` = uma folha para cada | o nome de uma `variant`, a soma `a+b`, ou `all` | o desenho normal |
 | `--overlay` | a folha sem variante e, para cada variante, um adesivo: a folha na mesma grade, só com os pontos que ela muda (também na cena do Godot por quadros: `-o x.tscn`). Com `--variant nome`, só o adesivo dela | — | desligada |
 
@@ -666,6 +668,7 @@ Numa peça de interface (`godot ui=`), o `-f godot` (ou `-o botao.tres`) faz uma
 | `-o arquivo.tscn` (ou `-f tscn`) | a cena pronta, com todos os arquivos acima | — | — |
 | `-f godot` (ou `-o arquivo.tres`) | só a folha e o SpriteFrames (`.tres`); num arquivo com `tileset`, o TileSet; com `godot ui=`, os estilos da interface | — | — |
 | `--normal` | o normal map também no `-f godot` (e na sprite sheet) | — | desligada; na cena, ligada |
+| `--maps` | os mapas exatos do volume (`layer … solid`); a `normal` entra no lugar da deduzida | `normal`, `height` e `depth`, com vírgula | desligada |
 | `--no-normal` | a cena sem o normal map | — | a cena vem com o normal map |
 | `-a`, `--anim` | quais animações entram | `all`, um nome ou vários entre aspas, como na [sprite sheet](#sprite-sheet) | todas |
 | `--no-mirror` | a cena sem o lado espelhado | — | a cena cria o lado que falta: de `walk_right`, o `walk_left` |
@@ -1282,6 +1285,8 @@ Algumas opções só fazem sentido com um formato ou com um tipo de arquivo. For
 | `--speed` | `-f build` | ignorada |
 | `--dither` | GIF | ignorada |
 | `--normal` | `-f godot` e sprite sheet (a cena já vem com ele) | ignorada |
+| `--maps` | PNG, sprite sheet, `-f godot` e cena de um desenho com `layer … solid` | noutro formato, erro: `--maps sai com o png, a sprite sheet e o Godot`; sem uma camada `solid`, erro. Com `--layers`, `--split`, `--grid`, `--rig` ou um `tileset`, erro |
+| `--maps-range` | junto com `--maps` | sozinha, erro |
 | `--no-normal`, `--no-mirror`, `--rig`, `--no-rig` | a cena do Godot (`.tscn`) | ignoradas |
 | `--shot`, `--from`, `--to`, `--time` | filmes | num desenho, erro: `--shot só vale para filmes` (com o nome da opção) |
 | `--shots`, `-j`, `--no-audio`, `--subs`, `--burn-subs`, `--lang`, `--edl`, `--fcpxml`, `--ext` | filmes | ignoradas |

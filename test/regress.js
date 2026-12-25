@@ -1498,6 +1498,54 @@ async function cropCase() {
   await check('_pedaco', 'pedaco.txt', 'text', lines.join('\n') + '\n');
 }
 
+// 1.183.0 (mapas-de-luz.md, item 3): --maps, a normal, a altura e a grossura exatas de um desenho com layer … solid. A
+// conta de uma esfera e de um cilindro com a câmera a 45 graus, os arquivos de cada formato e os erros
+async function mapsCase() {
+  console.log(paint('1', '_mapas'));
+  const env = Object.assign({}, process.env, { NO_COLOR: '1' }), lines = [], dir = path.join(OUT, '_mapas'), S = W.scene;
+  fs.rmSync(dir, { recursive: true, force: true });
+  fs.mkdirSync(dir, { recursive: true });
+  const maps = (src, k) => {
+    const m = W.lang.parse(src, { file: 'x' }), M = W.normal.solidMaps(m, S.makePose(m, null, 0), { scale: k, want: ['normal', 'height', 'depth'], range: 100 }), D = { w: M.normal.width, h: M.normal.height };
+    for (const n of ['normal', 'height', 'depth']) D[n] = M[n].getContext('2d').getImageData(0, 0, D.w, D.h).data;
+    return D;
+  };
+  const say = (ok, what) => lines.push(`${what}: ${ok ? 'bate com a conta' : 'NÃO bate com a conta'}`);
+  let D = maps('canvas 100 100\nlayer a solid ground=80\nellipse b 50,50 30 c=#ff0000', 2), en = 0, eh = 0, ed = 0;
+  for (let y = 0; y < D.h; y++) for (let x = 0; x < D.w; x++) {
+    const X = (x + 0.5) / 2 - 50, Y = (y + 0.5) / 2 - 50, r2 = X * X + Y * Y, z = Math.sqrt(900 - r2), i = (y * D.w + x) * 4;
+    if (r2 > 27 * 27) continue;
+    en = Math.max(en, Math.abs(D.normal[i] - (X / 60 + 0.5) * 255), Math.abs(D.normal[i + 1] - (-Y / 60 + 0.5) * 255));
+    eh = Math.max(eh, Math.abs(D.height[i] / 2.55 - (30 - Y)));
+    ed = Math.max(ed, Math.abs(D.depth[i] / 2.55 - 2 * z));
+  }
+  say(en < 3, 'esfera, normal'); say(eh < 1, 'esfera, altura'); say(ed < 1.5, 'esfera, grossura');
+  D = maps('canvas 100 100\nlayer a solid ground=70 pitch=-45 pivot=50,70\nshape b solid=lathe c=#ff0000 : 30,30! 70,30! 70,70! 30,70!', 2);
+  eh = ed = 0;
+  for (let y = 0; y < D.h; y++) for (let x = 0; x < D.w; x++) {
+    const X = (x + 0.5) / 2 - 50, f = Math.sqrt(400 - X * X), alt = (70 - (y + 0.5) / 2) / Math.SQRT1_2 + f, i = (y * D.w + x) * 4;
+    if (Math.abs(X) > 18 || alt < 1.5 || alt > 38.5) continue;
+    eh = Math.max(eh, Math.abs(D.height[i] / 2.55 - alt));
+    ed = Math.max(ed, Math.abs(D.depth[i] / 2.55 - 2 * f));
+  }
+  say(eh < 1, 'cilindro a 45 graus, altura'); say(ed < 1.5, 'cilindro a 45 graus, grossura');
+  const gente = 'test/casos/solido_gente.weasel', solido = 'test/casos/solido.weasel';
+  for (const [file, ...args] of [[solido, '-t', '--maps', 'normal,height,depth', '-o', 'peca.png'], [solido, '-t', '--art', 'pixel size=2 outline', '--maps', 'normal,height', '-o', 'pixel.png'], [gente, '-f', 'sheet', '-a', 'andar', '-t', '--maps', 'normal,height', '--maps-range', '120', '-o', 'folha.png'], [gente, '-a', 'andar', '--maps', 'depth,normal', '-o', 'cena.tscn'],
+    [solido, '--maps', 'fundo', '-o', 'x.png'], [solido, '--maps', 'height', '-o', 'x.svg'], [solido, '--maps', 'height', '--split', '-o', 'x.png'], [solido, '--maps-range', '9', '-o', 'x.png'], ['exemplos/bola.weasel', '--maps', 'normal', '-o', 'x.png']]) {
+    const a = args.slice(); a[a.length - 1] = path.join(dir, a[a.length - 1]);
+    const r = spawnSync(process.execPath, [CLI, file, ...a], { encoding: 'utf8', env, cwd: ROOT });
+    lines.push(`${args.join(' ')}: saída ${r.status}`, ...(r.stdout + r.stderr).split(/\r?\n/).filter((l) => l && !/^Use "weasel|^na memória/.test(l)).map((l) => l.replace(/ · \d+(\.\d+)? (KB|MB)$/, '').replace(/^salvo \S*?([^\\/\s]+)(\s)/, 'salvo $1$2')));
+  }
+  for (const f of ['peca_normal', 'peca_height', 'peca_depth', 'pixel_normal', 'pixel_height', 'folha_height', 'cena_normal']) {
+    const p = path.join(dir, `${f}.png`);
+    if (!fs.existsSync(p)) { record(false, `_mapas/${f}.png`, 'não saiu'); continue; }
+    const img = await loadImage(fs.readFileSync(p)), c = createCanvas(img.width, img.height);
+    c.getContext('2d').drawImage(img, 0, 0);
+    await check('_mapas', `${f}.png`, 'png', c);
+  }
+  await check('_mapas', 'mapas.txt', 'text', lines.join('\n') + '\n');
+}
+
 async function gridCase() {
   console.log(paint('1', '_regua'));
   fs.mkdirSync(OUT, { recursive: true });
@@ -2641,6 +2689,7 @@ const NAMED = {
   _avisos: warnCase,
   _ponto: atCase,
   _pedaco: cropCase,
+  _mapas: mapsCase,
   _regua: gridCase,
   _diferenca: diffCase,
   _naoaparece: unseenCase,

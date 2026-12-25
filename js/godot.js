@@ -857,11 +857,14 @@ func _weasel_eventos(nomes: Array) -> void:
     const r = X.sheetCanvas(model, names, { scale: o.scale, transparent: true, trim: o.trim !== false, margin: o.margin !== undefined ? o.margin : 8, layout: o.layout || 'grid', cols: o.cols || 0, padding: o.padding !== undefined ? o.padding : 2, imageName: `${base}.png`, progress: o.progress, rect: o.rect || null });
     // pack=tight (ou o.pack): a folha apertada; a grade r continua sendo a do pacote (pkg.sheet), para as contas
     const tight = (o.pack || (model.godot && model.godot.pack)) === 'tight';
-    const nmap = o.normal ? X.timed(o.times, 'o normal map', () => W.normal.sheet(model, r, { strength, progress: o.progress })) : null;
-    const T = tight ? X.timed(o.times, 'apertar a folha (pack=tight)', () => tightPack(r, nmap ? [r.canvas, nmap] : [r.canvas])) : null;
+    // o.maps (--maps): os mapas exatos dos sólidos; a normal deles entra no lugar da deduzida, e os outros vão ao lado
+    const maps = o.maps ? X.timed(o.times, 'os mapas dos sólidos', () => W.normal.mapSheets(model, r, Object.assign({ strength }, o.maps))) : {}, side = Object.keys(maps).filter((k) => k !== 'normal');
+    const nmap = maps.normal || o.normal ? maps.normal || X.timed(o.times, 'o normal map', () => W.normal.sheet(model, r, { strength, progress: o.progress })) : null;
+    const T = tight ? X.timed(o.times, 'apertar a folha (pack=tight)', () => tightPack(r, [r.canvas, ...(nmap ? [nmap] : []), ...side.map((k) => maps[k])])) : null;
     files.push({ name: `${base}.png`, canvas: T ? T.canvases[0] : r.canvas });
     let normalPath = null;
     if (nmap) { normalPath = `${base}_normal.png`; files.push({ name: normalPath, canvas: T ? T.canvases[1] : nmap }); }
+    side.forEach((k, i) => files.push({ name: `${base}_${k}.png`, canvas: T ? T.canvases[(nmap ? 2 : 1) + i] : maps[k] }));
     files.push({ name: `${base}.tres`, text: spriteFramesText(model, r, `${base}.png`, normalPath, T) });
     if (o.scene !== false) {
       files.push({ name: `${base}.tscn`, text: sceneText(model, r, { framesPath: `${base}.tres`, scriptPath: 'weasel_anim.gd', name: o.name || (model.godot && model.godot.name) || pascal(base), mirror: o.mirror, overlays: o.overlays }) });

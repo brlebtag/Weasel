@@ -1522,7 +1522,7 @@ ellipse cabeca 200,120 60 c=#f2c9a0 ink=3
 O que o `weasel build` grava deste arquivo, numa peça de um pacote. Sem nenhuma linha `export`, sai a pose parada em PNG (com uma imagem por variante e por expressão); com elas, saem só as linhas. As opções são as da linha de comando, escritas como atributo. O desenho não muda.
 
 ```
-export "arquivo.png" [scale=n] [format=tipo] [anim=nome] [frame=n] [variant=nome] [expr=nome] [bg=cor] [art="estilo"] [layers=a,b] [trim] [frames] [split]
+export "arquivo.png" [scale=n] [format=tipo] [anim=nome] [frame=n] [variant=nome] [expr=nome] [bg=cor] [art="estilo"] [layers=a,b] [maps=normal,height,depth] [range=n] [trim] [frames] [split]
 ```
 
 <!-- conferir -->
@@ -1549,6 +1549,8 @@ export "sol_pixel.png" art="pixel size=4"
 | `bg=` | um fundo (o `--bg`); sem ele, o fundo sai transparente | uma cor `#hex`, ou `none` | transparente | não |
 | `art=` | um estilo só para esta saída (o `--art`) | o texto da linha `art`, entre aspas: `art="pixel size=2"` | o do arquivo (ou o `--art` do build) | não |
 | `layers=` | só as formas dessas camadas (o `--layers`) | nomes de camadas, com vírgula | todas | não |
+| `maps=` | os mapas de um desenho com `layer … solid`, ao lado (o `--maps`) | `normal`, `height` e `depth`, com vírgula | sem mapas | não |
+| `range=` | quantas unidades dão branco nos mapas (o `--maps-range`) | um número maior que 0 | o lado maior do `canvas` | não |
 | `trim` | recorta em volta do desenho (o `--trim`) | — | o `canvas` inteiro | não |
 | `frames` | um arquivo por quadro (o `--frames`) | — | um quadro | não |
 | `split` | um arquivo por camada, com o nome dela no fim (o `--split`): `layers=cor,nrm split` grava `x_cor.png` e `x_nrm.png` | — | um arquivo só | não |

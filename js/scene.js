@@ -3324,8 +3324,14 @@
     ctx.restore();
   }
 
+  // Os mapas exatos dos sólidos (--maps, js/normal.js): só as camadas solid são pintadas, sem luz, efeito nem opacidade.
+  // MAP: { kind: 'normal' | 'height' | 'depth' | 'cor' (a cor, para a silhueta), want, range }
+  let MAP = null;
+  function withMap(map, fn) { const was = MAP; MAP = map; try { return fn(); } finally { MAP = was; } }
+
   function drawScene0(ctx, model, pose, opts) {
     opts = opts || {};
+    if (MAP) opts = Object.assign({}, opts, { lighting: null, glows: false, inWhole: true });
     const tex = !!(PASS && PASS.tex);
     if (opts.background !== false && !tex) fillBg(ctx, model, pose, { x: 0, y: 0, w: model.canvas.w, h: model.canvas.h });
     const lighting = PASS && (PASS.unlit || tex) ? null : opts.lighting !== undefined ? opts.lighting : sceneLights(model, pose);
@@ -3351,16 +3357,17 @@
       if (lp.show === 0) continue;
       const alpha = layer.opacity * (lp.opacity !== undefined ? lp.opacity : 1);
       if (alpha <= 0.001) continue;
+      if (MAP && !layer.solid) continue;
       if (layer.picture) { drawPicture(ctx, layer.picture, alpha); continue; }
       let items = orderItems(opts.items ? layer.items.filter((it) => opts.items.has(it)) : opts.filter ? layer.items.filter((it) => opts.filter(it.el)) : layer.items, pose);
       if (layer.zsort && model.has3d) items = zSort(model, pose, items);
       if (layer.cast && lighting) drawCast(ctx, R, layer, items, alpha);
       if (!items.length) continue;
       const lit = !!lighting && !layer.unlit && !layer.guide;
-      const fx = tex ? null : layerFx(layer, lp);
-      const trail = !tex && !!layer.trail && !!pose.anim;
-      if (fx || trail || layer.terrainCut || (!tex && whole(layer, alpha))) drawFxLayer(ctx, R, layer, items, alpha, lit, fx || {}, null, !fx && !trail);
-      else drawLayer(ctx, R, layer, items, alpha, lit, pose, false);
+      const fx = tex || MAP ? null : layerFx(layer, lp);
+      const trail = !tex && !MAP && !!layer.trail && !!pose.anim;
+      if (fx || trail || layer.terrainCut || (!tex && !MAP && whole(layer, alpha))) drawFxLayer(ctx, R, layer, items, alpha, lit, fx || {}, null, !fx && !trail);
+      else drawLayer(ctx, R, layer, items, MAP ? 1 : alpha, lit, pose, false);
       if (prof) tick(layer);
     }
     if (lighting && opts.glows !== false) drawLightGlows(ctx, lighting);
@@ -3389,13 +3396,13 @@
 
   function drawLayer(ctx, R, layer, items, alpha, lit, pose, solo, flat) {
     ctx.save();
-    if (!solo) ctx.globalCompositeOperation = PASS && PASS.tex ? 'source-over' : layer.blend;
+    if (!solo) ctx.globalCompositeOperation = (PASS && PASS.tex) || MAP ? 'source-over' : layer.blend;
     if (layer.clip) clipInto(ctx, R.model, pose, layer.clip);
     if (layer.cut) clipAway(ctx, R.model, pose, layer.cut);
     const L = lit ? R : null;
     // sólidos: a camada inteira de uma vez. Os estilos que pintam forma por forma ficam com a silhueta das peças
     if (layer.solid && !(PASS && (PASS.tex || PASS.stroke))) {
-      W.solid.drawLayer(ctx, R.model, pose, layer, items, { alpha, lighting: L && R.lighting, pass: PASS });
+      W.solid.drawLayer(ctx, R.model, pose, layer, items, { alpha, lighting: L && R.lighting, pass: PASS, map: MAP });
       ctx.restore();
       return;
     }
@@ -4869,6 +4876,6 @@
     flatOf, pathOf, layerVisible, mapper, textBox, textMatrix, textFont, localBox, gradGeom, textGradGeom, clipEls, crossing, moldHoles, findNamed, limbPoints, fillBg,
     el3, info3, fullMap, textMat, proxy3, solidParts, sideColor, zSort, viewOrder, viewShift, propsOf, isoOrigin, groupUnder, inGroup,
     sceneLights, lightAt, lightWeight, litColor, layerFx, castShadows, castSources, particles, patternLines, isTexture, textureSvg, segsBox, hasPost, postFx, hasScreen, screenNote, pixNote, wholeFx, seeThrough, solidSpec, canFilter,
-    GLOW, SOFT, EDGE, paintFlat, flatBox, solidImage, filmFrame, plateBox, boxArea, placeCanvas, eachShown, shapesAt, shapesIn, segInRect, unseen, emptyFrames, weldInk, clipOrder,
+    GLOW, SOFT, EDGE, paintFlat, flatBox, solidImage, withMap, filmFrame, plateBox, boxArea, placeCanvas, eachShown, shapesAt, shapesIn, segInRect, unseen, emptyFrames, weldInk, clipOrder,
   };
 })(window.Weasel = window.Weasel || {});

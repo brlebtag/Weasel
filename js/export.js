@@ -77,6 +77,11 @@
   // As funções *Canvas / *Bytes / *Text não dependem do navegador: a linha de comando usa as mesmas.
   // a pose do quadro, com a expressão o.expr (uma expr do arquivo) por cima, como no filme
   const posed = (model, animName, frame, o) => { const p = S.makePose(model, animName, frame); return o && o.expr ? S.exprPose(model, p, { from: o.expr, to: o.expr, u: 1 }) : p; };
+  // --maps: os mapas exatos dos sólidos (js/normal.js) da mesma imagem; o.maps: { want, range }. Devolve { nome: canvas }
+  function mapCanvases(model, animName, frame, o) {
+    const rect = o.rect || (o.trim ? contentRect(model, [animName || null], o.margin) : fullRect(model));
+    return W.normal.solidMaps(model, posed(model, animName, frame, o), { scale: o.scale, rect, part: o.part, want: o.maps.want, range: o.maps.range, strength: model.godot ? model.godot.normal : 1 });
+  }
   function imageCanvas(model, animName, frame, o) {
     const rect = o.rect || (o.trim ? contentRect(model, [animName || null], o.margin) : fullRect(model));
     return S.renderImage(model, posed(model, animName, frame, o), { scale: o.scale, rect, transparent: o.format !== 'jpg' && o.transparent, guides: o.guides, joints: o.joints, refs: o.refs, part: o.part, filter: o.filter, profile: o.profile });
@@ -1667,5 +1672,5 @@
     return out;
   }
 
-  W.exporter = { READY, readyKey, readyOf, timed, contentBox, boxRect, imageCanvas, gridCanvas, diffImages, overlayCanvas, jointPlaces, jointInfo, trajectoryCanvas, contactCanvas, uiContactCanvas, compareCanvas, stackCanvas, cmp: { color: cmpColor, num: cmpNum, off: cmpOff, colors: CMP }, filmContactCanvas, contactTime, svgText, gifBytes, webpBytes, videoFrames, frameList, parseSeq, isSeq, sheetCanvas, godotText, image, gif, sheet, contentRect, buildFiles, exportJob, download, setupDialog, BUILD, ALL, SEQ, solidBg, artTarget, artThumb };
+  W.exporter = { READY, readyKey, readyOf, timed, contentBox, boxRect, imageCanvas, mapCanvases, gridCanvas, diffImages, overlayCanvas, jointPlaces, jointInfo, trajectoryCanvas, contactCanvas, uiContactCanvas, compareCanvas, stackCanvas, cmp: { color: cmpColor, num: cmpNum, off: cmpOff, colors: CMP }, filmContactCanvas, contactTime, svgText, gifBytes, webpBytes, videoFrames, frameList, parseSeq, isSeq, sheetCanvas, godotText, image, gif, sheet, contentRect, buildFiles, exportJob, download, setupDialog, BUILD, ALL, SEQ, solidBg, artTarget, artThumb };
 })(window.Weasel = window.Weasel || {});

@@ -329,5 +329,57 @@
     return out;
   }
 
-  W.normal = { frame, sheet };
+  // ---------- os mapas exatos dos sólidos (--maps) ----------
+  // As camadas solid têm o volume de verdade: a normal, a altura e a grossura saem dele, e não do desenho.
+  // o = { rect, scale, part, want: ['normal', 'height', 'depth'], range, strength }. Devolve { nome: canvas }.
+  // Com um estilo (art), a silhueta é a da imagem de cor; na pixel art, cada bloco leva o valor do meio dele.
+  const mapRange = (model) => Math.max(model.canvas.w, model.canvas.h);
+  function solidMaps(model, pose, o) {
+    const A = model.art, pix = A && A.style === 'pixel', range = o.range || mapRange(model), out = {};
+    const plain = Object.assign({}, model, { art: pix ? { style: 'pixel', size: A.size, small: A.small, palette: 'free', dither: null, line: A.line } : null });
+    const paint = (m, map) => S.withMap(map, () => S.renderImage(m, pose, { scale: o.scale, rect: o.rect, part: o.part, transparent: true, noPost: true, screen: false }));
+    const shape = A ? paint(model, { kind: 'cor' }) : null, sd = shape && shape.getContext('2d').getImageData(0, 0, shape.width, shape.height).data;
+    for (const kind of o.want) {
+      const cv = paint(plain, { kind, want: o.want, range });
+      if (sd) fit(cv, sd);
+      out[kind] = cv;
+    }
+    // as outras camadas (sem volume) entram na normal com o relevo deduzido do desenho, por baixo dos sólidos
+    if (out.normal && !o.part && model.layers.some((l) => !l.solid && !l.guide && !l.hidden && l.items.length)) {
+      const n = frame(model, pose, { rect: o.rect, scale: o.scale, strength: o.strength, alpha: o.alpha });
+      n.getContext('2d').drawImage(out.normal, 0, 0);
+      out.normal = n;
+    }
+    return out;
+  }
+  // a silhueta da imagem de cor (sd) no mapa: um ponto dela sem valor leva o do vizinho mais perto
+  function fit(cv, sd) {
+    const w = cv.width, h = cv.height, x = cv.getContext('2d'), im = x.getImageData(0, 0, w, h), D = im.data, N = w * h, src = new Int32Array(N).fill(-1), Q = [];
+    for (let p = 0; p < N; p++) if (D[p * 4 + 3] >= 128) { src[p] = p; Q.push(p); }
+    for (let i = 0; i < Q.length; i++) {
+      const p = Q[i], u = p % w;
+      for (const q of [u ? p - 1 : -1, u < w - 1 ? p + 1 : -1, p - w, p + w]) if (q >= 0 && q < N && src[q] < 0) { src[q] = src[p]; Q.push(q); }
+    }
+    const O = new Uint8ClampedArray(D.length);
+    for (let p = 0; p < N; p++) {
+      if (!sd[p * 4 + 3] || src[p] < 0) continue;
+      const s = src[p] * 4;
+      O[p * 4] = D[s]; O[p * 4 + 1] = D[s + 1]; O[p * 4 + 2] = D[s + 2]; O[p * 4 + 3] = sd[p * 4 + 3];
+    }
+    D.set(O);
+    x.putImageData(im, 0, 0);
+  }
+  // os mapas da folha inteira, na mesma arrumação
+  function mapSheets(model, r, o) {
+    const out = {}, color = r.canvas.getContext('2d');
+    for (const k of o.want) { out[k] = document.createElement('canvas'); out[k].width = r.canvas.width; out[k].height = r.canvas.height; }
+    r.cells.forEach((c, i) => {
+      if (o.progress) o.progress('normal', i + 1, r.cells.length);
+      const m = solidMaps(model, S.makePose(model, c.name, c.f), Object.assign({}, o, { rect: r.rect, scale: r.scale, alpha: color.getImageData(c.x, c.y, r.fw, r.fh).data }));
+      for (const k of o.want) out[k].getContext('2d').drawImage(m[k], c.x, c.y);
+    });
+    return out;
+  }
+
+  W.normal = { frame, sheet, solidMaps, mapSheets, mapRange };
 })(window.Weasel = window.Weasel || {});

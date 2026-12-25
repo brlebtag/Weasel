@@ -577,6 +577,7 @@
         const l = len(a, b, c) || 1;
         a /= l; b /= l; c /= l;
         id[p] = q.id; dz[p] = z; nx[p] = a; ny[p] = b; nz[p] = c; al[p] = 1;
+        if (o.map) continue;
         let r0 = q.rgb[0], r1 = q.rgb[1], r2 = q.rgb[2];
         const papers = tex.get(q.id);
         if (papers) for (const P of papers) {
@@ -608,6 +609,7 @@
       }
     }
     if (o.ink) inkLines();
+    if (o.map) return mapImages();
     if (o.ground) groundShade();
     const cv = document.createElement('canvas');
     cv.width = o.w;
@@ -663,6 +665,62 @@
         al[p] = n;
       }
     }
+    // Os mapas (--maps): em cada ponto, a peça da frente. normal: para onde ela olha (x para a direita, y para cima, z
+    // para quem vê, como no Godot); height: a altura do ponto acima do chão; depth: o quanto a peça vai para trás dali,
+    // medido deitado, como o chão. O contorno leva o valor do ponto da peça mais perto. range: quantas unidades dão branco
+    function mapImages() {
+      const { want, range, up, g } = o.map, D2 = Math.SQRT2, src = new Int32Array(N).fill(-1), far = new Float32Array(N).fill(1e6);
+      for (let p = 0; p < N; p++) if (id[p] >= 0) { src[p] = p; far[p] = 0; }
+      const pull = (p, q, d) => { if (far[q] + d < far[p]) { far[p] = far[q] + d; src[p] = src[q]; } };
+      for (let y = 0; y < HH; y++) for (let x = 0; x < WW; x++) { const p = y * WW + x; if (x) pull(p, p - 1, 1); if (y) { pull(p, p - WW, 1); if (x) pull(p, p - WW - 1, D2); if (x < WW - 1) pull(p, p - WW + 1, D2); } }
+      for (let y = HH - 1; y >= 0; y--) for (let x = WW - 1; x >= 0; x--) { const p = y * WW + x; if (x < WW - 1) pull(p, p + 1, 1); if (y < HH - 1) { pull(p, p + WW, 1); if (x) pull(p, p + WW - 1, D2); if (x < WW - 1) pull(p, p + WW + 1, D2); } }
+      // para trás, deitado: o olhar sem a parte que sobe ou desce. Visto bem de cima, para baixo mesmo
+      let bk = [up[2] * up[0], up[2] * up[1], up[2] * up[2] - 1];
+      const bl = len(bk[0], bk[1], bk[2]);
+      bk = bl > 0.15 ? bk.map((v) => v / bl) : [0, 0, -1];
+      const memo = new Map(), Q = [];
+      const thick = (p) => {
+        let v = memo.get(p);
+        if (v !== undefined) return v;
+        const e = 0.3 * U, x = XX(p % WW) - nx[p] * e, y = YY(Math.floor(p / WW)) - ny[p] * e, z = dz[p] - nz[p] * e;
+        let end = 0;
+        Q.length = 0;
+        for (const q of parts) {
+          const dx = q.cx - x, dy = q.cy - y, dz1 = q.cz - z, t = dx * bk[0] + dy * bk[1] + dz1 * bk[2], h2 = q.Rk * q.Rk - (dx * dx + dy * dy + dz1 * dz1 - t * t);
+          if (h2 <= 0) continue;
+          Q.push(q);
+          end = Math.max(end, t + Math.sqrt(h2));
+        }
+        // de trás para a frente, até bater na peça
+        for (let i = 0; i < 90 && end > 0; i++) { const d = map(Q, x + bk[0] * end, y + bk[1] * end, z + bk[2] * end); if (d < 0.03 * U) break; end -= d * 0.95; }
+        v = Math.max(0, end);
+        memo.set(p, v);
+        return v;
+      };
+      const out = {}, W1 = o.w, H1 = o.h, im = {}, probe = document.createElement('canvas').getContext('2d');
+      for (const k of want) im[k] = probe.createImageData(W1, H1);
+      for (let j = 0; j < H1; j++) for (let i = 0; i < W1; i++) {
+        let a = 0, f = -1;
+        for (let v = 0; v < SS; v++) for (let u = 0; u < SS; u++) { const p = (j * SS + v) * WW + i * SS + u; if (!al[p]) continue; a += al[p]; const s0 = src[p]; if (s0 >= 0 && (f < 0 || dz[s0] > dz[f])) f = s0; }
+        if (f < 0) continue;
+        const t = (j * W1 + i) * 4, A = Math.round((a / SS / SS) * 255);
+        for (const k of want) {
+          const O = im[k].data;
+          if (k === 'normal') {
+            let X = 0, Y = 0, Z = 0;
+            for (let v = 0; v < SS; v++) for (let u = 0; u < SS; u++) { const s0 = src[(j * SS + v) * WW + i * SS + u]; if (s0 >= 0 && id[s0] === id[f]) { X += nx[s0]; Y += ny[s0]; Z += nz[s0]; } }
+            const l = len(X, Y, Z) || 1;
+            O[t] = Math.round((X / l * 0.5 + 0.5) * 255); O[t + 1] = Math.round((-Y / l * 0.5 + 0.5) * 255); O[t + 2] = Math.round((Z / l * 0.5 + 0.5) * 255);
+          } else {
+            const v = k === 'depth' ? thick(f) : (XX(f % WW) - g[0]) * up[0] + (YY(Math.floor(f / WW)) - g[1]) * up[1] + (dz[f] - g[2]) * up[2];
+            O[t] = O[t + 1] = O[t + 2] = Math.round(clamp(v / range, 0, 1) * 255);
+          }
+          O[t + 3] = A;
+        }
+      }
+      for (const k of want) { const c = document.createElement('canvas'); c.width = W1; c.height = H1; c.getContext('2d').putImageData(im[k], 0, 0); out[k] = c; }
+      return out;
+    }
     // ground=: a sombra no chão (o que tapa a luz) e a mancha no pé de cada peça
     function groundShade() {
       const [gx, gy, gz] = o.ground.p, n = o.ground.n;
@@ -704,7 +762,7 @@
     const cl = model.canvas.light, l0 = [cl[0], cl[1], 1.15 * Math.max(0.2, len(cl[0], cl[1]))], ll = len(...l0), light = l0.map((v) => v / ll);
     // o chão: um plano deitado na altura do ground=, que gira com a câmera (a camada)
     let ground = null;
-    if (layer.ground !== null && layer.ground !== undefined && !unlit && !pass.noInk) {
+    if (!o.map && layer.ground !== null && layer.ground !== undefined && !unlit && !pass.noInk) {
       const c = layerMat(model, pose, layer), n = [-c[1], -c[5], -c[9]], pv = layer.pivot || [model.canvas.w / 2, 0];
       if (n[2] > 0.02 && n[0] * light[0] + n[1] * light[1] + n[2] * light[2] > 0.1) ground = { p: at(c, pv[0], layer.ground, 0), n };
     }
@@ -740,10 +798,18 @@
     if (w <= 0 || h <= 0) return;
     const ss = W.solid.draft ? 1 : 2, tex = papers(model, pose, items, parts, layer, sc * ss * 1.25);
     const ro = { x0: (X0 - ox) / sc, y0: (Y0 - oy) / sc, w, h, s: sc, ss, light, soft: !!layer.soft, ground, ink: ink > 0, unlit, U };
-    const key = keyOf(parts, tex, ro);
+    // os mapas: o chão fica no ground= da camada (sem ele, no pé do canvas) e gira com a câmera
+    const mk = o.map && o.map.kind !== 'cor' ? o.map.kind : null;
+    if (mk) { const c = layerMat(model, pose, layer), pv = layer.pivot || [model.canvas.w / 2, 0], gy = layer.ground !== null && layer.ground !== undefined ? layer.ground : model.canvas.h; ro.map = { want: o.map.want, range: o.map.range, up: [-c[1], -c[5], -c[9]], g: at(c, pv[0], gy, 0) }; }
+    const key = keyOf(parts, tex, ro) + (mk ? `.${mk}` : '');
     let cv = SEED.get(key) || CACHE.get(key);
     if (SEED.has(key)) { /* pronta, de outra thread (cli/solid-worker.js) */ } else if (cv) { CACHE.delete(key); CACHE.set(key, cv); } else {
       cv = raster(parts, built.groups, tex, ro);
+      if (mk) {
+        const base = key.slice(0, -mk.length);
+        for (const k of ro.map.want) if (k !== mk) { CACHE.set(base + k, cv[k]); cachePx += w * h; }
+        cv = cv[mk];
+      }
       if (W.solid.onRaster) W.solid.onRaster(key, cv);
       CACHE.set(key, cv);
       cachePx += w * h;

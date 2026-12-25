@@ -502,6 +502,41 @@ ellipse olho2b 321,54 3.4,4.4 c=ink paint=cabeca2
 - **Os estilos de arte** que pintam a imagem pronta ficam bem (`pixel`, `comic`, `manga`, `halftone`, `riso`, `toon`…). Os que pintam forma por forma (`watercolor`, `clay`, `neon`…) não veem o volume: cada peça sai chapada, com um aviso.
 - O rosto pintado some quando a cabeça vira de lado, e um bicho de quatro patas visto de frente é difícil de ler. Confira todas as direções antes de animar.
 
+### Os mapas para a luz do jogo: `--maps`
+
+Num jogo, uma tocha anda, e a luz dela precisa cair certo na peça. Para isso, o jogo usa **mapas**: imagens do mesmo tamanho da peça, em que a cor é um número. Como os sólidos têm volume, o Weasel sabe esses números, e a linha de comando grava os mapas ao lado da imagem:
+
+```
+node cli/weasel.js barril.weasel -t --maps normal,height,depth -o barril.png
+```
+
+<!-- gerar: img/14_mapas.png -s 2 -t --maps normal,height,depth -->
+```weasel
+canvas 120 130
+palette madeira=#a8683a ferro=#5b6470 ink=#1c1f2b
+layer peca solid ground=112 pitch=-35 pivot=60,112
+shape barril c=madeira ink=2 solid=lathe : 38,44! 82,44! 86,56 88,78 86,100 82,112! 38,112! 34,100 32,78 34,56
+shape aro1 c=ferro ink=2 solid=lathe : 34,54! 86,54! 88,62! 32,62!
+shape aro2 c=ferro ink=2 solid=lathe : 32,94! 88,94! 86,102! 34,102!
+```
+
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=fY9NasQwDIX3OYVCti5Y8s94Cj6M4nga0zQOTjrQ2xfHKd2Urp6Qnr4nBV6fvAOSBFSy23iJxxHhg6eYCvuBnXWK4RFLyX4wo9U3CWl99wMGfNDYLfwVC2wxMOx5SRO8lfy5Th6RYEtHmP2LMrClZz68lQKRun3mLcLIpaQFgr-yTio1iF_4mCO8gnJC6x4cNbHCWHBO3FytUco6QaS-Gpvqs62oepQWxl5xXDJC8Ocjf0dpYa6MKk7YiqMqvwj6H0Hi3nbvjYTy5yTqvwE&nome=guia-14-profundidade-13)
+
+| A cor | `normal` | `height` | `depth` |
+|---|---|---|---|
+| ![Um barril de madeira com dois aros de ferro, visto um pouco de cima](img/14_mapas.png) | ![O mesmo barril em azul, verde e rosa: cada cor é uma direção](img/14_mapas_normal.png) | ![O mesmo barril em cinza: escuro no pé e claro em cima](img/14_mapas_height.png) | ![O mesmo barril em cinza: claro no meio e escuro nas bordas](img/14_mapas_depth.png) |
+
+- **`normal`**: para onde cada ponto olha. É o normal map que o Godot usa na luz 2D. O `--normal` deduz um relevo do desenho; este sai do volume.
+- **`height`**: a altura do ponto acima do chão (o `ground=` da camada; sem ele, o pé do `canvas`). Preto é o chão.
+- **`depth`**: o quanto a peça vai para trás a partir do ponto, na mesma altura. Preto é fino.
+
+No `height` e no `depth`, o branco vale o lado maior do `canvas` (aqui, 130 unidades), e a linha de comando escreve quanto é. Para o mesmo número em todas as peças do jogo, use `--maps-range 200`.
+
+- Os mapas saem também na sprite sheet, no `-f godot` e na cena (`.tscn`), na mesma arrumação da folha. No Godot, a `normal` já entra ligada. A `height` e a `depth` pedem um shader seu, de sombra ou de luz.
+- A sombra do `ground=` não entra nos mapas, e o contorno (`ink=`) leva o valor do ponto da peça mais perto.
+- Com `art pixel`, cada bloco leva um valor só, com a silhueta da imagem de cor.
+- Só as camadas `solid` entram na `height` e na `depth`. Na `normal`, as outras levam o relevo deduzido.
+
 ### Moldes prontos: uma pessoa e um bicho
 
 Você não precisa montar o boneco do zero. O Weasel traz dois moldes, em [`exemplos/`](../../exemplos/): `pessoa.weasel` e `bicho.weasel` (de quatro patas). Cada um já tem o corpo, as cinco direções e as animações. Você muda as **medidas** e as **cores**.
@@ -518,7 +553,7 @@ let manga=0 calca=0 cinto=3
 palette pele=#7fae5a roupa=#7a5a3a calca=#5a4632 sapato=#5a3a28 olho=#5a1f1f
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=NY3basMwEETf8xVD_BqCL3WcFPZjxvK6dlG0QpZo6dcXu-nTMjtzOGtwvkyKc9RtM16_lJv686lCeWIqGiZ9x8j1ew2LXTApLKlfiGghl4kXOCZ1hO7dk-GDcCVlnrxmRE2B0tbIyYIzaVs4juoozYAxcX_d8aRJj6jyOKB94U1qzInhk1K_lFL_S6XpEJjWH-muN5hfTLoDPfxSw9G7464h712k15wVUb1KNczUnkhWIqUa2LPjC6l6vt26Fhsjs-2xY3v_U1Q9m7mZfwE&nome=guia-14-profundidade-13)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=NY3basMwEETf8xVD_BqCL3WcFPZjxvK6dlG0QpZo6dcXu-nTMjtzOGtwvkyKc9RtM16_lJv686lCeWIqGiZ9x8j1ew2LXTApLKlfiGghl4kXOCZ1hO7dk-GDcCVlnrxmRE2B0tbIyYIzaVs4juoozYAxcX_d8aRJj6jyOKB94U1qzInhk1K_lFL_S6XpEJjWH-muN5hfTLoDPfxSw9G7464h712k15wVUb1KNczUnkhWIqUa2LPjC6l6vt26Fhsjs-2xY3v_U1Q9m7mZfwE&nome=guia-14-profundidade-14)
 
 ![Um duende verde, de cabeça grande, orelhas compridas, túnica marrom e cinto](img/14_molde_duende.png)
 
@@ -538,7 +573,7 @@ let rabo=22 grabo=7
 palette pelo=#8a5a34 orelha=#8a5a34 focinho=#6b4426 pe=#3a2a22
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=PYxBjsIwEATvvGJE7qvEMSZ7mMd0hiGx5Hgsx4C0r1-BgFt3q6tilnS7KB3nKKv9PBS7puMhaaOiNYO9I7FajIeRxLZS46a5GfuJloIGnkiwi_H5De1iYuwC4Y4sxkOg5bM-HTVmvM-CWQX8S1eTmFfj4UTLN_eUUeMf96RbUQ4kiBdw_0IrZmPnaHmF86EgaWtKRZNxN-GE0ZNVTSu-9WPuwuy9C1SUuxEOzv0D&nome=guia-14-profundidade-14)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=PYxBjsIwEATvvGJE7qvEMSZ7mMd0hiGx5Hgsx4C0r1-BgFt3q6tilnS7KB3nKKv9PBS7puMhaaOiNYO9I7FajIeRxLZS46a5GfuJloIGnkiwi_H5De1iYuwC4Y4sxkOg5bM-HTVmvM-CWQX8S1eTmFfj4UTLN_eUUeMf96RbUQ4kiBdw_0IrZmPnaHmF86EgaWtKRZNxN-GE0ZNVTSu-9WPuwuy9C1SUuxEOzv0D&nome=guia-14-profundidade-15)
 
 ![Um cavalo marrom de crina escura galopando para a direita](img/14_molde_cavalo.gif)
 
@@ -584,7 +619,7 @@ repeat i 0..5
 end
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=dZDNbuQgEITvPEVJvkU4avw_kXiYNm5mUIixsCfKZjTvvrIzu9k9BA5Ira_oqnI8v_OKriHUHWE8WydXdc48BZk3OLkihlk4gzSBtDGEFxSDdycRFNNJxPdq4SjbJgjzqy2MM74aD5mtcc78xrbo3Vg3FXj1HLdki3baLzyHD7aFPw62nGaXbDFMLdcjfIoXtkXj2Lek1CQenN9TFgVkcduDRznosiOYTncEZx_T3cvuQQESY1hWgUsLg3R5atGQbgY4e-z4ZmWelIr8SzLchRN8TCnjknL4TLPdw3-uKW_qWO_4bUkoKyIi_fWgoa4hXVF9WDnCf8GybpknRtX9ZU31TT6KUVkW4Q0B9Pzc_8l5tHQLd9Sm0beaCCXCk-npDlPpftcfyGH_3x9aBVxXedQGM5C-7ft2eU10xxhiHBPn6X-w6X4GZZ5-Aw&nome=guia-14-profundidade-15)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=dZDNbuQgEITvPEVJvkU4avw_kXiYNm5mUIixsCfKZjTvvrIzu9k9BA5Ira_oqnI8v_OKriHUHWE8WydXdc48BZk3OLkihlk4gzSBtDGEFxSDdycRFNNJxPdq4SjbJgjzqy2MM74aD5mtcc78xrbo3Vg3FXj1HLdki3baLzyHD7aFPw62nGaXbDFMLdcjfIoXtkXj2Lek1CQenN9TFgVkcduDRznosiOYTncEZx_T3cvuQQESY1hWgUsLg3R5atGQbgY4e-z4ZmWelIr8SzLchRN8TCnjknL4TLPdw3-uKW_qWO_4bUkoKyIi_fWgoa4hXVF9WDnCf8GybpknRtX9ZU31TT6KUVkW4Q0B9Pzc_8l5tHQLd9Sm0beaCCXCk-npDlPpftcfyGH_3x9aBVxXedQGM5C-7ft2eU10xxhiHBPn6X-w6X4GZZ5-Aw&nome=guia-14-profundidade-16)
 
 ![Uma estrada reta que some no horizonte, com faixas brancas e árvores dos dois lados, cada vez menores](img/11_chao.png)
 
@@ -616,7 +651,7 @@ text t1 160,40 "sem billboard" size=22 align=center c=ink
 text t2 480,40 "billboard" size=22 align=center c=ink
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=jZLLboMwEEX3fMUkbIk0fgBJJH-McU2w4tjIWFXL11cG0xBVVbviaKS5Zy6gpHuXEzQcgSFCdxNl12vW18UorY5Rg3F3URJFetqBNU4LBqNxgxcl7RvNZFFY-akDqEF66K33AQYfzOyduCDMkw-xCFpFuAX5kHCiiIjV-gCODceKYnIrUZ47xbgspkGOGkYCSiyq5YbkhiuQGiva4mGFOgGpMzRYkQQUt0mLO2jxsEXT36JPhOXsE9nCMzXp6i0-z1p8IfY0sJ-GzljbeRne4Ao8H7RCSuAsH83PuUZNt8kFd7Crwf-WrIX496FJk-m8FUqiPLvgC6VC-fs6_9BTEfVHhEiWt8ERjpN-PJVHmMysBaUgrbk5obSL6c8Qxt3zJl20afNfW18&nome=guia-14-profundidade-16)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=jZLLboMwEEX3fMUkbIk0fgBJJH-McU2w4tjIWFXL11cG0xBVVbviaKS5Zy6gpHuXEzQcgSFCdxNl12vW18UorY5Rg3F3URJFetqBNU4LBqNxgxcl7RvNZFFY-akDqEF66K33AQYfzOyduCDMkw-xCFpFuAX5kHCiiIjV-gCODceKYnIrUZ47xbgspkGOGkYCSiyq5YbkhiuQGiva4mGFOgGpMzRYkQQUt0mLO2jxsEXT36JPhOXsE9nCMzXp6i0-z1p8IfY0sJ-GzljbeRne4Ao8H7RCSuAsH83PuUZNt8kFd7Crwf-WrIX496FJk-m8FUqiPLvgC6VC-fs6_9BTEfVHhEiWt8ERjpN-PJVHmMysBaUgrbk5obSL6c8Qxt3zJl20afNfW18&nome=guia-14-profundidade-17)
 
 ![À esquerda, dois pinheiros achatados deitados na grama, como desenhos no chão; à direita, dois pinheiros de pé, o de trás menor](img/11_billboard.png)
 
@@ -667,7 +702,7 @@ text t2 360,40 "sem pitch= (45)" size=22 align=center c=#1c1f2b
 text t3 600,40 "pitch=70" size=22 align=center c=#1c1f2b
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=ndLBatwwEAbgu57iJ76kxQkjyV5nD3qWMtaONyJa28gipAl59yB1l5ZC6Db2yaB_Rp9nPM_PvGEwBEuE8eiacRI79WrlKDkLJg4v7JqpPuBt4pgX1_SH8mKN7Nk1su8mOygV-ackHBOfWCXxGUdQq4lKg9YQwbvmYfS248tZ2XLiA2tMcVkSHpcUXpfZlcwanpfstKHW1q_sH52hX3VFY-jbO0NEhH2pbWv18_1UklU4I4Du7ztSQE1N-sdbeIfWXftmBsIdwvcdvUOb1pZ0tSqZD0piDOsmWDX0nlqCfoB3VYswPzmLMcQ4LpwOf0nMpxK7q5IzwMDqLwhMFdj-eoFBZ_9LYD8V7OjPWQwXikXff4FiK6XfX0-x2A3XUeblJJvK8pKRNcoOdYSbyw7dYAuv4owBx3CcnZc5SyrLqb2ezHgOGpSRleAmpzMat13_7cq8RflhvxsP_2z8AQ&nome=guia-14-profundidade-17)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=ndLBatwwEAbgu57iJ76kxQkjyV5nD3qWMtaONyJa28gipAl59yB1l5ZC6Db2yaB_Rp9nPM_PvGEwBEuE8eiacRI79WrlKDkLJg4v7JqpPuBt4pgX1_SH8mKN7Nk1su8mOygV-ackHBOfWCXxGUdQq4lKg9YQwbvmYfS248tZ2XLiA2tMcVkSHpcUXpfZlcwanpfstKHW1q_sH52hX3VFY-jbO0NEhH2pbWv18_1UklU4I4Du7ztSQE1N-sdbeIfWXftmBsIdwvcdvUOb1pZ0tSqZD0piDOsmWDX0nlqCfoB3VYswPzmLMcQ4LpwOf0nMpxK7q5IzwMDqLwhMFdj-eoFBZ_9LYD8V7OjPWQwXikXff4FiK6XfX0-x2A3XUeblJJvK8pKRNcoOdYSbyw7dYAuv4owBx3CcnZc5SyrLqb2ezHgOGpSRleAmpzMat13_7cq8RflhvxsP_2z8AQ&nome=guia-14-profundidade-18)
 
 </details>
 
@@ -707,7 +742,7 @@ ellipse poco 50,150 24 c=pedra ink=line thick=20
 ellipse agua 50,150 16 c=agua z=20
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=dZLBjqNADETvfIUjrn1wG9MJI_XHOMaE1jBpBMwom69fQQSKdjU3y67XVSq1yv1HZqgDAjUI11ssCYnJilEGWxaDdP-MpVff0RWGdLdYwW2SL4llo6qhBpX0kFi2Z7kEg9Haab2hsBjI7VtiyZ1W3RkWG3ppcywVq4auMMpkrcWyY-ssFMUgf2wC7SVDmnOkC7qAxWS6wJjmDOgQCNERImjcQmzp1lQvmcpXuvcZmlVa7cqybZQbOQxymmV-s4DnnKdlfyE9xAOtLDA7ZtC4LQ8rWPqkn5HxjaCVCJfVs8LfCOIXseRpMvCMjhgYHa_E1tu_hKfDZBbwFTpPCHVw9YZs_f2XKxRzL6PtdYPGfTqUz8hht2D4AE_BeR9O4Bt8G858ep3OfCpsGNI4G4xZM9TofI1A_FtywgNY_8AO-AAat8UzEv4F&nome=guia-14-profundidade-18)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=dZLBjqNADETvfIUjrn1wG9MJI_XHOMaE1jBpBMwom69fQQSKdjU3y67XVSq1yv1HZqgDAjUI11ssCYnJilEGWxaDdP-MpVff0RWGdLdYwW2SL4llo6qhBpX0kFi2Z7kEg9Haab2hsBjI7VtiyZ1W3RkWG3ppcywVq4auMMpkrcWyY-ssFMUgf2wC7SVDmnOkC7qAxWS6wJjmDOgQCNERImjcQmzp1lQvmcpXuvcZmlVa7cqybZQbOQxymmV-s4DnnKdlfyE9xAOtLDA7ZtC4LQ8rWPqkn5HxjaCVCJfVs8LfCOIXseRpMvCMjhgYHa_E1tu_hKfDZBbwFTpPCHVw9YZs_f2XKxRzL6PtdYPGfTqUz8hht2D4AE_BeR9O4Bt8G858ep3OfCpsGNI4G4xZM9TofI1A_FtywgNY_8AO-AAat8UzEv4F&nome=guia-14-profundidade-19)
 
 ![Um gramado em losango com um caminho de terra, duas caixas, uma torre alta de pedra, uma casa de telhado vermelho e um poço com água](img/11_iso.png)
 
@@ -750,7 +785,7 @@ use caixa 60,100
 text nome 40,40 "3 caixas" size=18 align=center c=#f4efe6 z=150 billboard
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=ZZCxbsMgEIZ3nuIUrwwHIa4zsKVDp1RqX-CMzwkKAcvQKvXTV3aiKEpGfuD77ztH8ZcymAZhbRDag600aqNZDBS4FAYfT7ZSTvW6heAj2zU48heyVfdGTc1wGOlMtto65-qNEB331wcCYGRXoNB5IECJYFAaBGeX6wU8A6EcvTtZg4JjJ0SgPx7BHSmBz8lqg1JtUCyowee0kFSDUjUza2m_s0ThS4EhkCPYolQ1wmr3_rn_-vjeryD7ia3WQMEfonUcy9xkfTxBm8K9e_DhSI_lMOU0FvGT-WoGGqXG5zNMs8Nr2DyGSqFcvwbPf2uUCvFqE9OZb6tb3Xafby6qeXapesM91zDZee7Wh9AmGrt_&nome=guia-14-profundidade-19)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=ZZCxbsMgEIZ3nuIUrwwHIa4zsKVDp1RqX-CMzwkKAcvQKvXTV3aiKEpGfuD77ztH8ZcymAZhbRDag600aqNZDBS4FAYfT7ZSTvW6heAj2zU48heyVfdGTc1wGOlMtto65-qNEB331wcCYGRXoNB5IECJYFAaBGeX6wU8A6EcvTtZg4JjJ0SgPx7BHSmBz8lqg1JtUCyowee0kFSDUjUza2m_s0ThS4EhkCPYolQ1wmr3_rn_-vjeryD7ia3WQMEfonUcy9xkfTxBm8K9e_DhSI_lMOU0FvGT-WoGGqXG5zNMs8Nr2DyGSqFcvwbPf2uUCvFqE9OZb6tb3Xafby6qeXapesM91zDZee7Wh9AmGrt_&nome=guia-14-profundidade-20)
 
 ![Um gramado em losango com a palavra DEPOSITO pintada no chão, na diagonal; uma pilha de três caixas, uma de duas e uma caixa sozinha; em cima da pilha alta, a legenda 3 caixas de pé](img/11_iso_pilha.png)
 
@@ -819,7 +854,7 @@ at 0.3s camera.x=480
 at 2.7s camera.x=1440
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=lZPdjpswEIXveYope9ewaPwHphLPEhkyTpAIINuttl3x7pWJiTZNK3WvPBrP8XxnbNthvIJdfMsQTt9dK3zWm-mH8dBUCEoidOf2pbMkrMqy0fwkB-M8nQlOtIRLqzMax2HxBH4eQSAWGkEq6NsXa09CnrJAbwGC3vZYhZDrHPzwi1ohwYzDeWp7mgK5KGE9s7yDbh5Pe7PrPAXyqZvM_MUsBJ6cM1GgrWn6Gr7BazxeSfxyiwQiMMSCY6TBgjcIOgI0CIzFhEZgKlUwvUt0OiVztJAJMACWJc8Abi7k8X1Y4X34WiMeGOK6qXL5f45o-uDKuXl3xZOrLRlFlTVUmb-4qnAbo-AITVzrZEIwBM5ShtcxECl4ciPvbvjuRiEeOMe1kNEN_7Sb_mLmzFEfIGwXs8FKscFiwRhGbd-YquoeUJoMYJMtsw-UYLjcR1shMBnfUxxJJ43AOzo7PlTXayE1Qs4-jW5drEgXgaV64KszgP15X-chmNRUcjwwhWuhagVMYFFvjNxWJMydEdXxqV5wyLFU_8a0kixVT5gjBUeDm8H3jmhKn4pGA43EQiLkt40_D3bD-RK26aNo7j_LBMBSeOjNlZwp31qpMSZ5WX9IMinxNw&nome=guia-14-profundidade-20)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=lZPdjpswEIXveYope9ewaPwHphLPEhkyTpAIINuttl3x7pWJiTZNK3WvPBrP8XxnbNthvIJdfMsQTt9dK3zWm-mH8dBUCEoidOf2pbMkrMqy0fwkB-M8nQlOtIRLqzMax2HxBH4eQSAWGkEq6NsXa09CnrJAbwGC3vZYhZDrHPzwi1ohwYzDeWp7mgK5KGE9s7yDbh5Pe7PrPAXyqZvM_MUsBJ6cM1GgrWn6Gr7BazxeSfxyiwQiMMSCY6TBgjcIOgI0CIzFhEZgKlUwvUt0OiVztJAJMACWJc8Abi7k8X1Y4X34WiMeGOK6qXL5f45o-uDKuXl3xZOrLRlFlTVUmb-4qnAbo-AITVzrZEIwBM5ShtcxECl4ciPvbvjuRiEeOMe1kNEN_7Sb_mLmzFEfIGwXs8FKscFiwRhGbd-YquoeUJoMYJMtsw-UYLjcR1shMBnfUxxJJ43AOzo7PlTXayE1Qs4-jW5drEgXgaV64KszgP15X-chmNRUcjwwhWuhagVMYFFvjNxWJMydEdXxqV5wyLFU_8a0kixVT5gjBUeDm8H3jmhKn4pGA43EQiLkt40_D3bD-RK26aNo7j_LBMBSeOjNlZwp31qpMSZ5WX9IMinxNw&nome=guia-14-profundidade-21)
 
 ![A câmera anda para a direita: as moitas da frente passam rápido, os postes andam, os morros andam devagar, a serra quase não se mexe, o sol fica quase parado e a palavra screen não sai do canto](img/10_paralaxe.gif)
 
@@ -870,7 +905,7 @@ at 0.3s camera.lens=1
 at 1.7s camera.lens=2
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=jZDNauQwEITvfooiuYqhJXn8s6CHaWvaa7O2ZCxtSPL0QfbMkrC7kIsERfVX1T3Oy4pxS06bynN44YS-IVxrwvDTPftRrIxVtfCb7FhjyBwmTrjJlifXVWniTQ5d4N3zdWh93-MHSFlL0B2pnmA7UqYnNESqJXREyrRUcpS251_yjveexPtL3OWRY6tdfEbeY_BRQzekDBEMKV1TyW2Gmi1VsizzlgQ-bqyhW1L6iC0WMzZi-TPIoO2-ATJo-3-Azp4bLz6eUD9xvO9dNjL6cLfM9sp_gJPscUbdnReoSTV1cUlfj7bFHH65-nHsEFfRSH4XCYhheXPvMa5VlteMoGFJNYSnojncBBoM84Q0v4s7d9Fej2bAEJfbJ6T5glwkZLkzzYO5SEjfYFZpihmlAG6_d2dSxRl0sQmeV9n5cnTTRdWX9qtq7tNH_n_Gjxp_jR-q-QA&nome=guia-14-profundidade-21)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=jZDNauQwEITvfooiuYqhJXn8s6CHaWvaa7O2ZCxtSPL0QfbMkrC7kIsERfVX1T3Oy4pxS06bynN44YS-IVxrwvDTPftRrIxVtfCb7FhjyBwmTrjJlifXVWniTQ5d4N3zdWh93-MHSFlL0B2pnmA7UqYnNESqJXREyrRUcpS251_yjveexPtL3OWRY6tdfEbeY_BRQzekDBEMKV1TyW2Gmi1VsizzlgQ-bqyhW1L6iC0WMzZi-TPIoO2-ATJo-3-Azp4bLz6eUD9xvO9dNjL6cLfM9sp_gJPscUbdnReoSTV1cUlfj7bFHH65-nHsEFfRSH4XCYhheXPvMa5VlteMoGFJNYSnojncBBoM84Q0v4s7d9Fej2bAEJfbJ6T5glwkZLkzzYO5SEjfYFZpihmlAG6_d2dSxRl0sQmeV9n5cnTTRdWX9qtq7tNH_n_Gjxp_jR-q-QA&nome=guia-14-profundidade-22)
 
 </details>
 
@@ -931,7 +966,7 @@ shot muita dur=1s
 camera fog=#dfe9f0 haze=2
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=lZRRjtsgEIbffYqR96WV0GpggHgrcRiCcRzJNpFxqt29zh6lF6swuK2jpt34AWRr_P3fMBLdeRgrZ6fvNsKLRlAS4XgyT23nXzqsqsG--RlaLqD1l6U3XFSxtxcPkQtw5olaZRuEb4CMEEFIZFwiyAaZ0AgHgYwLTGgmZN5TxLpWi39dYOFiLROIUHNRQzy_eyMl2OF8mozz0-LnFNWtDxzD0G5auljpTUrfOmkEwpytBTKi4qL-7qLXauIItX7IhIoJbSZ0YyIFAulscEBkkmcDumNC0FD-q6aHTLjaRvWsfs1K3do0CEJnvkr7IVtIujMjlcubNKNn9ZhQNXu3gOttSExUpe_fSlsIaESmSEHNSwLhPxNKxBRGjxDd7P0EYRreTPRjhk5p_uyAUEc_QhdOppAVJhh3vBPHP3UTi-9Yl3B1ttD4RuvtuzcCPwETO9gU5tEOhSZ2NA1fLradf3yEr5_A0g47Xs_L5kh7x7usKvZhgXQs7XU2POb3tdvti7Ojn-16bOVGgNJ4Ls7d3K_OVavcf5E_AQ&nome=guia-14-profundidade-22)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=lZRRjtsgEIbffYqR96WV0GpggHgrcRiCcRzJNpFxqt29zh6lF6swuK2jpt34AWRr_P3fMBLdeRgrZ6fvNsKLRlAS4XgyT23nXzqsqsG--RlaLqD1l6U3XFSxtxcPkQtw5olaZRuEb4CMEEFIZFwiyAaZ0AgHgYwLTGgmZN5TxLpWi39dYOFiLROIUHNRQzy_eyMl2OF8mozz0-LnFNWtDxzD0G5auljpTUrfOmkEwpytBTKi4qL-7qLXauIItX7IhIoJbSZ0YyIFAulscEBkkmcDumNC0FD-q6aHTLjaRvWsfs1K3do0CEJnvkr7IVtIujMjlcubNKNn9ZhQNXu3gOttSExUpe_fSlsIaESmSEHNSwLhPxNKxBRGjxDd7P0EYRreTPRjhk5p_uyAUEc_QhdOppAVJhh3vBPHP3UTi-9Yl3B1ttD4RuvtuzcCPwETO9gU5tEOhSZ2NA1fLradf3yEr5_A0g47Xs_L5kh7x7usKvZhgXQs7XU2POb3tdvti7Ojn-16bOVGgNJ4Ls7d3K_OVavcf5E_AQ&nome=guia-14-profundidade-23)
 
 </details>
 
@@ -979,7 +1014,7 @@ at 0s camera.zoom=1 camera.lens=1
 at 2s camera.zoom=0.5 camera.lens=2 ease=linear
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=jZLdisMgEEbvfYqB3koZf6JmwYeZ2kkTNo1Bs4Xt0y9JtmULvdgbxfHznFHshvEK3Vyj0iLRdKMKrUNoLMLpEg-pY8OdECN9c4Frnhaaeqpw5nnpYxC1p5m3OkOKh-bkU9vCB6C0GkEFlMojmIDSBASHKFWDEBClcbiapFb7vBq38ekqJT9E5ikqJa8i2wVq3C7yCNqiNAah0Shtg-AdSqN3sLXvBVRuufDDoI5OFE4LLCVPKStQbkdqlMri6nQnSwYFj-MwV4aUZ1Kg_G5yW0R3jg39BWnw4R8gDb59A9o7nWlM-dHnDk895fXuv48YtkOeyDT05PZc8gA2oLSIYFE6u6a4tZ3xMEyf0QpR-7zAjcsyXDKcv0rUVSS6ciHo8vMDQE93jlbQAlhh3z_ec75G9ViNPNWo1oR-TeCxecloYKocx2FiKj8&nome=guia-14-profundidade-23)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=jZLdisMgEEbvfYqB3koZf6JmwYeZ2kkTNo1Bs4Xt0y9JtmULvdgbxfHznFHshvEK3Vyj0iLRdKMKrUNoLMLpEg-pY8OdECN9c4Frnhaaeqpw5nnpYxC1p5m3OkOKh-bkU9vCB6C0GkEFlMojmIDSBASHKFWDEBClcbiapFb7vBq38ekqJT9E5ikqJa8i2wVq3C7yCNqiNAah0Shtg-AdSqN3sLXvBVRuufDDoI5OFE4LLCVPKStQbkdqlMri6nQnSwYFj-MwV4aUZ1Kg_G5yW0R3jg39BWnw4R8gDb59A9o7nWlM-dHnDk895fXuv48YtkOeyDT05PZc8gA2oLSIYFE6u6a4tZ3xMEyf0QpR-7zAjcsyXDKcv0rUVSS6ciHo8vMDQE93jlbQAlhh3z_ec75G9ViNPNWo1oR-TeCxecloYKocx2FiKj8&nome=guia-14-profundidade-24)
 
 </details>
 
@@ -1012,7 +1047,7 @@ at 0.5s mapa.pitch=0 carta.yaw=0
 at 2.5s mapa.pitch=60 carta.yaw=180
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=dZBLauQwEIb3OsVPeiuakqxW2wHdIDCLnECWS4loxTaS0pn06YPdmQcDsyuo__FVxZTfENfqlMb0XlxXRfDz1VdYQ-gsYXxxh2g4shWrz9waI80Xd1BBRT0ip5ndSYjsP7ngza8ea7ouzamepOpJFA4Nq185w5K0BG1IakMI7sD9NPh-z9tyRG1luTBKWvDh1C4xMXTxjEcMJBURlCWpzgSl7ymaSOqBBOec1sq4puyhO5JqW-q9ZTCxO-8t5hdo8KV53OpS2jev6U9SDd-8sfDcGIZI9gR1Jqk1oThltsAYo2X6jY3Rh4u7cqnL3b2P_zNr7q0f_5hf0zTxLBr_bKhLxsah6YSH5x9PD6jpxs4QfE4vswsbVUFwab7g5hTGJU9C-AY6nur-_eOaWnh1dL_w-Ok_HG0C_Y_A_q1QPX0B&nome=guia-14-profundidade-24)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=dZBLauQwEIb3OsVPeiuakqxW2wHdIDCLnECWS4loxTaS0pn06YPdmQcDsyuo__FVxZTfENfqlMb0XlxXRfDz1VdYQ-gsYXxxh2g4shWrz9waI80Xd1BBRT0ip5ndSYjsP7ngza8ea7ouzamepOpJFA4Nq185w5K0BG1IakMI7sD9NPh-z9tyRG1luTBKWvDh1C4xMXTxjEcMJBURlCWpzgSl7ymaSOqBBOec1sq4puyhO5JqW-q9ZTCxO-8t5hdo8KV53OpS2jev6U9SDd-8sfDcGIZI9gR1Jqk1oThltsAYo2X6jY3Rh4u7cqnL3b2P_zNr7q0f_5hf0zTxLBr_bKhLxsah6YSH5x9PD6jpxs4QfE4vswsbVUFwab7g5hTGJU9C-AY6nur-_eOaWnh1dL_w-Ok_HG0C_Y_A_q1QPX0B&nome=guia-14-profundidade-25)
 
 ![Um mapa com um rio deita para trás, ficando achatado; ao lado, uma carta escrita SOL vira e mostra o verso azul](img/11_filme_giro.gif)
 
@@ -1099,7 +1134,7 @@ key 6 pula.z=50 ease=in
 key 12 pula.z=0
 ```
 
-[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=dZNNb6MwEIbv_IpJubrVeGwcspIPe1xpz3sfjEmsEIyAVG1-_comadJu9wS88_Uwfu14eOUZdI2gFEKztyUZqlVTjNz7ZfEQhqMtpZMdNdCHwVsF-4lPbMudc85UsPhpYlu2O6d3DI7DW_racm08jL5NsR2yZg-8P7MtdedUt4WRJ996W3bad95AF_tDCjruKoRlioOLtqzbilVTFK3v1s4FwOTdAgufRgYUCAqFQnA2hzNtooTlENzRKiz80K71PL3GyX80yBPgWYtnMlALMuDsVbw1KQB834dx9uBiHvesDchakAZnM_E9N8_p-d1P4A4cIczRkkZRY5EHjmGOGZgIBVFCznu8d8hpjk9hOESQeP25NTUvuVj82wJjz45BbkkQGnj68-v3zyeYw8VbIuA-7Afr_LAkDhuGIzSxv5PFMPP8wAaXOU7LbfTMEhKdBoOiShtZT-nrWnVdzAcePSy-P3AbJThbOlQ7au6pF6vra77U8AOkEYQbqPXtUetNEmu9WecvcZo8yAqF1KC0UGnL2UFf5-_MnZjWCkKoUFT4X2ZlPjNTYiZfG_7ErMyNmRKzNkJKswFC_fCyTeQptNWb4maRMboIVRIN5DP7Fl2aj4J0HW4FUoGzWbiklHOyXDY0oZD4r5BI8UFNbSRdnXbuGSSSkBUCmdXapd_pTm2_4tDaer0bQBKzqZrQ903kqf0UxGyY72NakNQPsYKHcILX0DN0E5_8bKWBbpytpOLo3wEz5cvFInievY3nJevmplfXQBiyLumj4C8&nome=guia-14-profundidade-25)
+[✎ Abrir na página](https://brlebtag.github.io/Weasel/#codigo=dZNNb6MwEIbv_IpJubrVeGwcspIPe1xpz3sfjEmsEIyAVG1-_comadJu9wS88_Uwfu14eOUZdI2gFEKztyUZqlVTjNz7ZfEQhqMtpZMdNdCHwVsF-4lPbMudc85UsPhpYlu2O6d3DI7DW_racm08jL5NsR2yZg-8P7MtdedUt4WRJ996W3bad95AF_tDCjruKoRlioOLtqzbilVTFK3v1s4FwOTdAgufRgYUCAqFQnA2hzNtooTlENzRKiz80K71PL3GyX80yBPgWYtnMlALMuDsVbw1KQB834dx9uBiHvesDchakAZnM_E9N8_p-d1P4A4cIczRkkZRY5EHjmGOGZgIBVFCznu8d8hpjk9hOESQeP25NTUvuVj82wJjz45BbkkQGnj68-v3zyeYw8VbIuA-7Afr_LAkDhuGIzSxv5PFMPP8wAaXOU7LbfTMEhKdBoOiShtZT-nrWnVdzAcePSy-P3AbJThbOlQ7au6pF6vra77U8AOkEYQbqPXtUetNEmu9WecvcZo8yAqF1KC0UGnL2UFf5-_MnZjWCkKoUFT4X2ZlPjNTYiZfG_7ErMyNmRKzNkJKswFC_fCyTeQptNWb4maRMboIVRIN5DP7Fl2aj4J0HW4FUoGzWbiklHOyXDY0oZD4r5BI8UFNbSRdnXbuGSSSkBUCmdXapd_pTm2_4tDaer0bQBKzqZrQ903kqf0UxGyY72NakNQPsYKHcILX0DN0E5_8bKWBbpytpOLo3wEz5cvFInievY3nJevmplfXQBiyLumj4C8&nome=guia-14-profundidade-26)
 
 ![Uma vila isométrica à noite: um gramado em losango com um caminho de terra e a palavra VILA pintada no chão, uma casa de telhado vermelho, uma torre alta de pedra, uma casa de telhado azul, um poço com água, caixas empilhadas e três árvores de pé; uma caixa vermelha sobe e desce no caminho](img/14_vila_iso.gif)
 
